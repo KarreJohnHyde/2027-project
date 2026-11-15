@@ -129,7 +129,7 @@ export default function ReportsPage() {
 
         <Card title="Source documents" padded={false}>
           <Table headers={["File", "Modality", "SHA-256", "Examination", "Source state"]} dense>
-            {snapshot.source.uploads.map((upload) => <tr key={upload.id}><td>{upload.filename}</td><td>{humanize(upload.modality)}</td><td className="font-mono text-[11px]">{upload.file_hash}</td><td>{formatDate(selected.examinations.find((exam) => exam.id === upload.examination_id)?.exam_date)}</td><td>{upload.withdrawn_at ? "Withdrawn — audit only" : upload.superseded_by_file_id != null ? `Superseded by file #${upload.superseded_by_file_id}` : !upload.is_associated ? "Not associated — audit only" : "Active source"}</td></tr>)}
+            {snapshot.source.uploads.map((upload) => <tr key={upload.id}><td>{upload.filename}</td><td>{humanize(upload.modality)}</td><td className="font-mono text-[11px] print:break-all">{upload.file_hash}</td><td>{formatDate(selected.examinations.find((exam) => exam.id === upload.examination_id)?.exam_date)}</td><td>{upload.withdrawn_at ? "Withdrawn — audit only" : upload.superseded_by_file_id != null ? `Superseded by file #${upload.superseded_by_file_id}` : !upload.is_associated ? "Not associated — audit only" : "Active source"}</td></tr>)}
           </Table>
         </Card>
 

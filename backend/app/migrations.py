@@ -151,6 +151,9 @@ MIGRATIONS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
     ("2026_11_06_002_research_baseline_history", (("forecast_records", "baseline_analysis", "JSON"),)),
     ("2026_11_06_003_reference_boxes", (("reference_annotations", "boxes", "JSON"),)),
     ("2026_11_06_004_volume_slice_corrections", (("reference_annotations", "slice_index", "INTEGER"),)),
+    # The report pipeline's preprocessing version (122 characters) exceeded VARCHAR(64): PostgreSQL rejected every report
+    # analysis while SQLite, which ignores declared lengths, accepted it. Widening keeps every existing value.
+    ("2026_11_14_001_widen_preprocessing_version", ()),
 )
 
 
@@ -218,6 +221,8 @@ def run_migrations(engine: Engine) -> list[str]:
                 if "ix_users_email" not in email_indexes:
                     index_name = engine.dialect.identifier_preparer.quote("ix_users_email")
                     connection.execute(text(f"CREATE INDEX {index_name} ON users (email)"))
+            if version == "2026_11_14_001_widen_preprocessing_version" and "inference_runs" in tables and engine.dialect.name == "postgresql":
+                connection.execute(text("ALTER TABLE inference_runs ALTER COLUMN preprocessing_version TYPE VARCHAR(255)"))
             if version == "2026_10_29_001_demographic_source_provenance" and "reviewed_demographics" in tables:
                 # Preserve known source links. A legacy NULL FK could mean either
                 # an attestation or a deleted source, so do not guess its origin.

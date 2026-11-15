@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-14T08:05:43+00:00",
+  "generated_at": "2026-11-15T13:17:12+00:00",
   "tool": "scripts/remediation_dataset_integrity.py",
   "byte_budget_gb": 1.5,
   "notice": "Rights are classified from recorded terms and do not grant permission. Quarantined rows must be excluded from any evaluation that claims patient independence; source manifests are unchanged.",
@@ -213,6 +213,38 @@
       }
     },
     {
+      "manifest": "fetal-planes-classification/samples.csv",
+      "rows": 12400,
+      "splits": {
+        "val": 1156,
+        "train": 5973,
+        "test": 5271
+      },
+      "group_column": "group_id",
+      "group_unit": "group",
+      "groups": 1792,
+      "groups_crossing_splits": 0,
+      "crossing_group_examples": [],
+      "exact_hash": {
+        "files_hashed": 9776,
+        "files_deferred_budget_or_unresolved": 2624,
+        "duplicate_sets_across_splits": 0,
+        "status": "PARTIAL_DEFERRED"
+      },
+      "rows_quarantined_for_independent_evaluation": 0,
+      "patient_independence": "PATIENT_INDEPENDENCE_UNVERIFIED_GROUPED_BY_CONTENT_ONLY",
+      "rights": {
+        "dataset_id": "fetal-planes-db",
+        "licence": "CC BY 4.0",
+        "licence_status": "VERIFIED",
+        "training_authorization": "VERIFIED",
+        "authorization_scope": "NON_COMMERCIAL_RESEARCH_UNDER_RECORDED_TERMS",
+        "usage_class": "COMMERCIAL_USE_PERMITTED_BY_TERMS_WITH_ATTRIBUTION",
+        "redistribution": "PER_LICENCE_TERMS",
+        "clinical_use": "NOT_APPROVED"
+      }
+    },
+    {
       "manifest": "gastrovision-27class/samples.csv",
       "rows": 8000,
       "splits": {
@@ -235,6 +267,38 @@
       "patient_independence": "PATIENT_INDEPENDENCE_UNVERIFIED_GROUPED_BY_CONTENT_ONLY",
       "rights": {
         "dataset_id": "gastrovision",
+        "licence": "CC BY 4.0",
+        "licence_status": "VERIFIED",
+        "training_authorization": "VERIFIED",
+        "authorization_scope": "NON_COMMERCIAL_RESEARCH_UNDER_RECORDED_TERMS",
+        "usage_class": "COMMERCIAL_USE_PERMITTED_BY_TERMS_WITH_ATTRIBUTION",
+        "redistribution": "PER_LICENCE_TERMS",
+        "clinical_use": "NOT_APPROVED"
+      }
+    },
+    {
+      "manifest": "hc18-fetal-head-segmentation/samples.csv",
+      "rows": 999,
+      "splits": {
+        "val": 150,
+        "train": 694,
+        "test": 155
+      },
+      "group_column": "group_id",
+      "group_unit": "group",
+      "groups": 806,
+      "groups_crossing_splits": 0,
+      "crossing_group_examples": [],
+      "exact_hash": {
+        "files_hashed": 999,
+        "files_deferred_budget_or_unresolved": 0,
+        "duplicate_sets_across_splits": 0,
+        "status": "COMPLETE"
+      },
+      "rows_quarantined_for_independent_evaluation": 0,
+      "patient_independence": "PATIENT_INDEPENDENCE_UNVERIFIED_GROUPED_BY_CONTENT_ONLY",
+      "rights": {
+        "dataset_id": "hc18-fetal-head",
         "licence": "CC BY 4.0",
         "licence_status": "VERIFIED",
         "training_authorization": "VERIFIED",
@@ -887,6 +951,31 @@
       }
     },
     {
+      "manifest": "msd-hippocampus/manifest.json",
+      "rows": 260,
+      "splits": {
+        "train": 182,
+        "test": 39,
+        "val": 39
+      },
+      "group_column": "patient_id",
+      "group_unit": "patient",
+      "groups": 260,
+      "groups_crossing_splits": 0,
+      "crossing_group_examples": [],
+      "exact_hash": {
+        "files_hashed": 0,
+        "files_deferred_budget_or_unresolved": 260,
+        "duplicate_sets_across_splits": 0,
+        "status": "NOT_RUN_VOLUMES_HASHED_BY_MANIFEST_BUILDER"
+      },
+      "rows_quarantined_for_independent_evaluation": 0,
+      "patient_independence": "PATIENT_SEPARATION_RECORDED",
+      "rights": {
+        "usage_class": "NOT_IN_TASK_REGISTRY"
+      }
+    },
+    {
       "manifest": "msd-liver/manifest.json",
       "rows": 131,
       "splits": {
@@ -1123,10 +1212,10 @@
     }
   ],
   "totals": {
-    "manifests": 39,
+    "manifests": 42,
     "with_crossing_groups": 2,
     "with_exact_duplicates_across_splits": 1,
-    "patient_independence_unverified": 30,
+    "patient_independence_unverified": 32,
     "rows_quarantined": 27
   }
 }

@@ -346,7 +346,7 @@ export function Disclosure({ summary, children, defaultOpen = false }: { summary
 
 export function Table({ headers, children, dense = false }: { headers: ReactNode[]; children: ReactNode; dense?: boolean }) {
   return (
-    <div className="w-full min-w-0 max-w-full overflow-x-auto">
+    <div className="w-full min-w-0 max-w-full overflow-x-auto print:overflow-visible">
       <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-line text-[11px] font-medium text-ink-3">

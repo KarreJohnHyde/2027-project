@@ -1,14 +1,26 @@
-"""Verify current review evidence consistency, never grant clinical clearance."""
+"""Verify the 2026-11-13 review evidence package consistency (version-aware); never grants clinical clearance.
+
+Semantic checks read the package's own workflow, parity and audit records. The source hashes it recorded
+(review-source-hashes.json) and the registry it preserved are checked against Git history from the package's
+recording time (scripts/evidence_packages.py, historical mode), not against today's working tree; later changes are
+reported separately. The result is written to artifacts/evidence-verifications/ (or --output), never into the package
+directory. Exit 0 VERIFIED, 2 HISTORICAL_REPRODUCTION_UNAVAILABLE as the only gap, 1 otherwise.
+"""
 from __future__ import annotations
 
+import argparse
 import csv
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import evidence_packages  # noqa: E402
+
 ART = ROOT / "artifacts/review-2026-11-13"
 DOC = ROOT / "docs/review-2026-11-13"
 
@@ -17,7 +29,10 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
     checks = []
 
     def check(name, value, detail=None):
@@ -81,8 +96,7 @@ def main():
     check("No independent real annotation fabricated", normalization["independently_annotated_real_pages"] == 0)
     contracts = load(DOC / "MEDTWIN_WORKFLOW_CONTRACTS_2026-11-13.json")
     registry = load(ROOT / "model_registry/models.json")["models"]
-    check("Pre-existing model-registry working changes preserved", hashlib.sha256((ROOT / "model_registry/models.json").read_bytes()).hexdigest()
-          == "b56979e0591788b1d588fa11c590e0378a1f98db1114612df702f816aa5b65b7")
+    # The preserved-registry hash is checked historically below (it is reproduced from Git, not compared with today's file).
     model = next(row for row in registry if row["model_id"] == image["model_id"])
     check("Frozen image checkpoint matches current registry", contracts["B"]["checkpoint_sha256"] == model["artifact_bundle"]["checkpoint_sha256"])
     check("Failed kidney target not activated", next(row for row in registry if row["model_id"] == "ct_kidney_tumour_segresnet")["status"] == "FAILED")
@@ -99,15 +113,19 @@ def main():
         path = ROOT / row["report_path"]
         check(f"CSV source hash {row['model_id']}", path.is_file()
               and hashlib.sha256(path.read_bytes()).hexdigest() == row["report_sha256"])
-    result = {"recorded_at": datetime.now(timezone.utc).isoformat(),
-              "scope": "EVIDENCE_PACKAGE_CONSISTENCY_NOT_CLINICAL_CLEARANCE",
+    historical = evidence_packages.verify_historical(ART)
+    status, code = evidence_packages.combine(checks, historical)
+    result = {"schema_version": "medtwin.review-package-verification.v2", "package": "artifacts/review-2026-11-13",
+              "recorded_at": datetime.now(timezone.utc).isoformat(), "status": status,
+              "scope": "HISTORICAL_EVIDENCE_PACKAGE_CONSISTENCY_NOT_CLINICAL_CLEARANCE",
               "blocked_requirements": ["independent real-report gold evaluation", "new real model training rights", "strict historical image-mask equality", "clinical/commercial deployment clearance"],
               "checks": checks, "passed": sum(row["passed"] for row in checks), "total": len(checks),
-              "all_passed": all(row["passed"] for row in checks)}
-    (ART / "package-verification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"passed": result["passed"], "total": result["total"], "all_passed": result["all_passed"],
-                      "failed": [row for row in checks if not row["passed"]]}, indent=2))
-    return 0 if result["all_passed"] else 1
+              "all_passed": all(row["passed"] for row in checks), "historical": evidence_packages.historical_summary(historical)}
+    target = evidence_packages.write_result(result, args.output, "review-2026-11-13-package")
+    print(json.dumps({"status": status, "historical_status": historical["status"], "passed": result["passed"], "total": result["total"],
+                      "all_semantic_checks_passed": result["all_passed"], "failed": [row for row in checks if not row["passed"]],
+                      "output": str(target)}, indent=2))
+    return code
 
 
 if __name__ == "__main__":

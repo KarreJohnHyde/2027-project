@@ -1,15 +1,25 @@
-"""Verify actual current evidence, source hashes and retained refusal boundaries."""
-from pathlib import Path
+"""Verify the 2026-11-13 completion package: recorded evidence and retained refusal boundaries (version-aware).
+
+Semantic checks read the package's own proofs and the requirement records. Source and registry hashes are checked
+against the package's recorded revision (scripts/evidence_packages.py, historical mode), not against today's working
+tree; files changed since the package are reported separately and are not a failure. The result is written to
+artifacts/evidence-verifications/ (or --output), never into the package directory. Exit 0 VERIFIED,
+2 HISTORICAL_REPRODUCTION_UNAVAILABLE as the only gap, 1 otherwise.
+"""
+import argparse
 import csv
-import hashlib
 import json
+import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import evidence_packages  # noqa: E402
+
 OUT = ROOT / "artifacts/completion-2026-11-13"
 
 
-def main():
-    manifest = json.loads((OUT / "run-manifest.json").read_text(encoding="utf-8"))
+def semantic_checks(manifest: dict) -> list[dict]:
     checks = []
     def check(name, passed): checks.append({"name": name, "passed": bool(passed)})
     def proof(name): return json.loads((OUT / name).read_text(encoding="utf-8-sig"))
@@ -23,7 +33,7 @@ def main():
         check(f"{row['id']} explicitly scoped", bool(row["blocker"].strip()))
     check("Scientific requirements remain blocked rather than fabricated", all(next(r for r in rows if r["id"] == key)["status"] == "BLOCKED" for key in ("U-014", "U-016")))
     backend = manifest["verification"]["backend"]
-    check("Full current suite passed and accounts for every collected test", backend["complete"] and backend["failed"] == 0 and backend["passed"] > 0 and backend["passed"] + backend["skipped"] == backend["collected"])
+    check("Full recorded suite passed and accounts for every collected test", backend["complete"] and backend["failed"] == 0 and backend["passed"] > 0 and backend["passed"] + backend["skipped"] == backend["collected"])
     for name in ("live/proof.json", "word-review/proof.json", "operations/proof.json", "imaging/browser/proof.json", "browser/proof.json", "word-review/browser-proof.json"):
         item = proof(name)
         outcomes = [c["passed"] is True if "passed" in c else c.get("status") == "PASSED" for c in item["checks"]]
@@ -36,17 +46,28 @@ def main():
     check("All eight audited page/viewports have zero detected violations", accessibility["status"] == "VERIFIED_AUTOMATED_SCOPE" and len(accessibility["pages"]) == 8 and all(not p["violations"] and p["layout"]["document"] <= p["layout"]["viewport"] + 1 for p in accessibility["pages"]))
     release = proof("release/source-snapshot.json")
     check("Local source snapshot excludes Git and privacy findings", release["status"] == "VERIFIED_HISTORY_FREE_LOCAL_SOURCE" and not release["git_metadata_present"] and not release["privacy_findings"] and not release["published"] and not release["original_history_changed"])
-    for item in manifest["files"]:
-        relative = Path(item["path"])
-        path = ROOT / relative
-        check(f"Current file hash: {item['path']}", not relative.is_absolute() and ".." not in relative.parts and path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"])
-    actual = hashlib.sha256((ROOT / "model_registry/models.json").read_bytes()).hexdigest()
-    check("Original user model registry preserved", actual == manifest["registry_sha256_preserved"] == "b56979e0591788b1d588fa11c590e0378a1f98db1114612df702f816aa5b65b7")
-    report = {"schema_version": "medtwin.completion-package-verification.v1", "status": "VERIFIED" if all(c["passed"] for c in checks) else "FAILED", "scope": "CURRENT_SOURCE_AND_BOUNDED_ENGINEERING_EVIDENCE_NOT_CLINICAL_CLEARANCE", "passed": sum(c["passed"] for c in checks), "total": len(checks), "checks": checks}
-    (OUT / "package-verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "checks"}))
-    if report["status"] != "VERIFIED":
-        print(json.dumps([c for c in checks if not c["passed"]])); raise SystemExit(1)
+    check("Recorded registry hash is the preserved 2026-11-13 registry", manifest["registry_sha256_preserved"] == evidence_packages.REVIEW_REGISTRY_SHA256)
+    return checks
 
 
-if __name__ == "__main__": main()
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    manifest = json.loads((OUT / "run-manifest.json").read_text(encoding="utf-8"))
+    checks = semantic_checks(manifest)
+    historical = evidence_packages.verify_historical(OUT)
+    status, code = evidence_packages.combine(checks, historical)
+    report = {"schema_version": "medtwin.completion-package-verification.v2", "package": "artifacts/completion-2026-11-13", "status": status,
+              "scope": "HISTORICAL_PACKAGE_EVIDENCE_NOT_CLINICAL_CLEARANCE", "passed": sum(c["passed"] for c in checks), "total": len(checks),
+              "checks": checks, "historical": evidence_packages.historical_summary(historical)}
+    target = evidence_packages.write_result(report, args.output, "completion-2026-11-13-package")
+    print(json.dumps({k: v for k, v in report.items() if k not in ("checks", "historical")} | {"historical_status": historical["status"], "output": str(target)}))
+    failed = [c for c in checks if not c["passed"]]
+    if failed:
+        print(json.dumps(failed))
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

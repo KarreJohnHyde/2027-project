@@ -25,7 +25,8 @@ def main():
     from PIL import Image, ImageDraw, ImageFont
     from app.services.ocr import render_pdf_page
     directory = ROOT / ".cache" / "independent-report-actual-ocr" / uuid.uuid4().hex
-    proof_path = ROOT / "artifacts/finalization-2026-11-13/independent-report-tools/proof.json"
+    # Dated per run (UTC); the 2026-11-13 finalization proof is historical evidence and is never overwritten.
+    proof_path = ROOT / f"artifacts/finalization-{datetime.now(timezone.utc):%Y-%m-%d}/independent-report-tools/proof.json"
     for target in (directory / "aggregate.json", proof_path):
         assert subprocess.run(["git", "check-ignore", "--quiet", "--", target.relative_to(ROOT).as_posix()], cwd=ROOT).returncode == 0, "Control outputs must remain ignored"
     directory.mkdir(parents=True)

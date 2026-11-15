@@ -45,6 +45,39 @@ INSTANCE = textwrap.dedent(
 )
 
 
+def test_preprocessing_version_migration_widens_an_existing_postgres_column():
+    """A database created before 2026-11-14 has inference_runs.preprocessing_version VARCHAR(64); the migration widens
+    it in place, keeps existing rows, and the report pipeline's 122-character version then fits. Runs in its own schema
+    so the shared smoke database stays empty."""
+    from sqlalchemy import create_engine, text
+
+    from app.migrations import run_migrations
+
+    schema = f"migration_check_{secrets.token_hex(4)}"
+    admin = create_engine(POSTGRES_URL)
+    with admin.begin() as connection:
+        connection.execute(text(f"CREATE SCHEMA {schema}"))
+    engine = create_engine(POSTGRES_URL, connect_args={"options": f"-csearch_path={schema}"})
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("CREATE TABLE inference_runs (id SERIAL PRIMARY KEY, preprocessing_version VARCHAR(64) NOT NULL)"))
+            connection.execute(text("INSERT INTO inference_runs (preprocessing_version) VALUES (:value)"), {"value": "v" * 64})
+        applied = run_migrations(engine)
+        assert "2026_11_14_001_widen_preprocessing_version" in applied
+        with engine.begin() as connection:
+            length = connection.execute(text("SELECT character_maximum_length FROM information_schema.columns WHERE table_schema = :schema "
+                                             "AND table_name = 'inference_runs' AND column_name = 'preprocessing_version'"), {"schema": schema}).scalar()
+            assert length == 255
+            assert connection.execute(text("SELECT preprocessing_version FROM inference_runs")).scalar() == "v" * 64
+            connection.execute(text("INSERT INTO inference_runs (preprocessing_version) VALUES (:value)"), {"value": "x" * 122})
+        assert run_migrations(engine) == []  # recorded once; a second start applies nothing
+    finally:
+        engine.dispose()
+        with admin.begin() as connection:
+            connection.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+        admin.dispose()
+
+
 def test_two_instances_share_one_postgres_database(tmp_path):
     username, password = f"pg_smoke_{secrets.token_hex(3)}", secrets.token_urlsafe(18)
     env = {

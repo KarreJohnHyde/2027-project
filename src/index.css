@@ -161,6 +161,12 @@
     outline: 2px solid var(--mt-focus);
     outline-offset: 2px;
   }
+  /* Printed reports: keep each table row on one page. */
+  @media print {
+    tr {
+      break-inside: avoid;
+    }
+  }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   summary {

@@ -4,6 +4,7 @@ Known transforms generate the moving image. Held-out point coordinates are used
 only after optimization, so image similarity is never substituted for TRE.
 """
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -47,7 +48,8 @@ def synthetic_case(angle, shift, source_rotation=0.):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/completion-2026-11-13/imaging/registration-benchmark.json")
+    # Default is dated per run; the 2026-11-13 completion package keeps its own benchmark files unchanged.
+    parser.add_argument("--output", type=Path, default=ROOT / f"artifacts/benchmarks/spatial-registration-{datetime.now(timezone.utc):%Y-%m-%d}.json")
     args = parser.parse_args()
     output = {"schema_version": "medtwin.synthetic-registration-benchmark.v1", "data_source": "ORIGINAL_PROGRAMMATIC_SYNTHETIC_FIXTURES_NO_THIRD_PARTY_DATA", "independent_clinical_validation": False,
               "source_code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "SimpleITK_version": sitk.Version_VersionString(), "success_rule": "Each fixed held-out set has mean TRE <=1.0 mm and max TRE <=2.0 mm; synthetic engineering only.", "cases": []}

@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-09T15:16:00+00:00",
+  "generated_at": "2026-11-15T13:10:47+00:00",
   "generator": "scripts/write_validation_status.py",
   "summary": {
-    "models": 31,
+    "models": 44,
     "clinically_activatable": 0,
-    "research_runnable": 18
+    "research_runnable": 31
   },
   "definitions": {
     "clinical_activation": "Requires status VALIDATED, validated=true, a complete artifact bundle, verified licence and matching checkpoint hash.",
@@ -855,6 +855,468 @@
       "held_out_evaluation": null,
       "evaluation_report_path": "docs/validation/models/ct_kidney_tumour_segresnet.json",
       "checkpoint_sha256": "9acfa4f810ff7eb7be0e35c9ff465f1dee9385f7dc4ce9141ee54ae6e58651a2"
+    },
+    {
+      "model_id": "bone_fracture_detector",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "XRAY"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 169,
+        "map_50_95": 0.046507828654429734,
+        "ap_50": 0.15528408055832604,
+        "operating_point": {
+          "threshold": 0.55,
+          "tp": 18,
+          "fp": 27,
+          "fn": 63,
+          "precision": 0.4,
+          "recall": 0.2222222222222222,
+          "f1": 0.2857142857142857
+        }
+      },
+      "evaluation_report_path": "docs/validation/models/bone_fracture_detector.json",
+      "checkpoint_sha256": "902e43ba2d7f0cf38dc2f56def3c2fa4dfef85bb5dccc8e4d61c01b20c213ff1"
+    },
+    {
+      "model_id": "tabular_breast_fna_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 81,
+        "auroc": 0.9856209150326797,
+        "auroc_95ci": [
+          0.9636438704786657,
+          0.9993149358508836
+        ],
+        "sensitivity": 0.9333333333333333,
+        "specificity": 0.9607843137254902,
+        "brier": 0.05629291034885548,
+        "brier_prevalence_baseline": 0.23319856413962073,
+        "ece_10_bins": 0.05861459779539192
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_breast_fna_uci.json",
+      "checkpoint_sha256": "49fdb2adbfa5b076e176b8d6ea4a4ff298d4ad37584b9263121002964d6edd3a"
+    },
+    {
+      "model_id": "tabular_ckd_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 57,
+        "auroc": 0.9973544973544973,
+        "auroc_95ci": [
+          0.9872114564889501,
+          1.0
+        ],
+        "sensitivity": 1.0,
+        "specificity": 0.9523809523809523,
+        "brier": 0.032975460227630975,
+        "brier_prevalence_baseline": 0.2327362265312404,
+        "ece_10_bins": 0.034032849709886175
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_ckd_uci.json",
+      "checkpoint_sha256": "d9b81584c5cddb88a6ba006a9a8fbd33eeb26a11d756dabbf92e4c4d249be760"
+    },
+    {
+      "model_id": "tabular_diabetes_readmission_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 14192,
+        "auroc": 0.658618840026894,
+        "auroc_95ci": [
+          0.6419548439475069,
+          0.6754770390731246
+        ],
+        "sensitivity": 0.6293316831683168,
+        "specificity": 0.6030534351145038,
+        "brier": 0.09686714114882382,
+        "brier_prevalence_baseline": 0.10090128121810721,
+        "ece_10_bins": 0.002421893009770489
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
+      "checkpoint_sha256": "19bd081a0bbb6dd963d9e3fd423a3e54d56e8c255d0507ff73090bde5f94cdbb"
+    },
+    {
+      "model_id": "tabular_heart_disease_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 132,
+        "auroc": 0.8272579521708846,
+        "auroc_95ci": [
+          0.7483754167824396,
+          0.8912882749287871
+        ],
+        "sensitivity": 0.7808219178082192,
+        "specificity": 0.7457627118644068,
+        "brier": 0.17385284279017307,
+        "brier_prevalence_baseline": 0.24718789151929765,
+        "ece_10_bins": 0.10555670618966925
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_heart_disease_uci.json",
+      "checkpoint_sha256": "0bd7617a0da40ff1671b9b821b77b4238d301085706a49f89982051290ee5f52"
+    },
+    {
+      "model_id": "tabular_hepatitis_mortality_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 22,
+        "auroc": 0.9411764705882353,
+        "auroc_95ci": [
+          0.7894736842105263,
+          1.0
+        ],
+        "sensitivity": 0.8,
+        "specificity": 0.8235294117647058,
+        "brier": 0.0897611705189049,
+        "brier_prevalence_baseline": 0.1760224598062436,
+        "ece_10_bins": 0.09483985309584349
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_hepatitis_mortality_uci.json",
+      "checkpoint_sha256": "f1afcc4368592a005b6ca45d37838d9c77639ae9c66ad3318f53a1d7a7c8317e"
+    },
+    {
+      "model_id": "tabular_hypothyroid_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 452,
+        "auroc": 0.9689217758985201,
+        "auroc_95ci": [
+          0.913402339482947,
+          0.9986548684281032
+        ],
+        "sensitivity": 0.8181818181818182,
+        "specificity": 0.9906976744186047,
+        "brier": 0.01552474003740042,
+        "brier_prevalence_baseline": 0.046305254531873945,
+        "ece_10_bins": 0.017184985464212876
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_hypothyroid_uci.json",
+      "checkpoint_sha256": "3307517d37747acafc8cbcb40071b501f1ad4cdde98dbf9bcda9eb8f390bdf54"
+    },
+    {
+      "model_id": "blood_smear_malaria_cell_classifier",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "MICROSCOPY"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 4390,
+        "accuracy": 0.965375854214123,
+        "macro_f1": 0.9651144675000132,
+        "accuracy_95ci": [
+          0.9482914536292045,
+          0.9818445608083729
+        ],
+        "ece_temperature_scaled": 0.013644310214253372
+      },
+      "evaluation_report_path": "docs/validation/models/blood_smear_malaria_cell_classifier.json",
+      "checkpoint_sha256": "aa6216e57bc92be33ad3702e06487906c624099e98567937cc02f2f6b874b085"
+    },
+    {
+      "model_id": "tabular_liver_patient_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 83,
+        "auroc": 0.7478813559322034,
+        "auroc_95ci": [
+          0.6284137302933234,
+          0.8579904622667781
+        ],
+        "sensitivity": 0.4406779661016949,
+        "specificity": 0.9583333333333334,
+        "brier": 0.17307033401936245,
+        "brier_prevalence_baseline": 0.20555467524684534,
+        "ece_10_bins": 0.047865546760539175
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_liver_patient_uci.json",
+      "checkpoint_sha256": "a00edd71be141945dcf07d6232155952b98f6bd9e89bf43db040d99b4f49b7b6"
+    },
+    {
+      "model_id": "tabular_cervical_biopsy_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 123,
+        "auroc": 0.6869565217391304,
+        "auroc_95ci": [
+          0.4760584415584415,
+          0.8911637352309346
+        ],
+        "sensitivity": 0.5,
+        "specificity": 0.7478260869565218,
+        "brier": 0.060982795930019464,
+        "brier_prevalence_baseline": 0.06081209384758207,
+        "ece_10_bins": 0.039623729298141945
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_cervical_biopsy_uci.json",
+      "checkpoint_sha256": "6f0cb2f124c97bbe2571540282ebf49b187342d88c39b8100661f7fb079e1b7a"
+    },
+    {
+      "model_id": "tabular_parkinsons_voice_uci",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 25,
+        "auroc": 0.8771929824561404,
+        "auroc_95ci": [
+          null,
+          null
+        ],
+        "sensitivity": 0.8947368421052632,
+        "specificity": 0.0,
+        "brier": 0.18907827083152978,
+        "brier_prevalence_baseline": 0.18246848989298453,
+        "ece_10_bins": 0.25171321767357485
+      },
+      "evaluation_report_path": "docs/validation/models/tabular_parkinsons_voice_uci.json",
+      "checkpoint_sha256": "35b30eae472ff5cf38d71c62098537881cf1f55fa5770d1aa69bf98ae450667e"
+    },
+    {
+      "model_id": "ecg_mitbih_beat_classifier",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "ECG_HOLTER"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 49661,
+        "macro_f1": 0.4230350894138346,
+        "macro_f1_95ci": [
+          0.3502706968286764,
+          0.4755353956174623
+        ],
+        "s_sensitivity": 0.01252723311546841,
+        "s_ppv": 0.26436781609195403,
+        "v_sensitivity": 0.7297297297297297,
+        "v_ppv": 0.6671400170406134
+      },
+      "evaluation_report_path": "docs/validation/models/ecg_mitbih_beat_classifier.json",
+      "checkpoint_sha256": "767badf89063eb685346cb80c48f8fbb0b3e4d08b847516d8ff30f3ef743a195"
+    },
+    {
+      "model_id": "ultrasound_fetal_plane_classifier",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "OBSTETRIC_ULTRASOUND"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 5271,
+        "accuracy": 0.9353063934737241,
+        "macro_f1": 0.9314911071927652,
+        "accuracy_95ci": [
+          0.9287951501599406,
+          0.9417515515469288
+        ],
+        "ece_temperature_scaled": 0.016384553092861725
+      },
+      "evaluation_report_path": "docs/validation/models/ultrasound_fetal_plane_classifier.json",
+      "checkpoint_sha256": "0f1e7ef110927c0dadd26319b74bc4d76f1aa844f44c16250a4e79fa482244f7"
     }
   ]
 }

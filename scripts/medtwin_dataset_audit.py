@@ -259,7 +259,8 @@ def audit(root: Path, *, sample_per_split: int = 3, byte_budget: int = 512 * 102
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/review-2026-11-13/data-audit.json")
+    # Default is dated per run; the 2026-11-13 review package keeps its own data-audit.json unchanged.
+    parser.add_argument("--output", type=Path, default=ROOT / f"artifacts/audits/data-audit-{datetime.now(timezone.utc):%Y-%m-%d}.json")
     parser.add_argument("--sample-per-split", type=int, default=3)
     parser.add_argument("--byte-budget-mib", type=int, default=512)
     parser.add_argument("--max-file-mib", type=int, default=256)

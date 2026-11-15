@@ -1,8 +1,12 @@
-"""Writes docs/testing/EXECUTED_TEST_RESULTS.md from a scripts/verify.ps1 run record.
+"""Writes the executed-test-results document from a scripts/verify.ps1 run record.
 
-Only steps that actually executed are listed, with their command, exit code, duration
-and the tail of their output; a step counts as passed only if its exit code was 0.
-  python scripts/test_results_report.py artifacts/verify/<stamp>.json [--walkthrough <walkthrough.json>]
+Only steps that actually executed are listed, with their command, working directory, exit code, duration and result;
+a step counts as passed only if the record says so (exit 0 and, for pytest, no failed or error count).
+
+A fully passing run updates docs/testing/EXECUTED_TEST_RESULTS.md. A run with any failure is written next to its
+record (artifacts/verify/<stamp>.md) and leaves the committed document alone, so a failed or partial run never
+replaces the last successful record. --output writes to an explicit path instead.
+  python scripts/test_results_report.py artifacts/verify/<stamp>.json [--walkthrough <walkthrough.json>] [--output <path>]
 """
 
 from __future__ import annotations
@@ -18,8 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def summary_line(step: dict) -> str:
     tail = step.get("output_tail") or ""
     if step["name"] == "backend-pytest":
-        match = re.search(r"(\d+ passed[^\n]*)", tail)
-        return match.group(1).strip() if match else "no pytest summary line"
+        if step.get("pytest_summary"):
+            return step["pytest_summary"]
+        # Older records: the last pytest summary line, keeping a leading "N failed" or "N errors".
+        lines = [line.strip(" =") for line in tail.splitlines() if re.search(r"\d+ (passed|failed|errors?)\b", line)]
+        return lines[-1] if lines else "no pytest summary line"
     if step["name"].startswith("privacy-scan"):
         match = re.search(r"distinct values by category \(values withheld\): ([^\n]*)", tail)
         return f"findings: {match.group(1).strip()}" if match else "no scanner summary"
@@ -35,6 +42,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("record", type=Path)
     parser.add_argument("--walkthrough", type=Path)
+    parser.add_argument("--output", type=Path, help="Explicit output path (default: see the module docstring)")
     args = parser.parse_args()
     record = json.loads(args.record.read_text(encoding="utf-8-sig"))
     steps = record["steps"] if isinstance(record["steps"], list) else [record["steps"]]
@@ -45,11 +53,13 @@ def main() -> int:
         f"{' (working tree had uncommitted changes)' if record.get('working_tree_dirty') else ''}. "
         f"Overall: **{'ALL PASSED' if record['all_passed'] else 'FAILURES PRESENT'}**. Raw record: `{args.record.as_posix()}` (not committed).",
         "",
-        "| Step | Command | Exit | Duration | Result |",
-        "| --- | --- | --- | --- | --- |",
     ]
+    if record.get("fatal_error"):
+        lines += [f"The harness stopped early: {record['fatal_error']}", ""]
+    lines += ["| Step | Command | Working directory | Exit | Duration | Result |", "| --- | --- | --- | --- | --- | --- |"]
     for step in steps:
-        lines.append(f"| {step['name']} | `{step['command'].replace(str(ROOT), '.').replace('|', '/')}` | {step['exit_code']} | {step['seconds']} s | "
+        cwd = str(step.get("cwd", "")).replace(str(ROOT), ".") or "."
+        lines.append(f"| {step['name']} | `{step['command'].replace(str(ROOT), '.').replace('|', '/')}` | `{cwd}` | {step['exit_code']} | {step['seconds']} s | "
                      f"{'PASS' if step['passed'] else 'FAIL'} — {summary_line(step)} |")
     lines += ["", "A passing build or typecheck is not a browser pass; browser evidence is listed separately below.", ""]
     if args.walkthrough:
@@ -133,10 +143,16 @@ def main() -> int:
               "| 22 | Structured/censored labs do not invent numeric trends | `test_catalog_and_lab.py`, `test_measurements_and_longitudinal.py`, browser labs section |",
               "| 23 | Typed correction proposals preserve original evidence | `test_human_review_workflow.py`, browser correction section |",
               ""]
-    target = ROOT / "docs" / "testing" / "EXECUTED_TEST_RESULTS.md"
+    if args.output:
+        target = args.output
+    elif record["all_passed"]:
+        target = ROOT / "docs" / "testing" / "EXECUTED_TEST_RESULTS.md"
+    else:
+        target = args.record.with_suffix(".md")
+        print("run has failures: the committed docs/testing/EXECUTED_TEST_RESULTS.md was left unchanged")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {target.relative_to(ROOT)}")
+    print(f"wrote {target}")
     return 0
 
 

@@ -213,7 +213,7 @@ class InferenceRun(Base):
     modality = Column(SQLEnum(ModalityType), nullable=False)
     model_name = Column(String(128), nullable=False)
     model_version = Column(String(64), nullable=False)
-    preprocessing_version = Column(String(64), nullable=False)
+    preprocessing_version = Column(String(255), nullable=False)  # widened 2026-11-14 (report pipeline version is 122 characters)
     status = Column(SQLEnum(EvidenceStatus), default=EvidenceStatus.PENDING_HUMAN_REVIEW, nullable=False)
     execution_time_ms = Column(Float, nullable=True)
     error_message = Column(Text, nullable=True)

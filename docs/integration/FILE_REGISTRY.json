@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-10-23T16:49:26.278278+00:00",
+  "generated_at": "2026-11-15T13:17:21.650292+00:00",
   "workspace": "D:\\project",
   "scope": {
     "root_entries": "all immediate files and directories",
@@ -18,52 +18,74 @@
     "hash_policy": "SHA-256 only for root files no larger than 8388608 bytes"
   },
   "summary": {
-    "root_entry_count": 205,
-    "root_file_count": 136,
-    "root_directory_count": 69,
-    "root_archive_count": 69,
-    "readable_archive_count": 69,
+    "root_entry_count": 273,
+    "root_file_count": 134,
+    "root_directory_count": 139,
+    "root_archive_count": 10,
+    "readable_archive_count": 10,
     "archive_with_unsafe_path_count": 0,
     "named_extracted_repository_count": 15,
-    "dataset_directory_count": 32,
-    "dataset_file_count": 154812,
+    "dataset_directory_count": 14,
+    "dataset_file_count": 78785,
     "root_category_counts": {
-      "application_configuration_or_documentation": 20,
-      "archive": 69,
-      "dataset_metadata": 5,
+      "application_configuration_or_documentation": 33,
+      "archive": 10,
+      "dataset_metadata": 30,
       "dependency_cache": 1,
       "development_tooling": 2,
-      "external_repository": 15,
+      "external_repository": 8,
       "generated_output_or_cache": 2,
-      "medical_dataset_or_split": 32,
+      "medical_dataset_or_split": 14,
       "medtwin_application": 6,
       "medtwin_registry": 2,
-      "other_root_file": 2,
-      "research_or_documentation_asset": 4,
+      "other_root_directory": 93,
+      "other_root_file": 15,
+      "research_or_documentation_asset": 7,
       "three_dimensional_model": 33,
       "three_dimensional_source_asset": 2,
       "unclassified_source_tree": 1,
-      "utility_or_validation_source": 3,
+      "utility_or_validation_source": 6,
       "validation_output": 1,
       "validation_resource": 1,
       "version_control_metadata": 1,
-      "virtual_environment": 3
+      "virtual_environment": 5
     }
   },
   "root_entries": [
     {
+      "path": ".cache",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": ".claude",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": ".dockerignore",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 315,
-      "sha256": "2b7ea3e14184689645f8dfa1e6f3321155af3c7652313b293621e671fab8d0d2"
+      "size_bytes": 1266,
+      "sha256": "23a357bd3c4eeb88bf54055454a248f2f9e635f20e7a14497a2588c0cad45101"
     },
     {
       "path": ".env.example",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 1544,
-      "sha256": "83725ebe4129aa0faf545af8e68001d37f364ef99e7a14a090931d16b034c628"
+      "size_bytes": 2485,
+      "sha256": "4da6af33caf7b61e9d145be18efcf77312e194c5ef70864704f9fb91cc1c0961"
+    },
+    {
+      "path": ".env.local",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 312,
+      "sha256": "54b4ac68ca4e51d113392e6510ede0e7b1cb0c3ffafe96e55782d49361acb46d"
     },
     {
       "path": ".figma",
@@ -97,8 +119,8 @@
       "path": ".gitignore",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 2532,
-      "sha256": "6c09a6b8d4e58c13918ab17c52ccccac8322a25d6ff183a6754c8d64e2ac554f"
+      "size_bytes": 4960,
+      "sha256": "3fdfe8caee37a5df5c5352593d931ccd63f84380943b04f466f6182255e4df9f"
     },
     {
       "path": ".mise.toml",
@@ -136,11 +158,39 @@
       "sha256": null
     },
     {
+      "path": ".venv-kit",
+      "kind": "directory",
+      "category": "virtual_environment",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": ".venv-medtw",
       "kind": "directory",
       "category": "virtual_environment",
       "size_bytes": null,
       "sha256": null
+    },
+    {
+      "path": ".venv-security",
+      "kind": "directory",
+      "category": "virtual_environment",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": ".vercel",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": ".vercelignore",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 1854,
+      "sha256": "e790f48efcca50737b71daa3b90dfdddccd5062619d18b86053ce1b762b37cfb"
     },
     {
       "path": ".vscode",
@@ -150,9 +200,9 @@
       "sha256": null
     },
     {
-      "path": "2d segmentation dataset",
+      "path": "1st-RSNA-Intracranial-Hemorrhage-Detection-master",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -162,14 +212,6 @@
       "category": "external_repository",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "3d-anatomy-atlas-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 74089996,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
     },
     {
       "path": "3graft_whole_liver.glb",
@@ -188,6 +230,48 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
+      "path": "__notebook_source__.ipynb",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 263,
+      "sha256": "240e4ce01174801100dd497afe85a2b5939a01b5349101b4f92efb60b0df5b6f"
+    },
+    {
+      "path": "__pycache__",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "_derived",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "_imports",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "abbreviations.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 401,
+      "sha256": "962c1c7c1f1582f4007669e6cce3e8f1a5f764b14f73828f05bdfa4ad03bc7e1"
+    },
+    {
+      "path": "ADE ner+relation",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "AGENTS.md",
       "kind": "file",
       "category": "application_configuration_or_documentation",
@@ -200,21 +284,6 @@
       "category": "external_repository",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "anatomy-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 28042711,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "anatomy-of-the-airways.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 6562010,
-      "sha256": "000c6781ce805a8893ff1f8bd633e7a7e96e762aa7ece4feb27193a9df9f2857"
     },
     {
       "path": "anatomy_of_the_airways.glb",
@@ -233,187 +302,33 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "archive (1).zip",
+      "path": "annotations.csv",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 1512187814,
+      "category": "dataset_metadata",
+      "size_bytes": 136986,
+      "sha256": "db9adb75b381f3e95b1f601d9b63f2e42bd6536ab5a06dc539c5ec8a4005cec7"
+    },
+    {
+      "path": "artifacts",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "ARXIV_V5_CHESTXRAY.pdf",
+      "kind": "file",
+      "category": "research_or_documentation_asset",
+      "size_bytes": 8963138,
       "sha256": null,
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "archive (10).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 940233154,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (11).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 22100991,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (12).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 2186371439,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (13).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 68754755,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (14).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 214566503,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (15).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 334479847,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (16).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 2493213587,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (17).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 1793284877,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (18).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 2493169587,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (19).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 331858041,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (2).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 164670110,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (20).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 378311120,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (21).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 1344227845,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (22).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 776620616,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (3).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 158584210,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (4).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 3409469,
-      "sha256": "74760fa45836117b6cc34d434290bf11d14845d8100ded2aca15a4a1e826a2eb"
-    },
-    {
-      "path": "archive (5).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 125145775,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (6).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 452150761,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (7).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 329951048,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (8).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 5193236906,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive (9).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 73539678,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "archive.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 135162150,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "path": "assets",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "backend",
@@ -423,11 +338,11 @@
       "sha256": null
     },
     {
-      "path": "BEHSOF",
-      "kind": "directory",
-      "category": "medical_dataset_or_split",
-      "size_bytes": null,
-      "sha256": null
+      "path": "BBox_List_2017.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 92416,
+      "sha256": "0bbfea9d4c4e9771481b3023b1bc9f0df9dea924453b12986beb29b0c4d0c95b"
     },
     {
       "path": "benchmarks",
@@ -437,28 +352,40 @@
       "sha256": null
     },
     {
-      "path": "brain-hologram.zip",
+      "path": "best.pt",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 11867790,
+      "category": "other_root_file",
+      "size_bytes": 367706701,
       "sha256": null,
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "brain-model.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 13568470,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "path": "bin",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
-      "path": "brain-point-cloud.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 19083367,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "path": "bone fracture detection.v4-v4.yolov8",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "bone_marrow_cell_dataset",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "BoneFractureYolo8",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "brain.glb",
@@ -491,20 +418,6 @@
       "sha256": "42276122843bb8113c409c31dc661e3e7d8a1e6fd8cfdb2e524aed8265818ce0"
     },
     {
-      "path": "Brain_MRI_conditions.csv",
-      "kind": "file",
-      "category": "dataset_metadata",
-      "size_bytes": 4065,
-      "sha256": "9b900b8fc9adb821875a309b9e8722849e112d6a9ab1530e826d4422b06a89d8"
-    },
-    {
-      "path": "Brain_MRI_tumor.pdf",
-      "kind": "file",
-      "category": "research_or_documentation_asset",
-      "size_bytes": 105333,
-      "sha256": "f6998339d4f96e68a9463cd75f9da087fb73f8c26ee795dfd5c1699277cf6cc2"
-    },
-    {
       "path": "brain_point_cloud.glb",
       "kind": "file",
       "category": "three_dimensional_model",
@@ -513,9 +426,24 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "Brain_Stroke_CT_Dataset",
+      "path": "C-NMC_Leukemia",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "candidates.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 55427881,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "candidates_V2",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -528,11 +456,33 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "cerebrovascular lesions",
+      "path": "CHANGELOG.md",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 1609,
+      "sha256": "682517cea85a187705e363145ac5c4d2419585edcc9c4b25723ce82e28eb83c0"
+    },
+    {
+      "path": "checkpoint0033_4scale.pth",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 561774217,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "chest_xray",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
+    },
+    {
+      "path": "cirrhosis.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 31860,
+      "sha256": "24ae2d5bedbc59898e536b98b152da35bbbb0ed70a2afef0adac8b7c5c8c6d54"
     },
     {
       "path": "CLAUDE.md",
@@ -542,6 +492,13 @@
       "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
     },
     {
+      "path": "COCO",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "cogstack-nlp-main",
       "kind": "directory",
       "category": "external_repository",
@@ -549,26 +506,40 @@
       "sha256": null
     },
     {
-      "path": "cogstack-nlp-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 325068703,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "CogStack-SemEHR-master",
+      "path": "colored_images",
       "kind": "directory",
-      "category": "external_repository",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
     {
-      "path": "CogStack-SemEHR-master.zip",
+      "path": "CORD",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "cornerstone3D-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "COVID-19_Radiography_Dataset",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "cxr_df.csv",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 4693326,
-      "sha256": "44f5dfa39f3b282b3d61e9f06bea98531ff3a04e809f1ad3a6868d338b5f9e56"
+      "category": "dataset_metadata",
+      "size_bytes": 42511365,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
     },
     {
       "path": "data",
@@ -585,9 +556,23 @@
       "sha256": "36970596ebcda5df5cef51174296ff81796ec08cbc40a5cec18c4f1b71e38816"
     },
     {
-      "path": "DATASET",
+      "path": "Data_Entry_2017.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 7861152,
+      "sha256": "88f75094e25ccc0c6f1f9cdfd4b2f94f9379a0ae07d5ff4dcf94242707b07462"
+    },
+    {
+      "path": "database",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "Dataset_BUSI_with_GT",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -606,6 +591,13 @@
       "sha256": "22fa0230cb9d50ebf524d7a2787cafbcd5a7521fef1561c89b621bd1110b46bd"
     },
     {
+      "path": "dev.pkl",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 106298,
+      "sha256": "99815e272654db561585d262b9f482c49fb4a4dc544abe34726d6eeff69f70a4"
+    },
+    {
       "path": "dist",
       "kind": "directory",
       "category": "generated_output_or_cache",
@@ -613,23 +605,44 @@
       "sha256": null
     },
     {
+      "path": "docker-compose.hardened.yml",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 1065,
+      "sha256": "327cbd7bb929f4dbca2d06b7c9c4cc2caa6bd4ce5d8e09a47c94ff5eb05f8cd9"
+    },
+    {
       "path": "docker-compose.yml",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 1795,
-      "sha256": "cc24fd3f063b336204bb7165456cd4761e2520dd3c3630b74278509a97214133"
+      "size_bytes": 4454,
+      "sha256": "19ea0faf892fb79a0a4bcf12bf065c79f6afe6d1d6a70ce34592032101ea66d8"
+    },
+    {
+      "path": "Dockerfile",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 519,
+      "sha256": "08151e9168fb99fb78ae2e490dad37fbf3257853db48f85b9e89c88ca5d595f4"
     },
     {
       "path": "Dockerfile.frontend",
       "kind": "file",
       "category": "other_root_file",
-      "size_bytes": 485,
-      "sha256": "b7955662145524227ec4e174144c4b16ef9eee0bb8afadd688cbe289c5ac8938"
+      "size_bytes": 1175,
+      "sha256": "bdbbf8b9b19dcdc216d66f660571a8c0d91eda47d44c90a356be3989025c81e9"
     },
     {
       "path": "docs",
       "kind": "directory",
       "category": "medtwin_application",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "Doctor’s Handwritten Prescription BD dataset",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -644,6 +657,13 @@
       "path": "dyed-resection-margins",
       "kind": "directory",
       "category": "medical_dataset_or_split",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "EchoNet-Dynamic",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -663,6 +683,13 @@
       "sha256": null
     },
     {
+      "path": "evaluationScript",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "export_blend_to_glb.py",
       "kind": "file",
       "category": "utility_or_validation_source",
@@ -678,11 +705,18 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "External_test",
+      "path": "External_Repositories",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
+    },
+    {
+      "path": "FAQ_CHESTXRAY.pdf",
+      "kind": "file",
+      "category": "research_or_documentation_asset",
+      "size_bytes": 72223,
+      "sha256": "674665256e6a14c8ebaa93648f438c2b4ca21205167839559bab3ecc89b6b83a"
     },
     {
       "path": "Foresight-main.zip",
@@ -706,18 +740,25 @@
       "sha256": null
     },
     {
-      "path": "health-assistant-main",
+      "path": "HAM10000_images_part_1",
       "kind": "directory",
-      "category": "external_repository",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
     {
-      "path": "health-assistant-main.zip",
+      "path": "HAM10000_images_part_2",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "HAM10000_metadata.csv",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 5795781,
-      "sha256": "1f0fce09831722b689d94ef70400ef71928e59a24abbb121da02a179b7701db1"
+      "category": "dataset_metadata",
+      "size_bytes": 563277,
+      "sha256": "06aee5e603d313ba69de38263053c792a1dff030eb9c44a96ceb477ceefb99a5"
     },
     {
       "path": "heart blender",
@@ -727,26 +768,55 @@
       "sha256": null
     },
     {
+      "path": "heart_failure_clinical_records_dataset.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 12239,
+      "sha256": "9c73cea7468ff5d517801ec050fe9993da5912fce4b56f296f8df3b38dd75912"
+    },
+    {
+      "path": "highdicom-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "hmnist_28_28_L.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 30807979,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "hmnist_28_28_RGB.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 91820383,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "hmnist_8_8_L.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 2537778,
+      "sha256": "0843e3376213f12432437c156fc23433b31de22c72000e3d8a2238c25305ef7c"
+    },
+    {
+      "path": "hmnist_8_8_RGB.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 7524968,
+      "sha256": "5fb146fdc2a08e9928efa08afb8ca83ec6e5f900e7b79a46f6fed3b0e05e2362"
+    },
+    {
       "path": "human-atlas-main",
       "kind": "directory",
       "category": "external_repository",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "human-atlas-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 66535085,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "human-brain (1).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 2732618,
-      "sha256": "c38880b79dfcfc1de2aa358ba3f8bbe9acca4db7b55c51dd0f281ae5fe4b86f1"
     },
     {
       "path": "human-brain.zip",
@@ -801,6 +871,97 @@
       "sha256": "12a3c9ffc88afb4a9a87563e3fb5fc751160a45a692f92f89df650748d161c86"
     },
     {
+      "path": "images",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_001",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_002",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_003",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_004",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_005",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_006",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_007",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_008",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_009",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_010",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_011",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "images_012",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "index.html",
       "kind": "file",
       "category": "application_configuration_or_documentation",
@@ -808,19 +969,25 @@
       "sha256": "768eac67e6271681de61c23f1c94a6bf688607bbad2d0bccafd8f4bfe789a079"
     },
     {
+      "path": "indiana_projections.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 289397,
+      "sha256": "7af9c8a6b4f8ae695c654ecd4208edd193a37892a5607b7cb9e609dc997e6b7a"
+    },
+    {
+      "path": "indiana_reports.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 1679512,
+      "sha256": "cd7257716f7be4aaf46e55a9ea266b69095372a2f23dc0e19e32a95b0f02e2e6"
+    },
+    {
       "path": "inspect_blend.py",
       "kind": "file",
       "category": "utility_or_validation_source",
       "size_bytes": 2627,
       "sha256": "21f9e394579ffd66466e0e18a0aab36c1261257f691a925a1aaca9d19fe799cd"
-    },
-    {
-      "path": "interior-heart-high-detail.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 130261575,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
     },
     {
       "path": "interior_heart_-_high_detail.glb",
@@ -854,14 +1021,6 @@
       "sha256": "2a4ce03f800d8b356096c8a67dddc026ddf176432a1cd4dd5188d786a4e52302"
     },
     {
-      "path": "kidney (2).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 8653945,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
       "path": "kidney.glb",
       "kind": "file",
       "category": "three_dimensional_model",
@@ -869,16 +1028,51 @@
       "sha256": "c46fcff1ee95d779690c14da0237b67e79427687e8d1c795af79f0912daa5fca"
     },
     {
-      "path": "kidney.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 4792608,
-      "sha256": "79d00205946e796b0b17f20b73b52c7968474f0a382f5be121e5705da195f2a1"
-    },
-    {
       "path": "kvasir-dataset-v2",
       "kind": "directory",
       "category": "medical_dataset_or_split",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "Kvasir-SEG",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "labels",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "labels.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 1306,
+      "sha256": "12dce26006c64cb45d1b18fa95830bf365353adddade38ecc7446dd7eb09c913"
+    },
+    {
+      "path": "LICENSE",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "lidc-idri nodule counts (6-23-2015).xlsx",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 41318,
+      "sha256": "9860039cbd9af7a679c09fc239ca1553d351a969fa9a0acf50128e1210a2b5a5"
+    },
+    {
+      "path": "LIDC-XML-only",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -897,12 +1091,18 @@
       "sha256": "bb9d1bf38f4324bef16cf20c9fcc84c311f9ff78ad140cd235e223240a5d0ccc"
     },
     {
-      "path": "lung-carcinoma.zip",
+      "path": "LOG_CHESTXRAY.pdf",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 18932193,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "category": "research_or_documentation_asset",
+      "size_bytes": 3919,
+      "sha256": "93d2bb87a5f3493fa32ee3d9b37682b5b346ddc37945c1d7be888c4363697378"
+    },
+    {
+      "path": "logs",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "lung_carcinoma.glb",
@@ -912,33 +1112,17 @@
       "sha256": "fa43f86c3c6ce080f422426e07c88f239be4d3e4ef95c49c14e5f1be91bb290a"
     },
     {
-      "path": "LungcancerDataSet",
+      "path": "lung_colon_image_set",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "lungs-normal-study.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 45273746,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
     },
     {
       "path": "lungs_-_normal_study.glb",
       "kind": "file",
       "category": "three_dimensional_model",
       "size_bytes": 25740600,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "male-skeleton.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 30187393,
       "sha256": null,
       "hash_status": "not_computed_over_8388608_bytes"
     },
@@ -951,40 +1135,25 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
+      "path": "marker-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "masks",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "MedCAT-main",
       "kind": "directory",
       "category": "external_repository",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "MedCAT-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 11144279,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "medical-main",
-      "kind": "directory",
-      "category": "external_repository",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "medical-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 181546,
-      "sha256": "0eb6288d3e5fa6ec93d8e295a1214639d7ee9296dcaeb739968e82a36df4bdad"
-    },
-    {
-      "path": "medicine-organ-the-human-kidney.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 7570294,
-      "sha256": "d144e0c558f31ece688d77e5e995793367173b52f6fd2e4f9de45ad25f07f6c7"
     },
     {
       "path": "medicine_organ_-_the_human_kidney.glb",
@@ -995,11 +1164,11 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "MedTwin_2_Research_Package.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 623988,
-      "sha256": "0b09586be0b682b3908d377c4e9ab4f19ecfbce5034776c5fbff34bad0df717b"
+      "path": "medspacy-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "MedTwin_2_Software_Only_IEEE_Revised_Research_Draft.docx",
@@ -1023,11 +1192,25 @@
       "sha256": null
     },
     {
-      "path": "MedTwin_2_Validation_Kit.zip",
+      "path": "MEDTWIN_CLAUDE_CODEX_UNIVERSAL_MEDICAL_AI_MASTER.md",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 6562,
-      "sha256": "1182537807aaa249dfe3fa7113495fe9cd8808314fbb74444b918b252a6cd329"
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 75382,
+      "sha256": "8989c9215888dba2b29e85003f9178bca43de6551cd31ff4eac3162841935ed7"
+    },
+    {
+      "path": "MedTwin_Datasets",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "MEDTWIN_MASTER_DIRECTIVE.md",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 48752,
+      "sha256": "4f77830d6d21b6c66b1b6a9581dbfae768a5ee00844322c653da97c984056c81"
     },
     {
       "path": "MedTwin_v2_software_architecture.png",
@@ -1037,33 +1220,55 @@
       "sha256": "1838bd9f37fbe72d2806169b81d5926a1edd77a48cd6dab3b2c9b497584c4240"
     },
     {
-      "path": "medvault-ai-main",
-      "kind": "directory",
-      "category": "external_repository",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "medvault-ai-main.zip",
+      "path": "Metadata with lesion info.csv",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 67610,
-      "sha256": "d422e8a9aef7eb2489c52b43948a8e7b5cc7b9d4ae4aef67864908124bc4dec0"
+      "category": "dataset_metadata",
+      "size_bytes": 79518,
+      "sha256": "e14e35b0af9994e9ef5b08cab55018835ad7f4d4ab4600d6703069b58f8f25e1"
     },
     {
-      "path": "metriport-develop",
-      "kind": "directory",
-      "category": "external_repository",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "metriport-develop.zip",
+      "path": "Metadata without lesion info.csv",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 115023260,
+      "category": "dataset_metadata",
+      "size_bytes": 119843,
+      "sha256": "783669720be0428986b264daac4d2ec7d335ef5da517c08307545aa6215f2b91"
+    },
+    {
+      "path": "Metadata(for ISUP without lesion info).csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 116954,
+      "sha256": "be920e1bcf600f002792623891eed7b95cacaf64ab2710995a0568694a74510a"
+    },
+    {
+      "path": "Metadata(for ISUP).csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 77765,
+      "sha256": "b0aefe56efccf7321d673bb2bf8fcddbc264059dc5b36175266ca6a9147faad1"
+    },
+    {
+      "path": "mitbih_test.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 102892400,
       "sha256": null,
       "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "mitbih_train.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 411503800,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "ml_training",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "model_registry",
@@ -1080,17 +1285,16 @@
       "sha256": null
     },
     {
-      "path": "MONAI-dev.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 17330100,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "path": "MONAILabel-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
-      "path": "mri-tumor-detection-dataset(training and testing)",
+      "path": "MURA-v1.1",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -1099,14 +1303,6 @@
       "kind": "file",
       "category": "three_dimensional_model",
       "size_bytes": 12281356,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
-      "path": "nephron (1).zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 22249996,
       "sha256": null,
       "hash_status": "not_computed_over_8388608_bytes"
     },
@@ -1127,14 +1323,6 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "nephron.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 117200571,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
       "path": "neurology.glb",
       "kind": "file",
       "category": "three_dimensional_model",
@@ -1151,11 +1339,32 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
+      "path": "nginx-security-headers.conf",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 890,
+      "sha256": "fc344e588a003e7bec82c580e463f7f2bc075c061218119ebe5d42501877cd36"
+    },
+    {
       "path": "nginx.conf",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 875,
-      "sha256": "a7114a6094aa29b938704736218dab8c3975aea6e40686212a5d80cab64a2b79"
+      "size_bytes": 1719,
+      "sha256": "d3ce1bcbcec65b0389da3e6fa7fd87e6dba8808838ea1538ba1371f6b88ad6f7"
+    },
+    {
+      "path": "nibabel-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "nnUNet-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "node_modules",
@@ -1186,18 +1395,32 @@
       "sha256": null
     },
     {
+      "path": "OCRmyPDF-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "package-lock.json",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 130036,
-      "sha256": "cc9875c79f1ded542d6f550ced395ac627ef64c8e928693095e1d676d312b3a2"
+      "size_bytes": 134647,
+      "sha256": "b6cfe2c589221acc4204f072ec501c7f026312445a8b3bab809361067f6afcf5"
     },
     {
       "path": "package.json",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 1137,
-      "sha256": "7110b6266577c61b1a528a775897db167714862ead6db91fdf188933234e259f"
+      "size_bytes": 1640,
+      "sha256": "926ac0979fc355591f23afab63ee8883cacdd1f92d8b52608cfb20ef5ba67045"
+    },
+    {
+      "path": "PaddleOCR-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "pancreas.glb",
@@ -1208,19 +1431,60 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
-      "path": "pancreas.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 13791017,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "path": "picai_public_images_fold0",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "picai_public_images_fold1",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "picai_public_images_fold2",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "picai_public_images_fold3",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "picai_public_images_fold4",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "playwright-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "PNG",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "pnpm-lock.yaml",
       "kind": "file",
       "category": "dataset_metadata",
-      "size_bytes": 69967,
-      "sha256": "68a13a5ac0216ab1c9e4b848298d071dc90f5db7fd64544a9466d005fd1577db"
+      "size_bytes": 82536,
+      "sha256": "e9bd50c93417246151e4da76b9fd16288a522931e12324ca8f52356833e8fdad"
     },
     {
       "path": "polyps",
@@ -1230,19 +1494,34 @@
       "sha256": null
     },
     {
+      "path": "ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.1",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "ptbdb_abnormal.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 49378200,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
+      "path": "ptbdb_normal.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 19016200,
+      "sha256": null,
+      "hash_status": "not_computed_over_8388608_bytes"
+    },
+    {
       "path": "public",
       "kind": "directory",
       "category": "medtwin_application",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "pulmones-con-transparencia.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 27327242,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
     },
     {
       "path": "pulmones_con_transparencia.glb",
@@ -1253,11 +1532,18 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
+      "path": "pydicom-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "pytest.ini",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 204,
-      "sha256": "fde9ec6a36cacf286933188aa3c6944ab7034c2d68c394566848116f78649ef2"
+      "size_bytes": 206,
+      "sha256": "c3903b79bb394c6ee3a9ac1a671c0851a52e4277d8fd766e477b5403aeceb2ca"
     },
     {
       "path": "radgraph-master",
@@ -1265,13 +1551,6 @@
       "category": "external_repository",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "radgraph-master.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 1318938,
-      "sha256": "e8902dc09d3d2509ecc5978b458f020c71bcbe7f99e8f9ed8ac5a887d057b742"
     },
     {
       "path": "README.dataset.txt",
@@ -1284,8 +1563,8 @@
       "path": "README.md",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 7132,
-      "sha256": "7c936939f45162f3aae4a82b634b9dd04393dc011a410214298a46a5351409f5"
+      "size_bytes": 27029,
+      "sha256": "f890e9d63da2bef8f180d69d170f897c06644f24aaa559a71099d0536c94885b"
     },
     {
       "path": "README.roboflow.txt",
@@ -1295,12 +1574,11 @@
       "sha256": "8ccb6a9766baed4c36750612c9978aed708a3cb8383dd6e638e12a810b9291f5"
     },
     {
-      "path": "realistic-human-lungs.zip",
+      "path": "README_CHESTXRAY.pdf",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 60471541,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
+      "category": "research_or_documentation_asset",
+      "size_bytes": 847223,
+      "sha256": "93d1614fa2ec27da98a8cef803ea8d39cc6132ad2ea1b57460e17b9887c2085d"
     },
     {
       "path": "realistic_human_lungs.glb",
@@ -1311,18 +1589,60 @@
       "hash_status": "not_computed_over_8388608_bytes"
     },
     {
+      "path": "requirements.txt",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 37,
+      "sha256": "80a0e42d7e785cb81e0dee32e6eac8542f019589465ee89b7119b5662dc555a6"
+    },
+    {
+      "path": "resources",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "rsna-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "RSNA2019_Intracranial-Hemorrhage-Detection-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "RSNA_PNG",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "run_server.sh",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 338,
+      "sha256": "e8973bb9aeebddadc2e2a9e5e2c5368ae0a1ad8c9e3d67837c9ec655f935fb79"
+    },
+    {
+      "path": "sampleSubmission.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 740,
+      "sha256": "d19764a82930c26da2b04b3159f6179c51583ce9c8d75134b05b35b7a6fb125e"
+    },
+    {
       "path": "scispacy-main",
       "kind": "directory",
       "category": "external_repository",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "scispacy-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 248702,
-      "sha256": "08c9a631a272373bfed2d333a7d6824c68235a98d1cb51bf67ba62036108e648"
     },
     {
       "path": "scripts",
@@ -1332,25 +1652,39 @@
       "sha256": null
     },
     {
-      "path": "segmentations",
+      "path": "seg-lungs-LUNA16",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
     {
-      "path": "SIH_26047-main",
-      "kind": "directory",
-      "category": "external_repository",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "SIH_26047-main.zip",
+      "path": "server.py",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 146613,
-      "sha256": "406b1e804310ffa49e4aacf370cd7d2bea1355bbe19278b181bfacc54d9db25b"
+      "category": "utility_or_validation_source",
+      "size_bytes": 2625,
+      "sha256": "61893e480b8c7f8eb8800b6c8758ac5a5c85dd1f1cbff0d6106dd2f8c2ecbffe"
+    },
+    {
+      "path": "setup.py",
+      "kind": "file",
+      "category": "utility_or_validation_source",
+      "size_bytes": 2111,
+      "sha256": "403ed4a1a952b6bb570404bc64c750e47ff079a021d8ffa1913977cee4edc172"
+    },
+    {
+      "path": "siim-acr-pneumothorax",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "SimpleITK-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
     },
     {
       "path": "small-and-large-intestine.zip",
@@ -1376,13 +1710,6 @@
       "sha256": null
     },
     {
-      "path": "split_data",
-      "kind": "directory",
-      "category": "medical_dataset_or_split",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
       "path": "src",
       "kind": "directory",
       "category": "medtwin_application",
@@ -1390,18 +1717,11 @@
       "sha256": null
     },
     {
-      "path": "ST000001",
+      "path": "starter_code",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
-    },
-    {
-      "path": "structure-of-nephron.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 1939806,
-      "sha256": "404124090a7cef07a67c53c68ffa8b3f91edcef9510c2f4b02d5335106e7cfa1"
     },
     {
       "path": "structure_of_nephron.glb",
@@ -1411,11 +1731,74 @@
       "sha256": "33ea1023a2aa690a7b871f7cc8d956d13de8e133c8820c4acf3c80d0d28a87d4"
     },
     {
-      "path": "struktur-paru-paru-manusia-3d-model.zip",
+      "path": "subset0",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "subset1",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "subset2",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "subset3",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "subset4",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "supabase",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "surya-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "TB_Chest_Radiography_Database",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "tcia-diagnosis-data-2012-04-20.xls",
       "kind": "file",
-      "category": "archive",
-      "size_bytes": 6065419,
-      "sha256": "450d862f7a13f4d5767db8128b2546b4b0138ab3ca9512567071123d9db967ef"
+      "category": "other_root_file",
+      "size_bytes": 46080,
+      "sha256": "5b7cdcb0fc016e976f5c65d8122bb93c3665432d44e1573bac1cc9573079868a"
+    },
+    {
+      "path": "TCIA_LIDC-IDRI_20200921.tcia",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 85237,
+      "sha256": "326044d4ab3b78fd972a7a9c720002b23daf593c0f6a23916df3c00f853e98b7"
     },
     {
       "path": "test",
@@ -1425,6 +1808,13 @@
       "sha256": null
     },
     {
+      "path": "test.pkl",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 114607,
+      "sha256": "4de1b8c9644f872315369378258611868fb92f20690ebbe94ebd7835d8f75068"
+    },
+    {
       "path": "test_gpu.py",
       "kind": "file",
       "category": "utility_or_validation_source",
@@ -1432,16 +1822,51 @@
       "sha256": "d128f5665603e27964ed1be97996b33461fe55f3f1d26c3485b03685a9723420"
     },
     {
-      "path": "Testing",
+      "path": "test_list.txt",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 435131,
+      "sha256": "38ca5ef7f756092946f57c1a59faca882ed589a1ab1f72590b45dc06c6d5e1cc"
+    },
+    {
+      "path": "test_server.py",
+      "kind": "file",
+      "category": "utility_or_validation_source",
+      "size_bytes": 1611,
+      "sha256": "dc1f59fa4f6dde11adb8df96121692bec228798c530c810fad66465474655b58"
+    },
+    {
+      "path": "tests",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
+    },
+    {
+      "path": "tests.sh",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 1097,
+      "sha256": "b8d007656c5921ac748561c3285f990881102222abf31117711b84965de4230e"
     },
     {
       "path": "textures",
       "kind": "directory",
       "category": "three_dimensional_source_asset",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "tools",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "TotalSegmentator-master",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -1453,9 +1878,44 @@
       "sha256": null
     },
     {
-      "path": "Training",
+      "path": "train-0",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "train.csv",
+      "kind": "file",
+      "category": "dataset_metadata",
+      "size_bytes": 54948,
+      "sha256": "b2a3479695922e62c83c94a1a9ef669b4b6d68cc26a1d7090ebedecdd7dd79a5"
+    },
+    {
+      "path": "train.pkl",
+      "kind": "file",
+      "category": "other_root_file",
+      "size_bytes": 947248,
+      "sha256": "d73c12701364ff98314e83d69ecebf91c766016c23ada1792d5d63eecdfe3c07"
+    },
+    {
+      "path": "train.txt",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 22880,
+      "sha256": "49992c7c6c80abf02032050d4ae754236da3ba1041f609659ad0043ff6d1795c"
+    },
+    {
+      "path": "train_val_list.txt",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 1470907,
+      "sha256": "61fbe896321c1c1c8b75f3e4f3a08e4fef6486d95ef8a667c31d4d60dca6cb81"
+    },
+    {
+      "path": "transformers-main",
+      "kind": "directory",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     },
@@ -1470,8 +1930,8 @@
       "path": "tsconfig.json",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 556,
-      "sha256": "9a1e96d63eaccd5416b2f78ecaccf2b3a27ca71e213fa5859cf5349c66123bf9"
+      "size_bytes": 536,
+      "sha256": "10c74095a125a7a715d878d34a4e76e3cde5acfcefbbbe6c46afffc25dab01ac"
     },
     {
       "path": "tsconfig.node.json",
@@ -1488,26 +1948,25 @@
       "sha256": "118938de2c1ca22324496b5af6daa53c189649dc8a07c8e8cb123e3304a28f40"
     },
     {
-      "path": "TwinWeaver-main",
-      "kind": "directory",
-      "category": "external_repository",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "TwinWeaver-main.zip",
-      "kind": "file",
-      "category": "archive",
-      "size_bytes": 60088640,
-      "sha256": null,
-      "hash_status": "not_computed_over_8388608_bytes"
-    },
-    {
       "path": "ulcerative-colitis",
       "kind": "directory",
       "category": "medical_dataset_or_split",
       "size_bytes": null,
       "sha256": null
+    },
+    {
+      "path": "Unlimited-OCR-main",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
+      "path": "val.txt",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 3120,
+      "sha256": "d9b48bd3d980324edb39df97764fdbb5489b2583f088fb49c659b76f6d20876b"
     },
     {
       "path": "valid",
@@ -1517,886 +1976,35 @@
       "sha256": null
     },
     {
+      "path": "vercel.json",
+      "kind": "file",
+      "category": "application_configuration_or_documentation",
+      "size_bytes": 1789,
+      "sha256": "4121f923c93e74fc282e4eff57236150bf1ea4c90dbd368b557f580e9d312058"
+    },
+    {
+      "path": "Viewers-master",
+      "kind": "directory",
+      "category": "other_root_directory",
+      "size_bytes": null,
+      "sha256": null
+    },
+    {
       "path": "vite.config.ts",
       "kind": "file",
       "category": "application_configuration_or_documentation",
-      "size_bytes": 13172,
-      "sha256": "ecf94b73b75c21a5f2bb354cb65328f9f1ff0e6a668b1b1eb74be30b29994ef1"
+      "size_bytes": 18663,
+      "sha256": "3ebfeab99aa9d34a1c4fb4e6284862b016491c427cd82cdb5cf43fbfce0ccc9d"
     },
     {
-      "path": "volume_pt1",
+      "path": "YOLO",
       "kind": "directory",
-      "category": "medical_dataset_or_split",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "volume_pt2",
-      "kind": "directory",
-      "category": "medical_dataset_or_split",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "volume_pt3",
-      "kind": "directory",
-      "category": "medical_dataset_or_split",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "volume_pt4",
-      "kind": "directory",
-      "category": "medical_dataset_or_split",
-      "size_bytes": null,
-      "sha256": null
-    },
-    {
-      "path": "volume_pt5",
-      "kind": "directory",
-      "category": "medical_dataset_or_split",
+      "category": "other_root_directory",
       "size_bytes": null,
       "sha256": null
     }
   ],
   "archives": [
-    {
-      "path": "3d-anatomy-atlas-main.zip",
-      "size_bytes": 74089996,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 530,
-      "compressed_size_total": 73966960,
-      "uncompressed_size_total": 90700157,
-      "expansion_ratio": 1.226,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 2326404,
-      "top_level_paths": [
-        "3d-anatomy-atlas-main"
-      ],
-      "present_root_top_level_paths": [
-        "3d-anatomy-atlas-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "53f15f243ffd172ab86f4de5e764bc1577b3ba00a949976f0fc11265d0a9a271",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "3d-anatomy-atlas-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "anatomy-main.zip",
-      "size_bytes": 28042711,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 168,
-      "compressed_size_total": 28014859,
-      "uncompressed_size_total": 35269853,
-      "expansion_ratio": 1.259,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 5789160,
-      "top_level_paths": [
-        "anatomy-main"
-      ],
-      "present_root_top_level_paths": [
-        "anatomy-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "98bae10e93e19e4f89206203ede92716f302b55ac35fd09988a0505158d7afc5",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "anatomy-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "anatomy-of-the-airways.zip",
-      "size_bytes": 6562010,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 6561840,
-      "uncompressed_size_total": 6561840,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 6561840,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "8412ce3623bd6b07fc1ade3e50edba9cd87aea98063d2fba9840944f257e45f4",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (1).zip",
-      "size_bytes": 1512187814,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 16324,
-      "compressed_size_total": 1508772228,
-      "uncompressed_size_total": 1530251813,
-      "expansion_ratio": 1.014,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 193642,
-      "top_level_paths": [
-        "Brain_Stroke_CT_Dataset"
-      ],
-      "present_root_top_level_paths": [
-        "Brain_Stroke_CT_Dataset"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "c550fb8650a612441421dde46c58bdcf0a81660c2b15cb8149b4ba7ed23ea6bb",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (10).zip",
-      "size_bytes": 940233154,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 7360,
-      "compressed_size_total": 938824744,
-      "uncompressed_size_total": 961115981,
-      "expansion_ratio": 1.024,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 394691,
-      "top_level_paths": [
-        "DATASET"
-      ],
-      "present_root_top_level_paths": [
-        "DATASET"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "404479e715de3977275fdb55e10d3a3e0d8ccf99c75382bb12ca9a8adaf81420",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (11).zip",
-      "size_bytes": 22100991,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 2603,
-      "compressed_size_total": 21159821,
-      "uncompressed_size_total": 21675527,
-      "expansion_ratio": 1.024,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 22308,
-      "top_level_paths": [
-        "README.dataset.txt",
-        "README.roboflow.txt",
-        "data.yaml",
-        "test",
-        "train",
-        "valid"
-      ],
-      "present_root_top_level_paths": [
-        "README.dataset.txt",
-        "README.roboflow.txt",
-        "data.yaml",
-        "test",
-        "train",
-        "valid"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "4562baf17719f6306df33e8f8a3ba91330673ac3028678f94afb47900bbc7815",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (12).zip",
-      "size_bytes": 2186371439,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 15569,
-      "compressed_size_total": 2183370711,
-      "uncompressed_size_total": 2230858685,
-      "expansion_ratio": 1.022,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 581641,
-      "top_level_paths": [
-        "split_data"
-      ],
-      "present_root_top_level_paths": [
-        "split_data"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "9e0135828c0fa49dadf552f9cf3dcc6e1744e4972b364c693858c7dcb447eec5",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (13).zip",
-      "size_bytes": 68754755,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 4054,
-      "compressed_size_total": 67708687,
-      "uncompressed_size_total": 67851981,
-      "expansion_ratio": 1.002,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 50690,
-      "top_level_paths": [
-        "2d segmentation dataset"
-      ],
-      "present_root_top_level_paths": [
-        "2d segmentation dataset"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "5961f3e03cf6bcd138ba5078b9f3495051a15534f19d9717d35a53bd1ddd3cc2",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (14).zip",
-      "size_bytes": 214566503,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 6323,
-      "compressed_size_total": 213480625,
-      "uncompressed_size_total": 1889401511,
-      "expansion_ratio": 8.85,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 626563,
-      "top_level_paths": [
-        "Dataset"
-      ],
-      "present_root_top_level_paths": [
-        "Dataset"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "284dff259bfb89c070b0e6433312729844cb84f63074eaea87eed403ac1d4f18",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (15).zip",
-      "size_bytes": 334479847,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1669,
-      "compressed_size_total": 334196407,
-      "uncompressed_size_total": 345271984,
-      "expansion_ratio": 1.033,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 327136,
-      "top_level_paths": [
-        "BEHSOF"
-      ],
-      "present_root_top_level_paths": [
-        "BEHSOF"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "8f3cffdba1324c5adc95daedcebda3d8bfb492cff9de213dd02c3dbc453fe17d",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (16).zip",
-      "size_bytes": 2493213587,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 8000,
-      "compressed_size_total": 2491111477,
-      "uncompressed_size_total": 2522481791,
-      "expansion_ratio": 1.013,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1128062,
-      "top_level_paths": [
-        "kvasir-dataset-v2"
-      ],
-      "present_root_top_level_paths": [
-        "kvasir-dataset-v2"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "b747713c47ff2613fc9770a38b6ab2a6ab087879658faa0f98000d090b2696c3",
-      "potential_duplicate_archives": [
-        "archive (18).zip"
-      ],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (17).zip",
-      "size_bytes": 1793284877,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 8000,
-      "compressed_size_total": 1791128011,
-      "uncompressed_size_total": 1808006478,
-      "expansion_ratio": 1.009,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1260966,
-      "top_level_paths": [
-        "Gastrovision"
-      ],
-      "present_root_top_level_paths": [
-        "Gastrovision"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "c8585f13691980deb405bec0a834adb5c3672cd6ebb53436e0c321ea3c01d8e1",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (18).zip",
-      "size_bytes": 2493169587,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 8000,
-      "compressed_size_total": 2491111477,
-      "uncompressed_size_total": 2522481791,
-      "expansion_ratio": 1.013,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1128062,
-      "top_level_paths": [
-        "dyed-lifted-polyps",
-        "dyed-resection-margins",
-        "esophagitis",
-        "normal-cecum",
-        "normal-pylorus",
-        "normal-z-line",
-        "polyps",
-        "ulcerative-colitis"
-      ],
-      "present_root_top_level_paths": [
-        "dyed-lifted-polyps",
-        "dyed-resection-margins",
-        "esophagitis",
-        "normal-cecum",
-        "normal-pylorus",
-        "normal-z-line",
-        "polyps",
-        "ulcerative-colitis"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "b747713c47ff2613fc9770a38b6ab2a6ab087879658faa0f98000d090b2696c3",
-      "potential_duplicate_archives": [
-        "archive (16).zip"
-      ],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (19).zip",
-      "size_bytes": 331858041,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 11955,
-      "compressed_size_total": 329441503,
-      "uncompressed_size_total": 371389541,
-      "expansion_ratio": 1.127,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 140949,
-      "top_level_paths": [
-        "test",
-        "train"
-      ],
-      "present_root_top_level_paths": [
-        "test",
-        "train"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "f26ffc001231423942f9cbcb63202dfeb651da11553c97b2d458fc8b350d2a80",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (2).zip",
-      "size_bytes": 164670110,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 7200,
-      "compressed_size_total": 163389216,
-      "uncompressed_size_total": 167848957,
-      "expansion_ratio": 1.027,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 306492,
-      "top_level_paths": [
-        "Testing",
-        "Training"
-      ],
-      "present_root_top_level_paths": [
-        "Testing",
-        "Training"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "3ad1874df051c54d54a4aafbaf482269d4f38f66ff6bf44d614cc5615598988a",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (20).zip",
-      "size_bytes": 378311120,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 9620,
-      "compressed_size_total": 376058144,
-      "uncompressed_size_total": 394666547,
-      "expansion_ratio": 1.049,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 499131,
-      "top_level_paths": [
-        "Dataset"
-      ],
-      "present_root_top_level_paths": [
-        "Dataset"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "097a6364ebb2b0d7e0cd4c5d644a8f3e5e64a4137da4642389319b043188a556",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (21).zip",
-      "size_bytes": 1344227845,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 10865,
-      "compressed_size_total": 1341250587,
-      "uncompressed_size_total": 1352871663,
-      "expansion_ratio": 1.009,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 687689,
-      "top_level_paths": [
-        "cerebrovascular lesions"
-      ],
-      "present_root_top_level_paths": [
-        "cerebrovascular lesions"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "1d1b170ef68413e6136f7629bdd85adba46f62a0fdc2c2eb8b6658960e317095",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (22).zip",
-      "size_bytes": 776620616,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 15639,
-      "compressed_size_total": 774020224,
-      "uncompressed_size_total": 794885459,
-      "expansion_ratio": 1.027,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 121767,
-      "top_level_paths": [
-        "External_test",
-        "Test",
-        "Train"
-      ],
-      "present_root_top_level_paths": [
-        "External_test",
-        "Test",
-        "Train"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "514a4fb066f3e41a5a702b365cae52a8509d5c9faaf9d1dc0e4658d34d71a8e8",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (3).zip",
-      "size_bytes": 158584210,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 7153,
-      "compressed_size_total": 157385214,
-      "uncompressed_size_total": 161507006,
-      "expansion_ratio": 1.026,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 727906,
-      "top_level_paths": [
-        "test",
-        "train"
-      ],
-      "present_root_top_level_paths": [
-        "test",
-        "train"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "3a528d40231326407a7edb4c7cc5c00b69d61011b8047c15252f1a55b68da10f",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (4).zip",
-      "size_bytes": 3409469,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 113,
-      "compressed_size_total": 3378181,
-      "uncompressed_size_total": 3613560,
-      "expansion_ratio": 1.07,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 232333,
-      "top_level_paths": [
-        "mri-tumor-detection-dataset(training and testing)"
-      ],
-      "present_root_top_level_paths": [
-        "mri-tumor-detection-dataset(training and testing)"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "183814e12d45e19809ebff1cd86172c84e3917c9c98b659735c6c9919d4b403b",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (5).zip",
-      "size_bytes": 125145775,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 702,
-      "compressed_size_total": 125022235,
-      "uncompressed_size_total": 323084808,
-      "expansion_ratio": 2.584,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 2105482,
-      "top_level_paths": [
-        "Brain_MRI_conditions.csv",
-        "Brain_MRI_tumor.pdf",
-        "ST000001"
-      ],
-      "present_root_top_level_paths": [
-        "Brain_MRI_conditions.csv",
-        "Brain_MRI_tumor.pdf",
-        "ST000001"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "d6c4de3643258732c10e07538cec3c7265758d13540e8b297e6a0de030253e4e",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (6).zip",
-      "size_bytes": 452150761,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 3007,
-      "compressed_size_total": 451607523,
-      "uncompressed_size_total": 492340475,
-      "expansion_ratio": 1.09,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 26167571,
-      "top_level_paths": [
-        "data",
-        "decription.txt"
-      ],
-      "present_root_top_level_paths": [
-        "data",
-        "decription.txt"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "86eda4c7c34ce2d2bafd16559d2111c7337afa298f2b1ed12fa076213bcbcf21",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (7).zip",
-      "size_bytes": 329951048,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 2274,
-      "compressed_size_total": 329386758,
-      "uncompressed_size_total": 332045761,
-      "expansion_ratio": 1.008,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 675575,
-      "top_level_paths": [
-        "LungcancerDataSet"
-      ],
-      "present_root_top_level_paths": [
-        "LungcancerDataSet"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "614104cb7d30317c2c24308d109ca2ef428a85fa110b9393884336f6cea5bce9",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (8).zip",
-      "size_bytes": 5193236906,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 182,
-      "compressed_size_total": 5193204396,
-      "uncompressed_size_total": 30938299984,
-      "expansion_ratio": 5.957,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1088422240,
-      "top_level_paths": [
-        "segmentations",
-        "volume_pt1",
-        "volume_pt2",
-        "volume_pt3",
-        "volume_pt4",
-        "volume_pt5"
-      ],
-      "present_root_top_level_paths": [
-        "segmentations",
-        "volume_pt1",
-        "volume_pt2",
-        "volume_pt3",
-        "volume_pt4",
-        "volume_pt5"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "27a099249de8a8e59336d7f6f399afc91ae6a0c428676b21a6c5db903784189b",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive (9).zip",
-      "size_bytes": 73539678,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1411,
-      "compressed_size_total": 73256046,
-      "uncompressed_size_total": 73525292,
-      "expansion_ratio": 1.004,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 90546,
-      "top_level_paths": [
-        "DATASET"
-      ],
-      "present_root_top_level_paths": [
-        "DATASET"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "1de45ab0dc9a9cd7d8ba432c04015ecfa83ae1bece76a605428702d4e454e465",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "archive.zip",
-      "size_bytes": 135162150,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 6795,
-      "compressed_size_total": 133877738,
-      "uncompressed_size_total": 150987529,
-      "expansion_ratio": 1.128,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 117634,
-      "top_level_paths": [
-        "Data"
-      ],
-      "present_root_top_level_paths": [
-        "Data"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "c769c96448775be7f90dfa7c7d7f7c81a9e3e6cdca85b5f9633a42ccce1a06c3",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "brain-hologram.zip",
-      "size_bytes": 11867790,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 11867660,
-      "uncompressed_size_total": 11867660,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 11867660,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "1a9846772a39bf56a6ac6656357e06f1c67d3274541289324c872bb6d4167b9f",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "brain-model.zip",
-      "size_bytes": 13568470,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 13568328,
-      "uncompressed_size_total": 13568328,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 13568328,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "7628ba5408085b8737282280b5d86333a1602479e8ee8113ec0b1d90f5edd08f",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "brain-point-cloud.zip",
-      "size_bytes": 19083367,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 19083209,
-      "uncompressed_size_total": 19083209,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 19083209,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "cfad588bf1bd13fafb4b9d26fecb229c1c9232e6177af2f6d5da2bb02af115b5",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
     {
       "path": "brain.zip",
       "size_bytes": 9195967,
@@ -2422,60 +2030,6 @@
       "central_directory_content_fingerprint_sha256": "08a77cce2a5f134da1519403e3f8adf1fd88123c98930626aad2ff741314e109",
       "potential_duplicate_archives": [],
       "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "cogstack-nlp-main.zip",
-      "size_bytes": 325068703,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 2123,
-      "compressed_size_total": 324590071,
-      "uncompressed_size_total": 403330163,
-      "expansion_ratio": 1.243,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 1,
-      "largest_member_uncompressed_bytes": 42772745,
-      "top_level_paths": [
-        "cogstack-nlp-main"
-      ],
-      "present_root_top_level_paths": [
-        "cogstack-nlp-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "1bef5544ce0e8b6a1b19973d308a7b077e0f652db7412b125f3f5b6bc0f7605b",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "cogstack-nlp-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "CogStack-SemEHR-master.zip",
-      "size_bytes": 4693326,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 447,
-      "compressed_size_total": 4600206,
-      "uncompressed_size_total": 20575584,
-      "expansion_ratio": 4.473,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 2476785,
-      "top_level_paths": [
-        "CogStack-SemEHR-master"
-      ],
-      "present_root_top_level_paths": [
-        "CogStack-SemEHR-master"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "65abff551ffe5a6067abb633c97bf72e23d15af613f1b27046c145e0ad57f725",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "CogStack-SemEHR-master",
       "extraction_status": "all_root_top_level_paths_present_not_content_verified",
       "integration_status": "cataloged_only",
       "top_level_paths_truncated": false
@@ -2554,87 +2108,6 @@
       ],
       "missing_root_top_level_paths": [],
       "central_directory_content_fingerprint_sha256": "0b6b91037042dd6aa46c8ac1842b88ef27134ba2edb3ab7fe23702434066d562",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "health-assistant-main.zip",
-      "size_bytes": 5795781,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1638,
-      "compressed_size_total": 5433355,
-      "uncompressed_size_total": 15055202,
-      "expansion_ratio": 2.771,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 564916,
-      "top_level_paths": [
-        "health-assistant-main"
-      ],
-      "present_root_top_level_paths": [
-        "health-assistant-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "7dc258568fd39c7c0dd59ef53a420d6c906874069041f1e5fd3aac7cbbebc577",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "health-assistant-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "human-atlas-main.zip",
-      "size_bytes": 66535085,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 128,
-      "compressed_size_total": 66512859,
-      "uncompressed_size_total": 94519067,
-      "expansion_ratio": 1.421,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 4526484,
-      "top_level_paths": [
-        "human-atlas-main"
-      ],
-      "present_root_top_level_paths": [
-        "human-atlas-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "4183c0ea161883668ab94e30d18cb568c641ec3587e8e4fbfdbc299c032fdbc1",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "human-atlas-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "human-brain (1).zip",
-      "size_bytes": 2732618,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 2732434,
-      "uncompressed_size_total": 2732434,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 2732434,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "06f3d5e54b95cec9199745b748221c4fe3b40673649b87da417b55190d958a73",
       "potential_duplicate_archives": [],
       "matching_extracted_directory": null,
       "extraction_status": "all_root_top_level_paths_present_not_content_verified",
@@ -2729,35 +2202,6 @@
       "top_level_paths_truncated": false
     },
     {
-      "path": "interior-heart-high-detail.zip",
-      "size_bytes": 130261575,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 56,
-      "compressed_size_total": 130251697,
-      "uncompressed_size_total": 130251697,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 111500806,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "06836d3376f108e20e0a3b87da8784dee030a90a51c147b590bc1f3f84144ecf",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
       "path": "kidney (1).zip",
       "size_bytes": 84685745,
       "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
@@ -2780,396 +2224,6 @@
       ],
       "missing_root_top_level_paths": [],
       "central_directory_content_fingerprint_sha256": "106911b02e2416bc2da4d9dc5bfeba0b5e7444c42e7d9985848cf1686e37b8e8",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "kidney (2).zip",
-      "size_bytes": 8653945,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 8653785,
-      "uncompressed_size_total": 8653785,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 8653785,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "e6cd56ccadb3f4a16793415ca60b65acbcbbadd83c5d775d17d0b2ce733a96b5",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "kidney.zip",
-      "size_bytes": 4792608,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 4792476,
-      "uncompressed_size_total": 4792476,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 4792476,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "1c12bfa9bdbef203c21add060ec62ac52f2e4abb215a0978c4a6bd1b2133ef94",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "lung-carcinoma.zip",
-      "size_bytes": 18932193,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 18932059,
-      "uncompressed_size_total": 18932059,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 18932059,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "9e6c72bd8f2a839dd22a539a6e626511991a9bd01bf4aff0355fd9b1051101ce",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "lungs-normal-study.zip",
-      "size_bytes": 45273746,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 45273616,
-      "uncompressed_size_total": 45273616,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 45273616,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "03151fc6107c4484974ba92885a3ad4910cee8a67d4670f4dfcf28df64d03481",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "male-skeleton.zip",
-      "size_bytes": 30187393,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 6,
-      "compressed_size_total": 30186651,
-      "uncompressed_size_total": 30186651,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 16104544,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "d2913aa25e28cb8f34612f3ff9f725a54f3c326a81176c4d87f8e7f1338d006f",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "MedCAT-main.zip",
-      "size_bytes": 11144279,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 289,
-      "compressed_size_total": 11092949,
-      "uncompressed_size_total": 38838831,
-      "expansion_ratio": 3.501,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 22498009,
-      "top_level_paths": [
-        "MedCAT-main"
-      ],
-      "present_root_top_level_paths": [
-        "MedCAT-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "b6f0d107a1b7be0e170f4bbaae1eb472f7909c76812d3a0f1f6968c064abd02d",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "MedCAT-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "medical-main.zip",
-      "size_bytes": 181546,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 46,
-      "compressed_size_total": 173656,
-      "uncompressed_size_total": 793902,
-      "expansion_ratio": 4.572,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 263697,
-      "top_level_paths": [
-        "medical-main"
-      ],
-      "present_root_top_level_paths": [
-        "medical-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "7547542c68d8e168944943235ca8d4b46ed6574cf3e4ef0ef0abbcdc71bb9916",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "medical-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "medicine-organ-the-human-kidney.zip",
-      "size_bytes": 7570294,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 4,
-      "compressed_size_total": 7569652,
-      "uncompressed_size_total": 7569652,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 3499224,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "4c024654de148b5995dd7343df0f3edd019fa068f1de8db959fa856ce9dc4668",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "MedTwin_2_Research_Package.zip",
-      "size_bytes": 623988,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 6,
-      "compressed_size_total": 622702,
-      "uncompressed_size_total": 770592,
-      "expansion_ratio": 1.237,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 461212,
-      "top_level_paths": [
-        "MedTwin_2_Software_Only_IEEE_Revised_Research_Draft.docx",
-        "MedTwin_2_Software_Only_IEEE_Revised_Research_Draft.pdf",
-        "MedTwin_2_Validation_Kit",
-        "MedTwin_v2_software_architecture.png"
-      ],
-      "present_root_top_level_paths": [
-        "MedTwin_2_Software_Only_IEEE_Revised_Research_Draft.docx",
-        "MedTwin_2_Software_Only_IEEE_Revised_Research_Draft.pdf",
-        "MedTwin_2_Validation_Kit",
-        "MedTwin_v2_software_architecture.png"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "5813ae13a486a8511bf74b89e6a92a7fba150303457c51e4c576b4bc30f50dda",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "MedTwin_2_Validation_Kit.zip",
-      "size_bytes": 6562,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 3,
-      "compressed_size_total": 5954,
-      "uncompressed_size_total": 14825,
-      "expansion_ratio": 2.49,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 9911,
-      "top_level_paths": [
-        "MedTwin_2_Validation_Kit"
-      ],
-      "present_root_top_level_paths": [
-        "MedTwin_2_Validation_Kit"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "ed15443e526850ff3633f8bdd6513e1225c87dc1cb68249a588b83e302e565c1",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "MedTwin_2_Validation_Kit",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "medvault-ai-main.zip",
-      "size_bytes": 67610,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 31,
-      "compressed_size_total": 62518,
-      "uncompressed_size_total": 218095,
-      "expansion_ratio": 3.489,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 30726,
-      "top_level_paths": [
-        "medvault-ai-main"
-      ],
-      "present_root_top_level_paths": [
-        "medvault-ai-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "bef66660ef0cefc3dd5227b61175ca9e3edd5ceb769091eb9722320ae62f2685",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "medvault-ai-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "metriport-develop.zip",
-      "size_bytes": 115023260,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 7066,
-      "compressed_size_total": 113266308,
-      "uncompressed_size_total": 216150482,
-      "expansion_ratio": 1.908,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 3,
-      "largest_member_uncompressed_bytes": 48490391,
-      "top_level_paths": [
-        "metriport-develop"
-      ],
-      "present_root_top_level_paths": [
-        "metriport-develop"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "861bb5f8c0e5f9f3b4cddd858a253f9a0ceddbaaccc1346fc06528af34f3fa63",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "metriport-develop",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "MONAI-dev.zip",
-      "size_bytes": 17330100,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1740,
-      "compressed_size_total": 17005726,
-      "uncompressed_size_total": 27995511,
-      "expansion_ratio": 1.646,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1356512,
-      "top_level_paths": [
-        "MONAI-dev"
-      ],
-      "present_root_top_level_paths": [
-        "MONAI-dev"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "4d4d5d5b02969bda5a069f2422eed8360d97e6ef649b6ac0706648275e879f85",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "MONAI-dev",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "nephron (1).zip",
-      "size_bytes": 22249996,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 8,
-      "compressed_size_total": 22248802,
-      "uncompressed_size_total": 22248802,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 12652386,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "53b61873b8449b188e1c0932425d4d7da544525c538411acffc1b05b8be90e78",
       "potential_duplicate_archives": [],
       "matching_extracted_directory": null,
       "extraction_status": "all_root_top_level_paths_present_not_content_verified",
@@ -3206,35 +2260,6 @@
       "top_level_paths_truncated": false
     },
     {
-      "path": "nephron.zip",
-      "size_bytes": 117200571,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 4,
-      "compressed_size_total": 117200047,
-      "uncompressed_size_total": 117200047,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 113532080,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "7ecbfd1694b9e2807bccc4920584ce2ef0e6443f5ab1c94ff65a44ea53030652",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
       "path": "neurology.zip",
       "size_bytes": 46406328,
       "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
@@ -3264,172 +2289,6 @@
       "top_level_paths_truncated": false
     },
     {
-      "path": "pancreas.zip",
-      "size_bytes": 13791017,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 2,
-      "compressed_size_total": 13790639,
-      "uncompressed_size_total": 13790639,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 12378119,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "7ca6b0be1158d851cb1eb90195f2c15fcb2564b8c74d869f1aa879ea8e020329",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "pulmones-con-transparencia.zip",
-      "size_bytes": 27327242,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 1,
-      "compressed_size_total": 27327068,
-      "uncompressed_size_total": 27327068,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 27327068,
-      "top_level_paths": [
-        "source"
-      ],
-      "present_root_top_level_paths": [
-        "source"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "d494ec54aa70dd2243cbd9ad34433814ebf2b0175ed4eb9df7b9333aa3d8aaa1",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "radgraph-master.zip",
-      "size_bytes": 1318938,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 511,
-      "compressed_size_total": 1203914,
-      "uncompressed_size_total": 6541353,
-      "expansion_ratio": 5.433,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1883443,
-      "top_level_paths": [
-        "radgraph-master"
-      ],
-      "present_root_top_level_paths": [
-        "radgraph-master"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "fc626d3b10dbbd0fad145fb65291d524e939505d3a26f7fe06facd5f030bd337",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "radgraph-master",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "realistic-human-lungs.zip",
-      "size_bytes": 60471541,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 14,
-      "compressed_size_total": 60469165,
-      "uncompressed_size_total": 60469165,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 30812812,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "1adc9a9ea4aeacde0dc2095b4f3471dde31a270e4e0833c2c1eb95cb8b60dd16",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "scispacy-main.zip",
-      "size_bytes": 248702,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 112,
-      "compressed_size_total": 229568,
-      "uncompressed_size_total": 602434,
-      "expansion_ratio": 2.624,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 112183,
-      "top_level_paths": [
-        "scispacy-main"
-      ],
-      "present_root_top_level_paths": [
-        "scispacy-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "81135d619a93c154141b550b41b8cf9b36af2368d24a1de6499724d585ae67f6",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "scispacy-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "SIH_26047-main.zip",
-      "size_bytes": 146613,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 168,
-      "compressed_size_total": 115801,
-      "uncompressed_size_total": 396556,
-      "expansion_ratio": 3.424,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 67802,
-      "top_level_paths": [
-        "SIH_26047-main"
-      ],
-      "present_root_top_level_paths": [
-        "SIH_26047-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "74983e6ced627cf6763a01fc3dfcd0fb930f9ff999aa63d86f902028943f2bc1",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "SIH_26047-main",
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
       "path": "small-and-large-intestine.zip",
       "size_bytes": 23516082,
       "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
@@ -3454,91 +2313,6 @@
       "central_directory_content_fingerprint_sha256": "c8c5fe174a9dfdb779d041f17ef17d08bd08882d92ce13f0cd166da426f2a009",
       "potential_duplicate_archives": [],
       "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "structure-of-nephron.zip",
-      "size_bytes": 1939806,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 3,
-      "compressed_size_total": 1939370,
-      "uncompressed_size_total": 1939370,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 1082478,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "46dfdab3a2f51fd0dbe21f30ffacf66bd8b6b0bc8efb04cc0160b67ea171d7a1",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "struktur-paru-paru-manusia-3d-model.zip",
-      "size_bytes": 6065419,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 4,
-      "compressed_size_total": 6064879,
-      "uncompressed_size_total": 6064879,
-      "expansion_ratio": 1.0,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 4695796,
-      "top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "present_root_top_level_paths": [
-        "source",
-        "textures"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "0520a85813bc64365e2c136ba688e58d3f0c421f3ecd840cec93ace94ad9f7b3",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": null,
-      "extraction_status": "all_root_top_level_paths_present_not_content_verified",
-      "integration_status": "cataloged_only",
-      "top_level_paths_truncated": false
-    },
-    {
-      "path": "TwinWeaver-main.zip",
-      "size_bytes": 60088640,
-      "inspection_mode": "zip_central_directory_only_no_extraction_no_crc_payload_scan",
-      "central_directory_status": "readable",
-      "member_count": 198,
-      "compressed_size_total": 60047168,
-      "uncompressed_size_total": 102332019,
-      "expansion_ratio": 1.704,
-      "unsafe_path_count": 0,
-      "encrypted_member_count": 0,
-      "symlink_member_count": 0,
-      "largest_member_uncompressed_bytes": 35727947,
-      "top_level_paths": [
-        "TwinWeaver-main"
-      ],
-      "present_root_top_level_paths": [
-        "TwinWeaver-main"
-      ],
-      "missing_root_top_level_paths": [],
-      "central_directory_content_fingerprint_sha256": "3e773896362ef222a24b9abf3c6e37fa05d5fa0aad87351581bd13411ad45602",
-      "potential_duplicate_archives": [],
-      "matching_extracted_directory": "TwinWeaver-main",
       "extraction_status": "all_root_top_level_paths_present_not_content_verified",
       "integration_status": "cataloged_only",
       "top_level_paths_truncated": false
@@ -3709,7 +2483,7 @@
     {
       "path": "cogstack-nlp-main",
       "present": true,
-      "file_count_excluding_caches": 1734,
+      "file_count_excluding_caches": 1899,
       "evidence": {
         "readmes": [
           "README.md",
@@ -3798,6 +2572,7 @@
         ],
         "entrypoint_candidates": [
           "anoncat-demo-app/app/manage.py",
+          "medcat/build/lib/medcat/plugins/cli.py",
           "medcat/medcat/plugins/cli.py",
           "medcat-model-distributor/webapp/manage.py",
           "medcat-service/medcat_service/main.py",
@@ -3916,152 +2691,30 @@
     },
     {
       "path": "CogStack-SemEHR-master",
-      "present": true,
-      "file_count_excluding_caches": 357,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md",
-          "docker/README.md",
-          "tutorials/readme.MD"
-        ],
-        "licenses_and_dependency_manifests": [
-          "LICENSE",
-          "environment.yml",
-          "docker/Dockerfile"
-        ],
+        "readmes": [],
+        "licenses_and_dependency_manifests": [],
         "entrypoint_candidates": [],
         "test_candidates": [],
         "weight_candidates": [],
-        "service_manifests": [
-          "docker/docker-compose.yml"
-        ]
+        "service_manifests": []
       },
       "evidence_lists_are_bounded": true,
       "runtime_status": "not_assessed_by_file_scanner"
     },
     {
       "path": "health-assistant-main",
-      "present": true,
-      "file_count_excluding_caches": 1455,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md",
-          "backend/README.md",
-          "backend/alembic/README",
-          "backend/data/seeds/README.md",
-          "docker/README.md",
-          "frontend/README.md",
-          "integrations/fhir_server/README.md",
-          "integrations/health_assistant_bridge/kotlin-sdk/README.md",
-          "integrations/health_assistant_bridge/python-sdk/README.md",
-          "integrations/health_assistant_bridge/ts-sdk/README.md",
-          "integrations/mcp_client/README.md",
-          "integrations/webhook/README.md"
-        ],
-        "licenses_and_dependency_manifests": [
-          "LICENSE",
-          "backend/requirements.txt",
-          "backend/app/ai/providers/setup.py",
-          "docker/Dockerfile",
-          "frontend/package.json",
-          "integrations/health_assistant_bridge/python-sdk/pyproject.toml",
-          "integrations/health_assistant_bridge/ts-sdk/package.json"
-        ],
-        "entrypoint_candidates": [
-          "backend/app/main.py"
-        ],
-        "test_candidates": [
-          "backend/scripts/test_schema.py",
-          "backend/scripts/trigger_ocr_test.py",
-          "backend/scripts/debug/test_bulk_flow.py",
-          "backend/scripts/debug/test_doctors_db.py",
-          "backend/tests/__init__.py",
-          "backend/tests/_facade_auth.py",
-          "backend/tests/conftest.py",
-          "backend/tests/test_admin_tenants.py",
-          "backend/tests/test_ai_assistance_rate_limit.py",
-          "backend/tests/test_ai_config.py",
-          "backend/tests/test_ai_config_simple.py",
-          "backend/tests/test_ai_enums_registry.py",
-          "backend/tests/test_ai_history_reconstruct.py",
-          "backend/tests/test_ai_provider_access_control.py",
-          "backend/tests/test_ai_provider_setup_contract.py",
-          "backend/tests/test_ai_state_extraction.py",
-          "backend/tests/test_ai_stream_error_classify.py",
-          "backend/tests/test_ai_workflows.py",
-          "backend/tests/test_aimodel_table_args.py",
-          "backend/tests/test_analytics.py",
-          "backend/tests/test_analytics_ohlc_aggregation.py",
-          "backend/tests/test_anatomy.py",
-          "backend/tests/test_anatomy_class_projection.py",
-          "backend/tests/test_anatomy_domain_scope.py",
-          "backend/tests/test_api_key_encryption.py",
-          "backend/tests/test_ask_user.py",
-          "backend/tests/test_audit_a1_slug_injection.py",
-          "backend/tests/test_audit_a2_rate_limit.py",
-          "backend/tests/test_audit_a3_a4_upload_security.py",
-          "backend/tests/test_audit_a5_refresh_rotation.py",
-          "backend/tests/test_audit_a6_error_leak.py",
-          "backend/tests/test_audit_a7_a13_hardening.py",
-          "backend/tests/test_audit_b10_check_constraints.py",
-          "backend/tests/test_audit_b1_tenant_unique.py",
-          "backend/tests/test_audit_b2_document_id_fk.py",
-          "backend/tests/test_audit_b3_patient_id_fk.py",
-          "backend/tests/test_audit_b4_versioned_mixin.py",
-          "backend/tests/test_audit_b9_reference_ranges.py",
-          "backend/tests/test_audit_b9_reference_ranges_api.py",
-          "backend/tests/test_audit_b9_seed_reference_ranges.py",
-          "backend/tests/test_audit_c1_domain_errors.py",
-          "backend/tests/test_audit_c2_layering.py",
-          "backend/tests/test_auth.py",
-          "backend/tests/test_auth_register_isolation.py",
-          "backend/tests/test_auth_setup.py",
-          "backend/tests/test_biomarker_mapping_tenant_scope.py",
-          "backend/tests/test_biomarkers.py",
-          "backend/tests/test_bridge_biomarker_catalog.py",
-          "backend/tests/test_bridge_changes_phase5.py",
-          "backend/tests/test_bridge_clinical_crud_phase6.py",
-          "backend/tests/test_bridge_clinical_records_phase3.py",
-          "backend/tests/test_bridge_documents_phase4.py",
-          "backend/tests/test_bridge_mutations_phase4.py",
-          "backend/tests/test_bridge_notifications_phase7.py",
-          "backend/tests/test_bridge_provider_wiring.py",
-          "backend/tests/test_bridge_push_phase8.py",
-          "backend/tests/test_bridge_rich_content_2026_08_17.py",
-          "backend/tests/test_bridge_sdk_signing.py",
-          "backend/tests/test_bridge_sdk_sync_client.py",
-          "backend/tests/test_bridge_telemetry_reads.py",
-          "backend/tests/test_byok_migration.py",
-          "backend/tests/test_catalog_audit.py",
-          "backend/tests/test_catalog_concept_link.py",
-          "backend/tests/test_catalog_domain_crud.py",
-          "backend/tests/test_catalog_exact_match.py",
-          "backend/tests/test_catalog_graph.py",
-          "backend/tests/test_catalog_phase3.py",
-          "backend/tests/test_catalog_promote_collision.py",
-          "backend/tests/test_catalog_proposal_service.py",
-          "backend/tests/test_catalog_rbac.py",
-          "backend/tests/test_catalog_registry.py",
-          "backend/tests/test_catalog_relation_counts.py",
-          "backend/tests/test_catalog_scope_access.py",
-          "backend/tests/test_catalog_search.py",
-          "backend/tests/test_catalog_tools.py",
-          "backend/tests/test_catalogs_api.py",
-          "backend/tests/test_chat_attachments.py",
-          "backend/tests/test_chat_graph.py",
-          "backend/tests/test_chat_graph_hitl.py",
-          "backend/tests/test_chat_graph_nodes.py"
-        ],
+        "readmes": [],
+        "licenses_and_dependency_manifests": [],
+        "entrypoint_candidates": [],
+        "test_candidates": [],
         "weight_candidates": [],
-        "service_manifests": [
-          "docker/Dockerfile.frontend",
-          "docker/Dockerfile.worker",
-          "docker/docker-compose.dev-db.yml",
-          "docker/docker-compose.dev.yml",
-          "docker/docker-compose.prod.yml",
-          "docker/docker-compose.standalone.yml",
-          "docker/fhir-test-server/docker-compose.yml"
-        ]
+        "service_manifests": []
       },
       "evidence_lists_are_bounded": true,
       "runtime_status": "not_assessed_by_file_scanner"
@@ -4213,12 +2866,10 @@
     },
     {
       "path": "medical-main",
-      "present": true,
-      "file_count_excluding_caches": 39,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md"
-        ],
+        "readmes": [],
         "licenses_and_dependency_manifests": [],
         "entrypoint_candidates": [],
         "test_candidates": [],
@@ -4230,23 +2881,13 @@
     },
     {
       "path": "medvault-ai-main",
-      "present": true,
-      "file_count_excluding_caches": 25,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md"
-        ],
-        "licenses_and_dependency_manifests": [
-          "LICENSE",
-          "requirements.txt"
-        ],
-        "entrypoint_candidates": [
-          "run.py",
-          "backend/app.py"
-        ],
-        "test_candidates": [
-          "test_system.py"
-        ],
+        "readmes": [],
+        "licenses_and_dependency_manifests": [],
+        "entrypoint_candidates": [],
+        "test_candidates": [],
         "weight_candidates": [],
         "service_manifests": []
       },
@@ -4255,174 +2896,15 @@
     },
     {
       "path": "metriport-develop",
-      "present": true,
-      "file_count_excluding_caches": 5735,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md",
-          ".github/bots/README.md",
-          "docs/README.md",
-          "packages/api/README.md",
-          "packages/api-sdk/README.md",
-          "packages/artillery-tests/README.md",
-          "packages/carequality-cert-runner/README.md",
-          "packages/carequality-sdk/README.md",
-          "packages/cda-validator/README.md",
-          "packages/cda-validator/schema/normative/readme.txt",
-          "packages/commonwell-cert-runner/README.md",
-          "packages/commonwell-jwt-maker/README.md",
-          "packages/commonwell-sdk/README.md",
-          "packages/connect-widget/README.md",
-          "packages/core/README.md",
-          "packages/core/src/external/aws/lambda-logic/README.md",
-          "packages/core/src/external/langchain/README.md",
-          "packages/core/src/external/wk-html-to-pdf/README.md",
-          "packages/core/src/fhir-to-cda/README.md",
-          "packages/core/src/fhir-to-cda/cda-templates/components/__tests__/README.md",
-          "packages/data-transformation/fhir-to-csv/README.md",
-          "packages/data-transformation/raw-to-core/README.md",
-          "packages/ehex-cert-runner/README.md",
-          "packages/ehex-sdk/README.md",
-          "packages/eslint-rules/README.md",
-          "packages/fhir-converter/README.md",
-          "packages/fhir-converter/src/lib/outputProcessor/README.md",
-          "packages/fhir-sdk/README.md",
-          "packages/fhir-sdk/src/utils/interval-tree/README.md",
-          "packages/ihe-gateway-sdk/README.md",
-          "packages/infra/README.md",
-          "packages/integrations/canvas/README.md",
-          "packages/lambdas/README.md",
-          "packages/lambdas/layers/analytics-platform/README.md",
-          "packages/lambdas/layers/langchain/README.md",
-          "packages/lambdas/layers/wkhtmltopdf-0.12.6-4/README.md",
-          "packages/mllp-server/README.md",
-          "packages/sdks/java/tester-java/README.md",
-          "packages/sdks/java/tester-local/README.md",
-          "packages/sdks/python/tester-local/README.md"
-        ],
-        "licenses_and_dependency_manifests": [
-          "LICENSE",
-          "LICENSE-APACHE",
-          "package.json",
-          ".github/bots/package.json",
-          "packages/api/Dockerfile",
-          "packages/api/package.json",
-          "packages/api-sdk/LICENSE",
-          "packages/api-sdk/package.json",
-          "packages/artillery-tests/package.json",
-          "packages/carequality-cert-runner/LICENSE",
-          "packages/carequality-cert-runner/package.json",
-          "packages/carequality-sdk/LICENSE",
-          "packages/carequality-sdk/package.json",
-          "packages/cda-validator/package.json",
-          "packages/commonwell-cert-runner/LICENSE",
-          "packages/commonwell-cert-runner/package.json",
-          "packages/commonwell-jwt-maker/LICENSE",
-          "packages/commonwell-jwt-maker/package.json",
-          "packages/commonwell-sdk/LICENSE",
-          "packages/commonwell-sdk/package.json",
-          "packages/connect-widget/package.json",
-          "packages/core/LICENSE",
-          "packages/core/package.json",
-          "packages/core/src/external/langchain/LICENSE",
-          "packages/core/src/external/wk-html-to-pdf/LICENSE",
-          "packages/data-transformation/fhir-to-csv/Dockerfile",
-          "packages/data-transformation/fhir-to-csv/requirements.txt",
-          "packages/data-transformation/raw-to-core/Dockerfile",
-          "packages/data-transformation/raw-to-core/requirements.txt",
-          "packages/ehex-cert-runner/LICENSE",
-          "packages/ehex-cert-runner/package.json",
-          "packages/ehex-sdk/LICENSE",
-          "packages/ehex-sdk/package.json",
-          "packages/eslint-rules/package.json",
-          "packages/fhir-converter/Dockerfile",
-          "packages/fhir-converter/package.json",
-          "packages/fhir-sdk/LICENSE",
-          "packages/fhir-sdk/package.json",
-          "packages/fhir-sdk/src/utils/interval-tree/LICENSE",
-          "packages/fhir-sdk/src/utils/interval-tree/shallowequal/LICENSE",
-          "packages/ihe-gateway-sdk/LICENSE",
-          "packages/ihe-gateway-sdk/package.json",
-          "packages/infra/package.json",
-          "packages/infra/placeholder-lambda-image/Dockerfile",
-          "packages/lambdas/package.json",
-          "packages/lambdas/layers/analytics-platform/package.json",
-          "packages/lambdas/layers/langchain/package.json",
-          "packages/lambdas/layers/playwright/package.json",
-          "packages/lambdas/layers/puppeteer/package.json",
-          "packages/lambdas/layers/saxon/package.json",
-          "packages/lambdas/layers/wkhtmltopdf-0.12.6-4/LICENSE",
-          "packages/mllp-server/Dockerfile",
-          "packages/mllp-server/package.json",
-          "packages/sdks/python/tester-local/pyproject.toml",
-          "packages/sdks/python/tester-local/requirements.txt",
-          "packages/sdks/python/tester-python/requirements.txt",
-          "packages/sdks/typescript/tester-local/package.json",
-          "packages/sdks/typescript/tester-node/package.json",
-          "packages/shared/LICENSE",
-          "packages/shared/package.json",
-          "packages/terminology/Dockerfile",
-          "packages/terminology/package.json",
-          "packages/utils/package.json",
-          "samples/python-fast-api/requirements.txt",
-          "samples/typescript-express/package.json"
-        ],
-        "entrypoint_candidates": [
-          "packages/data-transformation/fhir-to-csv/main.py",
-          "packages/data-transformation/raw-to-core/main.py"
-        ],
-        "test_candidates": [
-          "packages/core/src/mpi/__tests__/test_data.ts",
-          "packages/infra/test/infrastructure.test.ts",
-          "packages/sdks/java/tester-java/src/main/java/com/metriport/test/CreateFacility.java",
-          "packages/sdks/java/tester-java/src/main/java/com/metriport/test/GetFacility.java",
-          "packages/sdks/java/tester-java/src/main/java/com/metriport/test/GetOrg.java",
-          "packages/sdks/java/tester-java/src/main/java/com/metriport/test/GetPatient.java",
-          "packages/sdks/java/tester-java/src/main/java/com/metriport/test/Main.java",
-          "packages/sdks/java/tester-local/src/test/java/com.metriport/TestClient.java",
-          "packages/sdks/java/tester-local/src/test/java/com.metriport/TestCreateDocumentReference.java",
-          "packages/sdks/java/tester-local/src/test/java/com.metriport/TestCreatePatient.java",
-          "packages/sdks/java/tester-local/src/test/java/com.metriport/TestGetPatient.java",
-          "packages/sdks/java/tester-local/src/test/java/com.metriport/TestMatchPatient.java",
-          "packages/sdks/java/tester-local/src/test/java/com.metriport/TestStartConsolidatedQuery.java",
-          "packages/sdks/python/test-pypi-install/test_sdk.py",
-          "packages/sdks/python/tester-local/tests/__init__.py",
-          "packages/sdks/python/tester-local/tests/test_create_document_reference.py",
-          "packages/sdks/python/tester-local/tests/test_create_patient.py",
-          "packages/sdks/python/tester-local/tests/test_create_patient_consolidated.py",
-          "packages/sdks/python/tester-local/tests/test_get_doc_query_status.py",
-          "packages/sdks/python/tester-local/tests/test_get_patient.py",
-          "packages/sdks/python/tester-local/tests/test_list_documents.py",
-          "packages/sdks/python/tester-local/tests/test_match_patient.py",
-          "packages/sdks/python/tester-local/tests/test_start_bulk_download.py",
-          "packages/sdks/python/tester-local/tests/test_start_consolidated_query.py",
-          "packages/sdks/python/tester-local/tests/test_start_doc_query.py",
-          "packages/sdks/typescript/tester-local/__tests__/test_create_patient.ts",
-          "packages/sdks/typescript/tester-local/__tests__/test_get_medical_record.ts",
-          "packages/sdks/typescript/tester-local/__tests__/test_get_patient.ts",
-          "packages/sdks/typescript/tester-local/__tests__/test_match_patient.ts",
-          "packages/sdks/typescript/tester-local/__tests__/test_start_consolidated_query,.ts",
-          "packages/sdks/typescript/tester-local/__tests__/test_start_doc_query.ts",
-          "packages/utils/src/carequality/tests/inbound-process-dq-and-dr.ts",
-          "packages/utils/src/ehex/tests/inbound-process-dq-and-dr.ts"
-        ],
+        "readmes": [],
+        "licenses_and_dependency_manifests": [],
+        "entrypoint_candidates": [],
+        "test_candidates": [],
         "weight_candidates": [],
-        "service_manifests": [
-          "packages/api/Dockerfile.dev",
-          "packages/api/docker-compose-opensearch.yml",
-          "packages/api/docker-compose.dev.yml",
-          "packages/data-transformation/fhir-to-csv/Dockerfile.dev",
-          "packages/data-transformation/fhir-to-csv/Dockerfile.lambda",
-          "packages/data-transformation/fhir-to-csv/docker-compose.server.yml",
-          "packages/data-transformation/fhir-to-csv/docker-compose.yml",
-          "packages/data-transformation/raw-to-core/Dockerfile.dev",
-          "packages/data-transformation/raw-to-core/docker-compose.server.yml",
-          "packages/data-transformation/raw-to-core/docker-compose.yml",
-          "packages/fhir-converter/Dockerfile.lambda",
-          "packages/fhir-converter/docker-compose.yml",
-          "packages/mllp-server/docker-compose.yml",
-          "packages/terminology/docker-compose.yml"
-        ]
+        "service_manifests": []
       },
       "evidence_lists_are_bounded": true,
       "runtime_status": "not_assessed_by_file_scanner"
@@ -4430,7 +2912,7 @@
     {
       "path": "MONAI-dev",
       "present": true,
-      "file_count_excluding_caches": 1584,
+      "file_count_excluding_caches": 1601,
       "evidence": {
         "readmes": [
           "README.md",
@@ -4458,6 +2940,7 @@
           "tests/runner.py",
           "tests/test_call_dist.py",
           "tests/test_query_memory.py",
+          "tests/test_segresnet_ds.py",
           "tests/test_timedcall_dist.py",
           "tests/test_utils.py",
           "tests/apps/__init__.py",
@@ -4498,6 +2981,7 @@
           "tests/apps/maisi/networks/test_controlnet_maisi.py",
           "tests/apps/maisi/networks/test_diffusion_model_unet_maisi.py",
           "tests/apps/nnunet/__init__.py",
+          "tests/apps/nnunet/test_nnunet_bundle_network_spec.py",
           "tests/apps/nnunet/test_nnunetv2_runner_command.py",
           "tests/apps/nnunet/test_nnunetv2_runner_optional_import.py",
           "tests/apps/nuclick/__init__.py",
@@ -4523,12 +3007,11 @@
           "tests/apps/pathology/transforms/post/test_generate_instance_contourd.py",
           "tests/apps/pathology/transforms/post/test_generate_instance_type.py",
           "tests/apps/pathology/transforms/post/test_generate_instance_typed.py",
-          "tests/apps/pathology/transforms/post/test_generate_succinct_contour.py",
-          "tests/apps/pathology/transforms/post/test_generate_succinct_contourd.py",
-          "tests/apps/pathology/transforms/post/test_generate_watershed_markers.py"
+          "tests/apps/pathology/transforms/post/test_generate_succinct_contour.py"
         ],
         "weight_candidates": [],
         "service_manifests": [
+          "Dockerfile.rocm",
           "Dockerfile.slim"
         ]
       },
@@ -4538,7 +3021,7 @@
     {
       "path": "radgraph-master",
       "present": true,
-      "file_count_excluding_caches": 419,
+      "file_count_excluding_caches": 836,
       "evidence": {
         "readmes": [
           "README.md"
@@ -4549,6 +3032,15 @@
         ],
         "entrypoint_candidates": [],
         "test_candidates": [
+          "build/lib/radgraph/allennlp/commands/test_install.py",
+          "build/lib/radgraph/allennlp/common/testing/distributed_test.py",
+          "build/lib/radgraph/allennlp/common/testing/test_case.py",
+          "build/lib/tests/__init__.py",
+          "build/lib/tests/modern-radgraph-xl_chexbert_test.py",
+          "build/lib/tests/radgraph-xl_chexbert_test.py",
+          "build/lib/tests/radgraph-xl_test.py",
+          "build/lib/tests/radgraph_processed_test.py",
+          "build/lib/tests/radgraph_test.py",
           "radgraph/allennlp/commands/test_install.py",
           "radgraph/allennlp/common/testing/distributed_test.py",
           "radgraph/allennlp/common/testing/test_case.py",
@@ -4624,80 +3116,29 @@
     },
     {
       "path": "SIH_26047-main",
-      "present": true,
-      "file_count_excluding_caches": 122,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md"
-        ],
-        "licenses_and_dependency_manifests": [
-          "backend/pyproject.toml",
-          "frontend/package.json"
-        ],
-        "entrypoint_candidates": [
-          "backend/app/main.py"
-        ],
-        "test_candidates": [
-          "backend/tests/__init__.py",
-          "backend/tests/test_ai_gateway.py",
-          "backend/tests/test_clinical_rules.py",
-          "backend/tests/test_database_migrations.py",
-          "backend/tests/test_gemini_integration.py"
-        ],
+        "readmes": [],
+        "licenses_and_dependency_manifests": [],
+        "entrypoint_candidates": [],
+        "test_candidates": [],
         "weight_candidates": [],
-        "service_manifests": [
-          "docker-compose.yml"
-        ]
+        "service_manifests": []
       },
       "evidence_lists_are_bounded": true,
       "runtime_status": "not_assessed_by_file_scanner"
     },
     {
       "path": "TwinWeaver-main",
-      "present": true,
-      "file_count_excluding_caches": 153,
+      "present": false,
+      "file_count_excluding_caches": 0,
       "evidence": {
-        "readmes": [
-          "README.md",
-          "docs/examples/README.md",
-          "docs/examples/advanced/pretraining/results/README.md",
-          "docs/examples/advanced/pretraining/results/checkpoint-200/README.md",
-          "docs/examples/advanced/pretraining/results/final_adapter/README.md",
-          "docs/examples/hackathon/README.md",
-          "examples/README.md",
-          "examples/hackathon/README.md"
-        ],
-        "licenses_and_dependency_manifests": [
-          "LICENSE.txt",
-          "pyproject.toml",
-          "docs/requirements.txt",
-          "docs/examples/requirements.txt",
-          "examples/requirements.txt"
-        ],
+        "readmes": [],
+        "licenses_and_dependency_manifests": [],
         "entrypoint_candidates": [],
-        "test_candidates": [
-          "tests/__init__.py",
-          "tests/conftest.py",
-          "tests/test_common.py",
-          "tests/test_converter.py",
-          "tests/test_converter_events_unit.py",
-          "tests/test_converter_forecasting_endpoints.py",
-          "tests/test_converter_pretrain.py",
-          "tests/test_delta_units.py",
-          "tests/test_splitter.py",
-          "tests/test_data/test_constant.csv",
-          "tests/test_data/test_constant_description.csv",
-          "tests/test_data/test_events.csv"
-        ],
-        "weight_candidates": [
-          "docs/examples/advanced/pretraining/results/checkpoint-200/adapter_model.safetensors",
-          "docs/examples/advanced/pretraining/results/checkpoint-200/optimizer.pt",
-          "docs/examples/advanced/pretraining/results/checkpoint-200/rng_state.pth",
-          "docs/examples/advanced/pretraining/results/checkpoint-200/scheduler.pt",
-          "docs/examples/advanced/pretraining/results/checkpoint-200/training_args.bin",
-          "docs/examples/advanced/pretraining/results/final_adapter/adapter_model.safetensors",
-          "docs/examples/advanced/pretraining/results/final_adapter/training_args.bin"
-        ],
+        "test_candidates": [],
+        "weight_candidates": [],
         "service_manifests": []
       },
       "evidence_lists_are_bounded": true,
@@ -4705,104 +3146,6 @@
     }
   ],
   "root_dataset_directory_evidence": [
-    {
-      "path": "2d segmentation dataset",
-      "file_count": 4054,
-      "total_size_bytes": 67851981,
-      "extension_counts": {
-        ".png": 4054
-      },
-      "immediate_children": [
-        "2d segmentation dataset"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "BEHSOF",
-      "file_count": 1669,
-      "total_size_bytes": 345271984,
-      "extension_counts": {
-        ".jpg": 1669
-      },
-      "immediate_children": [
-        "NAFLD",
-        "Non-NAFLD"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "Brain_Stroke_CT_Dataset",
-      "file_count": 16324,
-      "total_size_bytes": 1530251813,
-      "extension_counts": {
-        ".png": 9473,
-        ".dcm": 6850,
-        ".csv": 1
-      },
-      "immediate_children": [
-        "Bleeding",
-        "External_Test",
-        "Ischemia",
-        "Normal"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [
-        "External_Test/labels.csv"
-      ],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "DATASET",
-      "file_count": 24714,
-      "total_size_bytes": 3318709331,
-      "extension_counts": {
-        ".jpg": 23021,
-        ".png": 1671,
-        ".jpeg": 20,
-        ".txt": 2
-      },
-      "immediate_children": [
-        "Brain Tumor CT scan Images",
-        "Brain Tumor MRI images",
-        "Dataset",
-        "test",
-        "train",
-        "val"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "External_test",
-      "file_count": 639,
-      "total_size_bytes": 37530532,
-      "extension_counts": {
-        ".jpg": 639
-      },
-      "immediate_children": [
-        "Hemorrhage",
-        "Ischemia",
-        "Normal"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
     {
       "path": "Gastrovision",
       "file_count": 8000,
@@ -4846,129 +3189,129 @@
       "runtime_status": "not_integrated"
     },
     {
-      "path": "LungcancerDataSet",
-      "file_count": 2274,
-      "total_size_bytes": 332045761,
-      "extension_counts": {
-        ".png": 1185,
-        ".jpg": 1089
-      },
-      "immediate_children": [
-        "Data",
-        "Test cases"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "ST000001",
-      "file_count": 700,
-      "total_size_bytes": 322975410,
-      "extension_counts": {
-        ".dcm": 350,
-        ".jpg": 350
-      },
-      "immediate_children": [
-        "SE000001",
-        "SE000002",
-        "SE000003",
-        "SE000004",
-        "SE000005",
-        "SE000006",
-        "SE000007",
-        "SE000008",
-        "SE000009",
-        "SE000010"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "Testing",
-      "file_count": 1600,
-      "total_size_bytes": 33785458,
-      "extension_counts": {
-        ".jpg": 1600
-      },
-      "immediate_children": [
-        "glioma",
-        "meningioma",
-        "notumor",
-        "pituitary"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "Training",
-      "file_count": 5600,
-      "total_size_bytes": 134063499,
-      "extension_counts": {
-        ".jpg": 5600
-      },
-      "immediate_children": [
-        "glioma",
-        "meningioma",
-        "notumor",
-        "pituitary"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "cerebrovascular lesions",
-      "file_count": 10865,
-      "total_size_bytes": 1352871663,
-      "extension_counts": {
-        ".png": 10865
-      },
-      "immediate_children": [
-        "Acute ischemic infarction",
-        "Chronic ischemic infarction",
-        "Epidural hemorrhage",
-        "Healthy Control",
-        "Mixed cerebrovascular disease",
-        "Parenchymal hemorrhage",
-        "Subarachnoid arachnoid hemorrhage",
-        "Subdural effusion",
-        "Subdural hemorrhage",
-        "Ventricular hemorrhage"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
       "path": "data",
-      "file_count": 9801,
-      "total_size_bytes": 643326955,
+      "file_count": 11025,
+      "total_size_bytes": 13547668644,
       "extension_counts": {
-        ".jpg": 6795,
-        ".png": 3000,
-        ".json": 6
+        ".jpg": 6807,
+        ".png": 3988,
+        ".nii": 210,
+        ".json": 12,
+        ".zip": 5,
+        ".sqlite3": 2,
+        "[no_extension]": 1
       },
       "immediate_children": [
         "Hemorrhagic",
+        "LICENSE",
         "NORMAL",
-        "stenosis",
-        "syntax"
+        "case_00000",
+        "case_00001",
+        "case_00002",
+        "case_00003",
+        "case_00004",
+        "case_00005",
+        "case_00006",
+        "case_00007",
+        "case_00008",
+        "case_00009",
+        "case_00010",
+        "case_00011",
+        "case_00012",
+        "case_00013",
+        "case_00014",
+        "case_00015",
+        "case_00016",
+        "case_00017",
+        "case_00018",
+        "case_00019",
+        "case_00020",
+        "case_00021",
+        "case_00022",
+        "case_00023",
+        "case_00024",
+        "case_00025",
+        "case_00026",
+        "case_00027",
+        "case_00028",
+        "case_00029",
+        "case_00030",
+        "case_00031",
+        "case_00032",
+        "case_00033",
+        "case_00034",
+        "case_00035",
+        "case_00036",
+        "case_00037",
+        "case_00038",
+        "case_00039",
+        "case_00040",
+        "case_00041",
+        "case_00042",
+        "case_00043",
+        "case_00044",
+        "case_00045",
+        "case_00046",
+        "case_00047",
+        "case_00048",
+        "case_00049",
+        "case_00050",
+        "case_00051",
+        "case_00052",
+        "case_00053",
+        "case_00054",
+        "case_00055",
+        "case_00056",
+        "case_00057",
+        "case_00058",
+        "case_00059",
+        "case_00060",
+        "case_00061",
+        "case_00062",
+        "case_00063",
+        "case_00064",
+        "case_00065",
+        "case_00066",
+        "case_00067",
+        "case_00068",
+        "case_00069",
+        "case_00070",
+        "case_00071",
+        "case_00072",
+        "case_00073",
+        "case_00074",
+        "case_00075",
+        "case_00076",
+        "case_00077",
+        "case_00078",
+        "case_00079",
+        "case_00080",
+        "case_00081",
+        "case_00082",
+        "case_00083",
+        "case_00084",
+        "case_00085",
+        "case_00086",
+        "case_00087",
+        "case_00088",
+        "case_00089",
+        "case_00090",
+        "case_00091",
+        "case_00092",
+        "case_00093",
+        "case_00094",
+        "case_00095",
+        "case_00096"
       ],
-      "immediate_children_truncated": false,
+      "immediate_children_truncated": true,
       "metadata_candidates": [
+        "LICENSE",
+        "external/completion-2026-11-13/ClinOCR-Bench-v1.0.zip.provenance.json",
+        "external/completion-2026-11-13/RxHandBD-zenodo-v1.zip.provenance.json",
+        "external/completion-2026-11-13/icd10cm-code-descriptions-2027.zip.provenance.json",
+        "external/completion-2026-11-13/icd10cm-table-and-index-2027.zip.provenance.json",
+        "external/completion-2026-11-13/kaggle-prescription-words-v1.zip.provenance.json",
+        "kits.json",
         "stenosis/test/annotations/test.json",
         "stenosis/train/annotations/train.json",
         "stenosis/val/annotations/val.json",
@@ -5052,23 +3395,6 @@
       "runtime_status": "not_integrated"
     },
     {
-      "path": "mri-tumor-detection-dataset(training and testing)",
-      "file_count": 113,
-      "total_size_bytes": 3613560,
-      "extension_counts": {
-        ".jpg": 113
-      },
-      "immediate_children": [
-        "Testing",
-        "Training"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
       "path": "normal-cecum",
       "file_count": 1000,
       "total_size_bytes": 181192540,
@@ -5133,140 +3459,6 @@
       "runtime_status": "not_integrated"
     },
     {
-      "path": "segmentations",
-      "file_count": 131,
-      "total_size_bytes": 21249963040,
-      "extension_counts": {
-        ".nii": 131
-      },
-      "immediate_children": [
-        "segmentation-0.nii",
-        "segmentation-1.nii",
-        "segmentation-10.nii",
-        "segmentation-100.nii",
-        "segmentation-101.nii",
-        "segmentation-102.nii",
-        "segmentation-103.nii",
-        "segmentation-104.nii",
-        "segmentation-105.nii",
-        "segmentation-106.nii",
-        "segmentation-107.nii",
-        "segmentation-108.nii",
-        "segmentation-109.nii",
-        "segmentation-11.nii",
-        "segmentation-110.nii",
-        "segmentation-111.nii",
-        "segmentation-112.nii",
-        "segmentation-113.nii",
-        "segmentation-114.nii",
-        "segmentation-115.nii",
-        "segmentation-116.nii",
-        "segmentation-117.nii",
-        "segmentation-118.nii",
-        "segmentation-119.nii",
-        "segmentation-12.nii",
-        "segmentation-120.nii",
-        "segmentation-121.nii",
-        "segmentation-122.nii",
-        "segmentation-123.nii",
-        "segmentation-124.nii",
-        "segmentation-125.nii",
-        "segmentation-126.nii",
-        "segmentation-127.nii",
-        "segmentation-128.nii",
-        "segmentation-129.nii",
-        "segmentation-13.nii",
-        "segmentation-130.nii",
-        "segmentation-14.nii",
-        "segmentation-15.nii",
-        "segmentation-16.nii",
-        "segmentation-17.nii",
-        "segmentation-18.nii",
-        "segmentation-19.nii",
-        "segmentation-2.nii",
-        "segmentation-20.nii",
-        "segmentation-21.nii",
-        "segmentation-22.nii",
-        "segmentation-23.nii",
-        "segmentation-24.nii",
-        "segmentation-25.nii",
-        "segmentation-26.nii",
-        "segmentation-27.nii",
-        "segmentation-28.nii",
-        "segmentation-29.nii",
-        "segmentation-3.nii",
-        "segmentation-30.nii",
-        "segmentation-31.nii",
-        "segmentation-32.nii",
-        "segmentation-33.nii",
-        "segmentation-34.nii",
-        "segmentation-35.nii",
-        "segmentation-36.nii",
-        "segmentation-37.nii",
-        "segmentation-38.nii",
-        "segmentation-39.nii",
-        "segmentation-4.nii",
-        "segmentation-40.nii",
-        "segmentation-41.nii",
-        "segmentation-42.nii",
-        "segmentation-43.nii",
-        "segmentation-44.nii",
-        "segmentation-45.nii",
-        "segmentation-46.nii",
-        "segmentation-47.nii",
-        "segmentation-48.nii",
-        "segmentation-49.nii",
-        "segmentation-5.nii",
-        "segmentation-50.nii",
-        "segmentation-51.nii",
-        "segmentation-52.nii",
-        "segmentation-53.nii",
-        "segmentation-54.nii",
-        "segmentation-55.nii",
-        "segmentation-56.nii",
-        "segmentation-57.nii",
-        "segmentation-58.nii",
-        "segmentation-59.nii",
-        "segmentation-6.nii",
-        "segmentation-60.nii",
-        "segmentation-61.nii",
-        "segmentation-62.nii",
-        "segmentation-63.nii",
-        "segmentation-64.nii",
-        "segmentation-65.nii",
-        "segmentation-66.nii",
-        "segmentation-67.nii",
-        "segmentation-68.nii",
-        "segmentation-69.nii",
-        "segmentation-7.nii",
-        "segmentation-70.nii"
-      ],
-      "immediate_children_truncated": true,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "split_data",
-      "file_count": 15569,
-      "total_size_bytes": 2230858685,
-      "extension_counts": {
-        ".jpg": 14788,
-        ".png": 781
-      },
-      "immediate_children": [
-        "test",
-        "train",
-        "val"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
       "path": "test",
       "file_count": 7067,
       "total_size_bytes": 287772024,
@@ -5301,12 +3493,12 @@
     },
     {
       "path": "train",
-      "file_count": 29395,
-      "total_size_bytes": 1021980020,
+      "file_count": 36447,
+      "total_size_bytes": 1182170985,
       "extension_counts": {
-        ".jpg": 26289,
-        ".png": 2052,
-        ".txt": 1054
+        ".jpg": 29814,
+        ".txt": 4580,
+        ".png": 2053
       },
       "immediate_children": [
         "AD_MildDemented",
@@ -5359,132 +3551,6 @@
       "immediate_children": [
         "images",
         "labels"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "volume_pt1",
-      "file_count": 11,
-      "total_size_bytes": 2766671648,
-      "extension_counts": {
-        ".nii": 11
-      },
-      "immediate_children": [
-        "volume-0.nii",
-        "volume-1.nii",
-        "volume-10.nii",
-        "volume-2.nii",
-        "volume-3.nii",
-        "volume-4.nii",
-        "volume-5.nii",
-        "volume-6.nii",
-        "volume-7.nii",
-        "volume-8.nii",
-        "volume-9.nii"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "volume_pt2",
-      "file_count": 10,
-      "total_size_bytes": 3229617600,
-      "extension_counts": {
-        ".nii": 10
-      },
-      "immediate_children": [
-        "volume-11.nii",
-        "volume-12.nii",
-        "volume-13.nii",
-        "volume-14.nii",
-        "volume-15.nii",
-        "volume-16.nii",
-        "volume-17.nii",
-        "volume-18.nii",
-        "volume-19.nii",
-        "volume-20.nii"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "volume_pt3",
-      "file_count": 10,
-      "total_size_bytes": 2087718336,
-      "extension_counts": {
-        ".nii": 10
-      },
-      "immediate_children": [
-        "volume-21.nii",
-        "volume-22.nii",
-        "volume-23.nii",
-        "volume-24.nii",
-        "volume-25.nii",
-        "volume-26.nii",
-        "volume-27.nii",
-        "volume-28.nii",
-        "volume-29.nii",
-        "volume-30.nii"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "volume_pt4",
-      "file_count": 10,
-      "total_size_bytes": 727190976,
-      "extension_counts": {
-        ".nii": 10
-      },
-      "immediate_children": [
-        "volume-31.nii",
-        "volume-32.nii",
-        "volume-33.nii",
-        "volume-34.nii",
-        "volume-35.nii",
-        "volume-36.nii",
-        "volume-37.nii",
-        "volume-38.nii",
-        "volume-39.nii",
-        "volume-40.nii"
-      ],
-      "immediate_children_truncated": false,
-      "metadata_candidates": [],
-      "inspection_status": "metadata_only_no_medical_payload_opened",
-      "license_status": "requires_dataset_specific_review",
-      "runtime_status": "not_integrated"
-    },
-    {
-      "path": "volume_pt5",
-      "file_count": 10,
-      "total_size_bytes": 877138384,
-      "extension_counts": {
-        ".nii": 10
-      },
-      "immediate_children": [
-        "volume-41.nii",
-        "volume-42.nii",
-        "volume-43.nii",
-        "volume-44.nii",
-        "volume-45.nii",
-        "volume-46.nii",
-        "volume-47.nii",
-        "volume-48.nii",
-        "volume-49.nii",
-        "volume-50.nii"
       ],
       "immediate_children_truncated": false,
       "metadata_candidates": [],
