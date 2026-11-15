@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,6 +14,23 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "backend" / "tests" / "fixtures" / "deidentified_phase1_report.txt"
+TERMINAL = {"SUCCEEDED", "FAILED", "CANCELLED"}
+
+
+def wait_for_analysis(client: httpx.Client, queued: dict, timeout_s: float = 300) -> dict:
+    """Poll a queued UPLOAD_ANALYSIS job (GET /jobs/{id}) and return the analysis job it produced."""
+    deadline = time.monotonic() + timeout_s
+    while True:
+        state = client.get(f"{BASE_URL}/jobs/{queued['id']}").raise_for_status().json()
+        if state["status"] in TERMINAL:
+            break
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"Queued analysis job {queued['id']} did not finish within {timeout_s:.0f} s (status {state['status']}).")
+        time.sleep(1.0)
+    if state["status"] != "SUCCEEDED":
+        raise RuntimeError(f"Queued analysis job {queued['id']} ended {state['status']}: {state.get('last_error')}")
+    run_id = (state.get("result_ref") or {})["inference_run_id"]
+    return client.get(f"{BASE_URL}/analysis-jobs/{run_id}").raise_for_status().json()
 RESULT = ROOT / "backend" / "runtime" / "phase1-gate-result.json"
 BASE_URL = os.environ.get("MEDTWIN_BASE_URL", "http://127.0.0.1:8000/api/v1").rstrip("/")
 USERNAME = os.environ["MEDTWIN_GATE_USERNAME"]
@@ -65,6 +83,9 @@ def main() -> None:
         job_response = client.post(f"{BASE_URL}/uploads/{upload['id']}/analysis-jobs")
         job_response.raise_for_status()
         job = job_response.json()
+        if job_response.status_code == 202:
+            # Worker execution mode: the request returns the queued job; wait for it, then read the analysis it produced.
+            job = wait_for_analysis(client, job["queued_job"])
 
     # A fresh client and token model an application reload rather than reusing in-memory state.
     with httpx.Client(timeout=30) as reloaded:

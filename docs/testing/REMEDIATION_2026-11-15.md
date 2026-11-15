@@ -186,3 +186,18 @@ private. A history-free publication candidate is prepared separately and needs t
 Full records: `artifacts/report-runs/2026-11-15/remediation/run/records/*.json` (exact commands, start/end times,
 exit codes, source revision, output hashes), `REPORT_EXECUTION_MATRIX.csv`, `SCREENSHOT_MANIFEST.json`,
 `REPORT_SCREENSHOT_GALLERY.html`, `REPORT_AUDIT_SUMMARY.pdf`.
+
+## Addendum: owner decisions, 2026-11-15 (evening)
+
+- **Publication:** the verified snapshot of `e376db5e` was published to GitHub `main` as `388cded` (fast-forward on
+  `9c85724`; tree `56a31382`; tree and history privacy scans clean). Later local commits are not published.
+- **BiomedCLIP:** declared unavailable under transformers 5 (`KNOWN_UNAVAILABLE` in `scripts/verify_multimodal_stack.py`).
+  The check still runs; only the exact `batch_encode_plus` failure with transformers >= 5 and open-clip-torch 3.2.0 is
+  recorded as UNAVAILABLE; any other failure still fails. Multimodal job: PASSED_WITH_WARNINGS. The 29 jobs are now
+  PASSED 21, PASSED_WITH_WARNINGS 5, FAILED 1 (completion package: file modified after recording), BLOCKED 2.
+- **Training:** the stopped CPU queues were restarted as one detached sequential job
+  (`artifacts/training/resumable/cpu_restart_2026-11-15.cmd`): hippocampus resumed from epoch 17, then HC18 from
+  scratch, then the GastroVision development experiment; CPU only, DataLoader workers 0. Model registration after
+  training follows the queues' existing evaluation gates.
+- **Supplied patient documents:** local processing of redacted copies authorized; redacted copies are prepared outside
+  the repository and reviewed by the owner before any analysis.

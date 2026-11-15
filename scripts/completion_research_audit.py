@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "backend"))
-OUT = ROOT / "artifacts/completion-2026-11-13/research"
+OUT = ROOT / f"artifacts/live-checks-{datetime.now(timezone.utc):%Y-%m-%d}/completion-research"  # dated; the 2026-11-13 research evidence is never overwritten
 PTB_IDS = ("ptbxl_ecg_baseline", "ptbxl_ecg_demographic_fusion")
 REVIEWER = "Codex automated audit — AUTOMATED_PRIMARY_SOURCE_AND_ARTIFACT_AUDIT; no human/legal approval claimed"
 

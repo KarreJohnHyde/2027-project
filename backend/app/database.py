@@ -84,6 +84,10 @@ def build_engine(url: str, encryption: str = "off", key: Optional[str] = None) -
 
 DATABASE_ENCRYPTION = os.getenv("MEDTWIN_DB_ENCRYPTION", "off").strip().lower()
 engine = build_engine(DATABASE_URL, DATABASE_ENCRYPTION, database_key() if DATABASE_ENCRYPTION == "sqlcipher" else None)
+# Pool observability (route-level aggregates only); see app/services/db_pool_monitor.py.
+from app.services import db_pool_monitor  # noqa: E402
+
+db_pool_monitor.attach(engine)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

@@ -26,9 +26,25 @@ from app.services import job_queue, object_store, upload_store
 from app.services.model_registry import list_models
 from app.models.entities import Case, Finding, AuditEvent, QueuedJob, User, UserRole
 from app.schemas.entities import SystemHealthResponse, AuditEventResponse
-from app.services.auth import get_current_user, require_role
+from app.services.auth import get_current_user, release_connection, require_role
 
 router = APIRouter(prefix="/system", tags=["System & Telemetry"])
+
+
+@router.get("/db-pool", include_in_schema=False)
+def db_pool_metrics(reset: bool = False):
+    """Connection-pool aggregates for local load testing; exists only when MEDTWIN_DB_POOL_METRICS=1.
+    Route templates, counts and durations only (app/services/db_pool_monitor.py)."""
+    import os
+
+    if os.environ.get("MEDTWIN_DB_POOL_METRICS") != "1":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    from app.services import db_pool_monitor
+
+    result = db_pool_monitor.snapshot(engine)
+    if reset:
+        db_pool_monitor.reset()
+    return result
 
 
 @router.get("/research-jobs")
@@ -91,6 +107,19 @@ def get_readiness(db: Session = Depends(get_db)):
         checks["database"] = {"ready": True}
     except Exception as exc:
         checks["database"] = {"ready": False, "error": type(exc).__name__}
+    # Database reads first, then the connection goes back to the pool before the slower registry and storage checks
+    # (this endpoint held a connection for up to 27 s under CPU load, 2026-11-15).
+    try:
+        counts = dict(db.query(QueuedJob.status, func.count(QueuedJob.id)).group_by(QueuedJob.status).all())
+        oldest = db.query(func.min(QueuedJob.created_at)).filter(QueuedJob.status == "QUEUED").scalar()
+        job_queue_check = {"ready": True, "execution_mode": job_queue.execution_mode(), "counts": counts,
+                           "oldest_queued_at": oldest.isoformat() if oldest else None, "optional": True}
+    except Exception as exc:
+        job_queue_check = {"ready": False, "error": type(exc).__name__, "optional": True}
+    try:
+        release_connection(db)
+    except Exception:  # a failed database is already reported above
+        db.rollback()
     migrations = migration_status(engine)
     checks["migrations"] = {"ready": not migrations["pending"], **migrations}
     try:
@@ -119,14 +148,8 @@ def get_readiness(db: Session = Depends(get_db)):
         checks["storage_encryption"] = upload_store.readiness()
     except Exception as exc:  # malformed key configuration
         checks["storage_encryption"] = {"ready": False, "error": f"{type(exc).__name__}: {exc}"}
-    try:
-        counts = dict(db.query(QueuedJob.status, func.count(QueuedJob.id)).group_by(QueuedJob.status).all())
-        oldest = db.query(func.min(QueuedJob.created_at)).filter(QueuedJob.status == "QUEUED").scalar()
-        checks["job_queue"] = {"ready": True, "execution_mode": job_queue.execution_mode(), "counts": counts,
-                               "oldest_queued_at": oldest.isoformat() if oldest else None, "optional": True}
-    except Exception as exc:
-        checks["job_queue"] = {"ready": False, "error": type(exc).__name__, "optional": True}
-    required = ("database", "migrations", "upload_storage", "model_registry", "storage_encryption")
+    checks["job_queue"] = job_queue_check
+    required =("database", "migrations", "upload_storage", "model_registry", "storage_encryption")
     return {"ready": all(checks[name]["ready"] for name in required), "checks": checks}
 
 

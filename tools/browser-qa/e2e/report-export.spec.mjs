@@ -4,9 +4,16 @@
 // button does in a user's browser. Screens, the PDF and the JSON go to MEDTWIN_E2E_SCREENSHOT_DIR and
 // MEDTWIN_E2E_REPORT_DIR (defaults: the test's output folder). No patient document is used.
 import { expect, test } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Anatomy models are published locally only (public/anatomy is not in Git; CI builds without them).
+// MEDTWIN_E2E_NO_ANATOMY_ASSETS=1 reproduces that on a workstation by answering every model request with 404.
+const ANATOMY_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../public/anatomy");
+const anatomyModelsPublished = process.env.MEDTWIN_E2E_NO_ANATOMY_ASSETS !== "1" && existsSync(ANATOMY_DIR)
+  && readdirSync(ANATOMY_DIR, { recursive: true }).some((name) => String(name).endsWith(".glb"));
 
 test.use({ viewport: { width: 1536, height: 1024 }, launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -43,6 +50,7 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   test.setTimeout(240_000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  if (!anatomyModelsPublished) await page.route("**/anatomy/**/*.glb", (route) => route.fulfill({ status: 404, body: "Anatomy model not published in this build." }));
   const { screens, reports } = folders(testInfo);
   const login = await post(page, "/auth/login", null, { username: process.env.MEDTWIN_E2E_USERNAME, password: process.env.MEDTWIN_E2E_PASSWORD });
   const token = login.access_token;
@@ -99,7 +107,10 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   await capture(page, screens, "05-validation-center");
   await page.goto("/anatomy-studio");
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 60_000 });
+  // Without published models (CI), the studio says so explicitly and never starts a load that would fail.
+  if (!anatomyModelsPublished) await expect(page.getByTestId("anatomy-assets-unavailable")).toBeVisible({ timeout: 30_000 });
+  else await expect(page.getByTestId("anatomy-assets-unavailable")).toHaveCount(0);
   await page.waitForLoadState("networkidle");
-  await capture(page, screens, "06-anatomy-studio");
+  await capture(page, screens, `06-anatomy-studio${anatomyModelsPublished ? "" : "-models-unavailable"}`);
   expect(errors).toEqual([]);
 });

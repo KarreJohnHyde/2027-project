@@ -1,0 +1,130 @@
+{
+  "model_id": "ultrasound_fetal_head_segmenter",
+  "run_id": "ultrasound_fetal_head_segmenter-20261115T153811Z",
+  "task_id": "hc18-fetal-head-segmentation",
+  "dataset": "HC18 fetal head circumference (2-D ultrasound)",
+  "dataset_id": "hc18-fetal-head",
+  "dataset_version": "72af20128b506949329d6cb91204420b2ed4a85f17fcc7fd63a0c1eba53e60bc",
+  "dataset_license": {
+    "status": "VERIFIED",
+    "name": "CC BY 4.0",
+    "source": "https://zenodo.org/api/records/1327317",
+    "verified_on": "2026-11-14",
+    "evidence": {
+      "page_sha256": "b1cac0ecfb3b278b88188ed48d1f88a2c5775a87219ff3b611a74090709823d1"
+    },
+    "citation": "van den Heuvel TLA, de Bruijn D, de Korte CL, van Ginneken B. Automated measurement of fetal head circumference using 2D ultrasound images. PLoS ONE 13(8):e0200412 (2018).",
+    "authorization_status": "VERIFIED",
+    "authorization_scope": "NON_COMMERCIAL_RESEARCH_UNDER_RECORDED_TERMS",
+    "authorized_by": "project owner (chat instruction)",
+    "authorized_on": "2026-11-14",
+    "authorization_reason": "Owner approved the download and research training on 2026-11-14; CC BY 4.0 on the Zenodo record."
+  },
+  "split_method": "subject groups (image-name number) 70/15/15, seed 20261024",
+  "split_counts": {
+    "train": 694,
+    "val": 150,
+    "test": 155
+  },
+  "leakage_check": {
+    "near_duplicate_groups_crossing_splits": null,
+    "images_in_crossing_groups": null,
+    "test_images_with_cross_split_duplicate": null,
+    "confirmation": null,
+    "near_duplicate_components_crossing_splits": 0,
+    "images_in_crossing_components": 0,
+    "test_images_in_crossing_components": 0,
+    "exclusion_rule": "exclude every test image in a transitive near-duplicate component that spans publisher splits"
+  },
+  "classes": [
+    "fetal_head"
+  ],
+  "foreground_label": "vessel",
+  "input_color": "gray",
+  "selection": {
+    "criterion": "validation mean foreground Dice per image",
+    "best_epoch": 30,
+    "val_mean_dice": 0.973598503080107
+  },
+  "test": {
+    "n_images": 155,
+    "mean_foreground_dice_per_image": 0.9761803232588037,
+    "macro_segment_dice": 0.9761803232588037,
+    "vessel_dice": 0.9761803232588037,
+    "vessel_iou": 0.9537601927309102,
+    "vessel_hd95_px_at_model_resolution": 4.622396738100705,
+    "per_segment": [
+      {
+        "segment": "fetal_head",
+        "images": 155,
+        "mean_dice": 0.9761803232588037
+      }
+    ],
+    "confidence_intervals_95": {
+      "mean_foreground_dice_per_image": {
+        "status": "COMPUTED",
+        "low": 0.9738945764356032,
+        "high": 0.9782494655154865,
+        "resamples": 1000,
+        "unit": "near-duplicate group"
+      },
+      "vessel_dice": {
+        "status": "COMPUTED",
+        "low": 0.9738945764356032,
+        "high": 0.9782494655154865,
+        "resamples": 1000,
+        "unit": "near-duplicate group"
+      }
+    }
+  },
+  "test_without_cross_split_duplicates": {
+    "n_images": 155,
+    "mean_foreground_dice_per_image": 0.9761803232588037,
+    "macro_segment_dice": 0.9761803232588037,
+    "vessel_dice": 0.9761803232588037,
+    "vessel_iou": 0.9537601927309102,
+    "vessel_hd95_px_at_model_resolution": 4.622396738100705,
+    "per_segment": [
+      {
+        "segment": "fetal_head",
+        "images": 155,
+        "mean_dice": 0.9761803232588037
+      }
+    ]
+  },
+  "evaluated_at_resolution": "256x256",
+  "empty_mask_convention": "A segment absent from both prediction and reference is not scored for that image; whole-vessel Dice uses Dice = 1 when both are empty.",
+  "checkpoint": {
+    "path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+    "sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060"
+  },
+  "held_out_predictions": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/test_masks",
+  "training_seconds": 2421.9,
+  "config": {
+    "task_id": "hc18-fetal-head-segmentation",
+    "model_id": "ultrasound_fetal_head_segmenter",
+    "display_name": "Fetal head segmenter and circumference, 2-D ultrasound (HC18, research)",
+    "modality": "OBSTETRIC_ULTRASOUND",
+    "anatomy": "pregnancy",
+    "size": 256,
+    "epochs": 30,
+    "batch_size": 8,
+    "lr": 0.001,
+    "workers": 0,
+    "seed": 20261024,
+    "rgb": false,
+    "foreground_label": "vessel"
+  },
+  "reporting_context": {
+    "dataset": "HC18 fetal head circumference (2-D ultrasound)",
+    "dataset_version": "72af20128b506949",
+    "split": "test",
+    "checkpoint": "sha256:5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060"
+  },
+  "limitations": [
+    "Evaluated at the model's 256x256 working resolution; distances are in those pixels, not millimetres.",
+    "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+    "Internal test split from the same source; no external validation.",
+    "Research-only output; not validated for clinical use."
+  ]
+}

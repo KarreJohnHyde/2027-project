@@ -58,6 +58,8 @@ FAMILIES = {
     # CPU-trained models of 2026-11-14 (own families; they join other models' cross-domain checks only when those are rebuilt).
     "blood_smear_malaria_cell_classifier": "Malaria thin-smear microscopy",
     "ultrasound_fetal_plane_classifier": "Obstetric ultrasound",
+    # HC18 fetal head segmenter (CPU-trained 2026-11-15): the same obstetric ultrasound family as the plane classifier.
+    "ultrasound_fetal_head_segmenter": "Obstetric ultrasound",
 }
 # Models whose network reads 2-D images, whether the upload is one image or slices of a DICOM series.
 IMAGE_NETWORK_INPUTS = {"image_2d", "head_ct_series"}

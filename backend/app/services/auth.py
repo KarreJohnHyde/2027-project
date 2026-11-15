@@ -54,7 +54,31 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 
+def release_connection(db: Session) -> None:
+    """End the session's current transaction so its pooled connection returns to the pool now, keeping loaded objects.
+
+    A request's session takes a connection at its first query and keeps it until the transaction ends. Authentication is
+    usually the first query, so without this every authenticated request held a connection for its whole duration, even
+    while computing for tens of seconds without the database (registry and catalogue views under CPU load); 40 such
+    requests exhausted the pool and sign-in failed (2026-11-15). Pending changes (a browser-session refresh) are
+    committed; loaded objects are not expired, so reading the user afterwards needs no new connection. Later queries in the
+    endpoint open their own short transactions."""
+    previous = db.expire_on_commit
+    db.expire_on_commit = False
+    try:
+        db.commit()
+    finally:
+        db.expire_on_commit = previous
+
+
 def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+    """The signed-in account, after which the authentication transaction is ended (see release_connection)."""
+    user = _resolve_current_user(request, token, db)
+    release_connection(db)
+    return user
+
+
+def _resolve_current_user(request: Request, token: Optional[str], db: Session) -> User:
     """The signed-in account: a bearer token (API clients, existing integrations) or else the browser session cookie."""
     if token:
         return user_from_bearer(token, db)

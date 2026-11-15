@@ -2,10 +2,37 @@ import type { AnatomyManifest, AnatomyVariant, AtlasIndex, AtlasStructure, TierN
 import type { DetailPreference } from "../lib/preferences";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, "");
+// Optional host for the large binary anatomy models (e.g. a public object-storage prefix). Manifests and the atlas index
+// stay with the site; only model files move. Unset: models are served from the site itself (local development).
+const MODEL_BASE = String(import.meta.env.VITE_ANATOMY_ASSET_BASE_URL ?? "").replace(/\/+$/, "");
+const MODEL_FILE = /\.(glb|gltf|bin|ktx2|webp|png|jpe?g)$/i;
 
-/** Manifest paths are site-absolute; prefix the deployment base path. */
+/** Manifest paths are site-absolute; model files may be served from VITE_ANATOMY_ASSET_BASE_URL. */
 export function assetUrl(path: string): string {
-  return `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
+  const absolute = path.startsWith("/") ? path : `/${path}`;
+  return MODEL_BASE && MODEL_FILE.test(absolute) ? `${MODEL_BASE}${absolute}` : `${BASE}${absolute}`;
+}
+
+const availability = new Map<string, Promise<boolean>>();
+
+/**
+ * Whether a model file is actually published where the app will load it from. A manifest entry is not proof: the
+ * binaries are not in Git, so a hosted build may have none of them. A file counts as available only if the server
+ * answers 2xx with a non-HTML body (single-page-app fallbacks return index.html with 200). Results are cached per URL;
+ * a network error is not cached, so a later attempt can succeed.
+ */
+export function probeAsset(url: string): Promise<boolean> {
+  let probe = availability.get(url);
+  if (!probe) {
+    probe = fetch(url, { method: "HEAD", cache: "no-store" })
+      .then((response) => response.ok && !(response.headers.get("content-type") ?? "").includes("text/html"))
+      .catch(() => {
+        availability.delete(url);
+        return false;
+      });
+    availability.set(url, probe);
+  }
+  return probe;
 }
 
 let manifestPromise: Promise<AnatomyManifest> | null = null;

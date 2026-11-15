@@ -286,13 +286,36 @@ def open_blockers() -> list[dict]:
             for row in rows if row.get("engineering_after") != "VERIFIED" or row.get("scientific_status") not in ("VERIFIED", "NOT_REASSESSED_IN_THIS_PASS")]
 
 
-def build_current(package: Path, test_records: list[Path], new_evidence: list[Path], extra_blockers: Path | None = None) -> dict:
+RELEASE = "RELEASE_COMMITTED_SOURCE"
+DEVELOPMENT = "NON_RELEASE_DEVELOPMENT_SNAPSHOT"
+
+
+def source_state() -> dict:
+    """Uncommitted source, from Git itself: tracked modifications, staged changes and untracked files that are not
+    ignored. Ignored paths (artifacts/, caches, build outputs per .gitignore) are generated outputs and do not count."""
+    modified = [p for p in git("diff", "--name-only").splitlines() if p]
+    staged = [p for p in git("diff", "--cached", "--name-only").splitlines() if p]
+    untracked = [p for p in git("ls-files", "--others", "--exclude-standard").splitlines() if p]
+    return {"modified": modified, "staged": staged, "untracked": untracked, "clean": not (modified or staged or untracked)}
+
+
+def build_current(package: Path, test_records: list[Path], new_evidence: list[Path], extra_blockers: Path | None = None,
+                  development_snapshot: bool = False) -> dict:
+    """A release package is built only from a committed source revision. --development-snapshot builds a package of an
+    uncommitted tree that is labelled NON_RELEASE_DEVELOPMENT_SNAPSHOT and can never verify as release evidence."""
     package = guard_output(package if package.is_absolute() else ROOT / package)
     if package.exists():
         raise SystemExit(f"{relative(package)} already exists; a package is written once (choose a new dated name)")
+    state = source_state()
+    if not state["clean"] and not development_snapshot:
+        raise SystemExit("Evidence package cannot be finalized because the source revision is not committed: "
+                         f"{len(state['modified'])} modified, {len(state['staged'])} staged and {len(state['untracked'])} untracked source file(s). "
+                         "Commit them first, or build a labelled non-release snapshot with --development-snapshot.")
     commit = git("rev-parse", "HEAD").strip()
     porcelain = [line for line in git("status", "--porcelain").splitlines() if line.strip()]
     tracked = [path for path in git("ls-files", "-z").split("\0") if path]
+    if development_snapshot:
+        tracked += [path for path in state["untracked"] if path not in tracked]
     files = [{"path": path, "sha256": sha256_file(ROOT / path)} for path in tracked if (ROOT / path).is_file()]
     package.mkdir(parents=True)
     copied = []
@@ -326,7 +349,8 @@ def build_current(package: Path, test_records: list[Path], new_evidence: list[Pa
         blockers += json.loads(extra_blockers.read_text(encoding="utf-8"))
     manifest = {
         "schema_version": "medtwin.evidence-package.v2", "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "commit": commit, "working_tree_dirty": bool(porcelain), "working_tree_changes": porcelain,
+        "package_kind": DEVELOPMENT if development_snapshot else RELEASE,
+        "commit": commit, "working_tree_dirty": bool(porcelain), "working_tree_changes": porcelain, "source_state": state,
         "python": sys.version, "scope": "RESEARCH_SOFTWARE_ENGINEERING_EVIDENCE_NOT_CLINICAL_VALIDATION",
         "clinical_activation": False, "published": False,
         "files": files, "registry": registry_state(), "datasets": dataset_state(), "tests": tests,
@@ -373,9 +397,12 @@ def verify_current(package: Path) -> dict:
         problems.append("the package records clinically validated models; none are expected")
     order = ("CURRENT_EVIDENCE_MODIFIED", "CURRENT_EVIDENCE_MISSING", "CURRENT_SOURCE_MISMATCH", "CURRENT_REGISTRY_CHANGED", "SOURCE_REVISION_ADVANCED")
     findings = sorted(set(findings), key=order.index)
-    status = findings[0] if findings else "CURRENT_PACKAGE_VERIFIED"
+    kind = manifest.get("package_kind", RELEASE if not manifest.get("working_tree_dirty") else DEVELOPMENT)
+    if kind != RELEASE:
+        problems.append("non-release development snapshot of an uncommitted tree; not release evidence")
+    status = findings[0] if findings else "CURRENT_PACKAGE_VERIFIED" if kind == RELEASE else "DEVELOPMENT_SNAPSHOT_CONSISTENT_NOT_RELEASE"
     return {"schema_version": "medtwin.current-package-verification.v1", "verified_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "package": relative(package), "recorded_commit": manifest["commit"], "head": head, "status": status, "findings": findings,
+            "package": relative(package), "package_kind": kind, "recorded_commit": manifest["commit"], "head": head, "status": status, "findings": findings,
             "problems": problems, "source_files_checked": len(manifest["files"]), "source_mismatches": source_mismatch[:200],
             "evidence_checked": len(manifest["new_executions"]) + len(manifest["tests"]), "evidence_modified": evidence_modified,
             "evidence_missing": evidence_missing, "historical_evaluations_checked": len(manifest["historical_evaluations"]),
@@ -418,12 +445,14 @@ def main(argv=None) -> int:
     build.add_argument("--test-record", type=Path, action="append", default=[])
     build.add_argument("--new-evidence", type=Path, action="append", default=[])
     build.add_argument("--extra-blockers", type=Path)
+    build.add_argument("--development-snapshot", action="store_true",
+                       help="Package an uncommitted tree as NON_RELEASE_DEVELOPMENT_SNAPSHOT (never verifies as release evidence)")
     current = sub.add_parser("verify-current")
     current.add_argument("--package", type=Path, required=True)
     current.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     if args.command == "build-current":
-        print(json.dumps(build_current(args.package, args.test_record, args.new_evidence, args.extra_blockers), indent=2))
+        print(json.dumps(build_current(args.package, args.test_record, args.new_evidence, args.extra_blockers, args.development_snapshot), indent=2))
         return 0
     if args.command == "verify-historical":
         result = verify_historical(args.package)

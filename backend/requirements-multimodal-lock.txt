@@ -88,7 +88,7 @@ stack-data==0.6.3
 terminado==0.18.1
 tinycss2==1.5.1
 torchio==1.2.1
-tornado==6.6
+tornado==6.6.1
 traitlets==5.16.1
 trame==4.0.0
 trame-client==4.1.4

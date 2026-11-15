@@ -928,24 +928,30 @@ export default function ResearchModelPanel({ uploadId, input, assessment, axialS
   const [opacity, setOpacity] = useState(0.8);
   const [referenceState, setReferenceState] = useState<ReferenceState | null>(null);
   const inputType = input === "image_2d" ? declaredInput : model?.supported_modalities[0] ?? "";
-  useEffect(() => {
+  // State that depends on which upload, model or run is shown is adjusted during render when that changes
+  // (React's "adjusting state when a prop changes"), instead of in effects that would render twice.
+  const inputsKey = `${uploadId}:${model?.model_id ?? ""}`;
+  const [lastInputsKey, setLastInputsKey] = useState(inputsKey);
+  if (lastInputsKey !== inputsKey) {
+    setLastInputsKey(inputsKey);
     setSkinAge("");
     setSkinRegion("");
     setSkinGender("");
     setAttested(false);
-  }, [uploadId, model?.model_id]);
+  }
 
   // A stored run is shown again after a reload: the newest one, once per upload.
-  useEffect(() => {
-    if (restored || !stored.data) return;
+  if (!restored && stored.data) {
     setRestored(true);
     if (run === null && storedRuns.length > 0) setRun(storedRuns[0]);
-  }, [restored, stored.data, storedRuns, run]);
+  }
 
-  useEffect(() => {
+  const [lastRunId, setLastRunId] = useState(run?.id);
+  if (lastRunId !== run?.id) {
+    setLastRunId(run?.id);
     setReferenceState(null);
     setLayerMode("prediction");
-  }, [run?.id]);
+  }
 
   useEffect(() => {
     if (filmBlocked) { onOverlay(null); return; }

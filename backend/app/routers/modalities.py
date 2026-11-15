@@ -280,7 +280,11 @@ def get_wsi_tissue(file_id: int, tile: int = Query(256, ge=64, le=2048), db: Ses
     record = _upload(file_id, db, current_user)
     try:
         with upload_store.materialize(Path(record.file_path)) as plain:
-            if container_for(plain) != "WSI":
+            try:
+                container = container_for(plain)
+            except ImagingReadError:  # not an imaging container at all (e.g. a text report), so not a whole-slide image
+                container = None
+            if container != "WSI":
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="NOT_A_WHOLE_SLIDE_IMAGE")
             return {"upload_id": record.id, **wsi_reader.tissue_grid(plain, tile)}
     except wsi_reader.WsiError as exc:

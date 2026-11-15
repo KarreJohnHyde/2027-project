@@ -4047,6 +4047,147 @@
         "ood_reference_sha256": "405317307748804a8258f910a2c41e53d7f361b257f17945f354208adcb6ea78"
       },
       "evaluation_device": "cpu"
+    },
+    {
+      "model_id": "mri_hippocampus_segresnet",
+      "display_name": "MRI hippocampus head and body segmenter, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "brain",
+      "framework": "MONAI SegResNet (PyTorch), 3-D",
+      "adapter": "ml_training.volumetric_multichannel",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/mri_hippocampus_segresnet-run/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "BRAIN_MRI_HIPPOCAMPUS_CROP"
+      ],
+      "supported_classes": [
+        "background",
+        "anterior",
+        "posterior"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "research_quality_assessment": {
+        "status": "METRICS_RECORDED_NOT_CLINICALLY_VALIDATED",
+        "failed_targets": [],
+        "rule": "A declared target with zero mean Dice despite positive held-out references blocks upload use. This is not a clinical acceptance threshold."
+      },
+      "limitations": [
+        "Input is a small T1 MRI crop around one hippocampus as in the Decathlon release; whole-brain scans are outside its envelope.",
+        "Cohort of healthy adults and adults with a psychotic disorder; hippocampal volume here is a research measurement, not a dementia or epilepsy diagnosis.",
+        "Internal held-out test only; no external or clinical validation.",
+        "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+        "Trained and evaluated on CPU in float32 (GPU training on hold); serving on a CUDA device uses float16 autocast and can differ slightly."
+      ],
+      "pipeline": {
+        "dataset_preparation": "python scripts/prepare_brain_mri_datasets.py",
+        "manifest_builder": "python -m ml_training.volumetric_manifest pairs",
+        "trainer": "python -m ml_training.volumetric_multichannel train",
+        "synthetic_smoke": "python -m ml_training.volumetric_multichannel smoke",
+        "publisher": "python scripts/publish_brain_mri_models.py",
+        "run_id": "mri_hippocampus_segresnet-run",
+        "real_data_training_executed": true,
+        "manifest_dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f"
+      },
+      "artifact_bundle": {
+        "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+        "dataset_license": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task04 Hippocampus)",
+        "split_manifest_path": "_derived/datasets/msd-hippocampus/manifest.json",
+        "task_definition": "Patient-split segmentation of the anterior (head) and posterior (body and tail) hippocampus on cropped T1 MRI.",
+        "label_definition": {
+          "source": "Medical Segmentation Decathlon Task04 labels (Vanderbilt University Medical Center)",
+          "classes": {
+            "0": "background",
+            "1": "anterior",
+            "2": "posterior"
+          }
+        },
+        "preprocessing_version": "nifti-foreground-crop-channel-zscore-resample-v2",
+        "checkpoint_path": "artifacts/training/mri_hippocampus_segresnet-run/best.pt",
+        "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/mri_hippocampus_segresnet-run/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/mri_hippocampus_segresnet.json",
+        "model_card_path": "docs/models/mri_hippocampus_segresnet.md",
+        "input_envelope_path": "docs/validation/models/mri_hippocampus_segresnet_input_envelope.json"
+      },
+      "source_display_name": "MRI hippocampus head and body segmenter, 3-D (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "ultrasound_fetal_head_segmenter",
+      "display_name": "Fetal head segmenter and circumference, 2-D ultrasound (HC18, research)",
+      "domain": "medical_imaging",
+      "task": "semantic_segmentation",
+      "anatomy": "pregnancy",
+      "framework": "MONAI UNet 2D",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "OBSTETRIC_ULTRASOUND"
+      ],
+      "supported_classes": [
+        "fetal_head"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Evaluated at the model's 256x256 working resolution; distances are in those pixels, not millimetres.",
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "72af20128b506949329d6cb91204420b2ed4a85f17fcc7fd63a0c1eba53e60bc",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/hc18-fetal-head-segmentation/samples.csv",
+        "task_definition": "fetal head (filled sonographer ellipse)",
+        "label_definition": {
+          "source": "publisher binary masks thresholded at 127",
+          "classes": [
+            "fetal_head"
+          ]
+        },
+        "preprocessing_version": "gray-resize256-standardise-v1",
+        "checkpoint_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+        "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per pixel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/test_masks",
+        "evaluation_report_path": "docs/validation/models/ultrasound_fetal_head_segmenter.json",
+        "model_card_path": "docs/models/ultrasound_fetal_head_segmenter.md",
+        "ood_reference_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/ood_reference.npz",
+        "ood_reference_sha256": "274363adb082abb29644c23145e2dd313b75810c53f3ff9ad5ea420127cfe554"
+      },
+      "evaluation_device": "cpu"
     }
   ]
 }

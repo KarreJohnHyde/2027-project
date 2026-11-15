@@ -15,7 +15,9 @@ backend/requirements-third-party.txt (third-party research models) and one of th
 (requirements-ml.txt or requirements-local-gpu.txt), expanded through installed package metadata.
 
 Status: FAILED when any capability fails, or a core or multimodal requirement is missing or outside its declared
-version; PASSED_WITH_HISTORICAL_DRIFT when the only differences are with the 2026-11-07 environment; PASSED otherwise.
+version; PASSED_WITH_UNAVAILABLE_CAPABILITY when a capability fails only in the exact way an owner decision declared
+unavailable (KNOWN_UNAVAILABLE); PASSED_WITH_HISTORICAL_DRIFT when the only differences are with the 2026-11-07
+environment; PASSED otherwise.
 Nothing is installed, upgraded or downgraded. The 2026-11-07 inventory and result stay untouched: the result is
 written to artifacts/audits/multimodal-stack-<UTC date>.json (or --output), never over the historical record.
 """
@@ -52,6 +54,32 @@ CAPABILITY_ROOTS = {
 }
 SELECTED_VERSIONS = ["torchio", "kornia", "trimesh", "highdicom", "open-clip-torch", "pylibjpeg", "pylibjpeg-libjpeg",
                      "pylibjpeg-openjpeg", "diffdrr", "google-crc32c"]
+# Owner decision 2026-11-15: BiomedCLIP text encoding is unavailable under transformers 5. open-clip-torch 3.2.0's
+# Hugging Face tokenizer calls batch_encode_plus, which transformers 5 removed (transformers 5.22.2 is declared for
+# RadGraph in requirements-third-party.txt). No application code imports BiomedCLIP. The check still runs; only this
+# exact failure under these exact versions is recorded as UNAVAILABLE. Any other failure, or this one under other
+# versions, is still FAILED, and a passing run under these versions is reported as passing.
+KNOWN_UNAVAILABLE = {
+    "biomedclip_encoders": {
+        "decision": "owner, 2026-11-15: mark the capability unavailable rather than change package versions",
+        "applies_when": {"transformers": ">=5", "open-clip-torch": "==3.2.0"},
+        "error_contains": "batch_encode_plus",
+        "reason": "open-clip-torch 3.2.0 tokenizer calls batch_encode_plus, removed in transformers 5; no application code uses BiomedCLIP.",
+    },
+}
+
+
+def known_unavailable(capability: str, result: dict) -> dict | None:
+    """The owner-declared unavailability that explains this failure, if its versions and error both match."""
+    from packaging.specifiers import SpecifierSet
+    entry = KNOWN_UNAVAILABLE.get(capability)
+    if not entry or result.get("reason") != "FUNCTIONAL_ERROR" or entry["error_contains"] not in (result.get("error") or ""):
+        return None
+    for name, spec in entry["applies_when"].items():
+        installed = current_version(name)
+        if installed is None or not SpecifierSet(spec).contains(installed, prereleases=True):
+            return None
+    return entry
 
 
 def normalize(name: str) -> str:
@@ -342,6 +370,10 @@ def run_capabilities(device: str, require_pretrained: bool, installed: dict[str,
         except Exception as exc:  # a failing check is reported, never allowed to hide the others
             results[capability] = {"status": "FAIL", "reason": "FUNCTIONAL_ERROR", "error": f"{type(exc).__name__}: {exc}",
                                    "traceback_tail": traceback.format_exc().strip().splitlines()[-4:]}
+            declared = known_unavailable(capability, results[capability])
+            if declared:
+                results[capability].update(status="UNAVAILABLE", reason="KNOWN_INCOMPATIBILITY_DECLARED_UNAVAILABLE",
+                                           declared_unavailable=declared)
     return results
 
 
@@ -351,10 +383,11 @@ def overall_status(capabilities: dict, declared: dict, reconciliation: dict):
     strict_problems = [row for set_name in STRICT_SETS for row in declared.get(set_name, []) if row["status"] != "SATISFIED"]
     strict_problems += [row for row in declared.get("torch_variant", []) if row["status"] != "SATISFIED"]
     missing_required = [entry for entry in reconciliation["entries"] if entry["disposition"] == "MISSING_REQUIRED_DEPENDENCY"]
-    failed_capabilities = sorted(name for name, result in capabilities.items() if result["status"] != "PASS")
+    failed_capabilities = sorted(name for name, result in capabilities.items() if result["status"] not in ("PASS", "UNAVAILABLE"))
+    unavailable = [name for name, result in capabilities.items() if result["status"] == "UNAVAILABLE"]
     drift = [entry for entry in reconciliation["entries"] if entry["status"] != "UNCHANGED"]
     status = ("FAILED" if failed_capabilities or strict_problems or any(entry["strictly_required"] for entry in missing_required)
-              else "PASSED_WITH_HISTORICAL_DRIFT" if drift else "PASSED")
+              else "PASSED_WITH_UNAVAILABLE_CAPABILITY" if unavailable else "PASSED_WITH_HISTORICAL_DRIFT" if drift else "PASSED")
     return status, failed_capabilities, strict_problems, missing_required
 
 
@@ -374,6 +407,7 @@ def verify(require_pretrained: bool = False, device: str = "cpu") -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "scope": "synthetic execution checks only; no clinical validation", "device": device, "status": status,
         "capabilities": capabilities, "failed_capabilities": failed_capabilities,
+        "unavailable_capabilities": {name: result["declared_unavailable"] for name, result in capabilities.items() if result["status"] == "UNAVAILABLE"},
         "versions": {name: current_version(name) for name in SELECTED_VERSIONS},
         "packages_in_environment": len(installed),
         "declared_runtime": {"strict_sets": list(STRICT_SETS), "problems_in_strict_sets": strict_problems,
@@ -403,6 +437,7 @@ def main(argv=None) -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     summary = {key: result[key] for key in ("status", "failed_capabilities", "device")}
+    summary["unavailable_capabilities"] = sorted(result["unavailable_capabilities"])
     summary["reconciliation"] = result["dependency_reconciliation"]["counts"]
     summary["missing_required_dependencies"] = [entry["name"] for entry in result["missing_required_dependencies"]]
     summary["output"] = str(output)

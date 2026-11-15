@@ -3,6 +3,7 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import logging
+import time
 
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -198,6 +199,36 @@ app.add_middleware(
 )
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestIdMiddleware)
+
+
+class PoolMetricsMiddleware:
+    """Plain ASGI middleware (keeps the context variable visible to threadpool handlers): request latency, active
+    requests and pool timeouts per route template, for app/services/db_pool_monitor.py. No request content is read."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.inner(scope, receive, send)
+            return
+        from sqlalchemy.exc import TimeoutError as PoolTimeout
+        from app.services import db_pool_monitor
+        route = f"{scope['method']} {db_pool_monitor.route_template(scope['path'])}"
+        token = db_pool_monitor.current_route.set(route)
+        db_pool_monitor.request_started()
+        started, pool_timeout = time.perf_counter(), False
+        try:
+            await self.inner(scope, receive, send)
+        except PoolTimeout:
+            pool_timeout = True
+            raise
+        finally:
+            db_pool_monitor.request_finished(route, time.perf_counter() - started, pool_timeout)
+            db_pool_monitor.current_route.reset(token)
+
+
+app.add_middleware(PoolMetricsMiddleware)
 
 for router in (
     auth.router,

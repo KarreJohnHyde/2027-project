@@ -1,6 +1,9 @@
 # Model card: Left-ventricular ejection fraction from echocardiography video (EchoNet-Dynamic, research)
 
-- **Model id:** `echonet_ef_r2plus1d` (registry status `READY_UNVALIDATED`; research-only)
+- **Model id:** `echonet_ef_r2plus1d` (research-only). **Registry status (checked 2026-11-15): not registered.** No committed
+  version of `model_registry/models.json` has ever contained this model. Checkpoints exist locally from the 2026-11-06 runs, but
+  `docs/validation/models/echonet_ef_r2plus1d.json` records no checkpoint SHA-256, so the evaluation cannot be bound to a
+  checkpoint and the model is not runnable until it is re-evaluated and registered with a verified hash.
 - **Task:** left-ventricular ejection fraction (%) from an apical-4-chamber video.
 - **Data:** EchoNet-Dynamic echocardiography videos (Stanford AIMI) (Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually; owner authorisation recorded 2026-11-06); dataset version `726716534d481165`; publisher splits kept (FileList.csv Split; one video per patient); split {'val': 1288, 'train': 7465, 'test': 1277}.
 - **Architecture:** R(2+1)-D ResNet-18 (torchvision), random initialisation; best validation epoch 1 of 1.
