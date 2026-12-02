@@ -6,7 +6,7 @@ import hashlib,json,math
 import numpy as np
 
 from app.services.model_inference import get_model,InferenceNotPermitted,evaluation_summary
-from app.services.model_registry import _resolve_artifact_path
+from app.services.model_registry import _resolve_artifact_path,text_artifact_matches
 
 
 def refuse(code): raise InferenceNotPermitted(code)
@@ -23,7 +23,7 @@ def _envelope(model):
     if not bundle.get("input_envelope_path") or not bundle.get("input_envelope_sha256"): refuse("SURVIVAL_ENVELOPE_NOT_REGISTERED")
     try: raw=_resolve_artifact_path(bundle["input_envelope_path"]).read_bytes()
     except OSError: refuse("SURVIVAL_ENVELOPE_UNAVAILABLE")
-    if hashlib.sha256(raw).hexdigest()!=bundle["input_envelope_sha256"]: refuse("SURVIVAL_ENVELOPE_HASH_MISMATCH")
+    if not text_artifact_matches(raw,bundle["input_envelope_sha256"]): refuse("SURVIVAL_ENVELOPE_HASH_MISMATCH")
     try: value=json.loads(raw)
     except ValueError: refuse("SURVIVAL_ENVELOPE_INVALID")
     if value.get("schema_version")!="medtwin.survival-envelope.v1" or value.get("model_id")!=model["model_id"] or value.get("checkpoint_sha256")!=bundle["checkpoint_sha256"] or value.get("dataset_version")!=bundle["dataset_version"]:

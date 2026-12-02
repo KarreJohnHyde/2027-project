@@ -89,6 +89,17 @@ def _resolve_artifact_path(value: str) -> Path:
     return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
 
 
+def text_artifact_matches(raw: bytes, registered_sha256: str) -> bool:
+    """A registered *text* artifact (a JSON input envelope) is identified by its content, not its line endings.
+
+    Git rewrites text files on checkout (.gitattributes: text=auto eol=lf), so the same envelope is CRLF on one
+    machine and LF on another; nine envelopes were registered over CRLF bytes. The bytes must equal the registered
+    hash exactly, or after converting every line ending to LF, or to CRLF. Any other byte change still fails.
+    Binary artifacts (checkpoints) keep the exact byte check."""
+    lf = raw.replace(b"\r\n", b"\n")
+    return registered_sha256 in {hashlib.sha256(variant).hexdigest() for variant in (raw, lf, lf.replace(b"\n", b"\r\n"))}
+
+
 from app.services.performance import timed
 
 @timed("artifact_verification")

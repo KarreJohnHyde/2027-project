@@ -34,7 +34,7 @@ def _pandas():
     except ImportError as exc:
         raise InferenceNotPermitted("TABULAR_RUNTIME_UNAVAILABLE: pandas and scikit-learn are not installed on this server.") from exc
     return pandas
-from app.services.model_registry import _resolve_artifact_path
+from app.services.model_registry import _resolve_artifact_path, text_artifact_matches
 
 
 def _sha256(path: Path) -> str:
@@ -57,9 +57,10 @@ def _envelope(model: dict) -> dict:
     if not bundle.get("input_envelope_path") or not bundle.get("input_envelope_sha256"):
         raise InferenceNotPermitted("ENVELOPE_MISSING: this model has no registered input envelope, so its inputs cannot be checked.")
     path = _resolve_artifact_path(bundle["input_envelope_path"])
-    if not path.is_file() or _sha256(path) != bundle["input_envelope_sha256"]:
+    raw = path.read_bytes() if path.is_file() else None
+    if raw is None or not text_artifact_matches(raw, bundle["input_envelope_sha256"]):
         raise InferenceNotPermitted("ENVELOPE_CHANGED: the input envelope file does not match its registered SHA-256.")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(raw.decode("utf-8"))
 
 
 @lru_cache(maxsize=16)

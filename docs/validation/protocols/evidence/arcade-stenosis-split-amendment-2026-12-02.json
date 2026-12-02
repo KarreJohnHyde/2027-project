@@ -1,0 +1,372 @@
+{
+  "schema_version": "medtwin.arcade-split-amendment.v1",
+  "status": "OPTION_A_INSUFFICIENT_VALIDATION_COVERAGE",
+  "canonical_manifest": "D:\\project\\_derived\\datasets\\arcade-stenosis-detection\\samples.csv",
+  "canonical_manifest_sha256": "a5a69415513ed24b11cabb3f8625fb9025899e6142a9d1ea94c795acd9533642",
+  "amended_manifest": "D:\\project\\_derived\\datasets\\arcade-stenosis-detection\\samples.dev-amendment-2026-12-02.csv",
+  "amended_manifest_sha256": "5783501bc13c913772854c32dbc71c9a1bf7ae4ce2d1c08fe4e90ab9018d2c79",
+  "rule": "Option A: all train kept; val images whose component reaches another split excluded; test split left out of the development manifest (already evaluated, not an independent final test)",
+  "thresholds": {
+    "phash_max_bits": 6,
+    "structure_ncc_min": 0.35,
+    "ncc_size_px": 128,
+    "dihedral_transforms": 8
+  },
+  "relation_pair_counts": {
+    "R1_group_id": 72,
+    "R2_bytes": 4,
+    "R3_pixels": 4,
+    "R4_phash": 51,
+    "R5_structure": 603
+  },
+  "cross_split_components": {
+    "test+train": 1,
+    "test+train+val": 2,
+    "test+val": 1,
+    "train+val": 11
+  },
+  "identifier_fields_checked": [
+    "patient_id",
+    "study_id",
+    "series_id",
+    "session_id",
+    "subject_cluster",
+    "date_captured"
+  ],
+  "patient_or_study_identifiers_available": false,
+  "excluded_validation": [
+    {
+      "entry": "data/stenosis/val/images/106.png",
+      "reaches": [
+        "test",
+        "train"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/11.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R4_phash"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/110.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/129.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/151.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R4_phash"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/155.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/180.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/194.png",
+      "reaches": [
+        "test",
+        "train"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/199.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/23.png",
+      "reaches": [
+        "test",
+        "train"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/28.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/40.png",
+      "reaches": [
+        "test",
+        "train"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/50.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/57.png",
+      "reaches": [
+        "test",
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/58.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R2_bytes",
+        "R3_pixels",
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/75.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/78.png",
+      "reaches": [
+        "test"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/8.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/85.png",
+      "reaches": [
+        "test",
+        "train"
+      ],
+      "relations": [
+        "R1_group_id"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/86.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/9.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/92.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R4_phash",
+        "R5_structure"
+      ]
+    },
+    {
+      "entry": "data/stenosis/val/images/96.png",
+      "reaches": [
+        "train"
+      ],
+      "relations": [
+        "R1_group_id",
+        "R4_phash"
+      ]
+    }
+  ],
+  "excluded_test_rows": 300,
+  "distribution_before": {
+    "train": {
+      "images": 1000,
+      "lesion_positive_images": 997,
+      "stenosis_boxes": 1625,
+      "boxes_by_size": {
+        "large": 221,
+        "medium": 1174,
+        "small": 230
+      },
+      "boxes_per_image": {
+        "0": 3,
+        "1": 583,
+        "2": 279,
+        "3": 84,
+        "4": 32,
+        "5": 12,
+        "6": 5,
+        "7": 2
+      }
+    },
+    "val": {
+      "images": 200,
+      "lesion_positive_images": 200,
+      "stenosis_boxes": 406,
+      "boxes_by_size": {
+        "large": 45,
+        "medium": 273,
+        "small": 88
+      },
+      "boxes_per_image": {
+        "1": 82,
+        "2": 62,
+        "3": 36,
+        "4": 14,
+        "5": 4,
+        "8": 2
+      }
+    }
+  },
+  "distribution_after": {
+    "train": {
+      "images": 1000,
+      "lesion_positive_images": 997,
+      "stenosis_boxes": 1625,
+      "boxes_by_size": {
+        "large": 221,
+        "medium": 1174,
+        "small": 230
+      },
+      "boxes_per_image": {
+        "0": 3,
+        "1": 583,
+        "2": 279,
+        "3": 84,
+        "4": 32,
+        "5": 12,
+        "6": 5,
+        "7": 2
+      }
+    },
+    "val": {
+      "images": 177,
+      "lesion_positive_images": 177,
+      "stenosis_boxes": 366,
+      "boxes_by_size": {
+        "large": 39,
+        "medium": 246,
+        "small": 81
+      },
+      "boxes_per_image": {
+        "1": 70,
+        "2": 56,
+        "3": 32,
+        "4": 13,
+        "5": 4,
+        "8": 2
+      }
+    }
+  },
+  "validation_coverage": {
+    "criteria": {
+      "min_val_image_fraction": 0.9,
+      "min_val_box_fraction": 0.9,
+      "min_size_class_fraction": 0.8
+    },
+    "checks": {
+      "images": false,
+      "stenosis_boxes": true,
+      "size_large": true,
+      "size_medium": true,
+      "size_small": true
+    },
+    "passed": false
+  },
+  "test_annotations_opened": false,
+  "source_code_sha256": "dfab5c2748f97d8e5232490373c0c01c81697df4e85059989b15e8f70daec5a9",
+  "limitations": [
+    "No patient, study, sequence or date identifiers exist in ARCADE, so patient-level independence is unverifiable.",
+    "Stenosis boxes carry no coronary-segment label, so per-segment coverage cannot be reported for this task.",
+    "Translated or zoomed cine frames are only partly detected by the structural relation."
+  ]
+}

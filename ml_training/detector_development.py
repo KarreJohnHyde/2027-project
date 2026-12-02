@@ -22,6 +22,7 @@ from ml_training import detect
 from ml_training.authorization import require_training_authorization
 from ml_training.classification_development import source_weight_rights
 from ml_training.common import ROOT, read_samples, seed_worker, set_seed, sha256_file
+from ml_training.coronary_split_audit import load_amendment
 from ml_training.development_run import DevelopmentRun
 from ml_training.detector_data import audit_content, check_manifest, strict_targets, verify_content
 from ml_training.volumetric_manifest import enforce_training_license
@@ -71,6 +72,7 @@ def main(argv=None):
     mode.add_argument('--prepare-only', action='store_true')
     mode.add_argument('--audit-only', action='store_true')
     parser.add_argument('--content-audit', type=Path)
+    parser.add_argument('--split-amendment', type=Path, help='PASSED record from ml_training.coronary_split_audit; the canonical manifest is never edited')
     parser.add_argument('--initialization', choices=('registered', 'random'), default='registered')
     parser.add_argument('--category')
     parser.add_argument('--yolo-classes')
@@ -106,7 +108,12 @@ def main(argv=None):
     rights = enforce_training_license({'dataset_id': dataset['id']}, tasks_path)
     if task.get('validation_ready') is not True and not args.exploratory: raise PermissionError('EXPLORATORY_DETECTOR_OPT_IN_REQUIRED')
     prep = task['preparation']; manifest = Path(prep['sample_manifest'])
+    canonical_manifest, amendment = manifest, None
+    if args.split_amendment:
+        manifest, _, amendment = load_amendment(args.split_amendment, canonical_manifest)
     originals = {str(path): sha256_file(path) for path in (tasks_path, registry_path, manifest)}
+    if amendment:
+        originals[str(canonical_manifest)] = sha256_file(canonical_manifest); originals[amendment['record']] = amendment['record_sha256']
     all_rows = read_samples(manifest); check_manifest(all_rows)
     rows = detect.development_rows(all_rows, enabled=True, seed=args.seed, max_train=args.max_train_samples, max_val=args.max_val_samples)
     if not all(any(row['split'] == split for row in rows) for split in ('train', 'val')): raise ValueError('NONEMPTY_DETECTOR_DEVELOPMENT_PARTITIONS_REQUIRED')
@@ -157,6 +164,7 @@ def main(argv=None):
         'dataset_id': dataset['id'], 'dataset_version': prep['dataset_version'], 'label_definition': label_definition,
         'split_counts_used': {split: sum(row['split'] == split for row in rows) for split in ('train', 'val')},
         'protected_test_rows': sum(row['split'] == 'test' for row in all_rows), 'fit_blockers': sorted(set(blockers)),
+        'split_amendment': amendment, 'canonical_manifest_sha256': sha256_file(canonical_manifest),
         'source_code_sha256': sha256_file(Path(__file__)), 'data_code_sha256': sha256_file(Path(__import__('ml_training.detector_data', fromlist=['x']).__file__)),
         'compatibility_helpers_sha256': sha256_file(Path(detect.__file__))}
     run.write_json('source-snapshot.json', snapshot)
