@@ -69,8 +69,8 @@ function RegistrationReview({ layer }: { layer: HybridLayer }) {
   }
   return (
     <div className="space-y-2 text-xs">
-      {layer.transform && <p className="text-[11px] leading-4 text-ink-2">Scale {formatNumber(layer.transform.scale, 5)} fitted to stature; residual width {formatNumber(layer.transform.residual_width_mm, 1)} mm, depth {formatNumber(layer.transform.residual_depth_mm, 1)} mm. {layer.transform.caveat}</p>}
-      {layer.alignment && <p className="text-[11px] leading-4 text-ink-2">Translation {layer.alignment.translation_m.map((value) => `${formatNumber(value * 1000, 1)} mm`).join(", ")}; residual {layer.alignment.residual_after_translation_mm.join(" / ")} mm. {layer.alignment.caveat}</p>}
+      {layer.transform && <p className="text-2xs leading-4 text-ink-2">Scale {formatNumber(layer.transform.scale, 5)} fitted to stature; residual width {formatNumber(layer.transform.residual_width_mm, 1)} mm, depth {formatNumber(layer.transform.residual_depth_mm, 1)} mm. {layer.transform.caveat}</p>}
+      {layer.alignment && <p className="text-2xs leading-4 text-ink-2">Translation {layer.alignment.translation_m.map((value) => `${formatNumber(value * 1000, 1)} mm`).join(", ")}; residual {layer.alignment.residual_after_translation_mm.join(" / ")} mm. {layer.alignment.caveat}</p>}
       <SelectInput aria-label="Review decision" value={decision} onChange={(event) => setDecision(event.target.value as typeof decision)}>
         <option value="NEEDS_LANDMARKS">Needs landmark registration</option>
         <option value="ACCEPTED_FOR_EDUCATIONAL_DISPLAY">Accept for educational display only</option>
@@ -80,7 +80,7 @@ function RegistrationReview({ layer }: { layer: HybridLayer }) {
       {error && <ErrorBlock message={error} />}
       <Button size="sm" variant="primary" loading={busy} onClick={() => void submit()}>Record review</Button>
       {(reviews.data ?? []).slice(0, 3).map((review) => (
-        <p key={String(review.id)} className="text-[11px] text-ink-3">#{String(review.id)} {humanize(String(review.decision))} · {String(review.created_at).slice(0, 10)}</p>
+        <p key={String(review.id)} className="text-2xs text-ink-3">#{String(review.id)} {humanize(String(review.decision))} · {String(review.created_at).slice(0, 10)}</p>
       ))}
     </div>
   );
@@ -102,8 +102,11 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
   const initialVariant = initialSystem.variants.includes(search.get("variant") ?? "") ? (search.get("variant") as string) : initialSystem.default_variant;
   const [systemId, setSystemId] = useState(initialSystem.id);
   const [variantId, setVariantId] = useState(initialVariant);
-  const [tierOverride, setTierOverride] = useState<TierName | null>(null);
-  const [toolbar, setToolbar] = useState<ToolbarState>({ viewMode: "EXTERIOR", opacity: 0.45, section: { axis: "y", offset: 0, flip: false }, isolate: false, labels: false, projection: "perspective", showEvidence: true, showPerformance: showPerformanceDefault });
+  const [tierOverride, setTierOverride] = useState<TierName | null>(() => {
+    const tier = search.get("tier");
+    return (tier === "standard" || tier === "preview") && manifest.variants[initialVariant]?.tiers?.[tier] ? tier : null;
+  });
+  const [toolbar, setToolbar] = useState<ToolbarState>({ viewMode: "EXTERIOR", opacity: 0.45, section: { axis: "y", offset: 0, flip: false }, isolate: false, labels: false, projection: "perspective", showEvidence: search.get("layer") !== "reference", showPerformance: showPerformanceDefault });
   const [selected, setSelected] = useState<TargetSummary | null>(null);
   const [hovered, setHovered] = useState<TargetSummary | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
@@ -287,7 +290,7 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
                     <span className="min-w-0 flex-1">
                       <span className="font-medium text-ink">{layer.label}</span>
                       <span className="mt-1 flex flex-wrap gap-1">
-                        <StatusBadge status={layer.registration} />
+                        <StatusBadge status={layer.registration} wrap />
                         {layer.structure_count ? <Badge tone="neutral" icon={false}>{layer.structure_count} structures</Badge> : null}
                       </span>
                     </span>
@@ -298,7 +301,7 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[11px] leading-4 text-ink-3">Atlas layers share one reference atlas frame. This is a generic adult male reference body, not the patient's anatomy.</p>
+            <p className="mt-2 text-2xs leading-4 text-ink-3">Atlas layers share one reference atlas frame. This is a generic adult male reference body, not the patient's anatomy.</p>
           </div>
         ) : (
           <>
@@ -372,10 +375,10 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
             resetToken={resetToken}
           />
           <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[70%] space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-black/65 px-2 py-1 text-[11px] text-white backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-black/65 px-2 py-1 text-2xs text-white backdrop-blur">
               <Info aria-hidden size={12} /> L1 generic reference anatomy · {humanize(isHybrid ? "SOURCE_FRAME_SHARED" : variant.registration.status)} · not patient-specific
             </span>
-            {hovered && <span className="block w-fit rounded-md bg-black/65 px-2 py-1 text-[11px] text-white">{hovered.label}</span>}
+            {hovered && <span className="block w-fit rounded-md bg-black/65 px-2 py-1 text-2xs text-white">{hovered.label}</span>}
           </div>
           {toolbar.showPerformance && <PerformanceOverlay />}
         </div>
@@ -385,7 +388,7 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
       <aside className="w-full shrink-0 overflow-y-auto border-t border-line bg-surface p-3 xl:w-80 xl:border-l xl:border-t-0">
         <div className="mb-3">
           <p className="text-xs font-medium text-accent-text">{system.specialty}</p>
-          <h1 className="text-base font-semibold text-ink">{system.label}</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-ink">{system.label}</h1>
           <p className="mt-1 text-xs leading-5 text-ink-2">{system.summary}</p>
         </div>
         {evidence.error && <ErrorBlock message={evidence.error} onRetry={evidence.reload} />}
@@ -401,8 +404,8 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
         />
         <div className="mt-4"><LandmarkManifestPanel /></div>
         <div className="mt-4 space-y-1.5 border-t border-line pt-3">
-          {system.limitations.map((limitation) => <p key={limitation} className="text-[11px] leading-4 text-ink-3">{limitation}</p>)}
-          <a href={`${import.meta.env.BASE_URL}anatomy/derived/atlas/ATTRIBUTION.md`} target="_blank" rel="noreferrer" className="text-[11px] text-accent-text hover:underline">Atlas attribution</a>
+          {system.limitations.map((limitation) => <p key={limitation} className="text-2xs leading-4 text-ink-3">{limitation}</p>)}
+          <a href={`${import.meta.env.BASE_URL}anatomy/derived/atlas/ATTRIBUTION.md`} target="_blank" rel="noreferrer" className="text-2xs text-accent-text hover:underline">Atlas attribution</a>
         </div>
       </aside>
     </div>

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Combine } from "lucide-react";
 import EcgResearchPanel from "../components/EcgResearchPanel";
+import ReportModelComparisons from "../components/ReportModelComparisons";
 import SignalRecordingPanel from "../components/SignalRecordingPanel";
 import EvidenceSynthesisPanel from "../components/EvidenceSynthesisPanel";
 import ExaminationEvidenceLinker from "../components/ExaminationEvidenceLinker";
+import FusionStackingPilotPanel from "../components/FusionStackingPilotPanel";
 import { Button, Card, ErrorBlock, KeyValue, Metric, PageHeader, StatusBadge, Table, Unavailable } from "../components/ui";
 import { api } from "../services/api";
 import { Link } from "../lib/router";
@@ -18,7 +20,6 @@ export default function MultimodalPage() {
   const evidence = useWorkspace((state) => state.evidence);
   const evidenceVersion = useWorkspace((state) => state.evidenceVersion);
   const fusion = useAsync(() => api.getFusion(selected.id), [selected.id, evidenceVersion]);
-  const concordance = useAsync(() => api.getConcordance(selected.id), [selected.id, evidenceVersion]);
   const synthesis = useAsync(() => api.getEvidenceSynthesis(selected.id), [selected.id, evidenceVersion]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +52,13 @@ export default function MultimodalPage() {
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
         <Card title="Pairing by examination" eyebrow="Same-date evidence matrix" padded={false}>
           <p className="px-4 pt-4 text-xs text-ink-2">Examination links record source association. They do not establish a validated training cohort or learned fusion model.</p>
-          {exams.length === 0 ? <div className="p-4 text-sm text-ink-2"><p>The uploads are available, but no dated examination links have been recorded.</p><p className="mt-2">Review the source dates and patient identity using the examination linker below.</p></div> : (
+          {exams.length === 0 ? (
+            activeUploads.length === 0 ? (
+              <div className="p-4 text-sm text-ink-2"><p>No uploads are bound to this case yet, so there is nothing to pair.</p><p className="mt-2"><Link to="/upload" className="text-accent-text hover:underline">Add evidence</Link>, then link each upload to a dated examination.</p></div>
+            ) : (
+              <div className="p-4 text-sm text-ink-2"><p>The uploads are available, but no dated examination links have been recorded.</p><p className="mt-2">Review the source dates and patient identity using the examination linker below.</p></div>
+            )
+          ) : (
             <Table headers={["Examination", ...MODALITIES.map(humanize), "Paired?"]} dense>
               {exams.map((exam) => {
                 const present = MODALITIES.map((modality) => activeUploads.some((upload) => upload.examination_id === exam.id && upload.modality === modality));
@@ -82,22 +89,17 @@ export default function MultimodalPage() {
               <p className="text-xs text-ink-2">No learned fusion prediction or weights are available. Eligibility requires compatible model outputs, confirmed examination links and a validated fusion model.</p>
             </div>
           ) : fusion.loading ? <p className="text-sm text-ink-2">Loading…</p> : <Unavailable code="NOT_RUN" reason="The fusion gate has not been evaluated for this case." />}
-          <p className="mt-3 text-[11px] leading-4 text-ink-3">
+          <p className="mt-3 text-2xs leading-4 text-ink-3">
             Report synthesis above remains usable while prediction fusion is unavailable. The ECG + demographics model has a separate input contract and runs only when a compatible ECG record is supplied.
           </p>
         </Card>
       </div>
+      <div className="mt-6">
+        <FusionStackingPilotPanel />
+      </div>
       <ExaminationEvidenceLinker key={`linker-${selected.id}`} />
       <Card title="Report–model concordance" eyebrow="Disagreement flags for review" className="mt-4" padded={false}>
-        {concordance.data ? (
-          concordance.data.items.length === 0 ? (
-            <div className="p-4"><Unavailable code="UNCOMPARABLE" reason="Concordance needs a model finding to compare against report statements; no validated model has produced one." /></div>
-          ) : (
-            <Table headers={["Category", "Report entity", "Report status", "Model label", "Flag"]}>
-              {concordance.data.items.map((item, index) => <tr key={index}><td>{item.finding_category}</td><td>{item.report_entity}</td><td><StatusBadge status={item.report_status} /></td><td>{item.model_label}</td><td><StatusBadge status={item.review_flag} /></td></tr>)}
-            </Table>
-          )
-        ) : <p className="p-4 text-sm text-ink-2">{concordance.error ?? "Loading…"}</p>}
+        <div className="p-4"><ReportModelComparisons caseId={selected.id} /></div>
       </Card>
       {counts.ECG > 0 ? <Card title="ECG research model" eyebrow="Research only · digital 12-lead records" className="mt-4">
         <EcgResearchPanel uploads={evidence.uploads} />

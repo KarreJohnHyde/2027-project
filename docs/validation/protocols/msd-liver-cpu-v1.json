@@ -1,0 +1,24 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "msd-liver-cpu-v1",
+  "prepared_on": "2026-11-19",
+  "state": "PREDECLARED_BEFORE_TRAINING",
+  "authority": "Owner chat instruction 2026-11-19: train and test the liver model, CPU only, one job at a time. Local non-commercial research; no registry publication.",
+  "candidate_id": "ct_liver_tumour_segresnet_cpu_r1",
+  "data": {"manifest_path": "_derived/datasets/msd-liver/manifest.json", "dataset_id": "msd-task03-liver", "licence": "CC-BY-SA 4.0 (MSD Task03 dataset.json)",
+           "labels": {"0": "background", "1": "liver", "2": "tumour"}, "split": "patient-level sha256(20261109:patient) 91 train / 20 val / 20 test, unchanged"},
+  "training": {"device": "cpu", "threads": 8, "epochs": 50, "iterations_per_epoch": 200, "batch_size": 2, "patch_size": [80, 80, 80],
+               "init_filters": 16, "target_spacing_mm": [3.0, 3.0, 3.0], "intensity": "ct (window and z-score from training foreground)",
+               "class_weights": [0.5, 1.0, 3.0], "foreground_probability": 0.67, "validate_every": 5, "selection": "minimum_structure", "seed": 20261119,
+               "budget_basis": "Measured 3.15 s per batch-2 step on this CPU (8 threads, SegResNet 16 filters, 80^3 patch) -> about 9 h"},
+  "test_access": "The test split is evaluated once by the trainer after validation-only checkpoint selection.",
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "primary": [{"metric": "liver mean case Dice", "threshold": 0.9, "patient_bootstrap_95ci_lower_at_least": 0.85},
+                {"metric": "tumour mean case Dice over tumour-positive test patients", "threshold": 0.4, "patient_bootstrap_95ci_lower_at_least": 0.3}],
+    "guards": [{"metric": "share of tumour-positive test patients with zero predicted tumour voxels", "maximum": 0.3}],
+    "rationale": "Minimum showing both classes are learned on a CPU budget, well below published state of the art; not a clinical threshold.",
+    "if_failed": "Record FAILED_DECLARED_TARGET; keep the run; never change thresholds after seeing test results."
+  },
+  "after_training": "Research candidate only. Sealing, independent review and an owner decision come before any registry entry."
+}

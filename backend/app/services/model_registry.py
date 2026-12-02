@@ -89,6 +89,9 @@ def _resolve_artifact_path(value: str) -> Path:
     return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
 
 
+from app.services.performance import timed
+
+@timed("artifact_verification")
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -125,13 +128,30 @@ def _validate_registry(payload: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-@lru_cache(maxsize=1)
-def _load_registry() -> dict[str, Any]:
+@lru_cache(maxsize=2)
+def _parse_registry(path: str, content: bytes) -> dict[str, Any]:
     try:
-        payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise RegistryConfigurationError(f"Cannot load model registry: {exc}") from exc
+        payload = json.loads(content.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RegistryConfigurationError("Cannot load model registry: invalid UTF-8 JSON") from exc
     return _validate_registry(payload)
+
+
+def _load_registry() -> dict[str, Any]:
+    # Check the actual bytes on each access: revocations and new registrations
+    # must be visible without restarting the API, even after same-size/mtime edits.
+    try:
+        with REGISTRY_PATH.open("rb") as handle:
+            content = handle.read(2 * 1024**2 + 1)
+    except OSError as exc:
+        raise RegistryConfigurationError("Cannot load model registry: file unavailable") from exc
+    if len(content) > 2 * 1024**2:
+        raise RegistryConfigurationError("Cannot load model registry: size limit exceeded")
+    return _parse_registry(str(REGISTRY_PATH), content)
+
+
+# Preserve the reset interface used by isolated tests and administrative tools.
+_load_registry.cache_clear = _parse_registry.cache_clear
 
 
 def activation_gate(model: dict[str, Any]) -> dict[str, Any]:
@@ -159,6 +179,17 @@ def activation_gate(model: dict[str, Any]) -> dict[str, Any]:
     checkpoint_hash_matches = False
     if hash_valid and checkpoint_path and _artifact_path_exists(str(checkpoint_path)):
         checkpoint_hash_matches = _sha256(_resolve_artifact_path(str(checkpoint_path))) == checkpoint_hash.lower()
+    manifest_hash = bundle.get("split_manifest_sha256")
+    manifest_hash_valid = bool(isinstance(manifest_hash, str) and re.fullmatch(r"[a-fA-F0-9]{64}", manifest_hash))
+    manifest_hash_matches = None
+    if manifest_hash is not None:
+        manifest_hash_matches = False
+        manifest_path = bundle.get("split_manifest_path")
+        if manifest_hash_valid and manifest_path and _artifact_path_exists(str(manifest_path)):
+            try:
+                manifest_hash_matches = _sha256(_resolve_artifact_path(str(manifest_path))) == manifest_hash.lower()
+            except OSError:
+                manifest_hash_matches = False
     status_valid = model.get("status") == "VALIDATED"
     validation_flag = model.get("validated") is True
     processor_only = model.get("processor_only") is True
@@ -176,6 +207,10 @@ def activation_gate(model: dict[str, Any]) -> dict[str, Any]:
         blockers.append("CHECKPOINT_HASH_INVALID")
     if hash_valid and checkpoint_path and not checkpoint_hash_matches:
         blockers.append("CHECKPOINT_HASH_MISMATCH")
+    if manifest_hash is not None and not manifest_hash_valid:
+        blockers.append("SPLIT_MANIFEST_HASH_INVALID")
+    elif manifest_hash is not None and not manifest_hash_matches:
+        blockers.append("SPLIT_MANIFEST_HASH_MISMATCH")
     dataset_license = str(bundle.get("dataset_license") or "").strip().upper()
     if dataset_license in {"", "UNKNOWN", "UNVERIFIED"}:
         blockers.append("DATASET_LICENSE_UNVERIFIED")
@@ -191,6 +226,7 @@ def activation_gate(model: dict[str, Any]) -> dict[str, Any]:
         "current_status": model.get("status"),
         "validated": validation_flag,
         "checkpoint_hash_matches": checkpoint_hash_matches,
+        "split_manifest_hash_matches": manifest_hash_matches,
     }
 
 
@@ -217,34 +253,38 @@ def registry_state(model: dict[str, Any], gate: dict[str, Any]) -> str:
     return state
 
 
-def list_models() -> dict[str, Any]:
+def _describe_model(raw: dict[str, Any]) -> dict[str, Any]:
     from app.services.external_evaluations import external_evaluations_for
     from app.services.model_inference import evaluation_summary, research_gate
 
+    model = deepcopy(raw)
+    model["activation"] = activation_gate(model)
+    model["registry_state"] = registry_state(model, model["activation"])
+    external = external_evaluations_for(model)
+    if external: model["external_evaluation"] = external
+    if model.get("research_inference"):
+        model["research_gate"] = research_gate(model)
+        if model["research_gate"]["allowed"]:
+            model["held_out_evaluation"] = evaluation_summary(model)
+    from app.services.model_execution import describe
+    model["execution"]=describe(model)
+    return model
+
+
+def list_models() -> dict[str, Any]:
     payload = deepcopy(_load_registry())
-    for model in payload["models"]:
-        model["activation"] = activation_gate(model)
-        model["registry_state"] = registry_state(model, model["activation"])
-        external = external_evaluations_for(model)
-        if external:
-            # Research measurements on a public cohort the model never trained on; never clinical validation.
-            model["external_evaluation"] = external
-        if model.get("research_inference"):
-            # Research-only use is a separate, weaker gate than clinical activation.
-            model["research_gate"] = research_gate(model)
-            if model["research_gate"]["allowed"]:
-                model["held_out_evaluation"] = evaluation_summary(model)
+    payload["models"] = [_describe_model(model) for model in payload["models"]]
     payload["model_count"] = len(payload["models"])
-    payload["activatable_count"] = sum(
-        1 for model in payload["models"] if model["activation"]["eligible"]
-    )
+    payload["activatable_count"] = sum(model["activation"]["eligible"] for model in payload["models"])
     return payload
 
 
 def get_model(model_id: str) -> dict[str, Any] | None:
-    for model in list_models()["models"]:
+    # A source-specific lookup verifies only that model, with the same uncached
+    # activation checksum and research gates as the full registry response.
+    for model in _load_registry()["models"]:
         if model["model_id"] == model_id:
-            return model
+            return _describe_model(model)
     return None
 
 
@@ -354,7 +394,6 @@ def get_capabilities() -> dict[str, Any]:
     clinical_nlp = clinical_nlp_adapter.enabled()
     radgraph = radgraph_adapter.enabled()
     pack = clinical_nlp_adapter.model_pack()
-    medcat_example_pack = pack is not None and pack.resolve() == clinical_nlp_adapter.EXAMPLE_PACK.resolve()
     capabilities = [
         {
             "capability_id": "document_parsing",
@@ -429,7 +468,7 @@ def get_capabilities() -> dict[str, Any]:
             "operational": False,
             "verification_status": "RESEARCH_GATE_NOT_ACTIVATED",
             "limitations": [
-                "TRE mathematics is testable, but no reviewed patient landmark manifest, independently held-out landmark set, or patient geometry is registered."
+                "TRE mathematics and coordinate review are testable. Independent real source/atlas references and validated source geometry are unavailable; manifest approval alone cannot activate L2/L3 mapping."
             ],
         },
         {
@@ -443,9 +482,9 @@ def get_capabilities() -> dict[str, Any]:
         {
             "capability_id": "medcat",
             "label": "MedCAT concept linking (secondary, WSL)",
-            "operational": clinical_nlp,
-            "verification_status": ("DISABLED" if not clinical_nlp else
-                                    "INTEGRATED_EXAMPLE_PACK_ONLY" if medcat_example_pack else "IMPLEMENTED_TESTED_NOT_VALIDATED"),
+            "operational": clinical_nlp and pack is not None,
+            "verification_status": ("MEDCAT_MODEL_PACK_UNAVAILABLE" if pack is None else
+                                    "IMPLEMENTED_TESTED_NOT_VALIDATED" if clinical_nlp else "DISABLED"),
             "model_status": models["medcat_adapter"]["status"],
             "limitations": models["medcat_adapter"]["limitations"],
         },

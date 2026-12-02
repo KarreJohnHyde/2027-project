@@ -6,9 +6,9 @@ Both are secondary to the transparent rule extractor and never change its statem
   so a reviewer can see where two independent context algorithms read a sentence differently.
 - MedCAT links concepts with a model pack. Each linked mention becomes its own statement (category
   MODEL_CONCEPT, rule context for its sentence, its own extractor version), as scispaCy entities do.
-  The default pack is MedCAT's example pack in the project: two concepts ("Kidney Failure", "Failure of
-  Kidneys"), never trained, a demonstration of the integration rather than a clinical vocabulary. Real
-  linking needs a UMLS or SNOMED CT pack (MEDTWIN_MEDCAT_MODEL_PACK). Packs are pickled: load trusted ones only.
+  Linking is disabled until a general pack and its publisher, terminology, rights and evaluation
+  manifest are verified. There is no default model pack. The bundled two-concept example is
+  ineligible for general clinical linking. Packs are pickled: load trusted ones only.
 
 MEDTWIN_CLINICAL_NLP: "auto" (default) runs these wherever ~/.medtwin/venv-clinical exists in WSL
 (scripts/setup_clinical_nlp_wsl.sh), "wsl" forces them on, "off" turns them off. Neither tool has been
@@ -57,10 +57,8 @@ def enabled() -> bool:
 
 
 def model_pack() -> Optional[Path]:
-    configured = os.getenv("MEDTWIN_MEDCAT_MODEL_PACK", "").strip()
-    if configured:
-        return Path(configured)
-    return EXAMPLE_PACK if EXAMPLE_PACK.exists() else None
+    from app.services.medcat_pack import checked_pack
+    return checked_pack()[0]
 
 
 def run_worker(text: str, spans: list[dict[str, Any]], pack: Optional[Path]) -> dict[str, Any]:
@@ -103,7 +101,8 @@ def analyse(text: str, rule_statements: list[dict[str, Any]],
             runner: Optional[Callable[[str, list[dict[str, Any]], Optional[Path]], dict[str, Any]]] = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Returns (MedCAT concept statements, provenance with the context comparison and the pack used)."""
     from app.services.model_usage_policy import registered_model_usage_gate
-    for model_id in ("medcat_adapter", "medspacy_context_adapter"):
+    pack = model_pack()
+    for model_id in (("medcat_adapter", "medspacy_context_adapter") if pack else ("medspacy_context_adapter",)):
         usage = registered_model_usage_gate(model_id)
         if not usage["allowed"]:
             raise ClinicalNlpUnavailable(", ".join(usage["blockers"]))
@@ -111,14 +110,13 @@ def analyse(text: str, rule_statements: list[dict[str, Any]],
              for index, statement in enumerate(rule_statements)
              if isinstance(statement.get("entity_start"), int) and isinstance(statement.get("entity_end"), int)
              and statement["entity_end"] > statement["entity_start"]]
-    pack = model_pack()
     payload = (runner or run_worker)(text, spans, pack)
     provenance: dict[str, Any] = {"status": "COMPLETED", "tools": payload["tools"],
                                   "medspacy_context": compare_context(rule_statements, payload["context"]),
                                   "validation_status": "PUBLISHER_REPORTED_ONLY_NOT_EVALUATED_ON_CLINICAL_CORPUS"}
     concepts: list[dict[str, Any]] = []
     medcat = payload.get("medcat")
-    if medcat:
+    if medcat and pack is not None:
         info = medcat["pack"]
         example = pack is not None and pack.resolve() == EXAMPLE_PACK.resolve()
         version = f"medcat:{info.get('model_id') or 'pack'}"[:32]
@@ -129,5 +127,5 @@ def analyse(text: str, rule_statements: list[dict[str, Any]],
                                 "vocabulary_note": ("MedCAT example pack: 2 concepts, never trained; a demonstration of the integration, "
                                                     "not a clinical vocabulary") if example else "configured model pack"}
     else:
-        provenance["medcat"] = {"status": "NO_MODEL_PACK"}
+        provenance["medcat"] = {"status": "MEDCAT_MODEL_PACK_UNAVAILABLE", "general_clinical_linking_enabled": False}
     return concepts, provenance

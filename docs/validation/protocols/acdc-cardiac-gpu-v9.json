@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "acdc-cardiac-gpu-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "acdc_cardiac_mri_3d_unet",
+  "task_id": "acdc-cardiac-segmentation",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~4.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "acdc-cardiac-segmentation",
+    "licence": "CREATIS ACDC public research release; mandatory citation; explicit licence terms not published",
+    "manifest_path": "_derived/datasets/acdc-cardiac-segmentation/manifest.json",
+    "manifest_sha256": "107908e566f1da5a467247eb2922a2c9b0bae1325e8d6b54ca9c248dd44ac228",
+    "train_val_diagnostics": "168 train cases (84 patients) / 30 val cases (15 patients), 0 patient overlap; normalized 1.0 mm spacing in derived cache; 3 foreground cardiac structures (RV, Myo, LV).",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "100 test cases previously scored (mean_case_macro_dice 0.750, RV cavity Dice 0.7073). 2D/anisotropic residual U-Net / nnU-Net needed due to thick short-axis MRI slabs."
+  },
+  "baseline": {
+    "checkpoint_sha256": "b18afcf66effbfd8c8db515958e798cb7b03f322b4a1da354d41edb5edc2d60e",
+    "mean_case_macro_dice": 0.75,
+    "dice_right_ventricular_cavity": 0.7073,
+    "gap_to_strict_0_98": -0.2727
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["nnunet_2d_3d_ensemble", "swin_unetr_cardiac", "segresnet_anisotropic_1_25mm"],
+    "input_resolution_mm": [1.25, 1.25, 5.0],
+    "regularization": "anisotropic 2D+3D short-axis architecture preserving basal/apical slice edges, DiceCE + surface boundary loss, deep supervision",
+    "estimated_gpu_hours": 4.5
+  },
+  "targets": {
+    "intermediate_research_gate": "mean_case_macro_dice >= 0.89 and RV cavity Dice >= 0.87 with HD95 <= 8.0 mm",
+    "v9_strict_objective": "all cardiac structure Dice > 0.98 (subject to multi-observer short-axis basal slice variability ceiling ~0.92-0.94)",
+    "external_validation_required": true
+  }
+}

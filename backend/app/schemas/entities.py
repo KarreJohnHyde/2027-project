@@ -4,8 +4,8 @@ Strict type validation, safety guarantees, and complete metadata.
 """
 
 from datetime import datetime
-from typing import Optional, List, Dict, Any, Literal
-from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
+from typing import Annotated, Optional, List, Dict, Any, Literal
+from pydantic import BaseModel, Field, ConfigDict, FiniteFloat, field_validator, model_validator
 from app.models.entities import (
     EvidenceStatus,
     ModalityType,
@@ -13,6 +13,9 @@ from app.models.entities import (
     UserRole,
     VerificationStatus,
 )
+from app.services.registration_limits import COORDINATE_ABS_LIMIT_MM
+
+RegistrationCoordinate = Annotated[FiniteFloat, Field(ge=-COORDINATE_ABS_LIMIT_MM, le=COORDINATE_ABS_LIMIT_MM)]
 
 
 # ---------------- Auth Schemas ----------------
@@ -277,6 +280,41 @@ class FindingResponse(BaseModel):
     is_demo: bool
     created_at: datetime
     report_statements: List[ClinicalStatementResponse] = []
+    recorded_representation_level: Optional[RepresentationLevel] = None
+    recorded_anatomical_region: Optional[str] = None
+    recorded_mapping_status: Optional[str] = None
+    recorded_tre_score: Optional[float] = None
+    recorded_tre_threshold: Optional[float] = None
+    independent_reference_status: str = "UNVALIDATED"
+
+    @field_validator("evidence_provenance")
+    @classmethod
+    def project_current_output(cls, provenance):
+        from app.services.report_alignment import current_comparison_provenance
+        return current_comparison_provenance(provenance)
+
+    @model_validator(mode="after")
+    def protect_unvalidated_patient_mapping(self):
+        from app.services.registration_authority import public_mapping_state
+        first_projection = self.recorded_representation_level is None
+        recorded = self.recorded_representation_level or self.representation_level
+        region = self.recorded_anatomical_region if self.recorded_representation_level is not None else self.anatomical_region
+        status = self.recorded_mapping_status or self.mapping_status
+        state = public_mapping_state(recorded, region, status)
+        self.representation_level = RepresentationLevel(state["representation_level"])
+        self.anatomical_region = state["anatomical_region"]
+        self.mapping_status = state["mapping_status"]
+        self.recorded_representation_level = RepresentationLevel(state["recorded_representation_level"])
+        self.recorded_anatomical_region = state["recorded_anatomical_region"]
+        self.recorded_mapping_status = state["recorded_mapping_status"]
+        self.independent_reference_status = state["independent_reference_status"]
+        if first_projection:
+            self.recorded_tre_score = self.tre_score
+            self.recorded_tre_threshold = self.tre_threshold
+        if recorded != RepresentationLevel.L1_GENERIC:
+            self.tre_score = None
+            self.tre_threshold = None
+        return self
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -336,7 +374,18 @@ class ConcordanceCheckRequest(BaseModel):
 
 
 class ConcordanceItemResponse(BaseModel):
-    id: int
+    id: Optional[int]
+    report_statement_id: int
+    model_finding_id: int
+    model_run_id: int
+    examination_id: int
+    report_upload_id: int
+    model_upload_id: int
+    report_page: Optional[int]
+    report_quote: str
+    model_id: str
+    model_reading: str
+    score: float
     finding_category: str
     report_entity: str
     report_status: str
@@ -351,6 +400,7 @@ class ConcordanceItemResponse(BaseModel):
 
 class ConcordanceResponse(BaseModel):
     case_id: int
+    truncated: bool = False
     total_comparisons: int
     discordant_count: int
     items: List[ConcordanceItemResponse] = []
@@ -359,13 +409,22 @@ class ConcordanceResponse(BaseModel):
 
 # ---------------- Anatomical Mapping Schemas ----------------
 class RegistrationGateCheck(BaseModel):
-    finding_id: int
-    coordinate_frame: str = "Blender_Model_M_To_Anatomy_A"
-    landmarks_source: List[List[float]] = [] # [ [x, y, z], ... ]
-    landmarks_target: List[List[float]] = [] # [ [x, y, z], ... ]
-    threshold_mm: Optional[float] = 5.0
-    # An approved landmark manifest replaces raw coordinates and is the only path to L2.
-    manifest_id: Optional[int] = None
+    finding_id: int = Field(gt=0)
+    coordinate_frame: str = Field(default="Blender_Model_M_To_Anatomy_A",min_length=3,max_length=128)
+    landmarks_source: List[List[RegistrationCoordinate]] = Field(default_factory=list,max_length=300)
+    landmarks_target: List[List[RegistrationCoordinate]] = Field(default_factory=list,max_length=300)
+    threshold_mm: Optional[FiniteFloat] = Field(default=5.0,gt=0,le=50)
+    # Approval permits coordinate review; real reference evidence is still absent.
+    manifest_id: Optional[int] = Field(default=None,gt=0)
+
+    @field_validator("landmarks_source","landmarks_target")
+    @classmethod
+    def three_coordinates(cls,points):
+        if any(len(point)!=3 for point in points):
+            raise ValueError("Every landmark requires exactly three finite coordinates")
+        return points
+
+    model_config = ConfigDict(extra="forbid")
 
 
 class AnatomicalAssetResponse(BaseModel):
@@ -393,6 +452,36 @@ class RegistrationResponse(BaseModel):
     assigned_region: Optional[str]
     mapping_status: str
     explanatory_reason: str
+    registration_quality_passed: bool = False
+    mathematics_only: bool = True
+    independent_reference_status: str = "UNVALIDATED"
+    tre_unit_status: str = "DECLARED_MM_NOT_SOURCE_VERIFIED"
+    tre_median: Optional[float] = None
+    tre_p95: Optional[float] = None
+    outlier_fraction: Optional[float] = None
+    numerical_round_trip_error: Optional[float] = None
+    evaluation_id: Optional[int] = None
+
+
+class RegistrationEvaluationResponse(BaseModel):
+    id: int
+    finding_id: int
+    mapping_id: int
+    source_manifest_id: Optional[int]
+    action: str
+    payload: Dict[str,Any]
+    created_by_id: Optional[int]
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RegistrationHistoryResponse(BaseModel):
+    finding_id: int
+    evaluations: List[RegistrationEvaluationResponse]
+    next_before_id: Optional[int] = None
+    clinical_mapping_enabled: Literal[False] = False
+    independent_reference_status: Literal["UNVALIDATED"] = "UNVALIDATED"
+    notice: str
 
 
 # ---------------- Forecasting Schemas ----------------
@@ -418,6 +507,7 @@ class ForecastResponse(BaseModel):
     mae_estimate: Optional[float]
     rmse_estimate: Optional[float]
     eligibility_status: EvidenceStatus
+    data_eligibility: Optional[str] = None
     ineligibility_reason: Optional[str]
     chronological_series: List[Dict[str, Any]] = []
     baseline_analysis: Optional[Dict[str, Any]] = None

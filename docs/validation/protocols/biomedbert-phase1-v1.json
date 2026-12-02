@@ -1,0 +1,183 @@
+{
+  "schema_version": "medtwin.research-protocol.v1",
+  "protocol_id": "biomedbert-phase1-v1",
+  "status": "REGISTERED_EXPERIMENTAL",
+  "not_a_strict_target_freeze": "Strict >98% targets are recorded as research targets only. Freezing a strict-target protocol needs the owner's explicit approval and owner attestation (decision of 26 Nov 2026).",
+  "approval": "Owner, in chat, 26 November 2026: BiomedBERT Phase 1, at most 4 CPU-training wall-clock hours, one registered held-out evaluation per frozen task candidate, no automatic promotion.",
+  "encoder": {
+    "repository": "https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+    "revision": "e1354b7a3a09615f6aba48dfad4b7a613eef7062",
+    "licence": "MIT (model card and LICENSE.md in the repository)",
+    "publisher_weights_sha256": "ad7bbb66376cfd6b2db3447192b034efe016337cbef135c35c411fd61b13c193",
+    "safetensors_sha256": "4f8693eb6b9bf49e41100de1ddd6e58f7d9804a208fc1c03b4d106d034435c95",
+    "loader": "ml_training.clinical_bert.load_local_backbone (safetensors only, local files only, no remote code)",
+    "frozen": true,
+    "reason": "Phase 1 trains task heads only; full fine-tuning needs a separate approval."
+  },
+  "data": {
+    "files_sha256": {
+      "ncbi-disease/download/NCBItrainset_corpus.zip": "26157233d70aeda0b2ac1dda4fc9369b0717bd888f5afe511d0c1c6a5ad307a0",
+      "ncbi-disease/download/NCBIdevelopset_corpus.zip": "61681ad09356619c8f4f3e1738663dd007ad0135720fdc90195120fea944cbe9",
+      "ncbi-disease/sealed/NCBItestset_corpus.zip": "b978442f39c739deb6619c70e7b07327d9eb1b71aff64996c02a592435583f46",
+      "ncbi-disease/download/PUBLIC_DOMAIN_NOTICE.html": "fa635668bca50254e3c605580569115b18829c5ced7240754482cde70a7b5312",
+      "bc5cdr/download/CDR_TrainingSet.PubTator.txt": "7afcec134e3d4871e74b0398d92850d3c9ac94c0bdc780003f2d60184c012bd8",
+      "bc5cdr/download/CDR_DevelopmentSet.PubTator.txt": "9e18d8e700168887a7919e62f67ac2ce2357e3f409a48ee992906abdd80fe3e5",
+      "bc5cdr/sealed/CDR_TestSet.PubTator.txt": "a3c48d5f35bdfce20c2371778abedc9fd24d1da092207072e5181ad53c8d0e2f",
+      "bc5cdr/download/README.txt": "926992c39d681becfdf9ba907de8d9e5096d1b44eabc014d22ba8f8d387a491f",
+      "bioscope/download/bioscope.zip": "b20b525506f783ab9c120548ac4022ab587bf7cc419beaf759f7253f0cf0b1d1",
+      "bioscope/download/HOMEPAGE.html": "8a86f560ecb5a89cb765e54df107f5b5c44a94da5dba5333995091b77151da6b"
+    },
+    "sealed_sha256": {
+      "ncbi-disease/sealed/NCBItestset_corpus.zip": "b978442f39c739deb6619c70e7b07327d9eb1b71aff64996c02a592435583f46",
+      "bc5cdr/sealed/CDR_TestSet.PubTator.txt": "a3c48d5f35bdfce20c2371778abedc9fd24d1da092207072e5181ad53c8d0e2f"
+    },
+    "sealed_rule": "Sealed files are not opened, parsed or counted before a candidate for that task is frozen and recorded. Each is evaluated once per frozen candidate; a failed result is recorded, never re-tuned against."
+  },
+  "tasks": [
+    {
+      "task_id": "ncbi-disease-ner",
+      "corpus": "NCBI Disease",
+      "labels": [
+        "DISEASE"
+      ],
+      "label_mapping": "SpecificDisease, DiseaseClass, Modifier and CompositeMention all map to DISEASE",
+      "split": {
+        "train": "NCBItrainset_corpus.txt",
+        "selection": "NCBIdevelopset_corpus.txt",
+        "held_out": "NCBItestset_corpus.txt (sealed)"
+      },
+      "grouping": "PubMed abstract (document)",
+      "metrics": [
+        "exact-match span precision, recall and F1 per label and micro over labels (start, end and label must all match)",
+        "support per label",
+        "95% percentile bootstrap intervals over documents, 2,000 resamples, seed 20261126"
+      ],
+      "comparators": [
+        "scispaCy en_ner_bc5cdr_md DISEASE entities (cross-corpus: trained on BC5CDR)"
+      ]
+    },
+    {
+      "task_id": "bc5cdr-ner",
+      "corpus": "BC5CDR",
+      "labels": [
+        "CHEMICAL",
+        "DISEASE"
+      ],
+      "label_mapping": "PubTator types Chemical and Disease",
+      "split": {
+        "train": "CDR_TrainingSet.PubTator.txt",
+        "selection": "CDR_DevelopmentSet.PubTator.txt",
+        "held_out": "CDR_TestSet.PubTator.txt (sealed)"
+      },
+      "grouping": "PubMed abstract (document)",
+      "metrics": [
+        "exact-match span precision, recall and F1 per label and micro over labels (start, end and label must all match)",
+        "support per label",
+        "95% percentile bootstrap intervals over documents, 2,000 resamples, seed 20261126"
+      ],
+      "comparators": [
+        "scispaCy en_ner_bc5cdr_md (trained on BC5CDR train; same label scheme)"
+      ],
+      "relations": "Chemical-induced-disease relation extraction is NOT part of v1: document-level relations need a separate head, protocol and budget. Entity co-occurrence is never reported as a relation."
+    },
+    {
+      "task_id": "bioscope-cues",
+      "corpus": "BioScope (abstracts and full papers; literature only)",
+      "labels": [
+        "NEGATION_CUE",
+        "SPECULATION_CUE"
+      ],
+      "split": {
+        "rule": "document-level, fixed before any annotation is read: bucket = int(sha256('bioscope:' + DocID), 16) % 10; bucket 0 = held_out, bucket 1 = selection, buckets 2-9 = train",
+        "held_out": "bucket 0 (sealed by rule: not scored before the candidate is frozen)"
+      },
+      "grouping": "document (DocID); sentences never cross the split",
+      "metrics": [
+        "exact-match span precision, recall and F1 per label and micro over labels (start, end and label must all match)",
+        "support per label",
+        "95% percentile bootstrap intervals over documents, 2,000 resamples, seed 20261126"
+      ],
+      "comparators": [
+        "medSpaCy ConText negation and uncertainty cues (via the WSL bridge)",
+        "rule-based NegEx-style cue lexicon"
+      ]
+    },
+    {
+      "task_id": "bioscope-scope",
+      "corpus": "BioScope (same split as bioscope-cues)",
+      "labels": [
+        "IN_SCOPE"
+      ],
+      "formulation": "for each gold cue, classify every token of its sentence as in or out of that cue's scope; features = [token, cue, token*cue] from the frozen encoder",
+      "metrics": [
+        "token-level in-scope precision, recall and F1",
+        "percentage of cues with an exactly correct scope (PCS)",
+        "95% document bootstrap intervals"
+      ],
+      "comparators": [
+        "medSpaCy ConText scope window"
+      ]
+    }
+  ],
+  "not_in_scope": [
+    "clinical report text: none is available (BioScope's clinical subcorpus is not distributed with the archive; its merge tool is not run)",
+    "RadGraph: radiology entity and relation schema, not comparable to these label sets",
+    "any claim about accuracy on MedTwin uploads or hospital reports"
+  ],
+  "training": {
+    "tokenization": {
+      "max_tokens": 256,
+      "flank": "one quarter of the window on each side (ml_training.clinical_bert._windows)",
+      "tokenizer": "BiomedBERT uncased WordPiece, fast tokenizer, offsets in code points"
+    },
+    "features": "frozen encoder last hidden state, computed once per window and cached",
+    "candidates_per_task": [
+      {
+        "head": "linear",
+        "learning_rate": 0.001
+      },
+      {
+        "head": "linear",
+        "learning_rate": 0.0003
+      },
+      {
+        "head": "mlp-256-dropout-0.1",
+        "learning_rate": 0.001
+      },
+      {
+        "head": "mlp-256-dropout-0.1",
+        "learning_rate": 0.0003
+      }
+    ],
+    "optimizer": "AdamW, weight decay 0.01, constant learning rate",
+    "batch_size": 32,
+    "seed": 20261126,
+    "max_epochs": 30,
+    "early_stopping": "stop after 5 epochs without selection-split micro F1 gain",
+    "selection": "highest selection-split micro F1 (PCS for bioscope-scope); ties go to the earlier candidate in the list",
+    "decoding": "BIO; an I tag without a matching open span is dropped (ml_training.clinical_bert.predict)",
+    "misaligned_gold_spans": "gold spans that do not fall on token boundaries are counted and reported; their tokens are ignored in the training loss and remain false negatives in evaluation",
+    "overlapping_gold_spans": "counted and reported; the longer span is kept for training, all are scored"
+  },
+  "resources": {
+    "budget": "at most 4 CPU-training wall-clock hours in total across all tasks (feature extraction, head training, selection-split scoring), recorded in a run ledger; stop when reached",
+    "admission": "start only when no SYNTAX or other trainer runs, free memory >= 6 GiB and disk >= 5 GiB",
+    "threads": "torch threads <= 6 of 16 logical CPUs",
+    "gpu": "not used"
+  },
+  "preservation": {
+    "artifacts": "_derived/experiments/biomedbert-phase1-v1/<task>/ : feature cache hashes, every candidate's head weights with SHA-256, selection scores, frozen-candidate record",
+    "freeze_record": "written and hashed before the held-out file is opened; a test-started marker blocks a second held-out pass",
+    "held_out_outputs": "raw predictions and the evaluation report are kept unchanged"
+  },
+  "failure_and_rollback": [
+    "budget reached: stop, record partial results, no held-out evaluation for unfinished tasks",
+    "integrity mismatch of any pinned file: stop before training",
+    "non-finite loss: stop that candidate and record it",
+    "held-out result below expectations: record it; no re-tuning, no second opening"
+  ],
+  "research_targets": {
+    "strict": "> 0.98 on every required higher-is-better metric (micro and per-label F1, precision, recall); exactly 0.98 fails; recorded as a research target, not expected to be met",
+    "point_vs_interval": "point-estimate and CI-supported achievement are reported separately"
+  }
+}

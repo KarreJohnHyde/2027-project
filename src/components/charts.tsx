@@ -52,7 +52,7 @@ const AXIS_TICK = { fontSize: 11 };
 
 export function ProvenanceFooter({ provenance, status }: { provenance: ChartProvenance; status?: string }) {
   return (
-    <footer className="mt-3 border-t border-line pt-3 text-[11px] leading-5 text-ink-3">
+    <footer className="mt-3 border-t border-line pt-3 text-2xs leading-5 text-ink-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {status && <StatusBadge status={status} />}
         <span><b className="font-medium text-ink-2">Source</b> {provenance.source}</span>
@@ -196,7 +196,7 @@ export function BiomarkerTrendChart({ series, height = 240 }: { series: Biomarke
             ) : null;
           }}
         />
-        <Line type="linear" dataKey="value" name={series.display_name} stroke={colors.series[0]} strokeWidth={2} dot={{ r: 4, fill: colors.series[0], stroke: colors.surface, strokeWidth: 2 }} activeDot={{ r: 6 }} isAnimationActive={false} />
+        <Line type="linear" dataKey="value" name={series.display_name} stroke={series.comparability_blockers.length ? "none" : colors.series[0]} strokeWidth={2} dot={{ r: 4, fill: colors.series[0], stroke: colors.surface, strokeWidth: 2 }} activeDot={{ r: 6 }} isAnimationActive={false} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -230,7 +230,7 @@ export function ObservedHorizonChart({ series, horizonDays, height = 180 }: { se
         <YAxis tick={{ ...AXIS_TICK, fill: colors.ink3 }} stroke={colors.axis} width={44} domain={["auto", "auto"]} />
         <ReferenceArea x1={last} x2={horizonEnd} fill={`url(#${patternId})`} stroke={colors.axis} strokeDasharray="3 3" label={{ value: "Forecast unavailable", position: "insideTop", fontSize: 10, fill: colors.ink2 }} />
         <Tooltip content={({ active, payload }) => active && payload?.length ? <TooltipCard title={`${formatNumber(Number(payload[0].payload.value), 3)} ${series.unit}`} lines={[["Observed", formatDate(String(payload[0].payload.date))], ["Source", `upload #${payload[0].payload.source_file_id}`]]} /> : null} />
-        <Line type="linear" dataKey="value" stroke={colors.series[0]} strokeWidth={2} dot={{ r: 4, fill: colors.series[0], stroke: colors.surface, strokeWidth: 2 }} isAnimationActive={false} />
+        <Line type="linear" dataKey="value" stroke={series.comparability_blockers.length ? "none" : colors.series[0]} strokeWidth={2} dot={{ r: 4, fill: colors.series[0], stroke: colors.surface, strokeWidth: 2 }} isAnimationActive={false} />
       </LineChart>
     </ResponsiveContainer>
   );

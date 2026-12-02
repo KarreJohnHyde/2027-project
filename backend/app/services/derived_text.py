@@ -16,6 +16,8 @@ import json
 import os
 import re
 import tempfile
+import threading
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
@@ -26,6 +28,22 @@ from app.services.storage_crypto import StorageCryptoError, encrypt_file, read_p
 
 Prepared = tuple[str, list[int], list[dict[str, Any]]]
 SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+_flights_guard = threading.Lock()
+_flights: dict[str, list] = {}
+
+
+@contextmanager
+def _single_read(identity: str):
+    # Entries live only while callers use them; hashes never accumulate forever.
+    with _flights_guard:
+        entry = _flights.setdefault(identity, [threading.Lock(), 0])
+        entry[1] += 1
+    try:
+        with entry[0]: yield
+    finally:
+        with _flights_guard:
+            entry[1] -= 1
+            if entry[1] == 0: _flights.pop(identity, None)
 
 
 def cache_dir() -> Path:
@@ -96,10 +114,11 @@ def prepared(report_path: Path, file_hash: Optional[str]) -> Prepared:
     """The masked page text of a report, from the cache when this code has read it before."""
     from app.services.nlp_processor import prepare_report_document
 
-    cached = load(file_hash) if file_hash else None
-    if cached is not None:
-        return cached
-    result = prepare_report_document(report_path)
-    if file_hash:
+    if not file_hash or not SHA256_HEX.fullmatch(file_hash):
+        return prepare_report_document(report_path)
+    with _single_read(file_hash):
+        cached = load(file_hash)
+        if cached is not None: return cached
+        result = prepare_report_document(report_path)
         save(file_hash, result)
-    return result
+        return result

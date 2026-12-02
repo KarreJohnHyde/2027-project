@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import ResearchModelPanel, { ResultView, VolumeSliceLayer, type OverlayState, type ResearchInput } from "../components/ResearchModelPanel";
 import ChestRadiographPanel from "../components/ChestRadiographPanel";
@@ -8,10 +8,12 @@ import WsiPanel from "../components/WsiPanel";
 import FilmPanelPreview from "../components/FilmPanelPreview";
 import MultimodelPanel from "../components/MultimodelPanel";
 import { Badge, Button, Card, Disclosure, EmptyState, ErrorBlock, KeyValue, LoadingBlock, PageHeader, Segmented, SelectInput, StatusBadge, Table, TextInput } from "../components/ui";
-import { api, type DicomSeriesReport, type ImagingMetadata, type RenderInfo, type ResearchRun, type SeriesRenderInfo, type UploadedFile } from "../services/api";
+import { api, type DicomSeriesReport, type ImagingMetadata, type QueuedJob, type RenderInfo, type ResearchRun, type SeriesRenderInfo, type UploadedFile } from "../services/api";
 import { errorMessage, formatDate, formatNumber, humanize } from "../lib/format";
 import { Link, useLocation } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
+import { useNonPassiveWheel } from "../lib/useNonPassiveWheel";
+import { JobContactLostError } from "../lib/jobPolling";
 import { useSelectedCase, useWorkspace } from "../state/workspace";
 
 const CT_PRESETS = [
@@ -24,10 +26,12 @@ const CT_PRESETS = [
 function PanZoomImage({ src, alt, overlay }: { src: string; alt: string; overlay?: OverlayState | null }) {
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number } | null>(null);
-  function onWheel(event: WheelEvent<HTMLDivElement>) {
+  const frame = useRef<HTMLDivElement>(null);
+  // Wheel over the viewer zooms the image only; the page does not scroll with it (QA F05).
+  useNonPassiveWheel(frame, (event) => {
     const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
     setView((current) => ({ ...current, scale: Math.min(16, Math.max(0.25, current.scale * factor)) }));
-  }
+  });
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     // Capturing the pointer for a drag would retarget the click away from the viewer's own buttons.
     if (event.target instanceof Element && event.target.closest("button")) return;
@@ -38,7 +42,7 @@ function PanZoomImage({ src, alt, overlay }: { src: string; alt: string; overlay
     if (drag.current) setView((current) => ({ ...current, x: event.clientX - drag.current!.x, y: event.clientY - drag.current!.y }));
   }
   return (
-    <div className="relative h-[58vh] min-h-80 overflow-hidden rounded-lg bg-black" onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => (drag.current = null)} role="img" aria-label={alt}>
+    <div ref={frame} className="relative h-[58vh] min-h-80 overflow-hidden rounded-lg bg-black" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={() => (drag.current = null)} role="img" aria-label={alt}>
       {/* Image and overlay share one transformed box; the SVG viewBox is the source pixel grid. */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
         <div className="relative max-h-full max-w-full">
@@ -50,7 +54,7 @@ function PanZoomImage({ src, alt, overlay }: { src: string; alt: string; overlay
           )}
         </div>
       </div>
-      <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/65 px-2 py-1 text-[11px] text-white">
+      <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-md bg-black/65 px-2 py-1 text-2xs text-white">
         <span className="tabular">{Math.round(view.scale * 100)}%</span>
         <button type="button" aria-label="Reset zoom" onClick={() => setView({ scale: 1, x: 0, y: 0 })}><RotateCcw size={12} /></button>
       </div>
@@ -59,11 +63,23 @@ function PanZoomImage({ src, alt, overlay }: { src: string; alt: string; overlay
 }
 
 function Viewer({ upload }: { upload: UploadedFile }) {
+  const { search } = useLocation();
   const uploadId = upload.id;
   const metadata = useAsync(() => api.getImagingMetadata(uploadId), [uploadId]);
   const raster = metadata.data?.container === "PNG" || metadata.data?.container === "JPEG" || metadata.data?.container === "BMP";
-  const [axis, setAxis] = useState<"axial" | "coronal" | "sagittal">("axial");
-  const [index, setIndex] = useState<number | null>(null);
+  const requestedNativeSlice = search.get("nativeSlice");
+  const parsedNativeSlice = (() => {
+    const value = Number(requestedNativeSlice);
+    return requestedNativeSlice !== null && Number.isInteger(value) && value >= 0 && value < 4096 ? value : null;
+  })();
+  const [sliceView, setSliceView] = useState<{
+    nativeSliceParam: string | null;
+    axis: "axial" | "coronal" | "sagittal";
+    index: number | null;
+  }>({ nativeSliceParam: requestedNativeSlice, axis: "axial", index: parsedNativeSlice });
+  const applyRequestedSlice = parsedNativeSlice !== null && sliceView.nativeSliceParam !== requestedNativeSlice;
+  const axis = applyRequestedSlice ? "axial" : sliceView.axis;
+  const index = applyRequestedSlice ? parsedNativeSlice : sliceView.index;
   const [windowing, setWindowing] = useState<{ center: number; width: number } | null>(null);
   const [image, setImage] = useState<{ url: string; info: RenderInfo | null } | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
@@ -116,15 +132,15 @@ function Viewer({ upload }: { upload: UploadedFile }) {
           </div>
         )}
         {film && data.input_assessment && <FilmPanelPreview key={`film-${uploadId}`} uploadId={uploadId} assessment={data.input_assessment} />}
-        {film ? <Disclosure summary="Original film montage — source pixels"><p className="mb-2 text-xs text-ink-3">Candidate panels are viewing crops. Original image, labels and source marks are preserved.</p>{renderError ? <ErrorBlock message={renderError} /> : image ? <PanZoomImage src={image.url} alt={data.filename} /> : <LoadingBlock label="Rendering" />}</Disclosure> : renderError ? <ErrorBlock message={renderError} /> : image ? <PanZoomImage src={image.url} alt={`${data.filename} ${info ? `slice ${info.slice_index + 1}` : ""}`} overlay={raster || dicom || axialSlice !== null ? overlay : null} /> : <LoadingBlock label="Rendering" />}
+        {film ? <Disclosure summary="Original photographed film — source pixels"><p className="mb-2 text-xs text-ink-3">Candidate panels are viewing crops. Original image, labels and source marks are preserved.</p>{renderError ? <ErrorBlock message={renderError} /> : image ? <PanZoomImage src={image.url} alt={data.filename} /> : <LoadingBlock label="Rendering" />}</Disclosure> : renderError ? <ErrorBlock message={renderError} /> : image ? <PanZoomImage src={image.url} alt={`${data.filename} ${info ? `slice ${info.slice_index + 1}` : ""}`} overlay={raster || dicom || axialSlice !== null ? overlay : null} /> : <LoadingBlock label="Rendering" />}
         {data.container === "WSI" && data.wsi && <div className="mt-4"><WsiPanel uploadId={uploadId} slide={data.wsi} /></div>}
         {!raster && data.container !== "WSI" && (
           <div className="mt-3 flex flex-wrap items-end gap-3">
-            {volume && <Segmented label="Plane" value={axis} onChange={(next) => { setAxis(next); setIndex(null); }} options={[{ value: "axial", label: "Axial idx" }, { value: "coronal", label: "Coronal idx" }, { value: "sagittal", label: "Sagittal idx" }]} size="sm" />}
+            {volume && <Segmented label="Plane" value={axis} onChange={(next) => setSliceView({ nativeSliceParam: requestedNativeSlice, axis: next, index: null })} options={[{ value: "axial", label: "Axial idx" }, { value: "coronal", label: "Coronal idx" }, { value: "sagittal", label: "Sagittal idx" }]} size="sm" />}
             {sliceCount > 1 && (
               <label className="flex items-center gap-2 text-xs text-ink-2">
                 Slice
-                <input type="range" min={0} max={sliceCount - 1} value={info?.slice_index ?? 0} onChange={(event) => setIndex(Number(event.target.value))} className="w-40 accent-[var(--mt-accent)]" aria-label="Slice index" />
+                <input type="range" min={0} max={sliceCount - 1} value={info?.slice_index ?? 0} onChange={(event) => setSliceView({ nativeSliceParam: requestedNativeSlice, axis, index: Number(event.target.value) })} className="w-40 accent-[var(--mt-accent)]" aria-label="Slice index" />
                 <span className="tabular">{(info?.slice_index ?? 0) + 1}/{sliceCount}</span>
               </label>
             )}
@@ -141,8 +157,8 @@ function Viewer({ upload }: { upload: UploadedFile }) {
               const width = Number(form.get("width"));
               if (Number.isFinite(center) && width > 0) setWindowing({ center, width });
             }}>
-              <label className="text-[11px] text-ink-3">Level<TextInput name="center" defaultValue={windowing?.center ?? ""} className="h-8 w-20 text-xs" /></label>
-              <label className="text-[11px] text-ink-3">Width<TextInput name="width" defaultValue={windowing?.width ?? ""} className="h-8 w-20 text-xs" /></label>
+              <label className="text-2xs text-ink-3">Level<TextInput name="center" defaultValue={windowing?.center ?? ""} className="h-8 w-20 text-xs" /></label>
+              <label className="text-2xs text-ink-3">Width<TextInput name="width" defaultValue={windowing?.width ?? ""} className="h-8 w-20 text-xs" /></label>
               <Button size="sm" type="submit">Apply</Button>
             </form>
           </div>
@@ -181,7 +197,7 @@ function Viewer({ upload }: { upload: UploadedFile }) {
         )}
         {data.technical_tags && (
           <Disclosure summary="Technical DICOM elements (identifying elements excluded)">
-            <pre className="max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-5 text-ink-2">{JSON.stringify(data.technical_tags, null, 2)}</pre>
+            <pre className="max-h-72 overflow-auto whitespace-pre-wrap font-mono text-2xs leading-5 text-ink-2">{JSON.stringify(data.technical_tags, null, 2)}</pre>
           </Disclosure>
         )}
       </div>
@@ -202,6 +218,11 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
   const [error, setError] = useState<string | null>(null);
   const [attested, setAttested] = useState(false);
   const [run, setRun] = useState<ResearchRun | null>(null);
+  // The background job running the series model (worker execution mode), while it is queued or running.
+  const [job, setJob] = useState<QueuedJob | null>(null);
+  // A job the page lost contact with (QA F02): it keeps running on the server and can be re-attached to.
+  const [lostJobId, setLostJobId] = useState<number | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [phase, setPhase] = useState<number>(0);
   const [modelId, setModelId] = useState("");
   const listing = useAsync(() => api.getResearchModels(), []);
@@ -243,7 +264,21 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
     setImage(null);
     setIndex(null);
     try {
-      setReport(await api.assembleDicomSeries(caseId, chosen, selectedPhase));
+      const assembled = await api.assembleDicomSeries(caseId, chosen, selectedPhase);
+      setReport(assembled);
+      const ids = assembled.status === "ASSEMBLED" ? assembled.ordered_upload_ids : null;
+      if (ids?.length) {
+        const history = await api.listResearchRuns(ids[0]);
+        const expectedHashes = uploads.filter(u => ids.includes(u.id)).map(u => u.file_hash).sort();
+        const saved = history.runs.find(candidate => {
+          const frame = candidate.research_provenance.dicom_series as { ordered_upload_ids?: number[]; file_sha256?: string[]; cardiac_phase?: number } | undefined;
+          return candidate.status === "COMPLETED" && candidate.research_output && frame
+            && JSON.stringify(frame.ordered_upload_ids) === JSON.stringify(ids)
+            && JSON.stringify([...(frame.file_sha256 ?? [])].sort()) === JSON.stringify(expectedHashes)
+            && (frame.cardiac_phase ?? null) === (assembled.phase ?? null);
+        });
+        if (saved) setRun(saved);
+      }
     } catch (failure) {
       setError(errorMessage(failure));
     } finally {
@@ -255,14 +290,51 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
     if (!model || !ordered) return;
     setBusy("Running");
     setError(null);
+    setLostJobId(null);
+    setCancelling(false);
     try {
       // The ordered uploads already hold one image per position (the assembled phase), so no phase is sent again.
-      setRun(await api.runSeriesResearchModel(caseId, ordered, model.model_id, (job) => setBusy(`${humanize(job.status)}${job.message ? ` · ${job.message}` : ""}`),
-        { declaredInputType: declaredInput, shortAxisAttested: declaredInput === "MRI" && attested }));
+      setRun(await api.runSeriesResearchModel(caseId, ordered, model.model_id, trackJob, { declaredInputType: declaredInput, shortAxisAttested: declaredInput === "MRI" && attested }));
     } catch (failure) {
+      if (failure instanceof JobContactLostError) setLostJobId(failure.jobId);
       setError(errorMessage(failure));
     } finally {
+      setJob(null);
       setBusy(null);
+    }
+  }
+
+  function trackJob(update: QueuedJob) {
+    setJob(update.status === "QUEUED" || update.status === "RUNNING" ? update : null);
+    setBusy(`${humanize(update.status)}${update.message ? ` · ${update.message}` : ""}`);
+  }
+
+  /** Loads the stored result of a job the page lost contact with; it never starts another inference. */
+  async function reattach() {
+    if (lostJobId === null) return;
+    setBusy("Checking job");
+    setError(null);
+    try {
+      setRun(await api.reattachResearchJob(lostJobId, trackJob));
+      setLostJobId(null);
+    } catch (failure) {
+      if (!(failure instanceof JobContactLostError)) setLostJobId(null);
+      setError(errorMessage(failure));
+    } finally {
+      setJob(null);
+      setBusy(null);
+    }
+  }
+
+  async function cancelJob() {
+    if (!job) return;
+    setCancelling(true);
+    try {
+      // The worker stops at its next slice; the polling in segment() then reports the cancellation.
+      await api.cancelQueuedJob(job.id);
+    } catch (failure) {
+      setError(errorMessage(failure));
+      setCancelling(false);
     }
   }
 
@@ -275,6 +347,7 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
     <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
       <Card title="DICOM series" eyebrow="Ordered by slice position, not file order">
         {error && <ErrorBlock message={error} />}
+        {lostJobId !== null && !busy && <Button size="sm" className="mt-2" onClick={() => void reattach()}>Check job #{lostJobId} again</Button>}
         {report?.status === "ASSEMBLED" ? (
           image ? <PanZoomImage src={image.url} alt={`Series ${axis} plane ${image.info.index + 1}`} overlay={overlay} /> : <LoadingBlock label="Rendering" />
         ) : (
@@ -294,7 +367,7 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
             </div>
           </div>
         )}
-        {info && <p className="mt-2 text-[11px] text-ink-3">{info.plane}; pixel {formatNumber(info.pixel_spacing_mm.vertical, 3)} × {formatNumber(info.pixel_spacing_mm.horizontal, 3)} mm (vertical × horizontal); window {formatNumber(info.window.low, 1)} to {formatNumber(info.window.high, 1)}.</p>}
+        {info && <p className="mt-2 text-2xs text-ink-3">{info.plane}; pixel {formatNumber(info.pixel_spacing_mm.vertical, 3)} × {formatNumber(info.pixel_spacing_mm.horizontal, 3)} mm (vertical × horizontal); window {formatNumber(info.window.low, 1)} to {formatNumber(info.window.high, 1)}.</p>}
       </Card>
       <div className="space-y-4">
         <Card title="Files">
@@ -309,7 +382,7 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
           <Button className="mt-3" size="sm" disabled={chosen.length < 2 || busy !== null} loading={busy === "Assembling"} onClick={() => void assemble()}>Assemble series</Button>
           {phaseChoice && (
             <div className="mt-3 space-y-2 border-t border-line pt-3">
-              <p className="text-[11px] leading-4 text-ink-2">{phaseChoice.phase_semantics}</p>
+              <p className="text-2xs leading-4 text-ink-2">{phaseChoice.phase_semantics}</p>
               <label className="block text-xs text-ink-2">
                 Cardiac phase ({phaseChoice.cardiac_phases} per slice position)
                 <SelectInput aria-label="Cardiac phase" value={String(phase)} onChange={(event) => setPhase(Number(event.target.value))}>
@@ -345,7 +418,7 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
                     </SelectInput>
                   </label>
                 )}
-                <p className="text-[11px] leading-4 text-ink-2">
+                <p className="text-2xs leading-4 text-ink-2">
                   {declaredInput === "MRI"
                     ? `${model.display_name}. The development frames carry no patient orientation, so the server runs the model under all 16 axis conventions, keeps the one whose ventricle layout matches the development frames, and requires the right ventricle to lie anterior-right of the left ventricle in this series' patient coordinates. The slice normal must be oblique (short-axis stacks are double-oblique).`
                     : declaredInput === "HEAD_CT_SERIES"
@@ -363,6 +436,18 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
                         : "This series is a contrast-enhanced abdominal CT volume."}
                 </label>
                 <Button size="sm" disabled={!attested || busy !== null} loading={busy !== null && busy !== "Assembling"} onClick={segment}>{busy && busy !== "Assembling" ? busy : declaredInput === "HEAD_CT_SERIES" ? "Run model" : "Run segmenter"}</Button>
+                {job && (
+                  <div className="flex items-center gap-3" data-testid="series-job-progress">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded bg-surface-3" role="progressbar" aria-label="Series model progress"
+                      aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress ?? 0}>
+                      <div className="h-full bg-accent transition-[width]" style={{ width: `${job.progress ?? 0}%` }} />
+                    </div>
+                    <span className="text-2xs tabular text-ink-3">{job.progress ?? 0}%</span>
+                    <Button size="sm" variant="ghost" disabled={cancelling || job.cancel_requested} onClick={() => void cancelJob()}>
+                      {cancelling || job.cancel_requested ? "Cancelling" : "Cancel"}
+                    </Button>
+                  </div>
+                )}
                 {run && <ResultView run={run} />}
               </div>
             )}
@@ -381,13 +466,13 @@ function ModalitySupport() {
       <Table headers={["Modality", "File formats", "File support", "Preprocessing", "AI model", "Validated tasks", "Unsupported tasks"]} dense>
         {registry.data.modalities.map((entry) => (
           <tr key={entry.id}>
-            <td><span className="font-medium text-ink">{entry.label}</span><span className="block text-[11px] text-ink-3">{entry.group}{entry.dicom_modality_codes.length ? ` · ${entry.dicom_modality_codes.join("/")}` : ""}</span></td>
+            <td><span className="font-medium text-ink">{entry.label}</span><span className="block text-2xs text-ink-3">{entry.group}{entry.dicom_modality_codes.length ? ` · ${entry.dicom_modality_codes.join("/")}` : ""}</span></td>
             <td className="max-w-[12rem]"><div className="flex flex-wrap gap-1">{entry.supported_file_formats.map((format) => <Badge key={format.format} tone={format.available && format.upload_accepted ? "good" : "unavailable"} title={format.note}>{humanize(format.format)}</Badge>)}</div></td>
             <td><StatusBadge status={entry.file_support_status} /></td>
             <td className="max-w-[14rem] text-xs text-ink-2">{entry.supported_preprocessing.join("; ") || "—"}</td>
             <td className="max-w-[12rem] text-xs text-ink-2">{entry.available_ai_models.length ? entry.available_ai_models.map((model) => `${model.display_name} (${humanize(model.status)}${model.research_inference ? "; runnable for research only" : ""})`).join("; ") : "None registered"}</td>
             <td className="text-xs text-ink-2">{entry.validated_tasks.length ? entry.validated_tasks.join(", ") : <StatusBadge status="NOT_VALIDATED" label="None" />}</td>
-            <td className="max-w-[14rem] text-xs text-ink-2">{entry.unsupported_tasks.map((task) => task.task).join(", ")}{entry.notes.map((note) => <span key={note} className="mt-0.5 block text-[11px] text-ink-3">{note}</span>)}</td>
+            <td className="max-w-[14rem] text-xs text-ink-2">{entry.unsupported_tasks.map((task) => task.task).join(", ")}{entry.notes.map((note) => <span key={note} className="mt-0.5 block text-2xs text-ink-3">{note}</span>)}</td>
           </tr>
         ))}
       </Table>

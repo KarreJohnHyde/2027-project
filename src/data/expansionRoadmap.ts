@@ -11,6 +11,7 @@ export interface SystemCoverageRow {
 
 export interface DatasetCandidate {
   name: string;
+  sourceUrl?: string;
   system: string;
   capability: string;
   priority: RoadmapPriority;
@@ -139,10 +140,67 @@ export const DATASET_CANDIDATES: DatasetCandidate[] = [
   },
   {
     name: "TotalSegmentator CT",
+    sourceUrl: "https://github.com/wasserth/TotalSegmentator",
     system: "Hybrid full body",
     capability: "Multiorgan anatomical segmentation",
     priority: "CRITICAL",
     gate: "Weights and dedicated research adapter exist; local evaluation covers lungs only, not all organs",
+  },
+  {
+    name: "AMOS22",
+    sourceUrl: "https://amos22.grand-challenge.org/",
+    system: "Abdomen",
+    capability: "Structure-level segmentation research across 15 abdominal organs on CT and MRI",
+    priority: "HIGH",
+    gate: "Match the release label dictionary and laterality to the local atlas. Record access terms and separate results by modality and organ.",
+  },
+  {
+    name: "Medical Segmentation Decathlon",
+    sourceUrl: "https://medicaldecathlon.com/",
+    system: "Spleen and prostate",
+    capability: "CT spleen masks and MRI prostate-zone masks in distinct segmentation tasks",
+    priority: "HIGH",
+    gate: "Reconcile each task against existing manifests, verify masks in native space and reserve patients before training.",
+  },
+  {
+    name: "PROSTATEx",
+    sourceUrl: "https://www.cancerimagingarchive.net/collection/prostatex/",
+    system: "Prostate",
+    capability: "Prostate MRI research with lesion location and clinical significance references",
+    priority: "HIGH",
+    gate: "Align lesion coordinates to the recorded series. Check for subject overlap with other prostate cohorts and verify rights for the intended experiment.",
+  },
+  {
+    name: "PANDA",
+    sourceUrl: "https://www.kaggle.com/competitions/prostate-cancer-grade-assessment/data",
+    system: "Prostate pathology",
+    capability: "ISUP grade classification on prostate biopsy whole-slide images",
+    priority: "HIGH",
+    gate: "Review competition terms, institution-specific labels, patient grouping and storage before acquisition.",
+  },
+  {
+    name: "VerSe 2019/2020 · restructured releases",
+    sourceUrl: "https://github.com/anjany/verse/blob/02b292b86021a8873043124982f5f58da9ba1cb8/README.md",
+    system: "Spine",
+    capability: "CT vertebra identification, centroid localization and segmentation, including transitional vertebrae",
+    priority: "HIGH",
+    gate: "Record the exact archive and annotation edition. The publisher lists CC BY-SA 4.0 for data and MIT for code. Review patient overlap and preserve the original test split.",
+  },
+  {
+    name: "REFUGE 2018",
+    sourceUrl: "https://refuge.grand-challenge.org/Details/",
+    system: "Eyes",
+    capability: "Optic disc and cup segmentation on fundus photographs, with a separate glaucoma classification endpoint",
+    priority: "HIGH",
+    gate: "Verify access terms, patient grouping and challenge splits. Retain the disc and cup mask codes and the clinical reference used for glaucoma.",
+  },
+  {
+    name: "HECKTOR 2022",
+    sourceUrl: "https://hecktor.grand-challenge.org/Data/",
+    system: "Head and neck",
+    capability: "Primary and nodal tumour segmentation using paired FDG-PET and CT",
+    priority: "HIGH",
+    gate: "The publisher reports access is paused pending hospital agreements. The 2022 training cohort includes earlier challenge test cases. Review edition overlap before planning external evaluation.",
   },
   {
     name: "BTCV Abdomen 3D",

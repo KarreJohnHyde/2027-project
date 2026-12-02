@@ -6,7 +6,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { TriangleAlert } from "lucide-react";
 import { applyStyles, outermostKey, prepareAsset, prepareAtlasChunk, releaseAsset, retainAsset, targetBounds, type PreparedLayer, type StyleTarget, type ViewMode } from "./geometry";
 import type { AtlasStructure, StructureEntry } from "./types";
-import { assetUrl } from "./data";
+import { assetUrl, probeAsset } from "./data";
 import { useViewportStats } from "./viewportStats";
 
 export type ViewportLayer =
@@ -150,19 +150,19 @@ function AtlasLayerNode({ layer, onPrepared }: { layer: AtlasLayer; onPrepared: 
 }
 
 function EnvironmentLighting() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
+  const gl = useThree((state) => state.gl);
+  const environment = useMemo(() => {
     const generator = new THREE.PMREMGenerator(gl);
-    const environment = generator.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = environment;
-    return () => {
-      scene.environment = null;
-      environment.dispose();
-      generator.dispose();
-    };
-  }, [gl, scene]);
+    const room = new RoomEnvironment();
+    const target = generator.fromScene(room, 0.04);
+    room.dispose();
+    generator.dispose();
+    return target;
+  }, [gl]);
+  useEffect(() => () => environment.dispose(), [environment]);
   return (
     <>
+      <primitive object={environment.texture} attach="environment" />
       <ambientLight intensity={0.25} />
       <directionalLight position={[3, 4, 5]} intensity={1.6} />
       <directionalLight position={[-4, 1, -3]} intensity={0.6} />
@@ -357,7 +357,7 @@ function SceneContent(props: SceneProps) {
     </group>
     {labelTargets.map((item) => (
       <Html key={item.key} position={item.center} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-        <span className={`whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium shadow ${item.key === selectedKey ? "bg-[#2dd4bf] text-[#04201d]" : "bg-black/70 text-white"}`}>{item.label}</span>
+        <span className={`whitespace-nowrap rounded-md px-1.5 py-0.5 text-2xs font-medium shadow ${item.key === selectedKey ? "bg-[#2dd4bf] text-[#04201d]" : "bg-black/70 text-white"}`}>{item.label}</span>
       </Html>
     ))}
     </>
@@ -377,12 +377,49 @@ function LoadingOverlay() {
   );
 }
 
+function layerUrls(layer: ViewportLayer): string[] {
+  return layer.kind === "asset" ? [assetUrl(layer.url)] : layer.chunks.map((chunk) => assetUrl(chunk.url));
+}
+
+/**
+ * Probes every model file of the requested layers before any loader starts. Only layers whose files are all published
+ * are rendered; the rest are reported as unavailable instead of failing inside the renderer. Results for an earlier
+ * layer set are discarded when the layers change, so a slow answer cannot show another organ.
+ */
+function usePublishedLayers(layers: ViewportLayer[], signature: string) {
+  const [result, setResult] = useState<{ signature: string; missing: Set<string> } | null>(null);
+  // `signature` identifies the layer set; the layer objects are rebuilt on every render, so they are read through a ref.
+  const latestLayers = useLatest(layers);
+  useEffect(() => {
+    let current = true;
+    const urls = [...new Set(latestLayers.current.flatMap(layerUrls))];
+    void Promise.all(urls.map(async (url) => [url, await probeAsset(url)] as const)).then((checks) => {
+      if (current) setResult({ signature, missing: new Set(checks.filter(([, ok]) => !ok).map(([url]) => url)) });
+    });
+    return () => {
+      current = false;
+    };
+  }, [signature, latestLayers]);
+  if (!result || result.signature !== signature) return { checking: true, published: [] as ViewportLayer[], missing: [] as string[] };
+  return {
+    checking: false,
+    published: layers.filter((layer) => layerUrls(layer).every((url) => !result.missing.has(url))),
+    missing: [...result.missing],
+  };
+}
+
 export default function AnatomyViewport(props: ViewportProps) {
   const { projection, resetToken, onApi, measurePerformance = false, ...sceneProps } = props;
-  const signature = props.layers.map((layer) => (layer.kind === "asset" ? layer.url : layer.chunks.map((chunk) => chunk.url).join(","))).join("|");
+  const [attempt, setAttempt] = useState(0);
+  const signature = `${attempt}:` + props.layers.map((layer) => (layer.kind === "asset" ? layer.url : layer.chunks.map((chunk) => chunk.url).join(","))).join("|");
   const [failure, setFailure] = useState<{ signature: string; message: string } | null>(null);
   const error = failure && failure.signature === signature ? failure.message : null;
   const onSelect = useLatest(props.onSelect);
+  const { checking, published, missing } = usePublishedLayers(props.layers, signature);
+  function retry() {
+    for (const url of props.layers.flatMap(layerUrls)) useGLTF.clear(url);
+    setAttempt((value) => value + 1);
+  }
   return (
     <div className="relative h-full w-full overflow-hidden bg-viewport">
       <Canvas
@@ -397,17 +434,30 @@ export default function AnatomyViewport(props: ViewportProps) {
         <CameraRig projection={projection} resetToken={resetToken} onApi={onApi} />
         <LayerErrorBoundary resetKey={signature} onError={(message) => setFailure({ signature, message })}>
           <Suspense fallback={null}>
-            <SceneContent {...sceneProps} />
+            {!checking && <SceneContent {...sceneProps} layers={published} />}
           </Suspense>
         </LayerErrorBoundary>
         <OrbitControls makeDefault enableDamping={false} minDistance={0.4} maxDistance={14} />
         {measurePerformance && <PerformanceProbe />}
       </Canvas>
       <LoadingOverlay />
+      {checking && <div role="status" className="absolute bottom-3 left-3 rounded bg-black/80 px-3 py-2 text-xs text-white">Checking anatomy model files…</div>}
+      {missing.length > 0 && (
+        <div role="status" data-testid="anatomy-assets-unavailable" className="absolute inset-x-3 top-3 z-10 flex items-start gap-2 rounded-lg border border-[#d9a441]/50 bg-black/80 p-3 text-xs text-white">
+          <TriangleAlert aria-hidden size={15} className="mt-0.5 shrink-0 text-[#e8b54d]" />
+          <span>
+            <b>Anatomy model unavailable in this deployment.</b> {missing.length} model file{missing.length === 1 ? "" : "s"} could not be verified
+            ({missing.slice(0, 3).map((url) => url.split("/").slice(-2).join("/")).join(", ")}{missing.length > 3 ? ", …" : ""}), so {missing.length === 1 ? "it is" : "they are"} not shown.
+            Licence and attribution records are unchanged.
+          </span>
+          <button type="button" onClick={retry} className="ml-auto shrink-0 rounded border border-white/40 px-2 py-1 hover:bg-white/10">Retry models</button>
+        </div>
+      )}
       {error && (
         <div role="alert" className="absolute inset-x-3 bottom-3 z-10 flex items-start gap-2 rounded-lg border border-[#d03b3b]/50 bg-black/80 p-3 text-xs text-white">
           <TriangleAlert aria-hidden size={15} className="mt-0.5 shrink-0 text-[#e66767]" />
           <span><b>Asset could not be rendered.</b> {error} The source file is unchanged; see docs/anatomy/derivatives.json for its derivative.</span>
+          <button type="button" onClick={retry} className="ml-auto shrink-0 rounded border border-white/40 px-2 py-1 hover:bg-white/10">Retry models</button>
         </div>
       )}
     </div>

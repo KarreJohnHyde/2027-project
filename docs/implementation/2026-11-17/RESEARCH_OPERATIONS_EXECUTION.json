@@ -1,0 +1,290 @@
+{
+  "schema_version": "medtwin.research-operations-execution.v1",
+  "generated_at": "2026-11-17T11:13:33.093694+00:00",
+  "state": "RESEARCH_SOFTWARE_IMPLEMENTED_EXTERNAL_PHASE_GATES_OPEN",
+  "clinical_activation": false,
+  "research_workstreams": 15,
+  "new_operating_workstreams": 6,
+  "python": {
+    "tests": 1524,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5,
+    "passed": 1519,
+    "seconds": 496.279,
+    "optional_skips": [
+      {
+        "test": "backend.tests.test_clinical_nlp_adapter.test_real_medspacy_and_medcat_in_wsl",
+        "reason": "set MEDTWIN_TEST_WSL=1 to run medSpaCy and MedCAT in WSL"
+      },
+      {
+        "test": "backend.tests.test_postgres_smoke.test_preprocessing_version_migration_widens_an_existing_postgres_column",
+        "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+      },
+      {
+        "test": "backend.tests.test_postgres_smoke.test_two_instances_share_one_postgres_database",
+        "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+      },
+      {
+        "test": "backend.tests.test_radgraph_adapter.test_real_radgraph_on_the_demo_ct_report",
+        "reason": "set MEDTWIN_TEST_RADGRAPH=1 to run the RadGraph-XL model"
+      },
+      {
+        "test": "backend.tests.test_scispacy_adapter.test_real_scispacy_in_wsl_negates_a_denied_disease",
+        "reason": "set MEDTWIN_TEST_WSL=1 to run scispaCy in WSL"
+      }
+    ]
+  },
+  "browser": {
+    "passed": 60,
+    "duration": "4.9m",
+    "full_suite": true,
+    "browser": "Installed Edge",
+    "state": "Disposable encrypted stack with real worker"
+  },
+  "frontend": {
+    "typecheck": "PASSED",
+    "lint": "PASSED_WITH_EXISTING_WARNINGS",
+    "existing_react_warnings": 24,
+    "build": "PASSED",
+    "runtime_tests_passed": 9
+  },
+  "synthetic_extraction": {
+    "truth_sha256": "f1ad3627b0bcc7223a7ff2a03462a69cecd9ae46146ce5efd9370d250df63ae9",
+    "before": {
+      "PDF_SCAN": {
+        "truth_fields": 53,
+        "correct": 43,
+        "incorrect": 3,
+        "missed": 7,
+        "spurious": 0,
+        "field_recall_presence": 0.8679,
+        "field_recall_all_checks": 0.8113,
+        "presence_precision": 1.0,
+        "failed_checks": {
+          "reference_interval": 2,
+          "flag": 1
+        }
+      },
+      "PDF_TEXT": {
+        "truth_fields": 53,
+        "correct": 46,
+        "incorrect": 3,
+        "missed": 4,
+        "spurious": 0,
+        "field_recall_presence": 0.9245,
+        "field_recall_all_checks": 0.8679,
+        "presence_precision": 1.0,
+        "failed_checks": {
+          "reference_interval": 2,
+          "flag": 1
+        }
+      },
+      "TXT": {
+        "truth_fields": 53,
+        "correct": 46,
+        "incorrect": 3,
+        "missed": 4,
+        "spurious": 0,
+        "field_recall_presence": 0.9245,
+        "field_recall_all_checks": 0.8679,
+        "presence_precision": 1.0,
+        "failed_checks": {
+          "reference_interval": 2,
+          "flag": 1
+        }
+      }
+    },
+    "after": {
+      "PDF_SCAN": {
+        "truth_fields": 53,
+        "correct": 49,
+        "incorrect": 0,
+        "missed": 4,
+        "spurious": 0,
+        "field_recall_presence": 0.9245,
+        "field_recall_all_checks": 0.9245,
+        "presence_precision": 1.0,
+        "failed_checks": {}
+      },
+      "PDF_TEXT": {
+        "truth_fields": 53,
+        "correct": 53,
+        "incorrect": 0,
+        "missed": 0,
+        "spurious": 0,
+        "field_recall_presence": 1.0,
+        "field_recall_all_checks": 1.0,
+        "presence_precision": 1.0,
+        "failed_checks": {}
+      },
+      "TXT": {
+        "truth_fields": 53,
+        "correct": 53,
+        "incorrect": 0,
+        "missed": 0,
+        "spurious": 0,
+        "field_recall_presence": 1.0,
+        "field_recall_all_checks": 1.0,
+        "presence_precision": 1.0,
+        "failed_checks": {}
+      }
+    },
+    "clinical_accuracy_estimate": false
+  },
+  "head_ct_contention": {
+    "measured_at": "2026-11-17T10:43:24.629465+00:00",
+    "model_id": "brain_ct_rsna_ich_classifier",
+    "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "torch_default_threads": 16,
+    "busy_loop_processes": 12,
+    "series_slices": 36,
+    "assembly_seconds": 0.56,
+    "model_load_seconds": 2.26,
+    "runs": [
+      {
+        "torch_threads": 1,
+        "attempt": 1,
+        "seconds": 4.89,
+        "slices": 36,
+        "seconds_per_slice": 0.136,
+        "slices_analysed": 33
+      },
+      {
+        "torch_threads": 1,
+        "attempt": 2,
+        "seconds": 4.33,
+        "slices": 36,
+        "seconds_per_slice": 0.12,
+        "slices_analysed": 33
+      }
+    ]
+  },
+  "local_recovery": {
+    "status": "VERIFIED",
+    "scope": "DISPOSABLE_LOCAL_STATE_SYNTHETIC_DOCUMENTS_NOT_OFF_HOST_RECOVERY_OR_CLINICAL_EVIDENCE",
+    "checks": [
+      {
+        "name": "worker completes queued report analyses",
+        "passed": true
+      },
+      {
+        "name": "worker terminated while its job was running",
+        "passed": true
+      },
+      {
+        "name": "crashed job reclaimed and completed once",
+        "passed": true
+      },
+      {
+        "name": "cancelled job retried once, idempotently, and completed",
+        "passed": true
+      },
+      {
+        "name": "every exported measurement links to a hash-verified source",
+        "passed": true
+      },
+      {
+        "name": "restart preserves the account and every exported record",
+        "passed": true
+      },
+      {
+        "name": "encrypted backup created and verified",
+        "passed": true
+      },
+      {
+        "name": "backup restored to a new directory with verified checksums",
+        "passed": true
+      },
+      {
+        "name": "restored state reproduces the exported evidence exactly",
+        "passed": true
+      },
+      {
+        "name": "restored stack accepts and completes new work",
+        "passed": true
+      }
+    ],
+    "state_deleted": true,
+    "off_host_verified": false
+  },
+  "release": {
+    "status": "RELEASE_BLOCKED",
+    "blockers": [
+      "HOSTED_CI_NOT_VERIFIED_ON_SOURCE_SHA",
+      "OWNED_CODE_LICENSE_NOT_ESTABLISHED",
+      "PRIVACY_HISTORY_SCAN_UNAVAILABLE",
+      "RIGHTS_REQUIREMENTS_MISSING",
+      "UNTRACKED_RELEASE_SOURCE",
+      "WORKING_TREE_NOT_COMMITTED"
+    ],
+    "privacy": {
+      "tree": {
+        "exit_code": 0,
+        "log_sha256": "b86ca0096bd1482d5235d32b519beedf6290ae1ad9c17c03c6cc176c1193cab4"
+      },
+      "history": {
+        "exit_code": null,
+        "log_sha256": null
+      }
+    },
+    "hosted_ci": {
+      "verified": false,
+      "sha": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+      "url": null,
+      "required_jobs_passed": []
+    },
+    "publication_performed": false
+  },
+  "source_hashes": {
+    "backend/app/schemas/research_extensions.py": "5914ec42c426760db6e1cb754134f52a2c42eab5f6c0c45cf1d403e5365da064",
+    "backend/app/schemas/research_lab.py": "76b45e4874485199412397192e472a35db992d9717b5bdef03297e1cffee202b",
+    "backend/app/routers/research_lab.py": "754f48e196c56be58a8c02779a8c3bb900e55b266576a3998d28cad587c6d387",
+    "backend/app/models/research_lab.py": "317056279a0eba24d8cbf0305c263b0b364ed505f7f53f17bdf5e715d142b80c",
+    "backend/app/services/research_lab_core.py": "523da1300c576dbd4e31388ad025f17f94c5dcbaee0886427ee3562f020f1e81",
+    "backend/app/services/research_lab_analysis.py": "705428e343c96f1fd20ca02fa83d28caf5ba2919f30e458cf7e3914efd7438e2",
+    "backend/app/services/research_lab_experiments.py": "38dde5b7b5430469487e3df1cccca46c3715fc3a450f5c8b2e6d12fb27108ce3",
+    "backend/app/services/research_lab_jobs.py": "972c8a0d724775070ab52dafb7916c846f6e1b53087eaf50995e9f60aea90342",
+    "backend/app/services/research_lab_operations.py": "dcc41c0512cbbed145b433d6736451849a295296a8fe0c680e303a20d9aeeb50",
+    "backend/app/services/nlp_processor.py": "ebe0adbb9e8c34e43716e81667158d08c1493f3be6e359feda1d254014672215",
+    "backend/app/services/terminology.py": "271d49893662a99935fb78f052a29878a76adc1287f74dff7fccba19be0cb98b",
+    "backend/app/services/document_field_evaluation.py": "236a98043b8db4b5ee057d395af13ed4767b23000403064afc38150c04611070",
+    "src/pages/ResearchLabPage.tsx": "d7f03bf77aa944f52523ddc4fda06fd0af7a67ce8a42f1193d089deb52590392",
+    "src/pages/MedicalImagingPage.tsx": "6527862ca4d01cbe9aea78610fd13b0eefe8b995f49492330880735480964dd1",
+    "src/components/ResearchAnnotationWorkbench.tsx": "6887d5e6177efaa939e15b5e04cd1ec62e02a13c7528f154118df7afbdf6c8c1",
+    "src/components/ResearchTableEditor.tsx": "f497755fda91d9a853e68a306f1606891468463f6aaed77f38316202599c965c",
+    "src/components/EvidenceSynthesisPanel.tsx": "9c7d1c54c78e01899c576f94757ab314700112ddec5416f8b3dd666cc4b631c3",
+    "src/data/researchLabWorkflows.ts": "ac92fb97d59f05c8f9d8798edc9f1797d7bba0695e470e3d50a64eec4ee406e5",
+    "src/types/researchLab.ts": "a978918af4b70180d93a4e92334772e6d9e0a23ced268ff6512a185aa0532169",
+    "src/services/api.ts": "bf2a1693e38cafd1049117c28c6c7ae7ad11310c64c6270a5daf014781193787",
+    "scripts/production_report_adapter.py": "e3d4d71f0f71d7ae7e5e0614d61f864c912e753fb2ffa9d48a1de5535b13129f",
+    "scripts/evaluate_independent_reports.py": "7309dbebfd3ef720f50eeb0ab1d358b37c5c7e377187e4ace7e72d69697e4861",
+    "scripts/research_lab_experiment.py": "87e73bf48df9074fd246fea2e849cfa521483c6a4f956771c0bcbba1ec8f67fd",
+    "scripts/research_lab_exchange.py": "be687d6fe6946fd541be0c89957a50fa0c3813a06a936ae4a304e524321545f6",
+    "src/components/SavedResearchContours.tsx": "d534e176a930e3f325496a1d8beffcba453e32b68dd520af261d44e7dc1af3dd"
+  },
+  "source_selection_scope": "Feature source review selection only. No binary assets, history, patient records or keys. Not a runnable distribution or redistribution permission.",
+  "artifacts": {
+    "artifacts/research-operations-2026-11-17/full-release-python-junit.xml": "9f3175c68114d716abb5797ac871be19cacc3358d63831b4b1d5a0e8bcbcd25c",
+    "artifacts/research-operations-2026-11-17/full-release-python.log": "ef19609b227359f14be21589dae6a948f9f2df929eb85c75ad9985bb447b2438",
+    "artifacts/research-operations-2026-11-17/full-final-browser.log": "203f481fa6c495c70d47817b9c3dcd6bfdc28a2e6dd96f9f6155ea84d1ba9f13",
+    "artifacts/research-operations-2026-11-17/frontend-final-check.log": "fc6ea989fc9b375d7a99b45e9031ac574103505d7a1e0b394c810d6b264dff3a",
+    "artifacts/research-operations-2026-11-17/frontend-runtime.log": "550ae0072d2984ab465c9f66577c0ffc3a48a6b34541215b831165e13887714c",
+    "artifacts/research-operations-2026-11-17/acceptance-junit.xml": "1f9a0078fb706e214f78c5370e2ba68907ebaca3989dccab46793ed02754e907",
+    "artifacts/research-operations-2026-11-17/final-binding-junit.xml": "ff619bd30af8f3b61986bd4ee032a6f1912cc51a697ca8edb3a548243a2da198",
+    "artifacts/research-operations-2026-11-17/recovery-release/proof.json": "20b74e1cae1e9e76e05817e15878e6712ce3936ce4e136b4d276c6082b7e58b8",
+    "artifacts/research-operations-2026-11-17/head-ct-contention.json": "ac32d732343e2ef3d23b1832ccfa296a901ea1e3e8d7f5fa95b64f3c74fb69c5",
+    "artifacts/research-operations-2026-11-17/extraction-release/report.json": "7b8de30385c91ea61f6b24cda6614f9110636cda4dc6be872fd90e5f5cc20d20",
+    "artifacts/research-operations-2026-11-17/release-source.spec.json": "544392ce6348fb1b919ee1204f813256e568bd8d5e7165e8542b756c4122d169",
+    "artifacts/research-operations-2026-11-17/release-source-audit.json": "1bd1068c17feaafaa039670560c04b05987d4291cbccf42865657a22ff3f0db3"
+  },
+  "external_requirements": [
+    "Permitted independently annotated real documents and researchers",
+    "Approved renal cohort, source rights, training authorization and experiment execution",
+    "Participating sites, key custody and prospective independently adjudicated outcomes",
+    "Owned-code licence, reviewed redistribution rights, sanitized committed source, hosted CI, completed history privacy scan, access/retention review and off-host recovery"
+  ],
+  "operator_runtime": "Earlier launch rejected by automatic approval review; isolated stacks verified startup. No bypass attempted.",
+  "diagnostic_history": "Earlier failed and interrupted runs retained in ignored artifacts. Final suite results above supersede them; overlapping counts are not added."
+}

@@ -45,6 +45,36 @@ export type RegistrationGateResult = {
   assigned_region: string | null;
   mapping_status: string;
   explanatory_reason: string;
+  registration_quality_passed: boolean;
+  mathematics_only: boolean;
+  independent_reference_status: "UNVALIDATED";
+  tre_unit_status: string;
+  tre_median: number | null;
+  tre_p95: number | null;
+  outlier_fraction: number | null;
+  numerical_round_trip_error: number | null;
+  evaluation_id: number;
+};
+
+export type RegistrationHistory = {
+  finding_id: number;
+  evaluations: {
+    id: number;
+    action: string;
+    created_at: string;
+    source_manifest_id: number | null;
+    payload: {
+      recorded_finding_level: string;
+      recorded_finding_mapping_status: string;
+      recorded_finding_tre_score: number | null;
+      recorded_finding_tre_threshold: number | null;
+      mapping: { coordinate_frame: string; tre_error: number | null; passed_gate: boolean; transform_matrix: number[][] | null } | null;
+    };
+  }[];
+  next_before_id: number | null;
+  clinical_mapping_enabled: false;
+  independent_reference_status: "UNVALIDATED";
+  notice: string;
 };
 
 // Keep this feature's transport separate from the shared API client. Authentication is the same
@@ -74,6 +104,7 @@ async function request<T>(endpoint: string, body?: unknown): Promise<T> {
 }
 
 export const landmarkApi = {
+  history: (findingId: number, beforeId?: number) => request<RegistrationHistory>(`/findings/${findingId}/registration-history${beforeId === undefined ? "" : `?before_id=${beforeId}`}`),
   list: (findingId: number) => request<LandmarkManifest[]>(`/findings/${findingId}/landmark-manifests`),
   propose: (findingId: number, proposal: LandmarkProposal) => request<LandmarkManifest>(`/findings/${findingId}/landmark-manifests`, proposal),
   decide: (manifestId: number, decision: "APPROVED" | "REJECTED", comment: string) => request<LandmarkManifest>(`/landmark-manifests/${manifestId}/decision`, { decision, comment }),

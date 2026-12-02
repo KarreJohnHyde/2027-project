@@ -71,6 +71,53 @@ PDFIUM_LOCK = threading.Lock()
 _pool: Optional[ThreadPoolExecutor] = None
 _pool_lock = threading.Lock()
 _local = threading.local()
+MAX_RENDER_PIXELS = 32_000_000
+MAX_IN_FLIGHT_PIXELS = 32_000_000
+_image_budget = threading.Condition()
+_active_images = 0
+_active_pixels = 0
+
+
+def _reserve_image(pixels: int) -> None:
+    global _active_images, _active_pixels
+    if not 0 < pixels <= min(MAX_RENDER_PIXELS, MAX_IN_FLIGHT_PIXELS):
+        raise ValueError("OCR_IMAGE_PIXEL_LIMIT_EXCEEDED")
+    with _image_budget:
+        _image_budget.wait_for(lambda: _active_images < OCR_WORKERS and _active_pixels + pixels <= MAX_IN_FLIGHT_PIXELS)
+        _active_images += 1; _active_pixels += pixels
+
+
+def _release_image(pixels: int) -> None:
+    global _active_images, _active_pixels
+    with _image_budget:
+        _active_images -= 1; _active_pixels -= pixels
+        _image_budget.notify_all()
+
+
+def _read_reserved(image, pixels: int, owned: bool) -> OcrPage:
+    try:
+        return _read_page(image)
+    finally:
+        if owned: image.close()
+        _release_image(pixels)
+
+
+def _submit_image(image, *, owned=False, reserved_pixels=None):
+    pixels = image.width * image.height if reserved_pixels is None else reserved_pixels
+    if reserved_pixels is None: _reserve_image(pixels)
+    try:
+        future = _executor().submit(_read_reserved, image, pixels, owned)
+    except BaseException:
+        if owned: image.close()
+        _release_image(pixels)
+        raise
+    # A cancelled queued future never runs the worker's finally block.
+    def cancelled(result):
+        if result.cancelled():
+            if owned: image.close()
+            _release_image(pixels)
+    future.add_done_callback(cancelled)
+    return future
 
 
 def _executor() -> ThreadPoolExecutor:
@@ -255,22 +302,28 @@ def _unrotate_box(box: list[float], turns: int, width: int, height: int) -> list
     return [min(xs), min(ys), max(xs), max(ys)]
 
 
+from app.services.performance import timed
+
+@timed("ocr")
 def ocr_image(image) -> OcrPage:
     """OCR one PIL image. A sideways or upside-down page is read turned upright; reported
     boxes stay in the pixels of the image as given."""
     if _on_worker():
         return _read_page(image)
-    return _executor().submit(_read_page, image).result()
+    return _submit_image(image).result()
 
 
 def ocr_images(images: list) -> list[OcrPage]:
     """OCR several images in parallel, results in input order."""
-    return list(_executor().map(_read_page, images))
+    futures = [_submit_image(image) for image in images]
+    return [future.result() for future in futures]
 
 
 def _read_page(image) -> OcrPage:
     import numpy as np
 
+    if image.width * image.height > MAX_RENDER_PIXELS:
+        raise ValueError("OCR_IMAGE_PIXEL_LIMIT_EXCEEDED")
     array = np.asarray(image.convert("RGB"))
     height, width = int(array.shape[0]), int(array.shape[1])
     turns = 0
@@ -312,6 +365,35 @@ def _read_page(image) -> OcrPage:
     )
 
 
+def _render_size(document, index: int, dpi: int) -> tuple[int, int]:
+    if type(dpi) is not int or not 36 <= dpi <= 600:
+        raise ValueError("PDF_RENDER_DPI_INVALID")
+    if type(index) is not int or not 0 <= index < len(document):
+        raise ValueError("PDF_PAGE_INDEX_INVALID")
+    page = document[index]
+    try:
+        width, height = page.get_size()
+        dimensions = (math.ceil(width*dpi/72), math.ceil(height*dpi/72))
+        if not all(0 < value for value in dimensions) or dimensions[0]*dimensions[1] > MAX_RENDER_PIXELS:
+            raise ValueError("PDF_RENDER_PIXEL_LIMIT_EXCEEDED")
+        return dimensions
+    finally:
+        page.close()
+
+
+def _render_page(document, index: int, dpi: int):
+    _render_size(document, index, dpi)
+    page = document[index]
+    bitmap = None
+    try:
+        bitmap = page.render(scale=dpi / 72)
+        # PIL may reference PDFium-owned storage: detach before closing native handles.
+        return bitmap.to_pil().copy()
+    finally:
+        if bitmap is not None: bitmap.close()
+        page.close()
+
+
 def render_pdf_page(content_bytes: bytes, index: int, dpi: int = OCR_DPI):
     """One PDF page as a PIL image. PDFium is not thread-safe, so pages are rendered on the
     calling thread and only the OCR runs on the workers."""
@@ -320,9 +402,7 @@ def render_pdf_page(content_bytes: bytes, index: int, dpi: int = OCR_DPI):
     with PDFIUM_LOCK:
         document = pypdfium2.PdfDocument(io.BytesIO(content_bytes))
         try:
-            page = document[index]
-            image = page.render(scale=dpi / 72).to_pil()
-            page.close()
+            image = _render_page(document, index, dpi)
         finally:
             document.close()
     return image
@@ -332,16 +412,39 @@ def ocr_pdf_page(content_bytes: bytes, index: int, dpi: int = OCR_DPI) -> OcrPag
     return ocr_image(render_pdf_page(content_bytes, index, dpi))
 
 
+@timed("ocr")
 def ocr_pdf_pages(content_bytes: bytes, indices: list[int], dpi: int = OCR_DPI) -> list[OcrPage]:
     """OCR several PDF pages, results in input order. The next page is rendered as soon as a
     worker is free, so at most OCR_WORKERS rendered pages are held in memory."""
+    import pypdfium2
+    if len(indices) > 250:
+        raise ValueError("OCR_PAGE_BUDGET_EXCEEDED")
+    if not indices: return []
     results: list[Optional[OcrPage]] = [None] * len(indices)
     in_flight: deque = deque()
-    for position, index in enumerate(indices):
-        if len(in_flight) >= OCR_WORKERS:
+    with PDFIUM_LOCK:
+        document = pypdfium2.PdfDocument(io.BytesIO(content_bytes))
+    try:
+        for position, index in enumerate(indices):
+            if len(in_flight) >= OCR_WORKERS:
+                done, future = in_flight.popleft()
+                results[done] = future.result()
+            with PDFIUM_LOCK:
+                width, height = _render_size(document, index, dpi)
+            pixels = width*height
+            _reserve_image(pixels)
+            try:
+                with PDFIUM_LOCK: image = _render_page(document, index, dpi)
+            except BaseException:
+                _release_image(pixels)
+                raise
+            in_flight.append((position, _submit_image(image, owned=True, reserved_pixels=pixels)))
+        while in_flight:
             done, future = in_flight.popleft()
             results[done] = future.result()
-        in_flight.append((position, _executor().submit(_read_page, render_pdf_page(content_bytes, index, dpi))))
-    for done, future in in_flight:
-        results[done] = future.result()
+    except BaseException:
+        for _, future in in_flight: future.cancel()
+        raise
+    finally:
+        with PDFIUM_LOCK: document.close()
     return results  # type: ignore[return-value]

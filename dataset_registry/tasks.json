@@ -3767,6 +3767,302 @@
           "training_purpose": "research"
         }
       ]
+    },
+    {
+      "id": "pad-ufes-20",
+      "archive": "PAD_UFES20/pad-ufes20-v1.zip",
+      "title": "PAD-UFES-20, original clinical-image release v1",
+      "modality": "DERMATOLOGY",
+      "system": "skin",
+      "identity": "2298 image/metadata joins, 1373 publisher patient keys, 1641 distinct lesion-ID values; these do not establish independent clinical identities",
+      "labels": "PUBLISHER_DIAGNOSTIC_COLUMN_WITH_VARIABLE_CONFIRMATION",
+      "official_splits": false,
+      "patient_ids": "PUBLISHER_PSEUDONYMOUS_PATIENT_AND_LESION_KEYS_PRESENT_NOT_INDEPENDENTLY_IDENTIFIED",
+      "source_archive": "C:\\MedTwin_Datasets\\PAD_UFES20\\pad-ufes20-v1.zip",
+      "source_sha256": "77972a627cae21dcf20ab249d6a474f754acc968d485df8da63550e07480ec80",
+      "files": 2298,
+      "location": "C:\\MedTwin_Datasets\\PAD_UFES20\\extracted",
+      "exact_duplicate_overlap": {},
+      "privacy": "PUBLISHER_REPORTS_CONSENT_AND_PSEUDONYMIZATION; INDEPENDENT_LOCAL_REVIEW_NOT_ESTABLISHED",
+      "license": {
+        "status": "VERIFIED",
+        "name": "CC BY 4.0",
+        "source": "https://data.mendeley.com/datasets/zr7vgbcyr2/1",
+        "verified_on": "2026-11-18",
+        "citation": "Pacheco AGC et al. PAD-UFES-20: a skin lesion dataset composed of patient data and clinical images collected from smartphones. Mendeley Data, version 1 (2020). DOI: 10.17632/zr7vgbcyr2.1.",
+        "authorization_status": "VERIFIED",
+        "authorization_scope": "NON_COMMERCIAL_LOCAL_RESEARCH_UNDER_RECORDED_TERMS",
+        "authorized_by": "Existing project-owner instruction in dataset_registry/release_context.json",
+        "authorized_on": "2026-11-14",
+        "recorded_on": "2026-11-18",
+        "authorization_reason": "Existing owner instruction covers research on known-licence datasets; the publisher confirms CC BY 4.0. This records no new owner, clinical, privacy or commercial approval.",
+        "evidence": {
+          "publisher": {
+            "path": "docs\\validation\\datasets\\PAD_UFES20_SOURCE_VERIFICATION_2026-11-18.json",
+            "sha256": "30e08a063963722c205de7886ee479e66e841cfc11c09525469775dec9b5e88f"
+          },
+          "existing_owner_research_instruction": {
+            "path": "dataset_registry\\release_context.json",
+            "sha256": "4fb6aecbf530650d9113563611fb82b4aaa66de83b9465edc6fca71914166d4b"
+          },
+          "acquisition_manifest": {
+            "path": "dataset_registry\\multimodal_resources.json",
+            "sha256": "9ce9ad54f1caf74d42f37579c7a2b34931de81ad1ddfae6b6802581e78ca5794"
+          },
+          "download_receipt": {
+            "path": "artifacts\\downloads\\multimodal_status.json",
+            "sha256": "8cccaa7182431852f84c17fc1d5ed8a5b0c1d1c027528fd98fae020040823222"
+          },
+          "pixel_report": {
+            "path": "artifacts\\development-2026-11-18\\pixel-review-v1\\report.json",
+            "sha256": "8fe75b479f329bb9560ccde994fd14c843d1f3172ee39f35a735f21fef87916e"
+          }
+        },
+        "commercial_development_review": null
+      },
+      "notes": [
+        "Original Kaggle mirror integrity verified; no publisher-signed archive SHA-256 equivalence claimed.",
+        "Thirteen identical-RGB sets have differing recorded labels; independent task/lesion-reference review remains open.",
+        "Image-only and image-plus-clinical inputs require separate ambiguity checks.",
+        "Source has 1891 patient/lesion pairs and 250 lesion-ID values under multiple patient keys; clinical identity/provenance requires review. No patient keys are silently merged from lesion-ID reuse.",
+        "Only five melanoma test examples; internal source grouping does not establish external clinical validity."
+      ],
+      "tasks": [
+        {
+          "task_id": "pad-ufes-20-clinical-classification",
+          "type": "CLASSIFICATION",
+          "target": "Six publisher lesion categories; research development only",
+          "supported_arms": [
+            "image_only",
+            "image_tabular_age_gender_region"
+          ],
+          "training_eligible": true,
+          "validation_ready": false,
+          "readiness": "EXPLORATORY_TRAINING_ONLY",
+          "flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "INSUFFICIENT_SAMPLES",
+            "ANNOTATION_CONFLICT_REVIEW_REQUIRED"
+          ],
+          "minimum_samples_per_class": 100,
+          "training_purpose": "research",
+          "clinical_validated": false,
+          "preparation": {
+            "samples": 2298,
+            "patient_count": 1373,
+            "patients_per_split": {
+              "train": 962,
+              "val": 212,
+              "test": 199
+            },
+            "leakage_exclusions": {
+              "excluded_development_patients": []
+            },
+            "copy_group_map_path": "D:\\project\\artifacts\\development-2026-11-18\\pad-registration\\publisher-copy-groups.json",
+            "copy_group_map_sha256": "679c097a6e4f0ceebdf70c685cb39da03224e812371fae42b32ca1ce6e91b4c7",
+            "copy_linked_groups": 1373,
+            "labels": [
+              "actinic_keratosis",
+              "basal_cell_carcinoma",
+              "melanoma",
+              "nevus",
+              "seborrheic_keratosis",
+              "squamous_cell_carcinoma"
+            ],
+            "per_split": {
+              "train": 1637,
+              "test": 304,
+              "val": 357
+            },
+            "per_split_per_label": {
+              "train": {
+                "nevus": 183,
+                "actinic_keratosis": 528,
+                "basal_cell_carcinoma": 589,
+                "seborrheic_keratosis": 169,
+                "squamous_cell_carcinoma": 130,
+                "melanoma": 38
+              },
+              "val": {
+                "seborrheic_keratosis": 33,
+                "basal_cell_carcinoma": 157,
+                "actinic_keratosis": 105,
+                "squamous_cell_carcinoma": 25,
+                "melanoma": 9,
+                "nevus": 28
+              },
+              "test": {
+                "basal_cell_carcinoma": 99,
+                "actinic_keratosis": 97,
+                "seborrheic_keratosis": 33,
+                "nevus": 33,
+                "squamous_cell_carcinoma": 37,
+                "melanoma": 5
+              }
+            },
+            "sample_manifest": "D:\\project\\_derived\\datasets\\pad-clinical-image\\samples.csv",
+            "source_manifest": "D:\\project\\_derived\\datasets\\multimodal\\pad-ufes-20\\samples.jsonl",
+            "dataset_version": "3e5e8b61d2fc84599fcb28f6c3173ba29c1d28eb7bea47e6aa896296fdd82014",
+            "split_method": "deterministic 70/15/15 approximate allocation over patient groups merged by exact image hashes",
+            "classes_below_minimum": [
+              "melanoma"
+            ],
+            "minimum_samples_per_class": 100,
+            "group_unit": "copy-linked publisher patient keys; not independent identity adjudication"
+          },
+          "trainer": "python -m ml_training.skin_fusion --development-only --exploratory --output <fresh directory>"
+        }
+      ]
+    },
+    {
+      "id": "rsna-ich-2019-png",
+      "archive": "RSNA_PNG",
+      "title": "RSNA Intracranial Hemorrhage Detection (2019), training set as a PNG conversion",
+      "modality": "CT",
+      "system": "brain",
+      "identity": "753,015 labelled head CT slices from 18,937 patients (counted in the sample manifest; single-window PNG) with stage-2 multi-label haemorrhage labels; patient and study identifiers in train_metadata.csv inside the archive",
+      "labels": "SLICE_MULTILABEL_HAEMORRHAGE",
+      "official_splits": false,
+      "patient_ids": "PRESENT",
+      "source_archive": "RSNA_PNG/rsna-ich-png.zip",
+      "source_sha256": "7d7676053954280ea0d0411790ef412656d12d7dae93ebc9bf7b5898af38516b",
+      "files": null,
+      "location": "D:/project",
+      "provenance": {
+        "publisher": "Radiological Society of North America (RSNA), with the American Society of Neuroradiology",
+        "publisher_distribution": "https://registry.opendata.aws/rsna-intracranial-hemorrhage-detection/ (controlled access through RSNA)",
+        "local_copy": "A third-party PNG conversion of the RSNA training set (archive dated 2022-03-27). There is no download receipt. Its origin as a licensed RSNA download rests on the owner's statement of 2026-11-04 and is not independently verified here.",
+        "archive_hash_recorded_on": "2026-11-21"
+      },
+      "license": {
+        "status": "VERIFIED",
+        "name": "RSNA Brain CT Hemorrhage Dataset terms: non-commercial use only (academic research and education); no re-identification or contact; no sharing or redistribution of any portion; citation required",
+        "terms_text": "\u201cYou may access and use these de-identified imaging datasets and annotations (\u201cthe data\u201d) for non-commercial purposes only, including academic research and education, as long as you agree to abide by the following provisions: Not to make any attempt to identify or contact any individual(s) who may be the subjects of the data. You may not share or redistribute a copy of any portion or all of the data in any form.\u201d",
+        "source": "https://registry.opendata.aws/rsna-intracranial-hemorrhage-detection/ (License section, read 2026-11-21)",
+        "verified_on": "2026-11-21",
+        "citation": "Flanders AE, et al. Construction of a Machine Learning Dataset through Collaboration: The RSNA 2019 Brain CT Hemorrhage Challenge. Radiology: Artificial Intelligence 2020;2(3):e190211. Cite as the \u201cBrain CT Hemorrhage Dataset, Copyright RSNA, 2019\u201d.",
+        "authorization_status": "VERIFIED",
+        "authorization_scope": "NON_COMMERCIAL_RESEARCH_UNDER_RECORDED_TERMS",
+        "authorized_by": "project owner (recorded interactive statement 2026-11-04; registration approved in chat 2026-11-21)",
+        "authorized_on": "2026-11-21",
+        "authorization_reason": "Owner confirmed the licensed RSNA download on 2026-11-04 and approved registration on 2026-11-21, subject to the publisher's terms, which were verified the same day.",
+        "redistribution": "NOT_PERMITTED (publisher terms: no sharing or redistribution of any portion of the data in any form)",
+        "commercial_use": "NOT_PERMITTED (non-commercial grant only; commercial use of derived models is not addressed by the terms and is not authorised)",
+        "restrictions": [
+          "non-commercial academic research and education only",
+          "no attempt to identify or contact any data subject",
+          "no sharing or redistribution of any portion of the data, including the local PNG conversion",
+          "cite the dataset in published material"
+        ]
+      },
+      "privacy": "DE_IDENTIFIED_BY_PUBLISHER",
+      "exact_duplicate_overlap": {},
+      "notes": [
+        "Registered on 2026-11-21 to close the P0-1 reconciliation gap: brain_ct_rsna_ich_classifier (trained 2026-11-04) names this task.",
+        "Labels cover intracranial haemorrhage subtypes only: no ischaemic stroke, tumour or infection."
+      ],
+      "tasks": [
+        {
+          "task_id": "rsna-ich-slice-multilabel",
+          "type": "SLICE_MULTILABEL",
+          "target": "any, epidural, intraparenchymal, intraventricular, subarachnoid and subdural haemorrhage per slice",
+          "flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "NON_COMMERCIAL_ONLY",
+            "NO_REDISTRIBUTION"
+          ],
+          "training_eligible": true,
+          "commercial_development_eligible": false,
+          "permitted_applications": [
+            "non-commercial research training and evaluation of haemorrhage-detection models within this project"
+          ],
+          "validation_ready": true,
+          "readiness": "READY_FOR_TRAINING",
+          "preparation": {
+            "samples": 753015,
+            "per_split": {
+              "train": 604258,
+              "val": 73946,
+              "test": 74811
+            },
+            "split_method": "whole patients 80/10/10, seed 20261104 (ml_training/rsna_ich.py)",
+            "sample_manifest": "D:\\project\\_derived\\datasets\\rsna-ich\\samples.csv",
+            "dataset_version": "a1f6865986d5ada5b57ac86913d4411f5c60b9dea9d607d291d73df44dc39c68"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mitbih-arrhythmia-1.0.0",
+      "archive": "C:/MedTwin_Datasets/MIT_BIH",
+      "title": "MIT-BIH Arrhythmia Database 1.0.0 (PhysioNet)",
+      "modality": "ECG",
+      "system": "heart",
+      "identity": "48 two-channel ambulatory ECG records (30 min, 360 Hz) from 47 subjects with beat annotations; records 201 and 202 come from the same subject",
+      "labels": "BEAT_ANNOTATIONS",
+      "official_splits": false,
+      "patient_ids": "RECORD_LEVEL_WITH_ONE_SHARED_SUBJECT",
+      "source_archive": "mit-bih-arrhythmia-database-1.0.0.zip",
+      "source_sha256": "47b26926927c11bd9174154d367c811afc1b186f650f8a205931ca8c520f0a87",
+      "files": 705,
+      "location": "C:/MedTwin_Datasets/MIT_BIH",
+      "provenance": {
+        "publisher": "PhysioNet (MIT Laboratory for Computational Physiology / Beth Israel Hospital)",
+        "source_url": "https://physionet.org/static/published-projects/mitdb/mit-bih-arrhythmia-database-1.0.0.zip",
+        "download_receipt": "C:/MedTwin_Datasets/MIT_BIH/mit-bih-arrhythmia-database-1.0.0.zip.receipt.json",
+        "downloaded_at": "2026-11-14T07:10:50.409675+00:00"
+      },
+      "license": {
+        "status": "VERIFIED",
+        "name": "Open Data Commons Attribution License v1.0",
+        "source": "https://physionet.org/content/mitdb/1.0.0/ (page sha256 e53b0555daa5150fdcc31fb741f3df62dff6282d09340b8048fb249817ac1525, retrieved 2026-11-14T07:10:50.403987+00:00)",
+        "verified_on": "2026-11-14",
+        "citation": "Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng in Med and Biol 20(3):45-50 (2001); Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation 101(23):e215-e220 (2000).",
+        "authorization_status": "VERIFIED",
+        "authorization_scope": "NON_COMMERCIAL_RESEARCH_UNDER_RECORDED_TERMS",
+        "authorized_by": "project owner (download approved in chat 2026-11-14; registration approved in chat 2026-11-21)",
+        "authorized_on": "2026-11-21",
+        "authorization_reason": "Downloaded with the owner's approval on 2026-11-14 under ODC-By 1.0; registration approved on 2026-11-21.",
+        "redistribution": "PERMITTED_BY_LICENCE_WITH_ATTRIBUTION; the project does not redistribute it",
+        "commercial_use": "PERMITTED_BY_LICENCE; not authorised by the owner for this project (research scope only)",
+        "restrictions": [
+          "attribution required (ODC-By 1.0)",
+          "project use limited to non-commercial research by owner decision"
+        ]
+      },
+      "privacy": "DE_IDENTIFIED_BY_PUBLISHER",
+      "exact_duplicate_overlap": {},
+      "notes": [
+        "Registered on 2026-11-21 to close the P0-1 reconciliation gap: ecg_mitbih_beat_classifier (trained 2026-11-14) names this task.",
+        "Patient independence limit: records 201 and 202 come from the same male subject (mitdbdir/intro.htm in the archive). In the de Chazal DS1/DS2 split used by the model, 201 is in DS1 (training) and 202 in DS2 (test), so one subject spans training and test. The model's recorded results are unchanged; this limitation applies to them."
+      ],
+      "tasks": [
+        {
+          "task_id": "mitbih-aami-beats",
+          "type": "BEAT_CLASSIFICATION",
+          "target": "AAMI beat classes N, S, V, F (paced records excluded)",
+          "flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "SUBJECT_OVERLAP_RECORDS_201_202"
+          ],
+          "training_eligible": true,
+          "commercial_development_eligible": false,
+          "permitted_applications": [
+            "non-commercial research training and evaluation of beat classifiers within this project"
+          ],
+          "validation_ready": true,
+          "readiness": "READY_FOR_TRAINING",
+          "preparation": {
+            "split_method": "inter-patient DS1/DS2 (de Chazal 2004); 4 DS1 records for validation (seeded); paced records excluded",
+            "per_split_beats": {
+              "train": 41985,
+              "val": 8984,
+              "test": 49661
+            },
+            "dataset_version": "47b26926927c11bd9174154d367c811afc1b186f650f8a205931ca8c520f0a87"
+          }
+        }
+      ]
     }
   ]
 }

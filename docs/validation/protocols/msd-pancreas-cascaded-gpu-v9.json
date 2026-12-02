@@ -1,0 +1,44 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "msd-pancreas-cascaded-gpu-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "ct_pancreas_tumour_segresnet_cpu_r1",
+  "task_id": "msd-pancreas",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6, 8 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~8.0 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "msd-pancreas",
+    "licence": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task07 Pancreas)",
+    "manifest_path": "_derived/datasets/msd-pancreas/manifest.json",
+    "manifest_sha256": "0cc632fea887e05a8cac6a7ce356411d6fb4d0cafe36034897902112ab9be1b0",
+    "train_val_diagnostics": "197 train patients / 42 val patients, 0 patient overlap; anisotropic slice thickness 1.25-7.5 mm in train and 1.25-5.0 mm in val.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "42 test patients scored once in r1 (pancreas Dice 0.6170, tumour Dice 0.3373, 7/42 zero tumour Dice, <5 mL 0.3205 vs >=5 mL 0.3512). 2.0 mm CPU patch budget blurred small lesions."
+  },
+  "baseline": {
+    "checkpoint_sha256": "59c784490276411b83b1f3417d28aa0ab6790c53a509330dab3ced1d5b86ed5d",
+    "pancreas_dice": 0.617,
+    "tumour_dice": 0.3373,
+    "macro_dice": 0.4772,
+    "gap_to_strict_0_98": -0.6427
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["cascaded_pancreas_roi_segresnet_32", "nnunet_3d_cascade_fullres"],
+    "input_resolution_mm": [1.0, 1.0, 1.5],
+    "regularization": "Stage-1 coarse pancreas ROI crop -> Stage-2 1.0x1.0x1.5 mm tumour focal+DiceCE+boundary refinement with lesion-volume stratification",
+    "estimated_gpu_hours": 8.0
+  },
+  "targets": {
+    "intermediate_research_gate": "pancreas Dice >= 0.82, tumour Dice >= 0.58, <= 2/42 zero tumour Dice",
+    "v9_strict_objective": "pancreas & tumour Dice > 0.98 (documenting iso-attenuating <2 mL pancreatic lesion imaging ceiling if capped)",
+    "external_validation_required": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "medtwin.review-record.v1",
+  "review_id": "strict-gate-v3-2026-11-26",
+  "kind": "SOFTWARE_REVIEW",
+  "subject": "Strict >98% target gate, schema v3 (R1, R2, R3, R5 fixes). 125 author tests and 12/12 review probes passed. R4 open. Details: docs/reviews/STRICT_TARGET_GATE_REVIEW_2026-11-26.md.",
+  "author": {"agent": "codex", "session": null},
+  "reviewer": {"agent": "claude-code", "session": "480f2f70-391a-48d3-934a-3da9e1a5362f"},
+  "reviewed_artifacts": [
+    {"path": "backend/app/services/strict_targets.py", "sha256": "5e68958b99a5fc02fe67335ab6c29111ab2daa663ffe5a20429055ccd109fe11"},
+    {"path": "backend/tests/test_strict_targets.py", "sha256": "7f09c9a5e7f9551fe4c6b78eeb04f1d3e2adec59250436385b914d7ca0f01e7c"}
+  ],
+  "evidence": [
+    {"path": "docs/reviews/strict_gate_review_probes.py", "sha256": "e1e8754d2597564c10ea973e071a48658938cecad4034af993fc1126a2a5ef15"}
+  ],
+  "verdict": "PASS",
+  "recorded_at": "2026-11-26T14:00:00Z"
+}

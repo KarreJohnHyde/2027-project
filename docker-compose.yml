@@ -9,9 +9,10 @@ services:
         MEDTWIN_CODE_COMMIT: "${MEDTWIN_CODE_COMMIT:-}"
     ports:
       - "${MEDTWIN_BACKEND_BIND:-127.0.0.1}:${MEDTWIN_BACKEND_PORT:-8000}:8000"
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "${MEDTWIN_TRUSTED_PROXY_IPS:-127.0.0.1}"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "${MEDTWIN_TRUSTED_PROXY_IPS:-127.0.0.1}", "--ws-max-size", "65536", "--ws-max-queue", "2"]
     environment:
       ENVIRONMENT: "${ENVIRONMENT:-development}"
+      MEDTWIN_LIVE_SIGNAL_SINGLE_PROCESS: "${MEDTWIN_LIVE_SIGNAL_SINGLE_PROCESS:-false}"
       MEDTWIN_USAGE_PROFILE: "${MEDTWIN_USAGE_PROFILE:-commercial}"
       DATABASE_URL: "${DATABASE_URL:-sqlite:////data/medtwin.db}"
       SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in .env before running Docker Compose}"
@@ -42,6 +43,9 @@ services:
       MEDTWIN_DB_KEY: "${MEDTWIN_DB_KEY:-}"
       # "worker" hands analysis jobs to the worker service (profile "worker").
       MEDTWIN_JOB_EXECUTION: "${MEDTWIN_JOB_EXECUTION:-inline}"
+      MEDTWIN_CPU_SLOTS: "${MEDTWIN_CPU_SLOTS:-1}"
+      MEDTWIN_GPU_SLOTS: "${MEDTWIN_GPU_SLOTS:-1}"
+      MEDTWIN_MIN_AVAILABLE_MEMORY_MIB: "${MEDTWIN_MIN_AVAILABLE_MEMORY_MIB:-1024}"
     volumes:
       - medtwin_data:/data
       # Research checkpoints are not in the image; the research gate re-hashes them.
@@ -54,7 +58,7 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  worker:
+  worker: &worker-config
     # Durable-queue worker; start with: docker compose --profile worker up
     profiles: ["worker"]
     init: true
@@ -72,6 +76,9 @@ services:
       MEDTWIN_STORAGE_KEYS: "${MEDTWIN_STORAGE_KEYS:-}"
       MEDTWIN_DB_ENCRYPTION: "${MEDTWIN_DB_ENCRYPTION:-sqlcipher}"
       MEDTWIN_DB_KEY: "${MEDTWIN_DB_KEY:-}"
+      MEDTWIN_CPU_SLOTS: "${MEDTWIN_CPU_SLOTS:-1}"
+      MEDTWIN_GPU_SLOTS: "${MEDTWIN_GPU_SLOTS:-1}"
+      MEDTWIN_MIN_AVAILABLE_MEMORY_MIB: "${MEDTWIN_MIN_AVAILABLE_MEMORY_MIB:-1024}"
     volumes:
       - medtwin_data:/data
       - ./artifacts/training:/app/project/artifacts/training:ro
@@ -81,6 +88,20 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+  document-worker:
+    <<: *worker-config
+    profiles: ["split-workers"]
+    command: ["python", "-m", "app.worker", "--workload", "documents", "--poll-seconds", "1"]
+    cpus: 2.0
+    mem_limit: 4g
+
+  inference-worker:
+    <<: *worker-config
+    profiles: ["split-workers"]
+    command: ["python", "-m", "app.worker", "--workload", "inference", "--poll-seconds", "1"]
+    cpus: 4.0
+    mem_limit: 8g
 
   frontend:
     build:

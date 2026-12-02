@@ -1,0 +1,400 @@
+{
+  "schema_version": "medtwin.playbook-catalog.v1",
+  "version": 1,
+  "scope": "Each test names a software acceptance path only. Full work-order acceptance and external validation are separate gates.",
+  "work_orders": [
+    {
+      "id": "MT-000",
+      "title": "Source census and evidence matrix",
+      "sources": [
+        "scripts/playbook_evidence.py",
+        "scripts/verify_project_readiness.py"
+      ],
+      "required_test_ids": [],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "CURRENT_HOSTED_AND_PRIVATE_RESOURCE_CENSUS_NOT_VERIFIED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-005",
+      "title": "Account and evidence preservation",
+      "sources": [
+        "backend/app/migrations.py",
+        "backend/app/services/recovery_bundle.py",
+        "backend/app/services/guest_demo.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_recovery_bundle.test_real_encrypted_database_and_upload_restore_into_new_directory",
+        "backend.tests.test_auth_and_access.test_shared_email_migration_preserves_users_and_replaces_unique_index",
+        "backend.tests.test_guest_demo.test_try_the_demo_creates_a_signed_in_guest_with_an_analysed_synthetic_case"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-010",
+      "title": "GLB reliability",
+      "sources": [
+        "src/anatomy/assetProbe.ts",
+        "src/anatomy/AnatomyViewport.tsx",
+        "vite.config.ts"
+      ],
+      "required_test_ids": [
+        "anatomy-assets.spec.mjs.a clean checkout renders original labelled GLB geometry and preserves selection across navigation"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "HOSTED_CI_ON_SANITIZED_SOURCE_SHA_NOT_VERIFIED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-020",
+      "title": "Rights-aware execution",
+      "sources": [
+        "backend/app/services/resource_rights.py",
+        "backend/app/services/model_usage_policy.py",
+        "rights_registry/resources.json"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_paired_and_rights.test_rights_are_bound_to_evidence_resource_hash_and_noncommercial_state"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "OWNED_CODE_LICENCE_UNDECIDED",
+        "RESOURCE_RIGHTS_REVIEW_REQUIRED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-030",
+      "title": "Safe acquisition and archive inventory",
+      "sources": [
+        "scripts/archive_audit_and_extract.py",
+        "scripts/acquire_public_datasets.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_archive_import.test_canonical_collisions_and_reserved_marker_refuse_before_extraction",
+        "backend.tests.test_archive_import.test_existing_extraction_is_not_verified_by_count_only"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "REAL_DATA_INVENTORY_AND_ACQUISITION_NOT_VERIFIED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-040",
+      "title": "Reversible preprocessing",
+      "sources": [
+        "ml_training/ct_preprocessing.py",
+        "backend/app/services/universal_geometry.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_totalseg_profile.test_ct_normalization_native_restoration_and_empty_surface_metrics",
+        "backend.tests.test_universal_geometry.test_unequal_spacing_oblique_reflected_affines_roundtrip"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "MODALITY_SPECIFIC_REAL_DATA_VALIDATION_REQUIRED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-050",
+      "title": "Versioned data and split contracts",
+      "sources": [
+        "ml_training/volumetric_manifest.py",
+        "ml_training/manifest_tables.py"
+      ],
+      "required_test_ids": [
+        "scripts.tests.test_manifest_tables.test_run_and_metric_rows_require_matching_source_and_preserve_undefined_values"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-060",
+      "title": "Scoped CT segmentation baseline",
+      "sources": [
+        "ml_training/totalseg.py",
+        "ml_training/volumetric.py",
+        "ml_training/segmentation_metrics.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_totalseg_profile.test_totalseg_adapter_uses_explicit_identity_split_and_version"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "REAL_CT_DATA_RIGHTS_AND_GROUPING_NOT_VERIFIED",
+        "REAL_HELD_OUT_TRAINING_NOT_RUN",
+        "HOSTED_CI_NOT_VERIFIED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-070",
+      "title": "Anatomy curation and export",
+      "sources": [
+        "tools/asset-pipeline/build-manifest.mjs",
+        "tools/asset-pipeline/optimize.mjs",
+        "public/anatomy/manifest.json"
+      ],
+      "required_test_ids": [
+        "anatomy-assets.spec.mjs.a clean checkout renders original labelled GLB geometry and preserves selection across navigation"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "ANATOMY_RIGHTS_AND_BLENDER_VISUAL_REVIEW_REQUIRED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-075",
+      "title": "Source-aligned imaging viewer",
+      "sources": [
+        "src/pages/MedicalImagingPage.tsx",
+        "backend/app/services/universal_geometry.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_universal_geometry.test_authenticated_native_metadata_and_all_three_rendered_index_mappings"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-080",
+      "title": "Native image-derived mesh",
+      "sources": [
+        "backend/app/services/patient_mesh.py",
+        "backend/app/routers/research_models.py",
+        "src/components/VolumeSurfaceView.tsx"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_native_mesh_export.test_native_dicom_series_uses_original_order_lps_geometry_and_source_hashes"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "INDEPENDENT_GEOMETRY_AND_REAL_SEGMENTATION_VALIDATION_REQUIRED"
+      ],
+      "api_routes": [
+        "GET /api/v1/research-inference/{id}/mesh.glb"
+      ]
+    },
+    {
+      "id": "MT-090",
+      "title": "Task-specific imaging routing",
+      "sources": [
+        "backend/app/services/model_inference.py",
+        "model_registry/models.json"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_signal_and_volume_inference.test_volume_research_inference_segments_one_frame_inside_the_envelope"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "REAL_TASK_SPECIFIC_HELD_OUT_EVIDENCE_REQUIRED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-100",
+      "title": "Clinical documents and measurements",
+      "sources": [
+        "backend/app/services/nlp_processor.py",
+        "backend/app/services/ocr_evaluation.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_measurements_and_longitudinal.test_numeric_measurements_preserve_values_units_and_exact_spans",
+        "backend.tests.test_ocr_evaluation.test_ocr_evaluator_computes_cer_wer_without_returning_text_or_raw_ids"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "INDEPENDENT_REAL_DOCUMENT_VALIDATION_REQUIRED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-110",
+      "title": "Digital signal pathways",
+      "sources": [
+        "ml_training/ptbxl.py",
+        "ml_training/mitbih.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_signal_and_volume_inference.test_wfdb_reader_returns_physical_millivolts_in_ptbxl_lead_order"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "SUBJECT_INDEPENDENT_EXTERNAL_SIGNAL_VALIDATION_REQUIRED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-120",
+      "title": "Paired multimodal evidence",
+      "sources": [
+        "backend/app/services/paired_evaluation.py",
+        "src/components/PairedBenchmarkPanel.tsx"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_paired_and_rights.test_paired_leakage_time_identity_and_missing_input_refusals"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "GENUINELY_PAIRED_HELD_OUT_COHORT_REQUIRED"
+      ],
+      "api_routes": [
+        "POST /api/v1/evaluation/paired"
+      ]
+    },
+    {
+      "id": "MT-130",
+      "title": "Same-case longitudinal comparisons",
+      "sources": [
+        "backend/app/services/measurement_identity.py",
+        "backend/app/services/temporal_comparison.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_longitudinal_evidence_boundaries.test_comparison_applies_approved_values_and_assertions_without_mutating_sources"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-140",
+      "title": "Chronological baseline evaluation",
+      "sources": [
+        "backend/app/services/temporal_evaluation.py",
+        "ml_training/temporal.py",
+        "src/components/TemporalBenchmarkPanel.tsx",
+        "backend/app/services/forecasting_service.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_temporal_baselines.test_known_linear_series_uses_only_past_and_actual_future_outcomes",
+        "backend.tests.test_temporal_baselines.test_invalid_pairing_chronology_and_units_are_refused"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "REAL_CHRONOLOGICAL_OUTCOMES_AND_MODEL_VALIDATION_REQUIRED"
+      ],
+      "api_routes": [
+        "POST /api/v1/evaluation/temporal-baselines"
+      ]
+    },
+    {
+      "id": "MT-150",
+      "title": "Durable API and worker contracts",
+      "sources": [
+        "backend/app/services/job_queue.py",
+        "backend/app/worker.py",
+        "backend/app/routers/evaluation.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_job_queue.test_idempotency_key_returns_the_original_job",
+        "backend.tests.test_job_queue.test_jobs_survive_process_restarts"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-160",
+      "title": "Connected UI and failure states",
+      "sources": [
+        "src/App.tsx",
+        "src/pages/ValidationCenterPage.tsx",
+        "src/services/api.ts"
+      ],
+      "required_test_ids": [
+        "research-expansion.spec.mjs.temporal baseline protocol computes recorded outcomes and downloads without enabling forecasts"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "FULL_ACCESSIBILITY_AND_ALL_PAGE_ACCEPTANCE_NOT_VERIFIED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-170",
+      "title": "Evidence-backed QA",
+      "sources": [
+        "scripts/playbook_evidence.py",
+        "scripts/verify.ps1"
+      ],
+      "required_test_ids": [
+        "scripts.tests.test_playbook_evidence.test_failure_skip_error_or_nonzero_exit_never_becomes_verified",
+        "scripts.tests.test_playbook_evidence.test_changed_evidence_source_or_unsafe_path_fails_closed"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-180",
+      "title": "Research release controls",
+      "sources": [
+        "scripts/research_release.py",
+        "docs/release/RELEASE_BLOCKERS.md"
+      ],
+      "required_test_ids": [
+        "scripts.tests.test_research_release.test_release_invalid_spec_does_not_become_a_candidate"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "SANITIZED_HISTORY_PRIVACY_REVIEW_REQUIRED",
+        "RIGHTS_AND_HOSTED_CI_NOT_VERIFIED",
+        "RELEASE_NOT_AUTHORIZED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-190",
+      "title": "Resource and concurrency controls",
+      "sources": [
+        "backend/app/services/db_pool_monitor.py",
+        "scripts/db_pool_stress.py",
+        "backend/app/services/job_queue.py"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_job_queue.test_a_job_is_claimed_once_and_gpu_quota_is_respected",
+        "scripts.tests.test_db_pool_stress.test_server_login_transport_or_missing_metrics_fail_the_profile"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "REPRESENTATIVE_BEFORE_AFTER_LOAD_PROFILE_NOT_VERIFIED"
+      ],
+      "api_routes": []
+    },
+    {
+      "id": "MT-200",
+      "title": "Research deployment and recovery",
+      "sources": [
+        "backend/app/services/recovery_bundle.py",
+        "scripts/recovery_bundle.py",
+        "docs/release/OPERATOR_RUNBOOK.md"
+      ],
+      "required_test_ids": [
+        "backend.tests.test_recovery_bundle.test_wrong_key_or_tampered_archive_never_publishes_restore"
+      ],
+      "external_gates": [
+        "INDEPENDENT_REVIEW_NOT_RUN",
+        "OFF_HOST_RECOVERY_AND_DEPLOYMENT_TARGET_NOT_VERIFIED",
+        "DEPLOYMENT_NOT_AUTHORIZED"
+      ],
+      "api_routes": []
+    }
+  ]
+}

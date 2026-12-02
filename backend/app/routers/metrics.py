@@ -15,13 +15,13 @@ import math
 from pathlib import Path
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.config import PROJECT_ROOT
 from app.database import get_db
 from app.models.entities import Case, Finding, ForecastRecord, MultimodalFusionRecord, User
-from app.services import model_registry
+from app.services import model_registry, strict_targets
 from app.services.auth import get_current_user
 
 router = APIRouter(prefix="/metrics", tags=["Research Metrics & Validation"])
@@ -63,6 +63,25 @@ class _ExperimentReportError(Exception):
         super().__init__(reason)
         self.code = code
         self.reason = reason
+
+
+@router.get("/strict-targets")
+def get_strict_targets(current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
+    try:
+        return strict_targets.catalogue()
+    except model_registry.RegistryConfigurationError as exc:
+        raise HTTPException(503, detail="MODEL_REGISTRY_INVALID") from exc
+
+
+@router.get("/strict-targets/{model_id}")
+def get_strict_target_detail(model_id: str, current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
+    try:
+        result = strict_targets.catalogue(details=True, model_id=model_id)
+    except model_registry.RegistryConfigurationError as exc:
+        raise HTTPException(503, detail="MODEL_REGISTRY_INVALID") from exc
+    if not result["models"]:
+        raise HTTPException(404, detail="MODEL_NOT_REGISTERED")
+    return result["models"][0]
 
 
 def _task_family(task: Any) -> str | None:

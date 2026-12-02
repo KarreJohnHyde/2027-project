@@ -15,16 +15,18 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import quote
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import config as app_config
 from app.config import RATE_LIMIT_UPLOAD_PER_MINUTE, UPLOAD_DIR
-from app.database import get_db
+from app.database import get_db, is_unique_violation
 from app.models.entities import Case, CaseMembership, Finding, HumanReview, MedicalMeasurement, UploadedFile, User
 from app.schemas.entities import FileUploadResponse
 from app.security import rate_limit
@@ -115,7 +117,8 @@ def _results(db: Session, case_id: int) -> list[dict]:
 
 def _documents(db: Session, case_id: int) -> list[dict]:
     uploads = (db.query(UploadedFile).filter(UploadedFile.case_id == case_id, UploadedFile.is_associated.is_(True),
-                                             UploadedFile.withdrawn_at.is_(None)).order_by(UploadedFile.id.asc()).all())
+                                             UploadedFile.withdrawn_at.is_(None),
+                                             UploadedFile.superseded_by_file_id.is_(None)).order_by(UploadedFile.id.asc()).all())
     return [{"id": upload.id, "filename": upload.filename, "kind": upload.modality.value, "size_bytes": upload.file_size_bytes,
              "uploaded_at": upload.uploaded_at.isoformat() if getattr(upload, "uploaded_at", None) else None} for upload in uploads]
 
@@ -169,12 +172,22 @@ def get_portal_record(case_id: int, db: Session = Depends(get_db), current_user:
 def download_portal_document(case_id: int, upload_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     _membership(case_id, current_user, db)
     upload = db.get(UploadedFile, upload_id)
-    if upload is None or upload.case_id != case_id or not upload.is_associated or upload.withdrawn_at is not None:
+    if (
+        upload is None
+        or upload.case_id != case_id
+        or not upload.is_associated
+        or upload.withdrawn_at is not None
+        or upload.superseded_by_file_id is not None
+    ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    target_path = Path(upload.file_path)
+    if not upload_store.available(target_path) or not target_path.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    stream = upload_store.stream(target_path)
     log_audit_event(db=db, action="PORTAL_DOCUMENT_DOWNLOADED", resource_type="UPLOAD", resource_id=str(upload_id), user=current_user,
                     details={"case_id": case_id})
-    return StreamingResponse(upload_store.stream(Path(upload.file_path)), media_type=upload.mime_type or "application/octet-stream",
-                             headers={"Content-Disposition": f'attachment; filename="{upload.filename}"', "Cache-Control": "no-store"})
+    return StreamingResponse(stream, media_type=upload.mime_type or "application/octet-stream",
+                             headers={"Content-Disposition": f'attachment; filename="{quote(upload.filename)}"', "Cache-Control": "no-store"})
 
 
 @router.post(
@@ -275,18 +288,39 @@ def add_caregiver(case_id: int, payload: CaregiverRequest, db: Session = Depends
     caregiver = db.query(User).filter(User.username == payload.username, User.is_active.is_(True)).first()
     if caregiver is None or caregiver.id == current_user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No other active account with that username.")
+    caregiver_id = caregiver.id
+    caregiver_username = caregiver.username
     case = db.get(Case, case_id)
-    existing = db.query(CaseMembership).filter(CaseMembership.case_id == case_id, CaseMembership.user_id == caregiver.id).first()
-    if case.created_by_id == caregiver.id or (existing is not None and existing.role not in PORTAL_ROLES):
+    existing = db.query(CaseMembership).filter(CaseMembership.case_id == case_id, CaseMembership.user_id == caregiver_id).first()
+    if case.created_by_id == caregiver_id or (existing is not None and existing.role not in PORTAL_ROLES):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That account already has clinical access to this record.")
     if existing is None:
-        db.add(CaseMembership(case_id=case_id, user_id=caregiver.id, role="CAREGIVER", granted_by_id=current_user.id))
+        db.add(CaseMembership(case_id=case_id, user_id=caregiver_id, role="CAREGIVER", granted_by_id=current_user.id))
     elif existing.role == "PATIENT":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That account is linked as the patient.")
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        matched = is_unique_violation(
+            exc,
+            constraint_names={"uq_case_membership"},
+            sqlite_columns=("case_memberships.case_id", "case_memberships.user_id"),
+        )
+        if matched is False:
+            raise
+        existing = db.query(CaseMembership).filter(CaseMembership.case_id == case_id, CaseMembership.user_id == caregiver_id).first()
+        if existing is None:
+            if matched is True or str(getattr(exc, "orig", exc)) == "UNIQUE constraint failed":
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Caregiver membership changed concurrently; retry.") from exc
+            raise
+        if existing.role == "PATIENT":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That account is linked as the patient.") from exc
+        if existing.role not in PORTAL_ROLES:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That account already has clinical access to this record.") from exc
     log_audit_event(db=db, action="PORTAL_CAREGIVER_GRANTED", resource_type="CASE", resource_id=str(case_id), user=current_user,
-                    details={"caregiver_user_id": caregiver.id})
-    return {"user_id": caregiver.id, "username": caregiver.username}
+                    details={"caregiver_user_id": caregiver_id})
+    return {"user_id": caregiver_id, "username": caregiver_username}
 
 
 @router.delete("/cases/{case_id}/caregivers/{user_id}", status_code=status.HTTP_204_NO_CONTENT)

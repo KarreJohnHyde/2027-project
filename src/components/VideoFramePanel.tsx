@@ -58,7 +58,7 @@ function Timeline({ output, selected, onSelect }: { output: VideoTimelineOutput;
           );
         })}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-ink-3"><span>0 s</span><span>{formatNumber(duration, 1)} s</span></div>
+      <div className="mt-1 flex justify-between text-2xs text-ink-3"><span>0 s</span><span>{formatNumber(duration, 1)} s</span></div>
     </div>
   );
 }
@@ -103,7 +103,7 @@ function FrameView({ uploadId, record }: { uploadId: number; record: VideoFrameR
         { label: "Dark share", value: `${formatNumber(record.quality.dark_fraction * 100, 1)}%` },
         { label: "Sharpness (Laplacian variance)", value: formatNumber(record.quality.sharpness_laplacian_variance, 1) },
       ]} />
-      {record.reason && <p className="text-[11px] leading-4 text-ink-3">{record.reason}</p>}
+      {record.reason && <p className="text-2xs leading-4 text-ink-3">{record.reason}</p>}
     </div>
   );
 }
@@ -147,6 +147,7 @@ export default function VideoFramePanel({ upload }: { upload: UploadedFile }) {
   }
 
   const record = output?.frames[Math.min(position, Math.max(0, (output?.frames.length ?? 1) - 1))] ?? null;
+  const smoothedPoint = output?.temporal_smoothing?.points.find((point) => point.frame_index === record?.frame_index) ?? null;
   return (
     <Card title={upload.filename} eyebrow="Endoscopy video · research only">
       {metadata.loading && <LoadingBlock label="Reading the video" />}
@@ -159,7 +160,7 @@ export default function VideoFramePanel({ upload }: { upload: UploadedFile }) {
         ]} />
       )}
       <div className="mt-4 space-y-3 border-t border-line pt-4">
-        <p className="text-[11px] leading-4 text-ink-2">
+        <p className="text-2xs leading-4 text-ink-2">
           Frames are sampled at a fixed interval and each one goes through the chosen still-image endoscopy model exactly like an uploaded image: the model's own applicability check first, then the model.
           Frames are scored independently (no smoothing or tracking), and no model here was trained or evaluated on video.
         </p>
@@ -187,30 +188,57 @@ export default function VideoFramePanel({ upload }: { upload: UploadedFile }) {
         <div className="mt-4 space-y-3 border-t border-line pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="warning">Research only · per-frame still-image model</Badge>
-            <span className="text-[11px] text-ink-3">Run #{run?.id} · {output.scored_frames} scored, {output.refused_frames} refused of {output.sampling.decoded_frames} sampled frames</span>
-            {output.summary?.frames_with_mask !== undefined && <span className="text-[11px] text-ink-2">Mask in {output.summary.frames_with_mask} frame(s){output.summary.first_time_with_mask_s !== null && output.summary.first_time_with_mask_s !== undefined ? `, first at ${formatNumber(output.summary.first_time_with_mask_s, 1)} s` : ""}</span>}
+            <span className="text-2xs text-ink-3">Run #{run?.id} · {output.scored_frames} scored, {output.refused_frames} refused of {output.sampling.decoded_frames} sampled frames</span>
+            {output.summary?.frames_with_mask !== undefined && <span className="text-2xs text-ink-2">Mask in {output.summary.frames_with_mask} frame(s){output.summary.first_time_with_mask_s !== null && output.summary.first_time_with_mask_s !== undefined ? `, first at ${formatNumber(output.summary.first_time_with_mask_s, 1)} s` : ""}</span>}
           </div>
-          {output.sampling.variable_frame_rate_suspected && <p className="text-[11px] leading-4 text-warning-text">The decoder's frame times drift from frame number / frame rate: this looks like a variable-frame-rate video, so sampled frames are not evenly spaced in time. Times shown are the decoder's.</p>}
+          {output.sampling.variable_frame_rate_suspected && <p className="text-2xs leading-4 text-warning-text">The decoder's frame times drift from frame number / frame rate: this looks like a variable-frame-rate video, so sampled frames are not evenly spaced in time. Times shown are the decoder's.</p>}
           <Timeline output={output} selected={position} onSelect={setPosition} />
           <FrameView uploadId={upload.id} record={record} />
-          <p className="text-[11px] leading-4 text-ink-3">{output.semantics} Bars: mask share (×10), top-class probability or box count; grey bars are frames the applicability check refused.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.semantics} Bars: mask share (×10), top-class probability or box count; grey bars are frames the applicability check refused.</p>
           {output.tracking && (
             <div className="space-y-1">
-              <p className="text-xs font-medium text-ink">Linked regions <span className="font-mono text-[10px] text-ink-3">{output.tracking.status}</span></p>
-              {output.tracking.tracks.length === 0 ? <p className="text-[11px] text-ink-3">No region was marked on any scored frame.</p> : (
-                <ul className="space-y-0.5 text-[11px] text-ink-2">
+              <p className="text-xs font-medium text-ink">Linked regions <span className="font-mono text-2xs text-ink-3">{output.tracking.status}</span></p>
+              {output.tracking.tracks.length === 0 ? <p className="text-2xs text-ink-3">No region was marked on any scored frame.</p> : (
+                <ul className="space-y-0.5 text-2xs text-ink-2">
                   {output.tracking.tracks.map((track) => (
                     <li key={track.track_id} className="tabular">Track {track.track_id}: marked on {track.frames_marked} sampled frame(s), {formatNumber(track.first_time_s, 1)}–{formatNumber(track.last_time_s, 1)} s</li>
                   ))}
                 </ul>
               )}
-              <p className="text-[11px] leading-4 text-ink-3">{output.tracking.semantics}</p>
+              <p className="text-2xs leading-4 text-ink-3">{output.tracking.semantics}</p>
             </div>
           )}
           {output.class_runs && (
-            <p className="text-[11px] leading-4 text-ink-3">
+            <p className="text-2xs leading-4 text-ink-3">
               The per-frame top class changed {output.class_runs.top_class_changes} time(s): {output.class_runs.runs.map((item) => `${item.top_class} ${formatNumber(item.first_time_s, 1)}–${formatNumber(item.last_time_s, 1)} s`).join("; ")}. {output.class_runs.semantics}
             </p>
+          )}
+          {output.temporal_smoothing && output.temporal_smoothing.points.length > 0 && (
+            <div className="space-y-1 rounded border border-line bg-surface-2 p-2.5">
+              <p className="text-xs font-medium text-ink">
+                Temporal smoothing (post-hoc summary · window {output.temporal_smoothing.window}){" "}
+                <span className="font-mono text-2xs text-ink-3">{output.temporal_smoothing.status}</span>
+              </p>
+              {smoothedPoint && (
+                <p className="text-2xs tabular text-ink-2">
+                  Selected frame {smoothedPoint.frame_index}: raw {formatNumber(smoothedPoint.raw, 3)}
+                  {smoothedPoint.raw_class ? ` (${humanize(smoothedPoint.raw_class)})` : ""} · smoothed mean{" "}
+                  {formatNumber(smoothedPoint.smoothed_mean, 3)} · smoothed median {formatNumber(smoothedPoint.smoothed_median, 3)}
+                  {smoothedPoint.smoothed_top_class ? ` · smoothed class ${humanize(smoothedPoint.smoothed_top_class)} (${formatNumber(smoothedPoint.smoothed_top_probability ?? 0, 3)})` : ""}
+                </p>
+              )}
+              {output.temporal_smoothing.metric === "top_probability" && output.temporal_smoothing.summary.raw_top_class_changes !== undefined ? (
+                <p className="text-2xs tabular text-ink-2">
+                  Top-class transitions: {output.temporal_smoothing.summary.raw_top_class_changes} raw → {output.temporal_smoothing.summary.smoothed_top_class_changes} smoothed
+                </p>
+              ) : output.temporal_smoothing.summary.peak_raw !== undefined ? (
+                <p className="text-2xs tabular text-ink-2">
+                  Peak raw {formatNumber(output.temporal_smoothing.summary.peak_raw, 3)} · peak smoothed median{" "}
+                  {formatNumber(output.temporal_smoothing.summary.peak_smoothed_median, 3)}
+                </p>
+              ) : null}
+              <p className="text-2xs leading-4 text-ink-3">{output.temporal_smoothing.semantics}</p>
+            </div>
           )}
         </div>
       )}

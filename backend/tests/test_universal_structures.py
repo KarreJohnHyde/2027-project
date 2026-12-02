@@ -17,7 +17,9 @@ def test_all_25_families_have_source_navigation_and_no_invented_side():
     assert len([n for n in data["nodes"].values() if n["kind"] == "atlas_structure"]) == 4484
     for node in data["nodes"].values():
         if node["parent_id"]: assert node["parent_id"] in data["nodes"]
-        if node["kind"] != "atlas_structure": assert node["laterality"] is None
+        if node["kind"] == "organ" and node["laterality"]:
+            assert node["laterality_source"] == "catalogue.laterality"
+        elif node["kind"] != "atlas_structure": assert node["laterality"] is None
     left = data["nodes"]["atlas:regions.eyelashes_l"]
     assert left["laterality"] == "left" and left["laterality_source"] == "atlas.side"
     assert left["parent_id"] == "atlas:regions.hairs" and left["parent_relation"] == "SOURCE_EXPLICIT_PARENT"

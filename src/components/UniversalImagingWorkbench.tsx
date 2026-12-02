@@ -33,6 +33,8 @@ import {
 
 import { ErrorBlock } from "./ui"
 
+import { useNonPassiveWheel } from "../lib/useNonPassiveWheel"
+
 import MaskCorrectionEditor from "./MaskCorrectionEditor"
 import TemporalImageComparison from "./TemporalImageComparison"
 
@@ -341,6 +343,8 @@ function SlicePane({
 }) {
   const group = useRef<SVGGElement>(null)
 
+  const pane = useRef<HTMLDivElement>(null)
+
   const dims = metadata.dimensions_xyz!
 
   const [width, height] = planeSize(axis, dims)
@@ -376,6 +380,9 @@ function SlicePane({
     )
     onVoxel(point)
   }
+
+  // Wheel over the pane steps through slices without scrolling the page (QA F05).
+  useNonPassiveWheel(pane, (event) => setIndex(index + (event.deltaY > 0 ? 1 : -1)))
 
   const direction = (dx: number, dy: number) => {
     if (!metadata.affine_voxel_to_world) return "?"
@@ -423,13 +430,7 @@ function SlicePane({
           {index + 1} / {count}
         </span>
       </div>
-      <div
-        className="relative h-64 overflow-hidden bg-[#080e1a]"
-        onWheel={(event) => {
-          event.preventDefault()
-          setIndex(index + (event.deltaY > 0 ? 1 : -1))
-        }}
-      >
+      <div ref={pane} className="relative h-64 overflow-hidden bg-[#080e1a]">
         {image ? (
           <svg
             className="h-full w-full touch-none"
@@ -541,39 +542,53 @@ function RegistrationPanel({ caseId, uploads }: { caseId: number; uploads: Uploa
   const [fixedFrame, setFixedFrame] = useState(""); const [movingFrame, setMovingFrame] = useState("")
   const [sameSubject, setSameSubject] = useState(false); const [sameRegion, setSameRegion] = useState(false)
   const [landmarks, setLandmarks] = useState(""); const [metric, setMetric] = useState("mattes")
-  const [busy, setBusy] = useState(false); const [failure, setFailure] = useState<string | null>(null)
-  const [candidate, setCandidate] = useState<RegistrationCandidate | null>(null)
+  const [controlsCaseId, setControlsCaseId] = useState(caseId)
+  if (controlsCaseId !== caseId) {
+    setControlsCaseId(caseId)
+    setFixed(""); setMoving(""); setFixedKind(""); setMovingKind(""); setFixedFrame(""); setMovingFrame("")
+    setSameSubject(false); setSameRegion(false); setLandmarks("")
+  }
+  const inputKey = JSON.stringify([caseId, fixed, moving, fixedKind, movingKind, fixedFrame, movingFrame, sameSubject, sameRegion, metric, landmarks])
+  const [regState, setRegState] = useState<{ key: string; busy: boolean; failure: string | null; candidate: RegistrationCandidate | null }>({ key: inputKey, busy: false, failure: null, candidate: null })
+  const busy = regState.key === inputKey ? regState.busy : false
+  const failure = regState.key === inputKey ? regState.failure : null
+  const candidate = regState.key === inputKey ? regState.candidate : null
   const ticket = useRef(0)
-  useEffect(() => { ticket.current++; setCandidate(null); setFailure(null); setBusy(false); setFixed(""); setMoving(""); setSameSubject(false); setSameRegion(false); setLandmarks("") }, [caseId])
-  useEffect(() => { ticket.current++; setCandidate(null); setFailure(null); setBusy(false) }, [fixed, moving, fixedKind, movingKind, fixedFrame, movingFrame, sameSubject, sameRegion, metric, landmarks])
+  useEffect(() => { ticket.current++ }, [inputKey])
   async function compute() {
-    const current = ++ticket.current; setCandidate(null); setFailure(null); setBusy(true)
+    const current = ++ticket.current
+    const key = inputKey
+    setRegState({ key, busy: true, failure: null, candidate: null })
     try {
       const pairs: unknown = landmarks.trim() ? JSON.parse(landmarks) : []
       if (!Array.isArray(pairs)) throw new Error("Landmarks must be a JSON array of paired RAS-mm coordinates.")
       const source = (id: string, kind: string, frame: string) => ({ upload_id: Number(id), ...(kind && frame !== "" ? { frame_kind: kind, frame_index: Number(frame) } : {}) })
       const result = await universalJson<RegistrationCandidate>(`/cases/${caseId}/spatial/registration`, { method: "POST", body: JSON.stringify({ fixed: source(fixed, fixedKind, fixedFrame), moving: source(moving, movingKind, movingFrame), same_subject_attested: sameSubject, same_anatomical_region_attested: sameRegion, metric, landmarks: pairs, landmark_source: "REVIEWER_SUPPLIED_UNVERIFIED" }) })
-      if (current === ticket.current) setCandidate(result)
-    } catch (error) { if (current === ticket.current) setFailure(String(error)) }
-    finally { if (current === ticket.current) setBusy(false) }
+      if (current === ticket.current) setRegState({ key, busy: false, failure: null, candidate: result })
+    } catch (error) { if (current === ticket.current) setRegState({ key, busy: false, failure: String(error), candidate: null }) }
   }
   return <details className="space-y-3 rounded-lg border border-line p-3" data-testid="spatial-registration-panel">
     <summary className="cursor-pointer text-xs font-medium text-ink">Compare source geometry · rigid research registration</summary>
     <p className="text-xs text-ink-3">Compute an unapproved same-case source-to-source rigid transform. Sources need coded physical geometry with known units. Optimization uses bounded grids and never changes source images, model outputs or atlas registration.</p>
     <div className="grid gap-3 md:grid-cols-2">{(["fixed", "moving"] as const).map((which) => {
       const isFixed = which === "fixed", id = isFixed ? fixed : moving, kind = isFixed ? fixedKind : movingKind, frame = isFixed ? fixedFrame : movingFrame
-      return <div key={which} className="space-y-2 rounded border border-line p-2"><label className="block text-xs capitalize">{which} source<select className={`${controlClass} mt-1 block w-full`} aria-label={`Registration ${which} source`} value={id} onChange={(event) => { (isFixed ? setFixed : setMoving)(event.target.value); setCandidate(null); setSameSubject(false); setSameRegion(false) }}><option value="">Choose a case-bound source</option>{uploads.map((upload) => <option key={upload.id} value={upload.id}>{upload.filename} · #{upload.id}</option>)}</select></label><div className="flex gap-2"><select className={`${controlClass} min-w-0 flex-1`} aria-label={`Registration ${which} fourth-axis kind`} value={kind} onChange={(event) => (isFixed ? setFixedKind : setMovingKind)(event.target.value)}><option value="">3D source / no fourth axis</option><option value="channel">Explicit channel</option><option value="time">Explicit timepoint</option></select><input className={`${controlClass} w-24`} type="number" min={0} max={4095} aria-label={`Registration ${which} frame index`} placeholder="Index" value={frame} disabled={!kind} onChange={(event) => (isFixed ? setFixedFrame : setMovingFrame)(event.target.value)} /></div></div>
+      return <div key={which} className="space-y-2 rounded border border-line p-2"><label className="block text-xs capitalize">{which} source<select className={`${controlClass} mt-1 block w-full`} aria-label={`Registration ${which} source`} value={id} onChange={(event) => { (isFixed ? setFixed : setMoving)(event.target.value); setSameSubject(false); setSameRegion(false) }}><option value="">Choose a case-bound source</option>{uploads.map((upload) => <option key={upload.id} value={upload.id}>{upload.filename} · #{upload.id}</option>)}</select></label><div className="flex gap-2"><select className={`${controlClass} min-w-0 flex-1`} aria-label={`Registration ${which} fourth-axis kind`} value={kind} onChange={(event) => (isFixed ? setFixedKind : setMovingKind)(event.target.value)}><option value="">3D source / no fourth axis</option><option value="channel">Explicit channel</option><option value="time">Explicit timepoint</option></select><input className={`${controlClass} w-24`} type="number" min={0} max={4095} aria-label={`Registration ${which} frame index`} placeholder="Index" value={frame} disabled={!kind} onChange={(event) => (isFixed ? setFixedFrame : setMovingFrame)(event.target.value)} /></div></div>
     })}</div>
     <label className="block text-xs"><input type="checkbox" checked={sameSubject} onChange={(event) => setSameSubject(event.target.checked)} /> I confirm these sources describe the same subject.</label>
     <label className="block text-xs"><input type="checkbox" checked={sameRegion} onChange={(event) => setSameRegion(event.target.checked)} /> I confirm these sources cover the same anatomical region with sufficient overlap.</label>
     <label className="block text-xs">Similarity metric<select className={`${controlClass} ml-2`} aria-label="Registration similarity metric" value={metric} onChange={(event) => setMetric(event.target.value)}><option value="mattes">Mattes mutual information</option><option value="mean_squares">Mean squares (comparable intensities)</option></select></label>
-    <label className="block text-xs">Optional held-out paired landmarks (3–100) in RAS millimetres<textarea className="mt-1 block min-h-20 w-full rounded border border-line bg-surface p-2 font-mono text-[11px]" aria-label="Registration held-out landmarks JSON" value={landmarks} onChange={(event) => setLandmarks(event.target.value)} placeholder={'[{"fixed_ras_mm":[10,20,30],"moving_ras_mm":[11,20,30]}, ...]'} maxLength={30000} /></label>
-    <p className="text-[11px] text-ink-3">These correspondences are evaluated after optimization and are never optimizer inputs. Reviewer-supplied coordinates do not constitute independent expert or clinical validation.</p>
+    <label className="block text-xs">Optional held-out paired landmarks (3–100) in RAS millimetres<textarea className="mt-1 block min-h-20 w-full rounded border border-line bg-surface p-2 font-mono text-2xs" aria-label="Registration held-out landmarks JSON" value={landmarks} onChange={(event) => setLandmarks(event.target.value)} placeholder={'[{"fixed_ras_mm":[10,20,30],"moving_ras_mm":[11,20,30]}, ...]'} maxLength={30000} /></label>
+    <p className="text-2xs text-ink-3">These correspondences are evaluated after optimization and are never optimizer inputs. Reviewer-supplied coordinates do not constitute independent expert or clinical validation.</p>
     <button className={controlClass} disabled={!fixed || !moving || !sameSubject || !sameRegion || busy || (!!fixedKind && fixedFrame === "") || (!!movingKind && movingFrame === "")} onClick={() => void compute()}>{busy ? "Computing bounded candidate…" : "Compute unapproved rigid candidate"}</button>
     {failure && <ErrorBlock message={failure} />}
-    {candidate && <div className="space-y-2 rounded border border-amber-500/30 p-3 text-xs" role="status"><p className="font-mono text-amber-700">{candidate.status} · no atlas or clinical activation</p><p>{candidate.elapsed_seconds.toFixed(2)} s · {candidate.metric} · same-grid similarity {candidate.initial_metric.toFixed(5)} → {candidate.final_metric.toFixed(5)}</p><p>{candidate.optimizer_stop}</p><p>Held-out landmarks: {candidate.landmark_evaluation.status} · n={candidate.landmark_evaluation.n}{candidate.landmark_evaluation.after_mean_mm != null ? ` · mean TRE ${candidate.landmark_evaluation.after_mean_mm.toFixed(3)} mm · max ${candidate.landmark_evaluation.after_max_mm?.toFixed(3)} mm` : " · no independent localization error measured"}</p><details><summary>Inspect both RAS-mm transform directions</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-[10px]">{JSON.stringify({ sources: candidate.sources, fixed_to_moving_ras_mm: candidate.fixed_to_moving_ras_mm, moving_to_fixed_ras_mm: candidate.moving_to_fixed_ras_mm }, null, 2)}</pre></details><p className="text-ink-3">{candidate.semantics}</p></div>}
+    {candidate && <div className="space-y-2 rounded border border-amber-500/30 p-3 text-xs" role="status"><p className="font-mono text-amber-700">{candidate.status} · no atlas or clinical activation</p><p>{candidate.elapsed_seconds.toFixed(2)} s · {candidate.metric} · same-grid similarity {candidate.initial_metric.toFixed(5)} → {candidate.final_metric.toFixed(5)}</p><p>{candidate.optimizer_stop}</p><p>Held-out landmarks: {candidate.landmark_evaluation.status} · n={candidate.landmark_evaluation.n}{candidate.landmark_evaluation.after_mean_mm != null ? ` · mean TRE ${candidate.landmark_evaluation.after_mean_mm.toFixed(3)} mm · max ${candidate.landmark_evaluation.after_max_mm?.toFixed(3)} mm` : " · no independent localization error measured"}</p><details><summary>Inspect both RAS-mm transform directions</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-2xs">{JSON.stringify({ sources: candidate.sources, fixed_to_moving_ras_mm: candidate.fixed_to_moving_ras_mm, moving_to_fixed_ras_mm: candidate.moving_to_fixed_ras_mm }, null, 2)}</pre></details><p className="text-ink-3">{candidate.semantics}</p></div>}
   </details>
 }
+
+const EMPTY_UPLOADS: UploadedFile[] = []
+const EMPTY_SERIES_IDS: number[] = []
+const EMPTY_ANNOTATIONS: ReferenceAnnotation[] = []
+const EMPTY_PLANES: Partial<Record<IndexPlane, string>> = {}
 
 export default function UniversalImagingWorkbench({
   caseId,
@@ -586,117 +601,146 @@ export default function UniversalImagingWorkbench({
   onSelectUpload?: (id: number) => void
   findingId?: number | null
 }) {
-  const [uploads, setUploads] = useState<UploadedFile[]>([])
+  const propScopeKey = `${caseId ?? ""}:${uploadId ?? ""}`
+  const [sourceControls, setSourceControls] = useState<{
+    scopeKey: string
+    selected: number | null
+    frameKind: "" | "channel" | "time"
+    frameIndex: string
+    viewSpace: "source" | "anatomical"
+  }>({
+    scopeKey: propScopeKey,
+    selected: uploadId,
+    frameKind: "",
+    frameIndex: "",
+    viewSpace: "source",
+  })
+  const sameScope = sourceControls.scopeKey === propScopeKey
+  const selected = sameScope ? sourceControls.selected : uploadId
+  const frameKind = sameScope ? sourceControls.frameKind : ""
+  const frameIndex = sameScope ? sourceControls.frameIndex : ""
+  const viewSpace = sameScope ? sourceControls.viewSpace : "source"
+  const updateSourceControls = (
+    patch: Partial<{
+      selected: number | null
+      frameKind: "" | "channel" | "time"
+      frameIndex: string
+      viewSpace: "source" | "anatomical"
+    }>,
+  ) => {
+    setSourceControls((prev) => {
+      const base =
+        prev.scopeKey === propScopeKey
+          ? prev
+          : {
+              scopeKey: propScopeKey,
+              selected: uploadId,
+              frameKind: "" as const,
+              frameIndex: "",
+              viewSpace: "source" as const,
+            }
+      return { ...base, ...patch }
+    })
+  }
 
-  const [selected, setSelected] = useState<number | null>(uploadId)
+  const [uploadsState, setUploadsState] = useState<{
+    caseId: number | null
+    uploads: UploadedFile[]
+    error: string | null
+  }>({ caseId, uploads: EMPTY_UPLOADS, error: null })
+  const uploads = uploadsState.caseId === caseId ? uploadsState.uploads : EMPTY_UPLOADS
+  const uploadsError = uploadsState.caseId === caseId ? uploadsState.error : null
 
-  const [metadata, setMetadata] = useState<SpatialMetadata | null>(null)
+  const [seriesState, setSeriesState] = useState<{
+    caseId: number | null
+    seriesIds: number[]
+    seriesRequest: {
+      upload_ids: number[]
+      series_reference: string | null
+      phase: number | null
+    } | null
+  }>({ caseId, seriesIds: EMPTY_SERIES_IDS, seriesRequest: null })
+  const seriesIds = seriesState.caseId === caseId ? seriesState.seriesIds : EMPTY_SERIES_IDS
+  const seriesRequest = seriesState.caseId === caseId ? seriesState.seriesRequest : null
+  const [seriesReference, setSeriesReference] = useState("")
+  const [phase, setPhase] = useState("")
+
+  const frameScopeKey = `${caseId ?? ""}:${selected ?? ""}:${seriesRequest ? "series" : "upload"}`
+  const [frameInfoState, setFrameInfoState] = useState<{
+    key: string
+    info: SpatialMetadata["frame_selection"]
+  } | null>(null)
+  const frameInfo = frameInfoState?.key === frameScopeKey ? frameInfoState.info : undefined
+
+  const hasValidSource = Boolean(
+    caseId &&
+      (seriesRequest ||
+        uploads.some((item) => item.id === selected && item.case_id === caseId)),
+  )
+  const metadataKey = hasValidSource
+    ? JSON.stringify([caseId, selected, seriesRequest, frameKind, frameIndex, viewSpace])
+    : null
+  const [metadataState, setMetadataState] = useState<{
+    key: string
+    metadata: SpatialMetadata | null
+    error: string | null
+  } | null>(null)
+  const metadata = metadataKey && metadataState?.key === metadataKey ? metadataState.metadata : null
+  const metadataError = metadataKey && metadataState?.key === metadataKey ? metadataState.error : null
+  const loading = Boolean(metadataKey && metadataState?.key !== metadataKey)
+
+  const [overlayToggles, setOverlayToggles] = useState<{
+    key: string | null
+    showPrediction: boolean
+    showSurface: boolean
+  }>({ key: metadataKey, showPrediction: false, showSurface: false })
+  const showPrediction = overlayToggles.key === metadataKey ? overlayToggles.showPrediction : false
+  const showSurface = overlayToggles.key === metadataKey ? overlayToggles.showSurface : false
 
   const [voxel, setVoxel] = useState<VoxelPoint>([0, 0, 0])
-
-  const [images, setImages] = useState<Partial<Record<IndexPlane, string>>>({})
-  const [predictionImages, setPredictionImages] = useState<Partial<Record<IndexPlane, string>>>({})
-  const [reviewerImages, setReviewerImages] = useState<Partial<Record<IndexPlane, string>>>({})
-  const [frameKind, setFrameKind] = useState<"" | "channel" | "time">("")
-  const [frameIndex, setFrameIndex] = useState("")
-  const [frameInfo, setFrameInfo] = useState<SpatialMetadata["frame_selection"]>(undefined)
-  const [viewSpace, setViewSpace] = useState<"source" | "anatomical">("source")
-
-  const [error, setError] = useState<string | null>(null)
-
-  const [loading, setLoading] = useState(false)
-
   const [center, setCenter] = useState("")
   const [windowWidth, setWindowWidth] = useState("")
   const [zoom, setZoom] = useState(1)
   const [reset, setReset] = useState(0)
 
-  const [seriesIds, setSeriesIds] = useState<number[]>([])
-  const [seriesReference, setSeriesReference] = useState("")
-  const [phase, setPhase] = useState("")
-
-  const [seriesRequest, setSeriesRequest] = useState<{
-    upload_ids: number[]
-    series_reference: string | null
-    phase: number | null
-  } | null>(null)
-
-  const [run, setRun] = useState<ResearchRun | null>(null)
-  const [showPrediction, setShowPrediction] = useState(false)
-  const [showSurface, setShowSurface] = useState(false)
-
-  const [correctionSummary, setCorrectionSummary] =
-    useState<VolumeCorrectionSummary | null>(null)
-
-  const [annotations, setAnnotations] = useState<ReferenceAnnotation[]>([])
   const [correctionVersion, setCorrectionVersion] = useState(0)
   const [showCorrections, setShowCorrections] = useState(true)
 
   const sourceTicket = useRef(0)
 
   useEffect(() => {
-    setSelected(uploadId)
-    setFrameKind("")
-    setFrameIndex("")
-    setFrameInfo(undefined)
-    setViewSpace("source")
-  }, [uploadId, caseId])
-
-  useEffect(() => {
+    if (caseId === null) return
     const controller = new AbortController()
 
-    setUploads([])
-    setMetadata(null)
-    setRun(null)
-    setSeriesIds([])
-    setSeriesRequest(null)
-    setError(null)
-
-    if (caseId !== null)
-      universalJson<UploadedFile[]>(`/cases/${caseId}/uploads`, {
-        signal: controller.signal,
-      }).then(
-        (data) =>
-          setUploads(
-            data.filter(
-              (item) =>
-                item.modality === "IMAGE" &&
-                item.is_associated &&
-                !item.withdrawn_at &&
-                !item.superseded_by_file_id,
-            ),
+    universalJson<UploadedFile[]>(`/cases/${caseId}/uploads`, {
+      signal: controller.signal,
+    }).then(
+      (data) =>
+        setUploadsState({
+          caseId,
+          uploads: data.filter(
+            (item) =>
+              item.modality === "IMAGE" &&
+              item.is_associated &&
+              !item.withdrawn_at &&
+              !item.superseded_by_file_id,
           ),
-        (err: unknown) => {
-          if (!controller.signal.aborted) setError(String(err))
-        },
-      )
+          error: null,
+        }),
+      (err: unknown) => {
+        if (!controller.signal.aborted)
+          setUploadsState({ caseId, uploads: EMPTY_UPLOADS, error: String(err) })
+      },
+    )
 
     return () => controller.abort()
   }, [caseId]) // Selection is updated separately; case changes always clear patient-specific state.
 
   useEffect(() => {
+    if (!caseId || !metadataKey) return
     const controller = new AbortController()
     const ticket = ++sourceTicket.current
 
-    setMetadata(null)
-    setRun(null)
-    setShowPrediction(false)
-    setShowSurface(false)
-    setCorrectionSummary(null)
-    setError(null)
-
-    if (
-      !caseId ||
-      (!seriesRequest &&
-        !uploads.some(
-          (item) => item.id === selected && item.case_id === caseId,
-        ))
-    ) {
-      setLoading(false)
-      return
-    }
-
-    setLoading(true)
     const selectors = new URLSearchParams({ view_space: viewSpace })
     if (frameKind && frameIndex !== "") {
       selectors.set("frame_kind", frameKind)
@@ -717,45 +761,48 @@ export default function UniversalImagingWorkbench({
           { signal: controller.signal },
         )
 
-    request
-      .then(
-        (data) => {
-          if (ticket !== sourceTicket.current || controller.signal.aborted)
-            return
-          setMetadata(data)
-          setFrameInfo(data.frame_selection)
-          setVoxel(
-            (data.dimensions_xyz ?? [1, 1, 1]).map((n) =>
-              Math.floor((n - 1) / 2),
-            ) as VoxelPoint,
-          )
-          setZoom(1)
-          setCenter("")
-          setWindowWidth("")
-          setReset((n) => n + 1)
-        },
-        (err: unknown) => {
-          if (!controller.signal.aborted) setError(String(err))
-        },
-      )
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
-      })
+    request.then(
+      (data) => {
+        if (ticket !== sourceTicket.current || controller.signal.aborted) return
+        setMetadataState({ key: metadataKey, metadata: data, error: null })
+        setFrameInfoState({ key: frameScopeKey, info: data.frame_selection })
+        setVoxel(
+          (data.dimensions_xyz ?? [1, 1, 1]).map((n) =>
+            Math.floor((n - 1) / 2),
+          ) as VoxelPoint,
+        )
+        setZoom(1)
+        setCenter("")
+        setWindowWidth("")
+        setReset((n) => n + 1)
+      },
+      (err: unknown) => {
+        if (ticket !== sourceTicket.current || controller.signal.aborted) return
+        setMetadataState({ key: metadataKey, metadata: null, error: String(err) })
+      },
+    )
 
     return () => controller.abort()
-  }, [caseId, selected, seriesRequest, uploads, frameKind, frameIndex, viewSpace]) // Series parameters are submitted explicitly by the assemble button.
+  }, [caseId, selected, seriesRequest, uploads, frameKind, frameIndex, viewSpace, metadataKey, frameScopeKey]) // Series parameters are submitted explicitly by the assemble button.
+
+  const imageKey =
+    metadata?.status === "AVAILABLE" && metadataKey
+      ? JSON.stringify([metadataKey, voxel, center, windowWidth])
+      : null
+  const [imagesState, setImagesState] = useState<{
+    key: string
+    images: Partial<Record<IndexPlane, string>>
+    error: string | null
+  } | null>(null)
+  const images = imageKey && imagesState?.key === imageKey ? imagesState.images : EMPTY_PLANES
+  const imagesError = imageKey && imagesState?.key === imageKey ? imagesState.error : null
 
   useEffect(() => {
-    if (!metadata || metadata.status !== "AVAILABLE") {
-      setImages({})
-      return
-    }
+    if (!metadata || metadata.status !== "AVAILABLE" || !imageKey) return
 
     const controller = new AbortController()
     const urls: string[] = []
     let live = true
-
-    setImages({})
 
     const timer = window.setTimeout(() => {
       // Canonical native readers decode the volume per request. Serialize the three
@@ -804,10 +851,20 @@ export default function UniversalImagingWorkbench({
       }
       void render().then(
         (entries) => {
-          if (live) setImages(Object.fromEntries(entries))
+          if (live)
+            setImagesState({
+              key: imageKey,
+              images: Object.fromEntries(entries),
+              error: null,
+            })
         },
         (err: unknown) => {
-          if (live) setError(String(err))
+          if (live)
+            setImagesState({
+              key: imageKey,
+              images: EMPTY_PLANES,
+              error: String(err),
+            })
         },
       )
     }, 120)
@@ -818,48 +875,58 @@ export default function UniversalImagingWorkbench({
       window.clearTimeout(timer)
       urls.forEach(URL.revokeObjectURL)
     }
-  }, [metadata, voxel, center, windowWidth])
+  }, [metadata, voxel, center, windowWidth, imageKey])
+
+  const runKey =
+    metadataKey &&
+    metadata?.status === "AVAILABLE" &&
+    metadata.source.kind === "UPLOAD" &&
+    metadata.source.upload_id &&
+    !(metadata.frame_selection?.required && metadata.frame_selection.kind === "time")
+      ? JSON.stringify([metadataKey, metadata.source.upload_id, findingId ?? null])
+      : null
+  const [runState, setRunState] = useState<{
+    key: string
+    run: ResearchRun | null
+    error: string | null
+  } | null>(null)
+  const run = runKey && runState?.key === runKey ? runState.run : null
+  const runError = runKey && runState?.key === runKey ? runState.error : null
 
   useEffect(() => {
+    if (!runKey || !metadata?.source.upload_id) return
     const controller = new AbortController()
-    setRun(null)
 
-    if (
-      metadata?.status === "AVAILABLE" &&
-      metadata.source.kind === "UPLOAD" &&
-      metadata.source.upload_id &&
-      !(metadata.frame_selection?.required && metadata.frame_selection.kind === "time")
-    ) {
-      universalJson<{ runs: ResearchRun[] }>(
-        `/uploads/${metadata.source.upload_id}/research-inference`,
-        { signal: controller.signal },
-      ).then(
-        (data) => {
-          if (controller.signal.aborted) return
+    universalJson<{ runs: ResearchRun[] }>(
+      `/uploads/${metadata.source.upload_id}/research-inference`,
+      { signal: controller.signal },
+    ).then(
+      (data) => {
+        if (controller.signal.aborted) return
 
-          const eligible = data.runs.find(
-            (item) =>
-              (findingId === undefined || (findingId !== null && item.finding_id === findingId)) &&
-              item.research_output?.type === "volume_segmentation" &&
-              item.research_output.volume_shape_ijk.every(
-                (n, i) => n === (metadata.native_geometry?.dimensions_xyz ?? metadata.dimensions_xyz)?.[i],
-              ) &&
-              (!(metadata.native_geometry?.spacing_xyz_mm ?? metadata.spacing_xyz_mm) ||
-                item.research_output.voxel_spacing_mm.every(
-                  (n, i) => Math.abs(n - (metadata.native_geometry?.spacing_xyz_mm ?? metadata.spacing_xyz_mm)![i]) < 1e-5,
-                )),
-          )
+        const eligible = data.runs.find(
+          (item) =>
+            (findingId === undefined || (findingId !== null && item.finding_id === findingId)) &&
+            item.research_output?.type === "volume_segmentation" &&
+            item.research_output.volume_shape_ijk.every(
+              (n, i) => n === (metadata.native_geometry?.dimensions_xyz ?? metadata.dimensions_xyz)?.[i],
+            ) &&
+            (!(metadata.native_geometry?.spacing_xyz_mm ?? metadata.spacing_xyz_mm) ||
+              item.research_output.voxel_spacing_mm.every(
+                (n, i) => Math.abs(n - (metadata.native_geometry?.spacing_xyz_mm ?? metadata.spacing_xyz_mm)![i]) < 1e-5,
+              )),
+        )
 
-          setRun(eligible ?? null)
-        },
-        (err: unknown) => {
-          if (!controller.signal.aborted) setError(String(err))
-        },
-      )
-    }
+        setRunState({ key: runKey, run: eligible ?? null, error: null })
+      },
+      (err: unknown) => {
+        if (!controller.signal.aborted)
+          setRunState({ key: runKey, run: null, error: String(err) })
+      },
+    )
 
     return () => controller.abort()
-  }, [metadata, findingId])
+  }, [metadata, findingId, runKey])
 
   const output =
     run?.research_output?.type === "volume_segmentation"
@@ -884,43 +951,98 @@ export default function UniversalImagingWorkbench({
     } as Extract<ResearchOutput, { type: "segmentation" }>
   }, [output, voxel])
 
-  useEffect(() => {
-    let live = true
-    setCorrectionSummary(null)
-    setAnnotations([])
+  const correctionsKey =
+    run && metadata?.source.upload_id
+      ? `${run.id}:${metadata.source.upload_id}:${correctionVersion}`
+      : null
+  const [correctionsState, setCorrectionsState] = useState<{
+    key: string
+    summary: VolumeCorrectionSummary | null
+    annotations: ReferenceAnnotation[]
+    error: string | null
+  } | null>(null)
+  const correctionSummary =
+    correctionsKey && correctionsState?.key === correctionsKey ? correctionsState.summary : null
+  const annotations =
+    correctionsKey && correctionsState?.key === correctionsKey
+      ? correctionsState.annotations
+      : EMPTY_ANNOTATIONS
+  const correctionsError =
+    correctionsKey && correctionsState?.key === correctionsKey ? correctionsState.error : null
 
-    if (run && metadata?.source.upload_id)
-      Promise.all([
-        api.getVolumeSliceCorrections(run.id),
-        api.listReferenceAnnotations(metadata.source.upload_id),
-      ]).then(
-        ([summary, data]) => {
-          if (live) {
-            setCorrectionSummary(summary)
-            setAnnotations(
-              data.annotations.filter(
-                (item) =>
-                  item.derived_from_run_id === run.id &&
-                  item.kind === "VOLUME_SLICE_CORRECTION",
-              ),
-            )
-          }
-        },
-        (err: unknown) => {
-          if (live) setError(String(err))
-        },
-      )
+  useEffect(() => {
+    if (!run || !metadata?.source.upload_id || !correctionsKey) return
+    let live = true
+
+    Promise.all([
+      api.getVolumeSliceCorrections(run.id),
+      api.listReferenceAnnotations(metadata.source.upload_id),
+    ]).then(
+      ([summary, data]) => {
+        if (live) {
+          setCorrectionsState({
+            key: correctionsKey,
+            summary,
+            annotations: data.annotations.filter(
+              (item) =>
+                item.derived_from_run_id === run.id &&
+                item.kind === "VOLUME_SLICE_CORRECTION",
+            ),
+            error: null,
+          })
+        }
+      },
+      (err: unknown) => {
+        if (live)
+          setCorrectionsState({
+            key: correctionsKey,
+            summary: null,
+            annotations: EMPTY_ANNOTATIONS,
+            error: String(err),
+          })
+      },
+    )
 
     return () => {
       live = false
     }
-  }, [run, metadata, correctionVersion])
+  }, [run, metadata, correctionVersion, correctionsKey])
+
+  const overlayKey =
+    metadataKey &&
+    metadata?.status === "AVAILABLE" &&
+    run &&
+    metadata.render_input.kind === "UPLOAD" &&
+    (showPrediction || (showCorrections && annotations.length > 0))
+      ? JSON.stringify([
+          metadataKey,
+          run.id,
+          voxel,
+          showPrediction,
+          showCorrections,
+          annotations.length,
+          correctionVersion,
+        ])
+      : null
+  const [overlayImagesState, setOverlayImagesState] = useState<{
+    key: string
+    prediction: Partial<Record<IndexPlane, string>>
+    reviewer: Partial<Record<IndexPlane, string>>
+    error: string | null
+  } | null>(null)
+  const predictionImages =
+    overlayKey && overlayImagesState?.key === overlayKey ? overlayImagesState.prediction : EMPTY_PLANES
+  const reviewerImages =
+    overlayKey && overlayImagesState?.key === overlayKey ? overlayImagesState.reviewer : EMPTY_PLANES
+  const overlayError =
+    overlayKey && overlayImagesState?.key === overlayKey ? overlayImagesState.error : null
 
   useEffect(() => {
-    setPredictionImages({}); setReviewerImages({})
-    if (!metadata || metadata.status !== "AVAILABLE" || !run || metadata.render_input.kind !== "UPLOAD") return
+    if (!metadata || metadata.status !== "AVAILABLE" || !run || metadata.render_input.kind !== "UPLOAD" || !overlayKey) return
     const controller = new AbortController(); const urls: string[] = []; let live = true
     const load = async () => {
+      const nextPrediction: Partial<Record<IndexPlane, string>> = {}
+      const nextReviewer: Partial<Record<IndexPlane, string>> = {}
       for (const layer of ["prediction", "reviewer"] as const) {
         if (layer === "prediction" ? !showPrediction : !showCorrections || !annotations.length) continue
         const entries: Array<[IndexPlane, string]> = []
@@ -931,12 +1053,27 @@ export default function UniversalImagingWorkbench({
           const blob = await response.blob(); if (!live) return
           const url = URL.createObjectURL(blob); urls.push(url); entries.push([axis, url])
         }
-        if (live) (layer === "prediction" ? setPredictionImages : setReviewerImages)(Object.fromEntries(entries))
+        const map = Object.fromEntries(entries) as Partial<Record<IndexPlane, string>>
+        if (layer === "prediction") Object.assign(nextPrediction, map)
+        else Object.assign(nextReviewer, map)
+        if (live) setOverlayImagesState({ key: overlayKey, prediction: { ...nextPrediction }, reviewer: { ...nextReviewer }, error: null })
       }
     }
-    const timer = window.setTimeout(() => { void load().catch((err: unknown) => { if (live) setError(String(err)) }) }, 150)
+    const timer = window.setTimeout(() => {
+      void load().catch((err: unknown) => {
+        if (live)
+          setOverlayImagesState({
+            key: overlayKey,
+            prediction: EMPTY_PLANES,
+            reviewer: EMPTY_PLANES,
+            error: String(err),
+          })
+      })
+    }, 150)
     return () => { live = false; controller.abort(); window.clearTimeout(timer); urls.forEach(URL.revokeObjectURL) }
-  }, [metadata, run, voxel, showPrediction, showCorrections, annotations, correctionVersion])
+  }, [metadata, run, voxel, showPrediction, showCorrections, annotations, correctionVersion, overlayKey])
+
+  const error = uploadsError ?? metadataError ?? imagesError ?? runError ?? correctionsError ?? overlayError
 
   const world = metadata?.affine_voxel_to_world
     ? transformPoint(metadata.affine_voxel_to_world, voxel)
@@ -956,12 +1093,17 @@ export default function UniversalImagingWorkbench({
             value={selected ?? ""}
             onChange={(event) => {
               const id = Number(event.target.value)
-              setSeriesRequest(null)
-              setSelected(id || null)
-              setFrameKind("")
-              setFrameIndex("")
-              setFrameInfo(undefined)
-              setViewSpace("source")
+              setSeriesState((prev) => ({
+                ...(prev.caseId === caseId ? prev : { caseId, seriesIds: EMPTY_SERIES_IDS }),
+                seriesRequest: null,
+              }))
+              updateSourceControls({
+                selected: id || null,
+                frameKind: "",
+                frameIndex: "",
+                viewSpace: "source",
+              })
+              setFrameInfoState(null)
               if (id) onSelectUpload?.(id)
             }}
           >
@@ -992,11 +1134,11 @@ export default function UniversalImagingWorkbench({
         </button>
       </div>
       {frameInfo?.required && <div className="flex flex-wrap items-end gap-3 rounded-lg border border-cyan-500/30 p-3" aria-label="Explicit fourth-axis selection">
-        <label className="text-xs text-ink-2">Fourth-axis interpretation<select className={`${controlClass} mt-1 block`} aria-label="Fourth-axis interpretation" value={frameKind} onChange={(event) => setFrameKind(event.target.value as typeof frameKind)}><option value="">Choose explicitly</option><option value="channel">Channels / sequences</option><option value="time">Timepoints</option></select></label>
-        <label className="text-xs text-ink-2">Zero-based frame index<input className={`${controlClass} mt-1 block w-32`} aria-label="Fourth-axis frame index" type="number" min={0} max={frameInfo.count - 1} placeholder={`0–${frameInfo.count - 1}`} value={frameIndex} onChange={(event) => setFrameIndex(event.target.value)} /></label>
+        <label className="text-xs text-ink-2">Fourth-axis interpretation<select className={`${controlClass} mt-1 block`} aria-label="Fourth-axis interpretation" value={frameKind} onChange={(event) => updateSourceControls({ frameKind: event.target.value as typeof frameKind })}><option value="">Choose explicitly</option><option value="channel">Channels / sequences</option><option value="time">Timepoints</option></select></label>
+        <label className="text-xs text-ink-2">Zero-based frame index<input className={`${controlClass} mt-1 block w-32`} aria-label="Fourth-axis frame index" type="number" min={0} max={frameInfo.count - 1} placeholder={`0–${frameInfo.count - 1}`} value={frameIndex} onChange={(event) => updateSourceControls({ frameIndex: event.target.value })} /></label>
         <p className="max-w-xl text-xs text-ink-3">{frameInfo.count} entries on axis 3. Header time units: {frameInfo.header_temporal_units ?? "unknown"}. Select both fields; no frame is selected automatically. Declaring channels or time does not establish the sequence identity.</p>
       </div>}
-      {metadata?.status === "AVAILABLE" && <label className="flex flex-wrap items-center gap-3 text-xs text-ink-2">Plane geometry<select className={controlClass} aria-label="Plane geometry" value={viewSpace} onChange={(event) => setViewSpace(event.target.value as typeof viewSpace)}><option value="source">Original source index planes</option><option value="anatomical" disabled={!metadata.available_view_spaces?.includes("anatomical")}>Resampled anatomical RAS planes</option></select>{!metadata.available_view_spaces?.includes("anatomical") && <span className="text-ink-3">Anatomical resampling requires a coded transform with known spatial units.</span>}</label>}
+      {metadata?.status === "AVAILABLE" && <label className="flex flex-wrap items-center gap-3 text-xs text-ink-2">Plane geometry<select className={controlClass} aria-label="Plane geometry" value={viewSpace} onChange={(event) => updateSourceControls({ viewSpace: event.target.value as typeof viewSpace })}><option value="source">Original source index planes</option><option value="anatomical" disabled={!metadata.available_view_spaces?.includes("anatomical")}>Resampled anatomical RAS planes</option></select>{!metadata.available_view_spaces?.includes("anatomical") && <span className="text-ink-3">Anatomical resampling requires a coded transform with known spatial units.</span>}</label>}
       <details className="rounded-lg border border-line p-3">
         <summary className="cursor-pointer text-xs font-medium text-ink">
           Assemble native multi-file DICOM
@@ -1013,11 +1155,15 @@ export default function UniversalImagingWorkbench({
                 type="checkbox"
                 checked={seriesIds.includes(item.id)}
                 onChange={(event) =>
-                  setSeriesIds((ids) =>
-                    event.target.checked
-                      ? [...ids, item.id]
-                      : ids.filter((id) => id !== item.id),
-                  )
+                  setSeriesState((prev) => {
+                    const current = prev.caseId === caseId ? prev : { caseId, seriesIds: EMPTY_SERIES_IDS, seriesRequest: null }
+                    return {
+                      ...current,
+                      seriesIds: event.target.checked
+                        ? [...current.seriesIds, item.id]
+                        : current.seriesIds.filter((id) => id !== item.id),
+                    }
+                  })
                 }
               />
               {item.filename} · #{item.id}
@@ -1049,11 +1195,15 @@ export default function UniversalImagingWorkbench({
             className={controlClass}
             disabled={seriesIds.length < 2 || loading}
             onClick={() =>
-              setSeriesRequest({
-                upload_ids: [...seriesIds],
-                series_reference: seriesReference || null,
-                phase: phase === "" ? null : Number(phase),
-              })
+              setSeriesState((prev) => ({
+                caseId,
+                seriesIds: prev.caseId === caseId ? prev.seriesIds : EMPTY_SERIES_IDS,
+                seriesRequest: {
+                  upload_ids: [...seriesIds],
+                  series_reference: seriesReference || null,
+                  phase: phase === "" ? null : Number(phase),
+                },
+              }))
             }
           >
             Validate and assemble
@@ -1079,7 +1229,7 @@ export default function UniversalImagingWorkbench({
           </p>
           <p className="mt-1 text-sm text-ink-2">{metadata.refusal?.reason}</p>
           {metadata.series_report && (
-            <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-[10px] text-ink-3">
+            <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap text-2xs text-ink-3">
               {JSON.stringify(metadata.series_report, null, 2)}
             </pre>
           )}
@@ -1157,7 +1307,7 @@ export default function UniversalImagingWorkbench({
                   reset={reset}
                 />
               </div>
-              <p className="px-3 py-2 text-[11px] text-ink-3">
+              <p className="px-3 py-2 text-2xs text-ink-3">
                 Drag to orbit; scroll to zoom. Orange point is the selected
                 source voxel. Image planes and source bounds are derived from
                 this source, with no segmented surface inferred.
@@ -1184,7 +1334,7 @@ export default function UniversalImagingWorkbench({
                 {warning}
               </p>
             ))}
-            <p className="mt-1 break-all font-mono text-[10px]">
+            <p className="mt-1 break-all font-mono text-2xs">
               Source {metadata.source.kind}{" "}
               {metadata.source.upload_id
                 ? `#${metadata.source.upload_id} · SHA-256 ${metadata.source.sha256}`
@@ -1202,7 +1352,11 @@ export default function UniversalImagingWorkbench({
                     type="checkbox"
                     checked={showPrediction}
                     onChange={(event) =>
-                      setShowPrediction(event.target.checked)
+                      setOverlayToggles((prev) => ({
+                        key: metadataKey,
+                        showPrediction: event.target.checked,
+                        showSurface: prev.key === metadataKey ? prev.showSurface : false,
+                      }))
                     }
                   />{" "}
                   Show original model mask on all planes
@@ -1221,12 +1375,18 @@ export default function UniversalImagingWorkbench({
                   <input
                     type="checkbox"
                     checked={showSurface}
-                    onChange={(event) => setShowSurface(event.target.checked)}
+                    onChange={(event) =>
+                      setOverlayToggles((prev) => ({
+                        key: metadataKey,
+                        showPrediction: prev.key === metadataKey ? prev.showPrediction : false,
+                        showSurface: event.target.checked,
+                      }))
+                    }
                   />{" "}
                   Show actual mask-derived surfaces
                 </label>
               </div>
-              {metadata.frame_selection?.required && <p className="text-[11px] text-ink-3">This stored run consumed its declared multi-input source. Its 3D spatial mask is shared across channels; selecting a channel does not run or validate an independent channel-specific model.</p>}
+              {metadata.frame_selection?.required && <p className="text-2xs text-ink-3">This stored run consumed its declared multi-input source. Its 3D spatial mask is shared across channels; selecting a channel does not run or validate an independent channel-specific model.</p>}
               {showSurface && (
                 <Suspense
                   fallback={<p className="text-xs">Loading surface viewer…</p>}
@@ -1245,14 +1405,14 @@ export default function UniversalImagingWorkbench({
                   clinical measurements.
                 </p>
               )}
-              <p className="text-[11px] text-ink-3">
+              <p className="text-2xs text-ink-3">
                 Surfaces use the existing run's source voxel grid scaled by
                 spacing; they are displayed separately from patient-world
                 planes. Reviewer corrections are stored beside the original
                 prediction and do not retrain the model.
               </p>
               {correctionSummary && (
-                <p className="text-[11px] text-ink-3">
+                <p className="text-2xs text-ink-3">
                   Saved corrections: {correctionSummary.corrected_slices.length}{" "}
                   slice/structure entries. {correctionSummary.semantics}
                 </p>

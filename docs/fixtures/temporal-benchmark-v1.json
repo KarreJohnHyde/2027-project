@@ -1,0 +1,75 @@
+{
+  "schema_version": "medtwin.temporal-benchmark.v1",
+  "evidence_kind": "SYNTHETIC_SOFTWARE_TEST",
+  "dataset_id": "fictional-temporal-control",
+  "dataset_version": "1",
+  "split_manifest_sha256": "d1a1309ba97a38db37c334c17960298a38f2649ec262b67b6ebda25eb2e40ed8",
+  "code_commit": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+  "metric": "fictional_metric",
+  "unit": "fixture_unit",
+  "evaluation_start": "2025-01-03T00:00:00Z",
+  "horizon_days": 1,
+  "maximum_history_gap_days": 2,
+  "patients": [
+    {
+      "patient_id": "fictional-subject",
+      "split": "test",
+      "observations": [
+        {
+          "observed_at": "2025-01-01T00:00:00+00:00",
+          "value": 1.0,
+          "metric": "fictional_metric",
+          "unit": "fixture_unit",
+          "source_id": "fictional-source-0",
+          "source_sha256": "2d48b4eb90a4257625362029c5dc3d53e5abc61b68a300c033017dea390571e5",
+          "quality": "PASSED"
+        },
+        {
+          "observed_at": "2025-01-02T00:00:00+00:00",
+          "value": 3.0,
+          "metric": "fictional_metric",
+          "unit": "fixture_unit",
+          "source_id": "fictional-source-1",
+          "source_sha256": "501d18efa5c466ad7b22d1a0d3b2657d3be0ef29dd02863f308b106e014afa66",
+          "quality": "PASSED"
+        },
+        {
+          "observed_at": "2025-01-03T00:00:00+00:00",
+          "value": 5.0,
+          "metric": "fictional_metric",
+          "unit": "fixture_unit",
+          "source_id": "fictional-source-2",
+          "source_sha256": "9fa70132b04c1c9ae33a0f5afd6e989d33ec2aa2db12b66e33e657e7438b35d7",
+          "quality": "PASSED"
+        },
+        {
+          "observed_at": "2025-01-04T00:00:00+00:00",
+          "value": 7.0,
+          "metric": "fictional_metric",
+          "unit": "fixture_unit",
+          "source_id": "fictional-source-3",
+          "source_sha256": "d8f508bffced87bf200551bb312da0b39a052515a2c91b6ef3002579982bba3d",
+          "quality": "PASSED"
+        },
+        {
+          "observed_at": "2025-01-05T00:00:00+00:00",
+          "value": 9.0,
+          "metric": "fictional_metric",
+          "unit": "fixture_unit",
+          "source_id": "fictional-source-4",
+          "source_sha256": "cdeb655ea82d9e063053534ab14556caa52e1cf8a44f39cb105c4be85130f473",
+          "quality": "PASSED"
+        },
+        {
+          "observed_at": "2025-01-06T00:00:00+00:00",
+          "value": 11.0,
+          "metric": "fictional_metric",
+          "unit": "fixture_unit",
+          "source_id": "fictional-source-5",
+          "source_sha256": "ddc510bbfc9403a470d79ccb674901eac204d7b169681fd181a6adbeef42c58b",
+          "quality": "PASSED"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "medtwin.ocr-candidate.v1",
+  "status": "DECLARED_BEFORE_RUN",
+  "declared_on": "2026-11-20",
+  "purpose": "Compare local OCR for the unread small-print echo/ECG values, table value cell, and counts printed without units.",
+  "synthetic_comparison": {
+    "fixture_and_scorer": "scripts/document_extraction_stress.py",
+    "runner": "scripts/ocr_candidate_compare.py",
+    "paths": ["TXT", "PDF_TEXT", "PDF_SCAN"],
+    "baseline": "The current MedTwin RapidOCR pipeline with its existing preprocessing, reading order, and extraction rules.",
+    "candidate": "Swap the OCR page reader only. Both arms receive the same generated files and use the same renderer, masking, and downstream rules. Optional NLP adapters are disabled and derived-text caching is bypassed in both arms.",
+    "controls": "TXT and PDF_TEXT bypass OCR and check that extraction is unchanged. PDF_SCAN exercises OCR. Freeze truth and record source hashes before extracting either arm.",
+    "scope": "Synthetic software comparison. The generated scans do not reproduce the lighting or capture conditions of the private photographs."
+  },
+  "acceptance": {
+    "rule": "Every acquisition path must satisfy all three thresholds. An extraction error in either arm makes the comparison invalid.",
+    "minimum_catalogued_fields_found": "At least the RapidOCR count on each path. Count each matched catalogue numeric field and expected statement once, even if the matched output has an error. Uncatalogued and spurious predictions do not earn recall credit.",
+    "maximum_wrong_values_per_path": 0,
+    "wrong_value_definition": "Any numeric prediction that is spurious or fails a stress-scorer check for value, unit, comparator, reference interval, or documented flag. A missing field counts against recall.",
+    "maximum_assertion_reversals_per_path": 0,
+    "assertion_reversal_definition": "An AFFIRMED prediction for a NEGATED reference or a NEGATED prediction for an AFFIRMED reference. Count contradictory repeats for the same expected keyword in the same document.",
+    "adoption": "A synthetic pass is required. The owner will add a private real-document comparison with the same thresholds before adoption."
+  },
+  "download_authorization": "OWNER_APPROVAL_REQUIRED",
+  "candidates": [
+    {
+      "name": "PaddleOCR PP-OCRv5 server with PP-LCNet document orientation",
+      "runtime_version": "PaddleOCR 3.3.0 with PaddlePaddle 3.0.0",
+      "source": "https://github.com/PaddlePaddle/PaddleOCR/blob/v3.3.0/docs/version3.x/pipeline_usage/OCR.en.md",
+      "license": "Apache-2.0",
+      "license_source": "https://github.com/PaddlePaddle/PaddleOCR/blob/v3.3.0/LICENSE",
+      "artifacts": [
+        {
+          "name": "PP-OCRv5_server_det",
+          "source": "https://huggingface.co/PaddlePaddle/PP-OCRv5_server_det",
+          "download_url": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv5_server_det_infer.tar",
+          "archive_bytes": 88340480
+        },
+        {
+          "name": "PP-OCRv5_server_rec",
+          "source": "https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec",
+          "download_url": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv5_server_rec_infer.tar",
+          "archive_bytes": 84869120
+        },
+        {
+          "name": "PP-LCNet_x1_0_doc_ori",
+          "source": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori",
+          "download_url": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-LCNet_x1_0_doc_ori_infer.tar",
+          "archive_bytes": 6881280
+        }
+      ],
+      "size_source": "Content-Length from the publisher's inference archive HEAD responses.",
+      "compute": "PaddlePaddle CPU inference is supported. A GPU is optional. Use local model directories, device=cpu, and cpu_threads=1 for comparison. Disable unwarping and text-line orientation for this bundle.",
+      "rotated_printouts": "The document orientation classifier covers 0, 90, 180 and 270 degrees. The publisher also reports rotated text tests for the detector and recognizer.",
+      "low_contrast_printouts": "The detector card describes challenging backgrounds. Recovery of the dark printouts is unverified."
+    },
+    {
+      "name": "EasyOCR English Generation 2 with CRAFT MLT 25k",
+      "runtime_version": "EasyOCR 1.7.2",
+      "source": "https://github.com/JaidedAI/EasyOCR/blob/v1.7.2/easyocr/config.py",
+      "license": "EasyOCR distributor repository is Apache-2.0. Upstream CRAFT-pytorch is MIT.",
+      "license_sources": [
+        "https://github.com/JaidedAI/EasyOCR/blob/v1.7.2/LICENSE",
+        "https://github.com/clovaai/CRAFT-pytorch/blob/master/LICENSE"
+      ],
+      "artifacts": [
+        {
+          "name": "english_g2.pth",
+          "release_tag": "v1.3",
+          "download_url": "https://github.com/JaidedAI/EasyOCR/releases/download/v1.3/english_g2.zip",
+          "archive_bytes": 14040947
+        },
+        {
+          "name": "craft_mlt_25k.pth",
+          "release_tag": "pre-v1.1.6",
+          "download_url": "https://github.com/JaidedAI/EasyOCR/releases/download/pre-v1.1.6/craft_mlt_25k.zip",
+          "archive_bytes": 77251756
+        }
+      ],
+      "size_source": "Publisher's GitHub release asset metadata.",
+      "compute": "PyTorch CPU inference is supported with gpu=False. A GPU is optional. Use download_enabled=False, workers=0 and one PyTorch CPU thread for comparison.",
+      "rotated_printouts": "rotation_info can retry detected text boxes at 90, 180 and 270 degrees. It cannot recover a text box the detector missed.",
+      "low_contrast_printouts": "Low-contrast detected boxes can be retried with contrast adjustment. Recovery of the dark printouts is unverified.",
+      "capability_source": "https://www.jaided.ai/easyocr/documentation/"
+    }
+  ]
+}

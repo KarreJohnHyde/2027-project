@@ -5,7 +5,6 @@ validation of a disease prognosis. Sparse or ambiguous series return no forecast
 """
 from __future__ import annotations
 
-from datetime import timedelta
 import math
 
 import numpy as np
@@ -19,7 +18,8 @@ from app.services.forecasting_service import _parse_collection_time
 from app.services.biomarker_trends import IDENTITY_REVIEW_SERIES
 from app.services.terminology import ANALYTES_BY_NAME
 
-VERSION = "chronological-baselines-v1"
+VERSION = "chronological-backtests-v2"
+FORECAST_BLOCKER = "FORECAST_MODEL_NOT_INDEPENDENTLY_VALIDATED: Historical backtesting does not authorize patient-specific future predictions."
 
 
 def evaluate(case_id: int, db: Session, metric: str, unit: str, horizon_days: int, method: str, persist: bool = True) -> dict:
@@ -90,7 +90,7 @@ def evaluate(case_id: int, db: Session, metric: str, unit: str, horizon_days: in
         reason = "MEASUREMENT_CONTEXT_NOT_ESTABLISHED: Comparable specimen and laboratory method must be documented for laboratory forecasting."
     elif len(series) < minimum:
         reason = f"INSUFFICIENT_REVIEWED_OBSERVATIONS: {len(series)} distinct dated values; {minimum} required for {method} backtesting."
-    analysis = {"version": VERSION, "method": method, "status": "NOT_ELIGIBLE" if reason else "RESEARCH_PROTOTYPE",
+    analysis = {"version": VERSION, "method": method, "status": "NOT_ELIGIBLE" if reason else "BACKTEST_ONLY",
                 "validation_status": "NOT_EXTERNALLY_OR_CLINICALLY_VALIDATED", "prediction_interval": None,
                 "interval_reason": "Calibrated prospective interval coverage has not been established.",
                 "backtest": None, "forecast_date": None, "observed_change": None, "reason": reason}
@@ -130,9 +130,6 @@ def evaluate(case_id: int, db: Session, metric: str, unit: str, horizon_days: in
                 if horizon_days > max_horizon:
                     reason = "HORIZON_NOT_EVALUATED: Requested horizon exceeds every rolling-origin backtest horizon."
                     analysis.update(status="NOT_ELIGIBLE", reason=reason)
-                else:
-                    predicted = predict(times, values, times[-1] + horizon_days)
-                    analysis["forecast_date"] = (_parse_collection_time(series[-1]["date"]) + timedelta(days=horizon_days)).isoformat()
                 analysis["backtest"] = {"method": "EXPANDING_WINDOW_ROLLING_ORIGIN", "folds": folds, "mae": mae, "rmse": rmse,
                                         "maximum_evaluated_horizon_days": max_horizon,
                                         "coverage_validated": False, "independent_cohort": False}
@@ -142,6 +139,9 @@ def evaluate(case_id: int, db: Session, metric: str, unit: str, horizon_days: in
             predicted = mae = rmse = None
             reason = "NUMERICAL_RANGE_UNSUPPORTED: The baseline could not produce finite estimates and backtest errors."
             analysis.update(status="NOT_ELIGIBLE", reason=reason, backtest=None, forecast_date=None)
+    if reason is None:
+        reason = FORECAST_BLOCKER
+        analysis["reason"] = reason
     record = ForecastRecord(case_id=case_id, target_metric=metric, unit=unit, horizon_days=horizon_days,
                             observations_count=len(series), predicted_value=predicted,
                             baseline_persistence=predicted if method == "persistence" else None,
@@ -149,7 +149,7 @@ def evaluate(case_id: int, db: Session, metric: str, unit: str, horizon_days: in
                             mae_estimate=mae, rmse_estimate=rmse, baseline_analysis={**analysis, "chronological_series": series},
                             eligibility_status=EvidenceStatus.COMPLETED if predicted is not None else EvidenceStatus.NOT_ELIGIBLE,
                             ineligibility_reason=reason,
-                            notice="RESEARCH PROTOTYPE. Local backtest only; not a validated medical prognosis.")
+                            notice="Historical backtest only. Future predictions are unavailable pending independent validation.")
     if persist:
         db.add(record)
         db.commit()

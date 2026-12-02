@@ -1,16 +1,17 @@
 """Object detection (Faster R-CNN, ResNet-50 FPN v2) on publisher-split datasets.
 
-Protocol: train on the train split; select the epoch with the best validation
-AP50 (pycocotools COCOeval, the Validation Center's evaluator); choose the display
-score threshold on validation (maximum F1 at IoU 0.5); evaluate the frozen
-checkpoint once on the test split, and again on the test images that have no
-confirmed near-duplicate in another split. Boxes are predicted in the original
-image's pixel coordinates.
-
-    python -m ml_training.detect --task-id arcade-stenosis-detection --model-id angiography_stenosis_detector ...
+New training requires --development-only --output and a full source-content
+receipt. Only train/validation targets are parsed for fitting and scoring.
+Legacy inference/cross-check helpers remain available without behavioral changes.
 """
 
 from __future__ import annotations
+
+# CLI-only process isolation; library imports keep the caller's device policy.
+if __name__ == "__main__":
+    from ml_training.cpu_launch import configure_cpu_environment
+    configure_cpu_environment()
+
 
 import argparse
 import copy
@@ -186,200 +187,9 @@ def development_rows(rows: list[dict], *, enabled: bool, seed: int, max_train: i
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--task-id", required=True)
-    parser.add_argument("--model-id", required=True)
-    parser.add_argument("--display-name", required=True)
-    parser.add_argument("--modality", required=True)
-    parser.add_argument("--anatomy", required=True)
-    parser.add_argument("--category", default=None, help="COCO category name to detect (default: all).")
-    parser.add_argument("--yolo-classes", default=None, help="Comma-separated YOLO class ids to keep, merged into one class (default: all).")
-    parser.add_argument("--class-name", default=None, help="Name of the detected class (default: --category or 'target').")
-    parser.add_argument("--allow-flip", action="store_true", help="Horizontal flips (off for anatomy where laterality matters).")
-    parser.add_argument("--epochs", type=int, default=20)
-    parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--lr", type=float, default=0.01)
-    parser.add_argument("--min-size", type=int, default=512)
-    parser.add_argument("--max-size", type=int, default=1024)
-    parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=20261024)
-    parser.add_argument("--resume-file", type=Path, default=None,
-                        help="Training state written after every epoch; an existing file for the same settings is resumed.")
-    parser.add_argument("--development-only", action="store_true", help="Never load test images/labels or publish a registry/model-card result")
-    parser.add_argument("--max-train-samples", type=int, default=0, help="Development-only deterministic cap; 0 uses all train rows")
-    parser.add_argument("--max-val-samples", type=int, default=0, help="Development-only deterministic cap; 0 uses all validation rows")
-    args = parser.parse_args(argv)
-    if min(args.epochs, args.batch_size, args.min_size, args.max_size) <= 0 or min(args.max_train_samples, args.max_val_samples) < 0:
-        parser.error("Epochs, batch size and image sizes must be positive; caps nonnegative")
-
-    tasks = json.loads((ROOT / "dataset_registry" / "tasks.json").read_text(encoding="utf-8"))
-    dataset, task = next((d, t) for d in tasks["datasets"] for t in d["tasks"] if t["task_id"] == args.task_id)
-    if not task["training_eligible"]:
-        raise SystemExit(f"{args.task_id} is not training-eligible: {task['flags']}")
-    rights = enforce_training_license({"dataset_id": dataset["id"]}, ROOT / "dataset_registry/tasks.json")
-    prep = task["preparation"]
-    rows = development_rows(read_samples(Path(prep["sample_manifest"])), enabled=args.development_only, seed=args.seed,
-                            max_train=args.max_train_samples, max_val=args.max_val_samples)
-    label_format = "COCO" if dataset["labels"] == "COCO" else "YOLO"
-    yolo_classes = {int(value) for value in args.yolo_classes.split(",")} if args.yolo_classes else None
-    class_name = args.class_name or args.category or "target"
-    splits = {split: load_targets([row for row in rows if row["split"] == split], label_format, args.category, yolo_classes)
-              for split in (("train", "val") if args.development_only else ("train", "val", "test"))}
-    if not splits["train"] or not splits["val"]:
-        raise ValueError("Nonempty train and validation partitions are required")
-    set_seed(args.seed)
-    dev = device()
-    run = Run(args.model_id, args.task_id, {**vars(args), "dataset_version": prep["dataset_version"],
-                                            "rights": rights, "boxes_per_split": {split: sum(len(item["boxes"]) for item in items) for split, items in splits.items()}})
-    model = fasterrcnn_resnet50_fpn_v2(weights=FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1, min_size=args.min_size, max_size=args.max_size)
-    model.roi_heads.box_predictor = FastRCNNPredictor(model.roi_heads.box_predictor.cls_score.in_features, 2)
-    model.to(dev)
-    identity = {key: getattr(args, key) for key in ("task_id", "model_id", "yolo_classes", "category", "allow_flip", "epochs", "batch_size", "lr",
-                                                    "min_size", "max_size", "seed")} | {"dataset_version": prep["dataset_version"]}
-    if args.development_only:
-        identity.update(development_only=True, max_train_samples=args.max_train_samples, max_val_samples=args.max_val_samples)
-    resumed = load_resume(args.resume_file, identity)
-    start_epoch = 1 if resumed is None else int(resumed["epoch"]) + 1
-    # A resumed run draws a fresh data order for the remaining epochs (recorded below).
-    loader = DataLoader(DetectionSet(splits["train"], train=True, allow_flip=args.allow_flip), batch_size=args.batch_size, shuffle=True,
-                        num_workers=args.workers, collate_fn=collate, worker_init_fn=seed_worker,
-                        generator=torch.Generator().manual_seed(args.seed + start_epoch - 1), persistent_workers=args.workers > 0)
-    parameters = [p for p in model.parameters() if p.requires_grad]
-    optimizer = torch.optim.SGD(parameters, lr=args.lr, momentum=0.9, weight_decay=1e-4)
-    scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=args.lr, total_steps=args.epochs * len(loader), pct_start=0.1)
-    best_state, best_ap50, best_epoch = None, -1.0, -1
-    if resumed is not None:
-        model.load_state_dict(resumed["model"])
-        optimizer.load_state_dict(resumed["optimizer"])
-        scheduler.load_state_dict(resumed["scheduler"])
-        best_state, best_ap50, best_epoch = resumed["best_state"], float(resumed["best_ap50"]), int(resumed["best_epoch"])
-        run._step = int(resumed["step"])
-        run.log(resumed_from_epoch=int(resumed["epoch"]), resume_file=str(args.resume_file), best_epoch_so_far=best_epoch)
-    for epoch in range(start_epoch, args.epochs + 1):
-        model.train()
-        running = 0.0
-        for images, targets in loader:
-            images = [image.to(dev) for image in images]
-            targets = [{key: value.to(dev) for key, value in target.items()} for target in targets]
-            losses = model(images, targets)
-            loss = sum(losses.values())
-            optimizer.zero_grad(set_to_none=True)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(parameters, 10.0)
-            optimizer.step()
-            scheduler.step()
-            running += loss.item()
-            step = getattr(run, "_step", 0) + 1
-            run._step = step
-            if step % 200 == 0:
-                run.log(epoch=epoch, step=step, running_loss=round(running / max(1, step - (epoch - 1) * len(loader)), 4))
-        val = score(splits["val"], predict(model, splits["val"], dev))
-        ap50 = val["metrics"].get("ap_50") or 0.0
-        run.log(epoch=epoch, train_loss=round(running / len(loader), 4), val_ap50=round(ap50, 4), val_map=round(val["metrics"].get("map_50_95") or 0.0, 4),
-                gpu_peak_mib=int(torch.cuda.max_memory_allocated() / 2**20) if dev.type == "cuda" else None)
-        if ap50 > best_ap50:
-            best_state, best_ap50, best_epoch = copy.deepcopy({k: v.cpu() for k, v in model.state_dict().items()}), ap50, epoch
-        save_resume(args.resume_file, identity, {"epoch": epoch, "model": model.state_dict(), "optimizer": optimizer.state_dict(),
-                                                 "scheduler": scheduler.state_dict(), "best_state": best_state, "best_ap50": best_ap50,
-                                                 "best_epoch": best_epoch, "step": run._step})
-    model.load_state_dict(best_state)
-    val_predictions = predict(model, splits["val"], dev)
-    candidates = [operating_point(splits["val"], val_predictions, threshold) for threshold in np.round(np.arange(0.05, 0.96, 0.05), 2)]
-    chosen = max(candidates, key=lambda item: item["f1"] or 0.0)
-
-    if args.development_only:
-        checkpoint_path, checkpoint_sha = run.save_checkpoint({
-            "kind": "object_detector", "arch": "fasterrcnn_resnet50_fpn_v2", "state_dict": best_state, "classes": [class_name],
-            "min_size": args.min_size, "max_size": args.max_size, "score_threshold": float(chosen["threshold"]),
-            "task_id": args.task_id, "dataset_version": prep["dataset_version"], "development_only": True,
-            "preprocessing": "RGB tensor in [0,1]; model-internal resize; boxes returned in source pixels"})
-        run.write_json("development.json", {
-            "execution_status": "DEVELOPMENT_COMPLETE_TEST_NOT_EVALUATED", "model_id": args.model_id,
-            "dataset_version": prep["dataset_version"], "split_counts_used": {key: len(value) for key, value in splits.items()},
-            "selection": {"criterion": "validation AP50", "best_epoch": best_epoch, "val_ap50": best_ap50},
-            "validation": score(splits["val"], val_predictions), "validation_operating_point": chosen,
-            "checkpoint": {"path": checkpoint_ref(checkpoint_path), "sha256": checkpoint_sha},
-            "held_out_test": {"status": "NOT_EVALUATED"}, "model_registry_mutation": False,
-            "notice": "Development subset/validation measurements only; not a held-out accuracy or improvement claim."})
-        run.log(event="development_done", test_evaluated=False, registry_mutation=False, checkpoint_sha256=checkpoint_sha)
-        return 0
-
-    # Test split, read once with the frozen checkpoint and the validation-chosen threshold.
-    test_predictions = predict(model, splits["test"], dev)
-    full = score(splits["test"], test_predictions)
-    component_leakage = cross_split_component_summary(rows)
-    crossing_groups = component_leakage.pop("group_ids")
-    clean_index = [i for i, item in enumerate(splits["test"]) if str(item.get("group_id", "")).strip() not in crossing_groups]
-    clean_items = [splits["test"][i] for i in clean_index]
-    filtered = score(clean_items, [test_predictions[i] for i in clean_index])
-    operating = operating_point(splits["test"], test_predictions, chosen["threshold"])
-    checkpoint_path, checkpoint_sha = run.save_checkpoint({
-        "kind": "object_detector", "arch": "fasterrcnn_resnet50_fpn_v2", "state_dict": best_state, "classes": [class_name],
-        "min_size": args.min_size, "max_size": args.max_size, "score_threshold": float(chosen["threshold"]), "task_id": args.task_id,
-        "dataset_version": prep["dataset_version"], "preprocessing": "RGB tensor in [0,1]; model-internal resize; boxes returned in source pixels",
-    })
-    predictions_path = run.write_json("predictions_test.json", [{"entry": item["entry"], "boxes": boxes} for item, boxes in zip(splits["test"], test_predictions)])
-    report = {
-        "model_id": args.model_id, "run_id": run.run_id, "task_id": args.task_id, "dataset": dataset["title"], "dataset_id": dataset["id"],
-        "dataset_version": prep["dataset_version"], "dataset_license": dataset["license"], "split_method": prep["split_method"], "split_counts": prep["per_split"],
-        "leakage_check": {
-            **{key: prep.get(key) for key in ("near_duplicate_groups_crossing_splits", "images_in_crossing_groups", "test_images_with_cross_split_duplicate", "confirmation")},
-            **component_leakage,
-        },
-        "selection": {"criterion": "validation AP50 (COCOeval)", "best_epoch": best_epoch, "val_ap50": best_ap50},
-        "resumed_from_epoch": None if resumed is None else int(resumed["epoch"]),
-        "operating_point": {"chosen_on": "validation", "criterion": "maximum F1 at IoU 0.5", "validation": chosen, "test": operating},
-        "test": {"n_images": len(splits["test"]), "reference_boxes": sum(len(item["boxes"]) for item in splits["test"]), "metrics": full["metrics"]},
-        "test_without_cross_split_duplicates": {"n_images": len(clean_items), "metrics": filtered["metrics"]},
-        "evaluation_protocol": full.get("evaluation_protocol"), "checkpoint": {"path": checkpoint_ref(checkpoint_path), "sha256": checkpoint_sha},
-        "held_out_predictions": checkpoint_ref(predictions_path), "training_seconds": run.elapsed_seconds,
-        "config": {**vars(args), "resume_file": None if args.resume_file is None else str(args.resume_file)},
-        "reporting_context": {"dataset": dataset["title"], "dataset_version": prep["dataset_version"][:16], "split": "test", "checkpoint": f"sha256:{checkpoint_sha}"},
-        "limitations": [
-            "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
-            "Internal test split from the same source; no external validation.",
-            "Detection scores are not probabilities and are not calibrated.",
-            "Research-only output; not validated for clinical use.",
-        ],
-    }
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    report_path = REPORTS / f"{args.model_id}.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    metrics = full["metrics"]
-    card = [
-        f"# Model card: {args.display_name}", "",
-        f"- **Model id:** `{args.model_id}` (registry status `READY_UNVALIDATED`; research-only)",
-        f"- **Task:** {task['target']}",
-        f"- **Data:** {dataset['title']} ({dataset['license']['name']}; {dataset['license']['source']}); dataset version `{prep['dataset_version'][:16]}`; {prep['split_method']}.",
-        f"- **Architecture:** Faster R-CNN ResNet-50 FPN v2 (COCO-pretrained torchvision weights); best validation epoch {best_epoch}.",
-        f"- **Checkpoint:** `{checkpoint_ref(checkpoint_path)}`, SHA-256 `{checkpoint_sha}`.",
-        "", "## Held-out test results (internal, evaluated once)", "",
-        f"- COCO mAP@[.50:.95] {metrics.get('map_50_95') or 0:.3f}; AP50 {metrics.get('ap_50') or 0:.3f}; AR@100 {metrics.get('ar_100') or 0:.3f} on {len(splits['test'])} images.",
-        f"- Without the {len(splits['test']) - len(clean_items)} test images that have a near-duplicate in another split: mAP {filtered['metrics'].get('map_50_95') or 0:.3f}, AP50 {filtered['metrics'].get('ap_50') or 0:.3f}.",
-        f"- At the validation-chosen score threshold {chosen['threshold']}: precision {operating['precision'] or 0:.3f}, recall {operating['recall'] or 0:.3f} (IoU 0.5).",
-        "", "## Limitations", "", *[f"- {item}" for item in report["limitations"]], "", f"Full report: `{relative(report_path)}`.",
-    ]
-    MODEL_CARDS.mkdir(parents=True, exist_ok=True)
-    (MODEL_CARDS / f"{args.model_id}.md").write_text("\n".join(card) + "\n", encoding="utf-8")
-    register_model({
-        "model_id": args.model_id, "display_name": args.display_name, "domain": "medical_imaging", "task": "object_detection",
-        "anatomy": args.anatomy, "framework": "torchvision fasterrcnn_resnet50_fpn_v2", "adapter": "app.services.model_inference",
-        "source_repository": "medtwin/training", "dependency_environment": ".venv", "weights_path": checkpoint_ref(checkpoint_path),
-        "device": "cuda_or_cpu", "supported_inputs": ["image/png", "image/jpeg"], "supported_modalities": [args.modality], "supported_classes": [class_name],
-        "status": "READY_UNVALIDATED", "validated": False, "research_inference": True, "limitations": report["limitations"],
-        "artifact_bundle": {
-            "dataset_version": prep["dataset_version"], "dataset_license": dataset["license"]["name"], "split_manifest_path": relative(Path(prep["sample_manifest"])),
-            "task_definition": task["target"], "label_definition": {"source": label_format, "category": args.category or "all",
-                                 **({"yolo_classes_kept": sorted(yolo_classes), "merged_into": class_name} if yolo_classes else {}),
-                                 "yolo_polygons": "converted to their bounding boxes"},
-            "preprocessing_version": "rgb-to-tensor-model-resize-v1", "checkpoint_path": checkpoint_ref(checkpoint_path), "checkpoint_sha256": checkpoint_sha,
-            "calibration": None, "decision_thresholds": {"display_score_threshold": chosen["threshold"], "chosen_on": "validation max F1 at IoU 0.5"},
-            "abstention_thresholds": None, "held_out_predictions_path": checkpoint_ref(predictions_path), "evaluation_report_path": relative(report_path),
-            "model_card_path": relative(MODEL_CARDS / f"{args.model_id}.md"),
-        },
-    })
-    run.log(event="done", test_map=metrics.get("map_50_95"), test_ap50=metrics.get("ap_50"), checkpoint_sha256=checkpoint_sha)
-    return 0
+    """Compatibility CLI; new experiments use isolated development candidates."""
+    from ml_training.detector_development import main as development_main
+    return development_main(argv)
 
 
 if __name__ == "__main__":

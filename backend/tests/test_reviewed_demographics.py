@@ -58,11 +58,13 @@ def test_stale_revision_is_rejected_without_extra_history(client, db_session, te
 
 
 @pytest.mark.parametrize("changes", [
-    {"date_of_birth": (date.today() + timedelta(days=1)).isoformat()},
+    lambda: {"date_of_birth": (date.today() + timedelta(days=7)).isoformat()},
     {"date_of_birth": "not-a-date"}, {"sex": "guessed"}, {"reason": "   "},
     {"expected_revision": -1}, {"source_file_id": -1}, {"unexpected_field": True},
 ])
 def test_invalid_context_rejected(client, test_users, demographic_case, changes):
+    # Collection and execution may straddle midnight. Build relative dates at request time.
+    changes = changes() if callable(changes) else changes
     response = client.post(endpoint(demographic_case), headers=get_auth_headers(test_users["clinician_a"]), json=payload(**changes))
     assert response.status_code == 422
 

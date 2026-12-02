@@ -20,7 +20,7 @@ from functools import lru_cache
 from typing import Any, Callable, Optional
 
 from app.config import PROJECT_ROOT, ENVIRONMENT
-from app.services.nlp_processor import _assess, _section_at, _sections, split_sentences
+from app.services.nlp_processor import _assess, _section_at, _sections, ocr_context_review, split_sentences
 
 MODEL_TYPE = "radgraph-xl"
 CACHE = PROJECT_ROOT / "artifacts" / "third_party" / "radgraph"
@@ -131,13 +131,16 @@ def observation_statements(text: str, page_starts: list[int], page_meta: list[di
             negation, certainty = PRESENCE[presence]
             section = _section_at(sections, start)
             context = _assess(sentence, local_start, local_end, section)
+            # The model reads the same OCR text: a lost "no" is lost for it too.
+            review = {"negation": negation, "certainty": certainty, "cues": []}
+            ocr_context_review(text, start, start + local_start, review)
             statements.append({
                 "entity": sentence[local_start:local_end].lower()[:128], "entity_text": sentence[local_start:local_end][:128],
-                "category": "MODEL_RADGRAPH_OBSERVATION", "negation": negation, "certainty": certainty,
+                "category": "MODEL_RADGRAPH_OBSERVATION", "negation": negation, "certainty": review["certainty"],
                 "temporality": context["temporality"], "experiencer": context["experiencer"], "comparison": context["comparison"],
                 "cues": [{"type": "MODEL_INFERENCE", "text": f"{MODEL_TYPE}:{entity['label']}"[:128], "start": None, "end": None},
                          *[{"type": "MODEL_RELATION", "text": f"{relation}:{entities[target]['tokens']}"[:128], "start": None, "end": None}
-                           for relation, target in entity["relations"] if target in entities]],
+                           for relation, target in entity["relations"] if target in entities], *review["cues"]],
                 "section": section, "anatomical_site": "; ".join(sites)[:128] or None, "laterality": None, "anatomy_system": None,
                 "atlas_structure_id": None, "source_span": sentence[:256], "source_span_start": start, "source_span_end": end,
                 "entity_start": start + local_start, "entity_end": start + local_end, "extractor_version": f"radgraph:{MODEL_TYPE}:tf5.2"[:32],

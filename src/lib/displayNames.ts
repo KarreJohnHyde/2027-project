@@ -32,6 +32,21 @@ const DATASET_NAMES: Record<string, string> = {
   "ptb-xl-1.0.1": "12-lead ECG diagnostic record set",
   "uci-heart-failure-clinical-records": "Heart-failure clinical records (survival)",
   "uci-cirrhosis-mayo-pbc": "Primary biliary cholangitis cohort (survival)",
+  "uci-breast-cancer-wisconsin-diagnostic": "Breast mass fine-needle aspirate features (diagnostic)",
+  "uci-cervical-cancer-risk-factors": "Cervical biopsy clinical risk factors",
+  "uci-chronic-kidney-disease": "Chronic kidney disease clinical records",
+  "uci-diabetes-130-hospitals": "Hospital diabetes encounter readmission records",
+  "uci-diabetes-130-us-hospitals": "Hospital diabetes encounter readmission records",
+  "uci-heart-disease": "Coronary heart disease clinical records",
+  "uci-hepatitis": "Hepatitis clinical laboratory records",
+  "uci-indian-liver-patient": "Liver disease clinical laboratory records",
+  "uci-parkinsons": "Voice acoustic features in Parkinson's disease",
+  "uci-thyroid-hypothyroid": "Thyroid referral laboratory records (hypothyroidism)",
+  "mitbih-arrhythmia-1.0.0": "Single-lead ambulatory ECG arrhythmia beats",
+  "msd-task04-hippocampus": "Hippocampus MRI with sub-region masks",
+  "hc18-fetal-head": "Fetal head circumference ultrasound images with masks",
+  "fetal-planes-db": "Maternal-fetal ultrasound standard plane images",
+  "nih-malaria-cell-images": "Thin blood-smear microscopy images (malaria parasitaemia)",
   "acdc-cardiac-mri": "Cardiac cine-MRI with ventricular segmentations",
   "c-nmc-2019": "Leukaemia single-cell microscopy set (blast vs normal)",
   "bone-fracture-roboflow-v4": "Fracture radiograph detection set, 7 classes",
@@ -151,18 +166,30 @@ export function taskName(id: string | null | undefined, target?: string): string
   return TASK_NAMES[id] ?? (target ? target.replace(/^./, (first) => first.toUpperCase()) : humanizeId(id));
 }
 
-type LicenseLike = { status?: string | null; name?: string | null; authorization_status?: string | null } | null | undefined;
+type LicenseLike = string | { status?: string | null; name?: string | null; authorization_status?: string | null } | null | undefined;
 
 /** Licence class without the source's name (the full text is on the attribution page). */
 export function licenceLabel(license: LicenseLike): string {
-  const name = license?.name ?? "";
+  const record = typeof license === "string" ? null : license;
+  const name = typeof license === "string" ? license : (record?.name ?? "");
+  if (record?.authorization_status !== "VERIFIED" && /research use agreement|PERMISSION_UNVERIFIED/i.test(`${name} ${record?.status ?? ""}`)) {
+    return "Individual research agreement required (not verified)";
+  }
   const open = /CC0 1\.0|CC BY(?:-NC)?(?:-SA)? \d\.\d/.exec(name);
   if (open) return open[0];
+  const odcBy = /Open Data Commons Attribution License v?(\d\.\d)/i.exec(name);
+  if (odcBy) return `ODC-By ${odcBy[1]}`;
+  if (/Apache-2\.0/i.test(name)) {
+    return /weights trained on datasets with their own research-use terms/i.test(name)
+      ? "Apache-2.0 (code); pretrained weights under dataset research terms"
+      : "Apache-2.0";
+  }
   if (/research and educational/i.test(name)) return "Publisher terms: research and educational use, citation required";
   if (/non-commercial research use/i.test(name)) return "Publisher terms: non-commercial research use";
-  if (license?.authorization_status === "VERIFIED") return "Publisher research release; citation required; owner-authorized local use";
-  if (/research use agreement|PERMISSION_UNVERIFIED/i.test(`${name} ${license?.status ?? ""}`)) return "Individual research agreement required (not verified)";
-  if (license?.status === "VERIFIED") return "Verified publisher terms";
+  if (record?.authorization_status === "VERIFIED") return "Publisher research release; citation required; owner-authorized local use";
+  if (/public research release.*terms not published/i.test(name)) return "Public research release; citation required (terms unpublished)";
+  if (/public research release/i.test(name)) return "Public research release; citation required";
+  if (record?.status === "VERIFIED") return "Verified publisher terms";
   return "Licence not verified";
 }
 
@@ -200,6 +227,7 @@ const FRAMEWORK_LABELS: Record<string, string> = {
   "MONAI UNet 2D": "2-D U-Net (convolutional segmentation network)",
   "torchvision resnet18": "ResNet-18 convolutional network",
   "torchvision efficientnet_b0": "EfficientNet-B0 convolutional network",
+  "torchvision r2plus1d_18": "R(2+1)-D spatiotemporal convolutional network",
   "torchvision fasterrcnn_resnet50_fpn_v2": "Faster R-CNN detector (ResNet-50 feature pyramid)",
   pytorch: "1-D residual convolutional network",
   "numpy (ml_training/survival.py)": "Cox proportional-hazards model",
@@ -213,7 +241,8 @@ const FRAMEWORK_LABELS: Record<string, string> = {
 
 /** Architecture or method, without library names. */
 export function frameworkLabel(value: string | null | undefined): string {
-  return (value && FRAMEWORK_LABELS[value]) || "Not declared";
+  if (!value?.trim()) return "Not declared";
+  return FRAMEWORK_LABELS[value] ?? "Declared method; see model card";
 }
 
 /** Runtime environment, without library names or versions. */

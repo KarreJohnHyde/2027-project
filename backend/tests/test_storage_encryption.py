@@ -15,6 +15,7 @@ from app.services.storage_crypto import (
     KeyRing,
     StorageCryptoError,
     StorageKeyError,
+    StorageLimitError,
     encrypt_file,
     encrypt_stream,
     generate_key,
@@ -89,6 +90,38 @@ def test_unknown_key_and_missing_configuration_are_typed(tmp_path):
         read_plaintext(target, ring(generate_key()))
     with pytest.raises(StorageKeyError):
         encrypt_stream(io.BytesIO(b"x"), io.BytesIO(), 1, KeyRing(keys={}, active_id=None))
+
+
+def test_declared_plaintext_limit_refuses_before_ciphertext_read_or_decrypt(tmp_path,monkeypatch):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    from app.services import storage_crypto
+    keys=ring(generate_key())
+    path=sealed(tmp_path,b'fictional',keys)
+    raw=path.read_bytes();header=list(HEADER.unpack(raw[:HEADER.size]));header[-1]=2**64-1
+    path.write_bytes(HEADER.pack(*header)+raw[HEADER.size:])
+    reads=[]
+    original_open=open
+    @contextmanager
+    def observed_open(*args,**kwargs):
+        with original_open(*args,**kwargs) as handle:
+            def read(size):reads.append(size);return handle.read(size)
+            yield SimpleNamespace(read=read)
+    def forbidden_decryption(*args,**kwargs):raise AssertionError('OVERSIZED_HEADER_MUST_REFUSE_BEFORE_DECRYPTION')
+    monkeypatch.setattr(storage_crypto,'open',observed_open,raising=False)
+    monkeypatch.setattr(storage_crypto,'AESGCM',forbidden_decryption)
+    with pytest.raises(StorageLimitError):
+        list(storage_crypto.iter_plaintext(path,keys,max_plaintext_bytes=25*1024**2))
+    assert reads==[HEADER.size]
+
+
+def test_legacy_plaintext_limit_never_yields_bytes_over_the_limit(tmp_path):
+    from app.services.storage_crypto import iter_plaintext
+    path=tmp_path/'fictional-legacy.txt';path.write_bytes(b'x'*129)
+    seen=[]
+    with pytest.raises(StorageLimitError):
+        for block in iter_plaintext(path,KeyRing({},None),max_plaintext_bytes=64):seen.append(block)
+    assert len(b''.join(seen))<=64
 
 
 def test_rotation_keeps_old_files_readable_and_writes_with_the_new_key(tmp_path):

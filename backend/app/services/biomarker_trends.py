@@ -28,10 +28,12 @@ from typing import Any, Optional
 from scipy import stats
 from sqlalchemy.orm import Session
 
-from app.models.entities import Examination, LabInvestigationReport, MedicalMeasurement
-from app.services.lab_service import LAB_CODE_ANALYTES
+from app.models.entities import Examination, EvidenceStatus, LabInvestigationReport, MedicalMeasurement
+from app.services.anatomy_evidence import _latest_reviews
+from app.services.lab_service import LAB_CODE_ANALYTES, transcription_source_active
 from app.services.effective_evidence import approved_measurement_overrides
-from app.services.measurement_identity import duplicate_map
+from app.services.measurement_identity import occurrence_key
+from app.services.report_runs import superseded_report_run_ids
 from app.services.terminology import ANALYTES_BY_NAME, CONVERSION_SOURCE, convert
 
 MIN_FOR_DELTA = 2
@@ -112,17 +114,27 @@ def _mann_kendall(values: list[float]) -> dict[str, Any]:
     }
 
 
-def _source_state(row: MedicalMeasurement) -> Optional[str]:
+def _source_state(row: MedicalMeasurement, superseded_runs: set[int], rejected: set[int]) -> Optional[str]:
     """Why a measurement's source file no longer feeds case-level series, if it does not."""
     source = row.source_file
-    if source is None:
-        return None
+    if source is None or source.case_id != row.case_id:
+        return "SOURCE_FILE_NOT_IN_CASE"
     if source.withdrawn_at is not None:
         return "SOURCE_FILE_WITHDRAWN"
     if source.superseded_by_file_id is not None:
         return f"SOURCE_FILE_SUPERSEDED_BY_F{source.superseded_by_file_id}"
     if not source.is_associated:
         return "SOURCE_FILE_NOT_ASSOCIATED_WITH_CASE"
+    finding = row.finding
+    run = finding.inference_run if finding else None
+    if not run or run.file_id != source.id or run.case_id != row.case_id or finding.case_id != row.case_id:
+        return "SOURCE_ANALYSIS_NOT_LINKED"
+    if run.id in superseded_runs:
+        return "SOURCE_ANALYSIS_SUPERSEDED"
+    if (run.error_message or run.status not in (EvidenceStatus.COMPLETED, EvidenceStatus.PENDING_HUMAN_REVIEW) or finding.failure_reason
+            or row.review_status in (EvidenceStatus.REJECT, EvidenceStatus.ERROR)
+            or finding.review_status in (EvidenceStatus.REJECT, EvidenceStatus.ERROR) or finding.id in rejected):
+        return "SOURCE_ANALYSIS_INELIGIBLE"
     return None
 
 
@@ -135,19 +147,30 @@ def _extracted_observations(db: Session, case_id: int) -> list[dict[str, Any]]:
         .all()
     )
     exams = {exam.id: exam for exam in db.query(Examination).filter(Examination.case_id == case_id).all()}
-    repeated = duplicate_map(rows)
     # Approved, independently decided corrections apply to the series; source rows stay unchanged.
     overrides = approved_measurement_overrides(db, case_id)
+    superseded = superseded_report_run_ids(db, [case_id])
+    reviews = _latest_reviews(db, {row.finding_id for row in rows})
+    rejected = {finding_id for finding_id, review in reviews.items() if review.review_status == "REJECTED"}
+    first_occurrence: dict[tuple, int] = {}
     observations = []
     for row in rows:
         observed_on, date_source = _observation_date(row, exams)
         override = overrides.get(row.id, {})
         corrected = override.get("fields", {})
+        source_state = _source_state(row, superseded, rejected)
+        specimen = corrected.get("specimen", row.specimen) or "NOT_DOCUMENTED"
+        method = corrected.get("laboratory_method", row.laboratory_method) or "NOT_DOCUMENTED"
+        duplicate = None
+        if not source_state and not override.get("removed"):
+            key = (*occurrence_key(row, corrected), specimen.strip().casefold(), method.strip().casefold())
+            duplicate = first_occurrence.get(key)
+            first_occurrence.setdefault(key, row.id)
         observations.append({
             "observation_id": f"m{row.id}",
-            "duplicate_of": f"m{repeated[row.id]}" if row.id in repeated else None,
+            "duplicate_of": f"m{duplicate}" if duplicate is not None else None,
             "removed_by_review": override.get("review_id") if override.get("removed") else None,
-            "source_state": _source_state(row),
+            "source_state": source_state,
             "correction_review_id": override.get("review_id") if corrected else None,
             "source_type": "DOCUMENT_EXTRACTION",
             "measurement_id": row.id,
@@ -168,8 +191,8 @@ def _extracted_observations(db: Session, case_id: int) -> list[dict[str, Any]]:
             "anatomy_system": row.anatomy_system,
             "association": row.association,
             "canonical_code": row.canonical_code,
-            "specimen": corrected.get("specimen", row.specimen) or "NOT_DOCUMENTED",
-            "laboratory_method": corrected.get("laboratory_method", row.laboratory_method) or "NOT_DOCUMENTED",
+            "specimen": specimen,
+            "laboratory_method": method,
         })
     return observations
 
@@ -185,16 +208,22 @@ def _transcribed_observations(db: Session, case_id: int) -> list[dict[str, Any]]
     observations = []
     for report in reports:
         payload = report.test_results_json if isinstance(report.test_results_json, dict) else {"results": report.test_results_json or []}
+        source_state = None if transcription_source_active(db, case_id, payload) else "TRANSCRIPTION_SOURCE_INACTIVE"
         observed_on = None
         if payload.get("collection_date"):
             try:
                 observed_on = date.fromisoformat(payload["collection_date"])
-            except ValueError:
+            except (ValueError, TypeError):
                 observed_on = None
-        for result in payload.get("results", []):
+        results = payload.get("results")
+        if not isinstance(results, list):
+            continue
+        for result in results:
+            if not isinstance(result, dict):
+                continue
             name = LAB_CODE_ANALYTES.get(result.get("code", ""))
             value = result.get("result_value")
-            if name is None or not isinstance(value, (int, float)):
+            if name is None or type(value) not in (int, float) or not math.isfinite(value):
                 continue
             analyte = ANALYTES_BY_NAME.get(name)
             # Only an interval the laboratory printed is a documented interval; catalog defaults are not.
@@ -202,6 +231,7 @@ def _transcribed_observations(db: Session, case_id: int) -> list[dict[str, Any]]
             observations.append({
                 "observation_id": f"l{report.id}:{result['code']}",
                 "source_type": "MANUAL_TRANSCRIPTION",
+                "source_state": source_state,
                 "measurement_id": None,
                 "lab_report_id": report.id,
                 "name": name,
@@ -234,15 +264,19 @@ def _duplicate_of(candidate: dict[str, Any], value: float, extracted: list[dict[
     return None
 
 
-def build_series(db: Session, case_id: int) -> list[dict[str, Any]]:
+def build_series(db: Session, case_id: int, *, organ_system: Optional[str] = None) -> list[dict[str, Any]]:
     grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for observation in _extracted_observations(db, case_id) + _transcribed_observations(db, case_id):
+        if (organ_system and observation["name"] in IDENTITY_REVIEW_SERIES
+                and observation.get("anatomy_system") != organ_system):
+            continue
         grouped[observation["name"]].append(observation)
 
     series_list: list[dict[str, Any]] = []
     for name, items in sorted(grouped.items()):
         unit_counts: dict[str, int] = defaultdict(int)
-        for item in items:
+        eligible = [item for item in items if not item.get("source_state") and not item.get("removed_by_review") and not item.get("duplicate_of")]
+        for item in eligible or items:
             unit_counts[item["unit"]] += 1
         target_unit = max(unit_counts, key=lambda unit: (unit_counts[unit], unit))
         points, excluded = [], []
@@ -299,7 +333,7 @@ def build_series(db: Session, case_id: int) -> list[dict[str, Any]]:
             points.append(point)
         points.sort(key=lambda point: (point["date"], point["observation_id"]))
         analyte = ANALYTES_BY_NAME.get(name)
-        first = items[0]
+        first = (eligible or items)[0]
         comparability_blockers: list[str] = []
         if analyte and analyte.association != "PHYSIOLOGICAL_SIGNAL" and points:
             specimens = {str(point["specimen"]).strip().casefold() for point in points}
@@ -312,16 +346,21 @@ def build_series(db: Session, case_id: int) -> list[dict[str, Any]]:
                 comparability_blockers.append("LABORATORY_METHOD_NOT_DOCUMENTED")
             elif len(methods) > 1:
                 comparability_blockers.append("LABORATORY_METHOD_MISMATCH")
-        analysis = analyse_points(points)
+        if name in IDENTITY_REVIEW_SERIES and len(points) > 1:
+            comparability_blockers.append("LESION_IDENTITY_NOT_ESTABLISHED")
         if comparability_blockers:
             analysis = {
                 "status": "COMPARABILITY_NOT_ESTABLISHED",
-                "reason": "Laboratory series require the same documented specimen and method before arithmetic trends are computed.",
+                "reason": ("Tracking change requires confirmation that the observations measure the same lesion."
+                           if "LESION_IDENTITY_NOT_ESTABLISHED" in comparability_blockers else
+                           "Laboratory series require the same documented specimen and method before arithmetic trends are computed."),
                 "blockers": comparability_blockers,
                 "n": len(points),
                 "distinct_dates": len({point["date"] for point in points}),
                 "interpretation": None,
             }
+        else:
+            analysis = analyse_points(points)
         series = {
             "name": name,
             "display_name": first["display_name"],

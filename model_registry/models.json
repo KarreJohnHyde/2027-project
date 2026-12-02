@@ -1432,7 +1432,7 @@
       "artifact_bundle": {
         "dataset_version": "a1f01931077bf242b541169497def6401e190b30a1408c371fef8eb15a44e104",
         "dataset_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
-        "split_manifest_path": "docs/validation/models/ptbxl_ecg_baseline.json",
+        "split_manifest_path": "artifacts/development-2026-11-18/ptbxl-source-review-v1/original-source-split-manifest.csv",
         "task_definition": "Multi-label PTB-XL diagnostic superclasses from SCP statements with diagnostic == 1",
         "label_definition": {
           "source": "scp_statements.csv diagnostic_class",
@@ -1463,7 +1463,8 @@
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/ptbxl_ecg_baseline-20261025T072058Z/predictions_test.csv",
         "evaluation_report_path": "docs/validation/models/ptbxl_ecg_baseline.json",
-        "model_card_path": "docs/models/ptbxl_ecg_baseline.md"
+        "model_card_path": "docs/models/ptbxl_ecg_baseline.md",
+        "split_manifest_sha256": "3aa23dfb8146561aad57f0eb47a8a64f166eb947bd860566fc7eb3a563b30ddc"
       },
       "source_display_name": "PTB-XL 12-lead ECG diagnostic-superclass classifier (research)"
     },
@@ -1526,7 +1527,9 @@
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/heart_failure_survival_cox-20261025T072515Z/predictions_test.csv",
         "evaluation_report_path": "docs/validation/models/heart_failure_survival_cox.json",
-        "model_card_path": "docs/models/heart_failure_survival_cox.md"
+        "model_card_path": "docs/models/heart_failure_survival_cox.md",
+        "input_envelope_path": "docs/validation/models/heart_failure_survival_cox_survival_envelope.json",
+        "input_envelope_sha256": "ed2e4b62e14a7806eedbfe7d8a6bb6bfabf356fec0f878fb005daba3ab8874ae"
       },
       "source_display_name": "Heart-failure mortality Cox model (research; UCI heart failure clinical records)"
     },
@@ -1590,7 +1593,9 @@
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/pbc_mayo_survival_cox-20261025T072517Z/predictions_test.csv",
         "evaluation_report_path": "docs/validation/models/pbc_mayo_survival_cox.json",
-        "model_card_path": "docs/models/pbc_mayo_survival_cox.md"
+        "model_card_path": "docs/models/pbc_mayo_survival_cox.md",
+        "input_envelope_path": "docs/validation/models/pbc_mayo_survival_cox_survival_envelope.json",
+        "input_envelope_sha256": "615b4f57a75deb7d655670057a75a710ba66913fdb987b20e554c8fa33c69317"
       },
       "source_display_name": "Primary biliary cirrhosis mortality Cox model, Mayo covariates (research)"
     },
@@ -1600,11 +1605,11 @@
       "domain": "medical_imaging",
       "task": "semantic_segmentation",
       "anatomy": "intestines",
-      "framework": "MONAI UNet 2D",
+      "framework": "U-Net decoder over ImageNet ResNet-18 encoder (ml_training.pretrained_unet)",
       "adapter": "app.services.model_inference",
       "source_repository": "medtwin/ml_training",
       "dependency_environment": ".venv",
-      "weights_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/model.pt",
+      "weights_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/model.pt",
       "device": "cuda_or_cpu",
       "supported_inputs": [
         "image/png",
@@ -1637,20 +1642,32 @@
           ]
         },
         "preprocessing_version": "rgb-resize352-standardise-v1",
-        "checkpoint_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/model.pt",
-        "checkpoint_sha256": "a5a2c88dc5af67a8993210ca8a3d40ea79b9cd5e0a7cd5f422c1356828115c36",
+        "checkpoint_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/model.pt",
+        "checkpoint_sha256": "c15e99e887a247fa79d1892ddac56561b55d21c00856cb402acb4bead6c98e06",
         "calibration": null,
         "decision_thresholds": {
           "rule": "argmax over softmax per pixel"
         },
         "abstention_thresholds": null,
-        "held_out_predictions_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/test_masks",
-        "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.json",
-        "model_card_path": "docs/models/gi_kvasir_seg_polyp_segmenter.md",
-        "ood_reference_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/ood_reference.npz",
-        "ood_reference_sha256": "33c537101d6eaae724f44f44d8bbf3ca40860ebd74cb6105b4f9aeb6641bf077"
+        "held_out_predictions_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/test_masks",
+        "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.resnet18unet-2026-11-20.json",
+        "model_card_path": "docs/models/gi_kvasir_seg_polyp_segmenter.resnet18unet-2026-11-20.md",
+        "ood_reference_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/ood_reference.npz",
+        "ood_reference_sha256": "10caa0207c87e75572b4634f6deeaa94c97668b2e65502b08a8529d8247fd72b"
       },
-      "source_display_name": "Kvasir-SEG polyp segmenter (research)"
+      "source_display_name": "Kvasir-SEG polyp segmenter (research)",
+      "previous_versions": [
+        {
+          "superseded_at": "2026-11-20T14:44:37+00:00",
+          "framework": "MONAI UNet 2D",
+          "checkpoint_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/model.pt",
+          "checkpoint_sha256": "a5a2c88dc5af67a8993210ca8a3d40ea79b9cd5e0a7cd5f422c1356828115c36",
+          "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.json",
+          "model_card_path": "docs/models/gi_kvasir_seg_polyp_segmenter.md",
+          "test_mean_dice": 0.7678856140968849,
+          "reason": "Owner decision 2026-11-20: adopt the pretrained-encoder model (test Dice 0.849 vs 0.768)"
+        }
+      ]
     },
     {
       "model_id": "hematology_cnmc_all_classifier",
@@ -2448,7 +2465,7 @@
       "artifact_bundle": {
         "dataset_version": "a1f01931077bf242b541169497def6401e190b30a1408c371fef8eb15a44e104",
         "dataset_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
-        "split_manifest_path": "docs/validation/models/ptbxl_ecg_demographic_fusion.json",
+        "split_manifest_path": "artifacts/development-2026-11-18/ptbxl-source-review-v1/original-source-split-manifest.csv",
         "task_definition": "Multi-label PTB-XL diagnostic superclasses from SCP statements with diagnostic == 1, from the ECG plus age and sex",
         "label_definition": {
           "source": "scp_statements.csv diagnostic_class",
@@ -2480,7 +2497,8 @@
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/ptbxl_ecg_demographic_fusion-20261105T093352Z/predictions_test.csv",
         "evaluation_report_path": "docs/validation/models/ptbxl_ecg_demographic_fusion.json",
-        "model_card_path": "docs/models/ptbxl_ecg_demographic_fusion.md"
+        "model_card_path": "docs/models/ptbxl_ecg_demographic_fusion.md",
+        "split_manifest_sha256": "3aa23dfb8146561aad57f0eb47a8a64f166eb947bd860566fc7eb3a563b30ddc"
       },
       "source_display_name": "PTB-XL 12-lead ECG + age/sex fusion classifier (research)"
     },
@@ -3039,7 +3057,7 @@
       "artifact_bundle": {
         "dataset_version": "698f9064cb3927973dd96ee9f3950e3103f64ff87b0e84898a09b567e792fd02",
         "dataset_license": "CC BY 4.0",
-        "split_manifest_path": "docs/validation/models/tabular_breast_fna_uci.json",
+        "split_manifest_path": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci.json",
         "task_definition": "malignant (vs benign) breast mass from fine-needle aspirate image features",
         "label_definition": {
           "positive": "malignant (vs benign) breast mass from fine-needle aspirate image features"
@@ -3055,9 +3073,9 @@
         },
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/tabular_breast_fna_uci-20261114T071339Z/predictions_test.csv",
-        "evaluation_report_path": "docs/validation/models/tabular_breast_fna_uci.json",
-        "model_card_path": "docs/models/tabular_breast_fna_uci.md",
-        "input_envelope_path": "docs/validation/models/tabular_breast_fna_uci_input_envelope.json",
+        "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci.json",
+        "model_card_path": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci.md",
+        "input_envelope_path": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci_input_envelope.json",
         "input_envelope_sha256": "ef9c3939f56c191e08c105ee8281886290b1f7695232770113a9f6fdfac04b73"
       }
     },
@@ -3105,7 +3123,7 @@
       "artifact_bundle": {
         "dataset_version": "95470017b260f54a913e752f200220ddd5796ddaa74c16fa8e96a0a82b0f39a9",
         "dataset_license": "CC BY 4.0",
-        "split_manifest_path": "docs/validation/models/tabular_ckd_uci.json",
+        "split_manifest_path": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci.json",
         "task_definition": "chronic kidney disease (the source's 'ckd' class)",
         "label_definition": {
           "positive": "chronic kidney disease (the source's 'ckd' class)"
@@ -3121,9 +3139,9 @@
         },
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/tabular_ckd_uci-20261114T071348Z/predictions_test.csv",
-        "evaluation_report_path": "docs/validation/models/tabular_ckd_uci.json",
-        "model_card_path": "docs/models/tabular_ckd_uci.md",
-        "input_envelope_path": "docs/validation/models/tabular_ckd_uci_input_envelope.json",
+        "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci.json",
+        "model_card_path": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci.md",
+        "input_envelope_path": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci_input_envelope.json",
         "input_envelope_sha256": "c4bcc55e99d15439ea913c2a20e11eed1a22169c16c7de671d88a2932cae56ec"
       }
     },
@@ -3171,7 +3189,7 @@
       "artifact_bundle": {
         "dataset_version": "5f71909d6917b28e1fd993cdc52e7c791d68f243f4f1db16af6d8afc19bdaae3",
         "dataset_license": "CC BY 4.0",
-        "split_manifest_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
+        "split_manifest_path": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci.json",
         "task_definition": "readmission within 30 days of discharge (diabetic inpatient encounters, 130 US hospitals)",
         "label_definition": {
           "positive": "readmission within 30 days of discharge (diabetic inpatient encounters, 130 US hospitals)"
@@ -3187,10 +3205,10 @@
         },
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/tabular_diabetes_readmission_uci-20261114T071443Z/predictions_test.csv",
-        "evaluation_report_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
-        "model_card_path": "docs/models/tabular_diabetes_readmission_uci.md",
-        "input_envelope_path": "docs/validation/models/tabular_diabetes_readmission_uci_input_envelope.json",
-        "input_envelope_sha256": "5013cf87e7c714764978a11a00f7a584b52db97d9b0125d16a7b1c967ffc35e4"
+        "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci.json",
+        "model_card_path": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci.md",
+        "input_envelope_path": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci_input_envelope.json",
+        "input_envelope_sha256": "afbc0edde7678b2f15c5d41fc777dc8abc3e122022ac34f187bdd71d389df294"
       }
     },
     {
@@ -3237,7 +3255,7 @@
       "artifact_bundle": {
         "dataset_version": "1c1dfde5e192b797bb6e721f13036b3ec502f3abf0028696341c923b48ff6626",
         "dataset_license": "CC BY 4.0",
-        "split_manifest_path": "docs/validation/models/tabular_heart_disease_uci.json",
+        "split_manifest_path": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci.json",
         "task_definition": "angiographic coronary disease (>50% narrowing; 'num' > 0)",
         "label_definition": {
           "positive": "angiographic coronary disease (>50% narrowing; 'num' > 0)"
@@ -3253,10 +3271,10 @@
         },
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/tabular_heart_disease_uci-20261114T071519Z/predictions_test.csv",
-        "evaluation_report_path": "docs/validation/models/tabular_heart_disease_uci.json",
-        "model_card_path": "docs/models/tabular_heart_disease_uci.md",
-        "input_envelope_path": "docs/validation/models/tabular_heart_disease_uci_input_envelope.json",
-        "input_envelope_sha256": "7659a0c30f0a9569c820c997b96cad6e3a408fd12a40a668e7f464b178fc2c79"
+        "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci.json",
+        "model_card_path": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci.md",
+        "input_envelope_path": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci_input_envelope.json",
+        "input_envelope_sha256": "740fe0226b4098835d133ca8ec4d6d0bc6c837bea230ba80253d9c36e21b4020"
       }
     },
     {
@@ -3369,7 +3387,7 @@
       "artifact_bundle": {
         "dataset_version": "f040f2ae73b4515ba31378d0539a814ed0da9aec4f5cc4d6af69605448905b1d",
         "dataset_license": "CC BY 4.0",
-        "split_manifest_path": "docs/validation/models/tabular_hypothyroid_uci.json",
+        "split_manifest_path": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci.json",
         "task_definition": "hypothyroidism (Garvan Institute referrals; the source's 'hypothyroid' class)",
         "label_definition": {
           "positive": "hypothyroidism (Garvan Institute referrals; the source's 'hypothyroid' class)"
@@ -3385,10 +3403,10 @@
         },
         "abstention_thresholds": null,
         "held_out_predictions_path": "artifacts/training/tabular_hypothyroid_uci-20261114T071535Z/predictions_test.csv",
-        "evaluation_report_path": "docs/validation/models/tabular_hypothyroid_uci.json",
-        "model_card_path": "docs/models/tabular_hypothyroid_uci.md",
-        "input_envelope_path": "docs/validation/models/tabular_hypothyroid_uci_input_envelope.json",
-        "input_envelope_sha256": "5f9945ad548f680e9112e8859d90fd4d75dcad91be5cb205555d00b3b7135d19"
+        "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci.json",
+        "model_card_path": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci.md",
+        "input_envelope_path": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci_input_envelope.json",
+        "input_envelope_sha256": "7f72be5307fbd92a61ebf3dff5a6997e5654d757d09564e38fd02d9e35f9065d"
       }
     },
     {
@@ -3791,7 +3809,8 @@
         "MIT-BIH holds 48 half-hour two-lead Holter records from 47 people (Boston, 1975-1979); the test part is 22 people.",
         "Single lead (MLII), 360 Hz only; other leads, sampling rates and devices are outside this model's evidence.",
         "Inter-patient supraventricular (S) beat detection is known to be hard; see the per-class sensitivity and its interval.",
-        "Research-only output; not validated for clinical use."
+        "Research-only output; not validated for clinical use.",
+        "Historical DS1/DS2 evaluation placed records 201 and 202 in opposite partitions although PhysioNet identifies them as the same person. These historical metrics are not strictly patient-independent. Replacement preparation excludes record 201 from development; original weights and results are preserved."
       ],
       "validation_readiness": {
         "validation_ready": false,
@@ -3800,7 +3819,8 @@
         "evidence": {
           "macro_f1": 0.4230350894138346,
           "s_sensitivity": 0.01252723311546841,
-          "v_sensitivity": 0.7297297297297297
+          "v_sensitivity": 0.7297297297297297,
+          "patient_split_concern": "RECORDS_201_AND_202_SHARE_PERSON_ACROSS_HISTORICAL_DS1_DS2"
         }
       },
       "artifact_bundle": {
@@ -4047,6 +4067,216 @@
         "ood_reference_sha256": "405317307748804a8258f910a2c41e53d7f361b257f17945f354208adcb6ea78"
       },
       "evaluation_device": "cpu"
+    },
+    {
+      "model_id": "mri_hippocampus_segresnet",
+      "display_name": "MRI hippocampus head and body segmenter, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "brain",
+      "framework": "MONAI SegResNet (PyTorch), 3-D",
+      "adapter": "ml_training.volumetric_multichannel",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/mri_hippocampus_segresnet-run/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "BRAIN_MRI_HIPPOCAMPUS_CROP"
+      ],
+      "supported_classes": [
+        "background",
+        "anterior",
+        "posterior"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "research_quality_assessment": {
+        "status": "METRICS_RECORDED_NOT_CLINICALLY_VALIDATED",
+        "failed_targets": [],
+        "rule": "A declared target with zero mean Dice despite positive held-out references blocks upload use. This is not a clinical acceptance threshold."
+      },
+      "limitations": [
+        "Input is a small T1 MRI crop around one hippocampus as in the Decathlon release; whole-brain scans are outside its envelope.",
+        "Cohort of healthy adults and adults with a psychotic disorder; hippocampal volume here is a research measurement, not a dementia or epilepsy diagnosis.",
+        "Internal held-out test only; no external or clinical validation.",
+        "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+        "Trained and evaluated on CPU in float32 (GPU training on hold); serving on a CUDA device uses float16 autocast and can differ slightly."
+      ],
+      "pipeline": {
+        "dataset_preparation": "python scripts/prepare_brain_mri_datasets.py",
+        "manifest_builder": "python -m ml_training.volumetric_manifest pairs",
+        "trainer": "python -m ml_training.volumetric_multichannel train",
+        "synthetic_smoke": "python -m ml_training.volumetric_multichannel smoke",
+        "publisher": "python scripts/publish_brain_mri_models.py",
+        "run_id": "mri_hippocampus_segresnet-run",
+        "real_data_training_executed": true,
+        "manifest_dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f"
+      },
+      "artifact_bundle": {
+        "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+        "dataset_license": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task04 Hippocampus)",
+        "split_manifest_path": "_derived/datasets/msd-hippocampus/manifest.json",
+        "task_definition": "Patient-split segmentation of the anterior (head) and posterior (body and tail) hippocampus on cropped T1 MRI.",
+        "label_definition": {
+          "source": "Medical Segmentation Decathlon Task04 labels (Vanderbilt University Medical Center)",
+          "classes": {
+            "0": "background",
+            "1": "anterior",
+            "2": "posterior"
+          }
+        },
+        "preprocessing_version": "nifti-foreground-crop-channel-zscore-resample-v2",
+        "checkpoint_path": "artifacts/training/mri_hippocampus_segresnet-run/best.pt",
+        "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/mri_hippocampus_segresnet-run/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/mri_hippocampus_segresnet.json",
+        "model_card_path": "docs/models/mri_hippocampus_segresnet.md",
+        "input_envelope_path": "docs/validation/models/mri_hippocampus_segresnet_input_envelope.json"
+      },
+      "source_display_name": "MRI hippocampus head and body segmenter, 3-D (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "ultrasound_fetal_head_segmenter",
+      "display_name": "Fetal head segmenter and circumference, 2-D ultrasound (HC18, research)",
+      "domain": "medical_imaging",
+      "task": "semantic_segmentation",
+      "anatomy": "pregnancy",
+      "framework": "MONAI UNet 2D",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "OBSTETRIC_ULTRASOUND"
+      ],
+      "supported_classes": [
+        "fetal_head"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Evaluated at the model's 256x256 working resolution; distances are in those pixels, not millimetres.",
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "72af20128b506949329d6cb91204420b2ed4a85f17fcc7fd63a0c1eba53e60bc",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/hc18-fetal-head-segmentation/samples.csv",
+        "task_definition": "fetal head (filled sonographer ellipse)",
+        "label_definition": {
+          "source": "publisher binary masks thresholded at 127",
+          "classes": [
+            "fetal_head"
+          ]
+        },
+        "preprocessing_version": "gray-resize256-standardise-v1",
+        "checkpoint_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+        "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per pixel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/test_masks",
+        "evaluation_report_path": "docs/validation/models/ultrasound_fetal_head_segmenter.json",
+        "model_card_path": "docs/models/ultrasound_fetal_head_segmenter.md",
+        "ood_reference_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/ood_reference.npz",
+        "ood_reference_sha256": "274363adb082abb29644c23145e2dd313b75810c53f3ff9ad5ea420127cfe554"
+      },
+      "evaluation_device": "cpu"
+    },
+    {
+      "model_id": "echonet_ef_r2plus1d",
+      "display_name": "Ejection fraction from apical-4-chamber echo video (exploratory research)",
+      "domain": "cardiology",
+      "task": "video_regression",
+      "anatomy": "heart",
+      "framework": "torchvision r2plus1d_18",
+      "adapter": "app.services.echo_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "video/mp4",
+        "video/x-msvideo"
+      ],
+      "supported_modalities": [
+        "ECHO"
+      ],
+      "supported_classes": [
+        "ejection_fraction_percent"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "inference_input": "echo_video",
+      "limitations": [
+        "Internal test on the publisher's EchoNet-Dynamic split (one centre); no external or clinical validation.",
+        "EchoNet-format input only: 112 x 112 apical-4-chamber videos with the sector cropped and masked; other formats are refused, never resized.",
+        "One estimate per video from averaged clips; no beat-by-beat segmentation and no end-systolic/end-diastolic frame selection.",
+        "Trained from random initialisation (no pretrained video weights); evaluated under float16 autocast on CUDA.",
+        "Research-only output; not for diagnosis or treatment decisions.",
+        "One-epoch, 16-video development control; negative test R2. Not a reliable EF measurement or clinical model."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "726716534d4811656b6798c796cb821636481d63ce3de94e583070a6ede5b009",
+        "dataset_license": "Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually",
+        "split_manifest_path": "_derived/datasets/echonet-ef-regression/samples.csv",
+        "task_definition": "left-ventricular ejection fraction (%) from an apical-4-chamber video",
+        "label_definition": {
+          "source": "FileList.csv EF",
+          "unit": "percent"
+        },
+        "preprocessing_version": "echonet-112-clip32-period2-zscore-v1",
+        "checkpoint_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/model.pt",
+        "checkpoint_sha256": "3e1c66b3146fb65d7bf7d59459a9f3271c5c7821bd12e719bc10c86170180f83",
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "input_envelope": {
+          "size": [
+            112,
+            112
+          ],
+          "fps_range": [
+            38.0,
+            64.0
+          ],
+          "min_frames": 63,
+          "max_coloured_pixel_fraction": 0.05,
+          "development_split": "train"
+        },
+        "held_out_predictions_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/predictions_test.json",
+        "evaluation_report_path": "docs/validation/models/echonet_ef_r2plus1d.json",
+        "model_card_path": "docs/models/echonet_ef_r2plus1d.md",
+        "ood_reference_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/ood_reference.npz",
+        "ood_reference_sha256": "af3b678800d43e733d8739310eee346d616f756537ce4e18c690e5a7497f4820"
+      }
     }
   ]
 }

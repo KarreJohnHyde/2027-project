@@ -116,6 +116,7 @@ def registry_license_evidence(registry_path: Path, dataset_id: str) -> dict[str,
         "license_name": license_block.get("name"),
         "license_source": license_block.get("source"),
         "commercial_development_review": license_block.get("commercial_development_review"),
+        "rights_resources": license_block.get("rights_resources"),
         "reason": license_block.get("authorization_reason")
         or ("Explicit registry authorization is recorded." if authorization == "VERIFIED" else "Explicit training authorization is not recorded."),
     }
@@ -141,6 +142,11 @@ def enforce_training_license(
             "reason": "Isolated generated fixture; not patient data and never registry evidence.",
         }
 
+    if manifest.get("dataset_id") == "totalsegmentator-ct-v2.0.1":
+        proof = ((manifest.get("provenance") or {}).get("discovery") or {}).get("publisher_archive") or {}
+        if proof.get("status") != "VERIFIED" or proof.get("file_pairs_verified") != len(manifest.get("cases") or []):
+            raise LicenseAuthorizationError("PUBLISHER_ARCHIVE_INTEGRITY_NOT_VERIFIED")
+
     dataset_id = str(manifest.get("dataset_id") or "")
     evidence = registry_license_evidence(registry_path, dataset_id)
     if evidence["authorization_status"] != "VERIFIED":
@@ -149,6 +155,11 @@ def enforce_training_license(
             f"license.authorization_status is {evidence['authorization_status']}, not VERIFIED. "
             "Source availability, a citation request, or an inferred public-use status is not authorization."
         )
+    if evidence.get("rights_resources"):
+        from backend.app.services.resource_rights import gate_file
+        rights = gate_file(ROOT / "rights_registry/resources.json", evidence["rights_resources"], "training", ROOT, required_types=("code", "dataset", "annotations"))
+        if not rights["allowed"]:
+            raise LicenseAuthorizationError(", ".join(rights["blockers"]))
     try:
         purpose = json.loads(RELEASE_CONTEXT.read_text(encoding="utf-8"))["training_purpose"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -407,6 +418,10 @@ def _inspect_case(case: dict[str, Any], dataset_root: Path, label_ids: set[int])
         )
     if not np.allclose(image.affine, mask.affine, rtol=1e-5, atol=1e-4):
         raise ManifestValidationError(f"{case['case_id']}: image and mask affines differ.")
+    for affine in (image.affine, mask.affine):
+        if (not np.isfinite(affine).all() or not np.allclose(affine[3], [0, 0, 0, 1])
+                or np.linalg.matrix_rank(affine[:3, :3]) < 3 or np.linalg.cond(affine[:3, :3]) > 1e10):
+            raise ManifestValidationError(f"{case['case_id']}: affine is noninvertible or invalid.")
 
     image_data = np.asanyarray(image.dataobj)
     mask_data = np.asanyarray(mask.dataobj)
@@ -662,9 +677,13 @@ def build_manifest(
     }
 
 
-def validate_manifest(manifest: dict[str, Any], *, verify_hashes: bool = True) -> dict[str, Any]:
-    """Re-check a saved manifest and its current files before a run starts."""
+def validate_manifest(
+    manifest: dict[str, Any], *, verify_hashes: bool = True, inspect_splits: frozenset[str] = frozenset(SPLITS)
+) -> dict[str, Any]:
+    """Check split metadata globally and open payloads only for the selected splits."""
 
+    if not inspect_splits or not inspect_splits.issubset(SPLITS):
+        raise ManifestValidationError("Select one or more known split roles to inspect.")
     if manifest.get("schema_version") != SCHEMA_VERSION or manifest.get("kind") != "volumetric_segmentation_manifest":
         raise ManifestValidationError("Unsupported volumetric manifest schema or kind.")
     root = Path(str(manifest.get("dataset_root") or ""))
@@ -677,6 +696,16 @@ def validate_manifest(manifest: dict[str, Any], *, verify_hashes: bool = True) -
     cases = manifest.get("cases") or []
     inspected = []
     for expected in cases:
+        if expected.get("split") not in inspect_splits:
+            for key in ("image_sha256", "mask_sha256"):
+                value = expected.get(key)
+                if not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+                    raise ManifestValidationError(f"{expected.get('case_id')}: valid recorded {key} required.")
+            # Keep previously recorded digests for duplicate detection without
+            # opening these paths or exposing their label counts in this phase.
+            inspected.append({key: expected.get(key) for key in
+                              ("case_id", "patient_id", "split", "image_sha256", "mask_sha256")})
+            continue
         current = _inspect_case(
             {
                 key: value
@@ -694,6 +723,12 @@ def validate_manifest(manifest: dict[str, Any], *, verify_hashes: bool = True) -
     validation = _summarize_cases(inspected, label_ids)
     if validation["status"] != "PASSED":
         raise ManifestValidationError("; ".join(validation["errors"]))
+    if inspect_splits != frozenset(SPLITS):
+        validation["warnings"] = [
+            warning.replace("absent from all masks", "absent from inspected masks")
+            for warning in validation["warnings"]
+        ]
+    validation["payload_splits_checked"] = sorted(inspect_splits)
     return validation
 
 

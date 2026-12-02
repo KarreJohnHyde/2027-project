@@ -62,8 +62,12 @@ const REPORT_MARKERS = {
   multilabel_image_classification: /^Per class \(test\)$/,
   survival_prediction: /^Brier score by horizon \(held out, IPCW\)$/,
   volumetric_semantic_segmentation: /^Mean case macro Dice$/,
+  tabular_classification: /^Calibration and operating point$/,
+  ecg_beat_classification: /^Per beat class \(test\)$/,
+  video_regression: /^Video regression on the test split \(n /,
 };
 const REGISTERED_UPLOAD_INPUTS = new Set(["image_2d", "ecg_12lead", "volume_nifti", "echo_video", "head_ct_series"]);
+const REGISTERED_NON_UPLOAD_INPUTS = new Set(["tabular_survival", "tabular_classification", "ecg_beat_annotated"]);
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 
@@ -886,7 +890,7 @@ if (sections.includes("trained")) {
     const marker = REPORT_MARKERS[model.task] ?? /^REPORT_METRICS_UNAVAILABLE$/;
     const rendered = await page.getByText(marker).first().waitFor({ timeout: 20000 }).then(() => true, () => false);
     const inputKind = model.inference_input ?? "image_2d";
-    const servingContractKnown = REGISTERED_UPLOAD_INPUTS.has(inputKind) || inputKind === "tabular_survival";
+    const servingContractKnown = REGISTERED_UPLOAD_INPUTS.has(inputKind) || REGISTERED_NON_UPLOAD_INPUTS.has(inputKind);
     const evaluationOnly = inputKind === "tabular_survival";
     const exploratory = model.run_scope === "EXPLORATORY_ONLY";
     const expectedCheckpoint = reportArtifact.checkpoint?.sha256 ?? reportArtifact.checkpoint_sha256;

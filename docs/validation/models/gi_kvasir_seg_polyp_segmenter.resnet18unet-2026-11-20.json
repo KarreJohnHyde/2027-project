@@ -1,0 +1,107 @@
+{
+  "model_id": "gi_kvasir_seg_polyp_segmenter",
+  "run_id": "gi_kvasir_seg_polyp_segmenter-38deb9e19308-20261120T114015Z",
+  "task_id": "kvasir-seg-polyp-segmentation",
+  "dataset": "Kvasir-SEG (GI polyp segmentation)",
+  "dataset_id": "kvasir-seg",
+  "dataset_version": "4c97d0496ca08a60e9de783bf16eb8eb576393e16a4c70953ca5b8f3a2c36abb",
+  "dataset_license": {
+    "status": "VERIFIED",
+    "name": "Kvasir-SEG terms of use: research and educational purposes only; commercial use forbidden without prior written permission; cite the dataset paper",
+    "source": "https://datasets.simula.no/kvasir-seg/",
+    "verified_on": "2026-10-25",
+    "citation": "Jha D, Smedsrud PH, Riegler MA, et al. Kvasir-SEG: A Segmented Polyp Dataset. MultiMedia Modeling (MMM) 2020.",
+    "authorization_status": "VERIFIED",
+    "authorization_scope": "NON_COMMERCIAL_RESEARCH_UNDER_RECORDED_TERMS",
+    "authorized_by": "project owner (chat instruction)",
+    "authorized_on": "2026-11-14",
+    "authorization_reason": "Owner authorized non-commercial research training on 2026-11-14 under the recorded terms: Kvasir-SEG terms of use: research and educational purposes only; commercial use forbidden without prior written permission; cite the dataset paper"
+  },
+  "split_method": "publisher lists: train.txt split group-aware into train/validation (85/15, seed 20261024); val.txt is the frozen test set",
+  "split_counts": {
+    "train": 748,
+    "test": 120,
+    "val": 132
+  },
+  "classes": [
+    "polyp"
+  ],
+  "foreground_label": "polyp",
+  "input_color": "rgb",
+  "architecture": "U-Net decoder over an ImageNet-pretrained ResNet-18 encoder (ml_training.pretrained_unet.ResNetUNet)",
+  "selection": {
+    "criterion": "reused validation mean foreground Dice",
+    "best_epoch": 88,
+    "val_mean_dice": 0.8831959966560444
+  },
+  "test": {
+    "n_images": 120,
+    "mean_foreground_dice_per_image": 0.8493965030488411,
+    "macro_segment_dice": 0.8493965030488411,
+    "vessel_dice": 0.8493965030488411,
+    "vessel_iou": 0.7784522739842096,
+    "vessel_hd95_px_at_model_resolution": 38.60335194744885,
+    "per_segment": [
+      {
+        "segment": "polyp",
+        "images": 120,
+        "mean_dice": 0.8493965030488411
+      }
+    ],
+    "confidence_intervals_95": {
+      "mean_foreground_dice_per_image": {
+        "status": "COMPUTED",
+        "low": 0.8156614035582425,
+        "high": 0.8852926409485272,
+        "resamples": 200,
+        "unit": "recorded source group"
+      }
+    },
+    "reference_empty_images": 0,
+    "prediction_empty_images": 1,
+    "foreground_dice": 0.8493965030488411,
+    "foreground_iou": 0.7784522739842096,
+    "note": "vessel_* keys are the trainer's generic foreground names; for this model they mean polyp foreground"
+  },
+  "protocol": {
+    "id": "kvasir-seg-resnet18-unet-gpu-v1",
+    "path": "docs/validation/protocols/kvasir-seg-resnet18-unet-gpu-v1.json",
+    "sha256": "94cc0d5c1a5dd1d679b0a059684d6705a6313e4918bb0f76217629f1987e555b",
+    "verdict": "IMPROVED_BUT_BELOW_TARGET",
+    "target": 0.85,
+    "target_met": false,
+    "baseline_test_dice": 0.7679,
+    "improvement_over_baseline_established": true
+  },
+  "evaluated_at_resolution": "352x352",
+  "empty_mask_convention": "A segment absent from both prediction and reference is not scored for that image; whole-polyp Dice uses Dice = 1 when both are empty.",
+  "checkpoint": {
+    "path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/model.pt",
+    "sha256": "c15e99e887a247fa79d1892ddac56561b55d21c00856cb402acb4bead6c98e06"
+  },
+  "held_out_predictions": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/test_masks",
+  "training": {
+    "device": "cuda (RTX 5060 Laptop) under ml_training/gpu_guard.py",
+    "epochs": 120,
+    "batch_size": 8,
+    "learning_rate": 0.0005,
+    "encoder_source": "resnet18_unet"
+  },
+  "previous_model": {
+    "checkpoint_sha256": "a5a2c88dc5af67a8993210ca8a3d40ea79b9cd5e0a7cd5f422c1356828115c36",
+    "test_mean_dice": 0.7678856140968849,
+    "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.json"
+  },
+  "reporting_context": {
+    "dataset": "Kvasir-SEG (GI polyp segmentation)",
+    "dataset_version": "4c97d0496ca08a60",
+    "split": "test",
+    "checkpoint": "sha256:c15e99e887a247fa79d1892ddac56561b55d21c00856cb402acb4bead6c98e06"
+  },
+  "limitations": [
+    "Internal held-out test (the publisher's 120-image validation list); the same 120 images also scored the previous model.",
+    "Declared target 0.85 not met (test Dice 0.8494); improvement over the previous model is established.",
+    "Kvasir-SEG has no patient identifiers; intervals resample recorded near-duplicate groups.",
+    "Research-only output; not validated for clinical use."
+  ]
+}

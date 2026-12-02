@@ -10,11 +10,14 @@ into the future, and no future image or geometry is synthesised.
 
 from __future__ import annotations
 
+from collections import defaultdict
+from pathlib import Path
 from typing import Any, Optional
 
 from sqlalchemy.orm import Session
 
-from app.models.entities import Examination, ModalityType, UploadedFile
+from app.models.entities import Examination, EvidenceStatus, Finding, InferenceRun, ModalityType, UploadedFile
+from app.services.anatomy_evidence import _imaging_items, _latest_reviews, _research_finding_item
 from app.services.biomarker_trends import build_series
 
 TARGET_TRIAL_FIELDS = (
@@ -153,23 +156,53 @@ def capability_registry() -> dict[str, Any]:
     }
 
 
-def _imaging(db: Session, case_id: int) -> list[dict[str, Any]]:
+def _imaging(db: Session, case_id: int, organ_system: str) -> list[dict[str, Any]]:
     exams = {exam.id: exam for exam in db.query(Examination).filter(Examination.case_id == case_id).all()}
     uploads = (
         db.query(UploadedFile)
-        .filter(UploadedFile.case_id == case_id, UploadedFile.modality == ModalityType.IMAGE, UploadedFile.is_associated.is_(True))
+        .filter(UploadedFile.case_id == case_id, UploadedFile.modality == ModalityType.IMAGE, UploadedFile.is_associated.is_(True),
+                UploadedFile.withdrawn_at.is_(None), UploadedFile.superseded_by_file_id.is_(None))
         .order_by(UploadedFile.id.asc())
         .all()
     )
+    by_upload = {source.id: source for source in uploads}
+    associations = defaultdict(set)
+    if organ_system != "hybrid" and by_upload:
+        findings = (db.query(Finding).join(InferenceRun, Finding.inference_run_id == InferenceRun.id).filter(
+            Finding.case_id == case_id, InferenceRun.case_id == case_id, InferenceRun.file_id.in_(by_upload),
+            Finding.modality == ModalityType.IMAGE, InferenceRun.modality == ModalityType.IMAGE,
+            Finding.failure_reason.is_(None), Finding.is_demo.is_(False), InferenceRun.status == EvidenceStatus.COMPLETED,
+            InferenceRun.error_message.is_(None)).all())
+        reviews = _latest_reviews(db, {finding.id for finding in findings})
+        for finding in findings:
+            run = finding.inference_run
+            provenance = finding.evidence_provenance or {}
+            if (not isinstance(provenance, dict) or provenance.get("source") != "MODEL_INFERENCE"
+                    or provenance.get("source_file_sha256") != by_upload[run.file_id].file_hash
+                    or provenance.get("model_id") != run.model_name):
+                continue
+            mapped = _research_finding_item(finding, reviews.get(finding.id))
+            if mapped["mapping_state"] == "SCHEMATIC_ORGAN_ONLY":
+                associations[run.file_id].add(mapped["system"])
     rows = []
     for upload in uploads:
+        basis = "CASE_SOURCE"
+        if organ_system != "hybrid":
+            if organ_system in associations[upload.id]:
+                basis = "REVIEWED_MODEL_ASSOCIATION"
+            elif Path(upload.stored_filename).suffix.lower() == ".dcm" and any(
+                item["system"] == organ_system for item in _imaging_items(upload)
+            ):
+                basis = "DICOM_BODY_PART"
+            else:
+                continue
         exam = exams.get(upload.examination_id) if upload.examination_id else None
         rows.append({
             "upload_id": upload.id,
             "filename": upload.filename,
-            "examination_id": upload.examination_id,
+            "examination_id": exam.id if exam else None,
             "date": exam.exam_date.date().isoformat() if exam else None,
-            "status": "OBSERVED",
+            "status": "OBSERVED", "association_basis": basis,
         })
     return sorted(rows, key=lambda row: (row["date"] or "9999", row["upload_id"]))
 
@@ -178,15 +211,17 @@ def evaluate_scenarios(db: Session, case_id: int, organ_system: str, interventio
     capability = CAPABILITIES_BY_ID.get(organ_system)
     if capability is None:
         raise KeyError(organ_system)
-    all_series = build_series(db, case_id)
+    all_series = build_series(db, case_id, organ_system=None if organ_system == "hybrid" else organ_system)
     if organ_system == "hybrid":
         series = all_series
     else:
         series = [item for item in all_series if item["name"] in capability["observed_analytes"] or item["anatomy_system"] == organ_system]
+    images = _imaging(db, case_id, organ_system)
+    has_points = any(item["points"] for item in series)
     observed = {
-        "status": "OBSERVED" if series else "NOT_AVAILABLE",
+        "status": "OBSERVED" if has_points or images else "NOT_AVAILABLE",
         "biomarker_series": series,
-        "imaging_studies": _imaging(db, case_id),
+        "imaging_studies": images,
     }
     if intervention_id is None:
         intervention_reasons = ["INTERVENTION_NOT_SPECIFIED"]
@@ -196,7 +231,7 @@ def evaluate_scenarios(db: Session, case_id: int, organ_system: str, interventio
         intervention_reasons = ["ESTIMAND_UNDEFINED"]
     forecast_block = {
         "status": "UNAVAILABLE",
-        "reason_codes": ["MODEL_NOT_VALIDATED"] + (["INSUFFICIENT_EVIDENCE"] if not series else []),
+        "reason_codes": ["MODEL_NOT_VALIDATED"] + (["INSUFFICIENT_EVIDENCE"] if not has_points else []),
         "forecast": None,
         "uncertainty": None,
         "forecast_2d": capability["forecast_2d"],
@@ -209,7 +244,7 @@ def evaluate_scenarios(db: Session, case_id: int, organ_system: str, interventio
         "reason_codes": forecast_block["reason_codes"] + intervention_reasons,
     }
     return {
-        "status": "OBSERVED_EVIDENCE_ONLY" if series or observed["imaging_studies"] else "INSUFFICIENT_EVIDENCE",
+        "status": "OBSERVED_EVIDENCE_ONLY" if has_points or images else "INSUFFICIENT_EVIDENCE",
         "case_id": case_id,
         "organ_system": organ_system,
         "horizon_days": horizon_days,

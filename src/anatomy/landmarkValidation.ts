@@ -14,8 +14,8 @@ export function parseLandmarkPairs(text: string, purpose: "fitting" | "held-out"
     }
     for (const side of ["source", "target"] as const) {
       const coordinates = pair[side];
-      if (!Array.isArray(coordinates) || coordinates.length !== 3 || coordinates.some(item => typeof item !== "number" || !Number.isFinite(item))) {
-        throw new Error(`${purpose} pair ${index + 1}: ${side} must contain three finite numbers in millimetres.`);
+      if (!Array.isArray(coordinates) || coordinates.length !== 3 || coordinates.some(item => typeof item !== "number" || !Number.isFinite(item) || Math.abs(item) > 10_000)) {
+        throw new Error(`${purpose} pair ${index + 1}: ${side} requires three finite numbers within ±10,000 declared millimetres. This operational bound does not validate anatomy.`);
       }
     }
   }

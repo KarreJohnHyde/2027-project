@@ -40,7 +40,7 @@ export function MappingLegend({ counts }: { counts?: Record<string, number> }) {
           <span className="min-w-0">
             <span className="font-medium text-ink">{style.label}</span>
             {counts && <span className="ml-1 tabular text-ink-3">({counts[code] ?? 0})</span>}
-            <span className="block text-[11px] leading-4 text-ink-3">{style.description}</span>
+            <span className="block text-2xs leading-4 text-ink-3">{style.description}</span>
           </span>
         </li>
       ))}
@@ -62,9 +62,9 @@ export function SystemList({ manifest, systemId, evidence, onSelect }: { manifes
               onClick={() => onSelect(system.id)}
               className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] transition ${active ? "bg-surface font-medium text-ink shadow-card" : "text-ink-2 hover:bg-surface-2 hover:text-ink"}`}
             >
-              <span className="w-5 shrink-0 text-[11px] tabular text-ink-3">{String(system.order).padStart(2, "0")}</span>
+              <span className="w-5 shrink-0 text-2xs tabular text-ink-3">{String(system.order).padStart(2, "0")}</span>
               <span className="min-w-0 flex-1 truncate">{system.label}</span>
-              {count > 0 && <span className="rounded bg-surface-3 px-1.5 text-[11px] tabular text-ink-2" title="Case evidence items associated with this system">{count}</span>}
+              {count > 0 && <span className="rounded bg-surface-3 px-1.5 text-2xs tabular text-ink-2" title="Case evidence items associated with this system">{count}</span>}
             </button>
           </li>
         );
@@ -91,7 +91,7 @@ export function VariantList({ manifest, system, variantId, onSelect }: { manifes
             <p className="text-xs font-medium leading-4 text-ink">{variant.label}</p>
             <div className="mt-1.5 flex flex-wrap gap-1">
               <Badge tone="neutral" icon={false}>{humanize(variant.role)}</Badge>
-              <StatusBadge status={variant.license.class} label={variant.license.id} />
+              <StatusBadge status={variant.license.class} label={variant.license.id} wrap />
               {variant.kind === "ATLAS_REFERENCE" ? <Badge tone="info" icon={false}>{formatCount(variant.atlas?.structure_count)} named structures</Badge> : bytes ? <Badge tone="neutral" icon={false}>{formatBytes(bytes)}</Badge> : null}
             </div>
           </button>
@@ -114,7 +114,7 @@ export function AssetStatus({ variant, tier, onTier }: { variant: AnatomyVariant
         </div>
       )}
       {tierInfo?.geometry_changed && (
-        <p className="rounded-md border border-[color-mix(in_srgb,var(--mt-warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--mt-warning)_10%,transparent)] p-2 text-[11px] leading-4 text-warning-text">
+        <p className="rounded-md border border-[color-mix(in_srgb,var(--mt-warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--mt-warning)_10%,transparent)] p-2 text-2xs leading-4 text-warning-text">
           Reduced-detail preview: {formatNumber((tierInfo.triangle_ratio_vs_source ?? 0) * 100, 0)}% of source triangles (bounded simplification). Use Standard for inspection.
         </p>
       )}
@@ -132,14 +132,14 @@ export function AssetStatus({ variant, tier, onTier }: { variant: AnatomyVariant
                 { label: "Closed surfaces measured", value: String(stats.closed_primitives_measured ?? "—") },
               ]
             : [{ label: "Release", value: "Reference anatomical atlas 1.2.0 (preview channel)" }]),
-          { label: "Registration", value: <StatusBadge status={variant.registration.status} /> },
+          { label: "Registration", value: <StatusBadge status={variant.registration.status} wrap /> },
         ]}
       />
 
       {variant.license.class !== "ATTRIBUTION" && variant.license.class !== "SHARE_ALIKE" && (
-        <p className="text-[11px] leading-4 text-ink-3">Licence restriction: {humanize(variant.license.redistribution)}.</p>
+        <p className="text-2xs leading-4 text-ink-3">Licence restriction: {humanize(variant.license.redistribution)}.</p>
       )}
-      {[...(variant.repairs ?? []), ...variant.notes].map((note) => <p key={note} className="text-[11px] leading-4 text-ink-2">{note}</p>)}
+      {[...(variant.repairs ?? []), ...variant.notes].map((note) => <p key={note} className="text-2xs leading-4 text-ink-2">{note}</p>)}
     </div>
   );
 }
@@ -167,7 +167,7 @@ export function HierarchyList({ entries, hidden, selectedKey, onToggle, onSelect
       <div className="max-h-[38vh] space-y-2 overflow-y-auto pr-1">
         {groups.map(([group, items]) => (
           <div key={group}>
-            {groups.length > 1 && <p className="px-1 pb-0.5 text-[11px] font-medium text-ink-3">{group}</p>}
+            {groups.length > 1 && <p className="px-1 pb-0.5 text-2xs font-medium text-ink-3">{group}</p>}
             <ul>
               {items.map((entry) => {
                 const isHidden = hidden.has(entry.key);
@@ -185,7 +185,7 @@ export function HierarchyList({ entries, hidden, selectedKey, onToggle, onSelect
             </ul>
           </div>
         ))}
-        {filtered.length > 400 && <p className="px-1 text-[11px] text-ink-3">Showing 400 of {formatCount(filtered.length)}; refine the filter.</p>}
+        {filtered.length > 400 && <p className="px-1 text-2xs text-ink-3">Showing 400 of {formatCount(filtered.length)}; refine the filter.</p>}
       </div>
     </div>
   );
@@ -224,20 +224,20 @@ export function ViewerToolbar({ state, viewTypes, anatomicalAxes, interiorLabel,
     <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2">
       <Segmented label="View mode" value={state.viewMode} onChange={(viewMode) => onChange({ viewMode })} options={modeOptions} size="sm" />
       {state.viewMode === "TRANSPARENT" && (
-        <label className="flex items-center gap-2 text-[11px] text-ink-2">
+        <label className="flex items-center gap-2 text-2xs text-ink-2">
           Opacity
           <input type="range" min={0.1} max={1} step={0.05} value={state.opacity} onChange={(event) => onChange({ opacity: Number(event.target.value) })} className="w-24 accent-[var(--mt-accent)]" aria-label="Opacity" />
           <span className="w-8 tabular">{Math.round(state.opacity * 100)}%</span>
         </label>
       )}
       {state.viewMode === "SECTION" && (
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-2">
+        <div className="flex flex-wrap items-center gap-2 text-2xs text-ink-2">
           <Segmented size="sm" label="Section plane" value={state.section.axis} onChange={(axis) => onChange({ section: { ...state.section, axis } })} options={(["x", "y", "z"] as const).map((axis) => ({ value: axis, label: axisLabels[axis] }))} />
           <input type="range" min={-1.05} max={1.05} step={0.01} value={state.section.offset} onChange={(event) => onChange({ section: { ...state.section, offset: Number(event.target.value) } })} className="w-28 accent-[var(--mt-accent)]" aria-label="Section position" />
           <button type="button" className="rounded border border-line px-1.5 py-0.5 hover:bg-surface-2" onClick={() => onChange({ section: { ...state.section, flip: !state.section.flip } })}>Flip</button>
         </div>
       )}
-      {state.viewMode === "INTERIOR" && interiorLabel && <span className="text-[11px] text-ink-3">Translucent: {interiorLabel}</span>}
+      {state.viewMode === "INTERIOR" && interiorLabel && <span className="text-2xs text-ink-3">Translucent: {interiorLabel}</span>}
       <div className="ml-auto flex flex-wrap items-center gap-1">
         <IconButton label="Isolate selected structure" icon={Crosshair} active={state.isolate} disabled={!hasSelection} onClick={() => onChange({ isolate: !state.isolate })} />
         <IconButton label="Show structure labels" icon={Tag} active={state.labels} onClick={() => onChange({ labels: !state.labels })} />
@@ -255,7 +255,7 @@ export function ViewerToolbar({ state, viewTypes, anatomicalAxes, interiorLabel,
 export function PerformanceOverlay() {
   const stats = useViewportStats((state) => state.stats);
   return (
-    <div className="pointer-events-none absolute right-3 top-3 z-10 rounded-lg border border-white/10 bg-black/70 px-3 py-2 font-mono text-[11px] leading-5 text-white/90 backdrop-blur">
+    <div className="pointer-events-none absolute right-3 top-3 z-10 rounded-lg border border-white/10 bg-black/70 px-3 py-2 font-mono text-2xs leading-5 text-white/90 backdrop-blur">
       {stats ? (
         <>
           <p>{stats.fps === null ? "—" : `${stats.fps.toFixed(0)} fps`} <span className="text-white/50">(on-demand)</span></p>
@@ -280,27 +280,27 @@ function EvidenceItem({ item, mentions = [item], onFocus }: { item: AnatomyEvide
         <div className="min-w-0">
           <p className="text-xs font-medium text-ink">
             {item.label}{item.value !== undefined && <span className="tabular text-ink-2"> · {formatNumber(item.value)} {item.unit}</span>}
-            {mentions.length > 1 && <span className="ml-1.5 text-[11px] font-normal text-ink-3">×{mentions.length} mentions in one report</span>}
+            {mentions.length > 1 && <span className="ml-1.5 text-2xs font-normal text-ink-3">×{mentions.length} mentions in one report</span>}
           </p>
           <div className="mt-1 flex flex-wrap gap-1">
-            <span className="inline-flex items-center gap-1 text-[11px] text-ink-2"><span aria-hidden className={`h-2 w-2 rounded-sm ${style.swatch}`} />{style.label}</span>
+            <span className="inline-flex items-center gap-1 text-2xs text-ink-2"><span aria-hidden className={`h-2 w-2 rounded-sm ${style.swatch}`} />{style.label}</span>
             {item.assertion && <StatusBadge status={item.assertion} />}
             {item.certainty && item.certainty !== "CERTAIN" && <StatusBadge status={item.certainty} />}
             {item.comparison && <Badge tone="info" icon={false}>{humanize(item.comparison)}</Badge>}
           </div>
         </div>
         {atlasId && onFocus && (
-          <button type="button" className="shrink-0 rounded-md border border-line px-1.5 py-0.5 text-[11px] text-ink-2 hover:bg-surface-2" onClick={() => onFocus(atlasId)} title={atlasId}>
+          <button type="button" className="shrink-0 rounded-md border border-line px-1.5 py-0.5 text-2xs text-ink-2 hover:bg-surface-2" onClick={() => onFocus(atlasId)} title={atlasId}>
             {reportedPreview ? "View reported region" : "Locate"}
           </button>
         )}
       </div>
       {[...new Set(mentions.map((mention) => mention.source_span).filter(Boolean))].map((span) => (
-        <p key={span} className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-ink-2">“{span}”</p>
+        <p key={span} className="mt-1.5 line-clamp-2 text-2xs leading-4 text-ink-2">“{span}”</p>
       ))}
-      {item.documented_region && <p className="mt-1 text-[11px] text-ink-3">Documented region: {item.atlas_structure_name ?? item.documented_region}{item.atlas_structure_name && item.atlas_structure_name.toLowerCase() !== item.documented_region.toLowerCase() ? ` (as read: “${item.documented_region}”)` : ""}{item.mapping_state !== "REGION_VERIFIED" && item.candidate_atlas_structure_id ? " (awaiting clinician confirmation)" : ""}</p>}
-      <p className="mt-1 text-[11px] leading-4 text-ink-3">{item.reason}</p>
-      {reportedPreview && atlasId && <p className="mt-1 text-[11px] text-warning-text">Reported anatomical association — not patient registered. Extraction awaits review.</p>}
+      {item.documented_region && <p className="mt-1 text-2xs text-ink-3">Documented region: {item.atlas_structure_name ?? item.documented_region}{item.atlas_structure_name && item.atlas_structure_name.toLowerCase() !== item.documented_region.toLowerCase() ? ` (as read: “${item.documented_region}”)` : ""}{item.mapping_state !== "REGION_VERIFIED" && item.candidate_atlas_structure_id ? " (awaiting clinician confirmation)" : ""}</p>}
+      <p className="mt-1 text-2xs leading-4 text-ink-3">{item.reason}</p>
+      {reportedPreview && atlasId && <p className="mt-1 text-2xs text-warning-text">Reported anatomical association — not patient registered. Extraction awaits review.</p>}
     </li>
   );
 }
@@ -322,7 +322,7 @@ export function Inspector({ selected, variant, structures, atlasStructure, atlas
   return (
     <div className="space-y-4">
       <section>
-        <p className="text-[11px] font-medium text-ink-3">Selected structure</p>
+        <p className="text-2xs font-medium text-ink-3">Selected structure</p>
         {selected ? (
           <div className="mt-1.5 space-y-2">
             <p className="text-sm font-semibold text-ink">{selected.label}</p>
@@ -333,7 +333,7 @@ export function Inspector({ selected, variant, structures, atlasStructure, atlas
                   { label: "Latin", value: atlasStructure.name_la ?? "—" },
                   { label: "Laterality", value: atlasStructure.side ?? "Midline / not applicable" },
                   { label: "Hierarchy", value: atlasPath.join(" › ") },
-                  { label: "Atlas review status", value: <StatusBadge status={atlasStructure.review.toUpperCase()} /> },
+                  { label: "Atlas review status", value: <StatusBadge status={atlasStructure.review.toUpperCase()} wrap /> },
                   { label: "Structure ID", value: atlasStructure.id, mono: true },
                 ]}
               />
@@ -341,9 +341,9 @@ export function Inspector({ selected, variant, structures, atlasStructure, atlas
               <KeyValue
                 columns={1}
                 items={[
-                  { label: "Label provenance", value: <StatusBadge status={entry.label_source} label={humanize(entry.label_source)} /> },
+                  { label: "Label provenance", value: <StatusBadge status={entry.label_source} label={humanize(entry.label_source)} wrap /> },
                   { label: "Source name", value: entry.source_key, mono: true },
-                  { label: "Review", value: <StatusBadge status={entry.review_status} /> },
+                  { label: "Review", value: <StatusBadge status={entry.review_status} wrap /> },
                   { label: "Triangles", value: formatCount(entry.triangles) },
                   ...(entry.note ? [{ label: "Curator note", value: entry.note }] : []),
                 ]}
@@ -359,8 +359,8 @@ export function Inspector({ selected, variant, structures, atlasStructure, atlas
 
       <section>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-medium text-ink-3">{structureLinked ? "Evidence for this structure" : "Case evidence for this system"}</p>
-          {evidence && <span className="text-[11px] tabular text-ink-3">{items.length}</span>}
+          <p className="text-2xs font-medium text-ink-3">{structureLinked ? "Evidence for this structure" : "Case evidence for this system"}</p>
+          {evidence && <span className="text-2xs tabular text-ink-3">{items.length}</span>}
         </div>
         <div className="mt-1.5">
           {!hasCase ? (
@@ -373,13 +373,13 @@ export function Inspector({ selected, variant, structures, atlasStructure, atlas
             <ul className="space-y-1.5">{groupInOrder(items, anatomyEvidenceGroupKey).slice(0, 40).map(({ key, first, members }) => <EvidenceItem key={key} item={first} mentions={members} onFocus={variant.kind === "ATLAS_REFERENCE" || variant.system_id === "hybrid" ? onFocusAtlas : undefined} />)}</ul>
           )}
           {selected && !atlasStructure && evidence && evidence.items.length > 0 && (
-            <p className="mt-2 text-[11px] leading-4 text-ink-3">This asset's segments are not linked to atlas terminology, so evidence is shown at organ level. Open the atlas variant to locate documented regions.</p>
+            <p className="mt-2 text-2xs leading-4 text-ink-3">This asset's segments are not linked to atlas terminology, so evidence is shown at organ level. Open the atlas variant to locate documented regions.</p>
           )}
         </div>
       </section>
 
       <section>
-        <p className="mb-1.5 text-[11px] font-medium text-ink-3">Mapping categories</p>
+        <p className="mb-1.5 text-2xs font-medium text-ink-3">Mapping categories</p>
         <MappingLegend counts={evidence?.state_counts} />
         {(evidence?.highlight.documented_structures?.length ?? 0) > 0 && (
           <p className="mt-1.5 flex items-start gap-2 text-xs">
@@ -387,7 +387,7 @@ export function Inspector({ selected, variant, structures, atlasStructure, atlas
             <span className="min-w-0">
               <span className="font-medium text-ink">Named in a report, unconfirmed</span>
               <span className="ml-1 tabular text-ink-3">({evidence?.highlight.documented_structures?.length} structures)</span>
-              <span className="block text-[11px] leading-4 text-ink-3">Orange in the model: atlas structures an affirmed report statement names (for example "bilateral lower lobes"). Orientation only until a clinician confirms the region; not a located finding.</span>
+              <span className="block text-2xs leading-4 text-ink-3">Orange in the model: atlas structures an affirmed report statement names (for example "bilateral lower lobes"). Orientation only until a clinician confirms the region; not a located finding.</span>
             </span>
           </p>
         )}
@@ -423,8 +423,8 @@ export function StudioBottomPanel({ systemId, caseRecord, uploads, statements, s
           return (
             <li key={upload.id} className="w-48 shrink-0 rounded-lg border border-line bg-surface p-2.5">
               <p className="truncate text-xs font-medium text-ink" title={upload.filename}>{upload.filename}</p>
-              <p className="mt-0.5 text-[11px] text-ink-3">{exam ? formatDate(exam.exam_date) : "Undated (no examination link)"}</p>
-              <Link to={`/imaging?upload=${upload.id}`} className="mt-1.5 inline-block text-[11px] text-accent-text hover:underline">Open in viewer</Link>
+              <p className="mt-0.5 text-2xs text-ink-3">{exam ? formatDate(exam.exam_date) : "Undated (no examination link)"}</p>
+              <Link to={`/imaging?upload=${upload.id}`} className="mt-1.5 inline-block text-2xs text-accent-text hover:underline">Open in viewer</Link>
             </li>
           );
         })}
@@ -436,7 +436,7 @@ export function StudioBottomPanel({ systemId, caseRecord, uploads, statements, s
         {systemSeries.slice(0, 3).map((item) => (
           <div key={item.name} className="rounded-lg border border-line bg-surface p-2.5">
             <p className="text-xs font-medium text-ink">{item.display_name} <span className="text-ink-3">({item.unit}, n={item.points.length})</span></p>
-            {item.points.length >= 2 ? <BiomarkerTrendChart series={item} height={120} /> : <p className="mt-2 text-[11px] text-ink-3">{item.points.length === 1 ? `${formatNumber(item.points[0].value)} ${item.unit} on ${formatDate(item.points[0].date)}` : "Undated values only"}</p>}
+            {item.points.length >= 2 ? <BiomarkerTrendChart series={item} height={120} /> : <p className="mt-2 text-2xs text-ink-3">{item.points.length === 1 ? `${formatNumber(item.points[0].value)} ${item.unit} on ${formatDate(item.points[0].date)}` : "Undated values only"}</p>}
           </div>
         ))}
       </div>
@@ -457,8 +457,8 @@ export function StudioBottomPanel({ systemId, caseRecord, uploads, statements, s
     body = (
       <div className="space-y-2">
         <Unavailable compact code="MODEL_NOT_VALIDATED" reason="No imaging, detection or segmentation model is validated for this anatomy; no finding is placed on the model." />
-        {relevantModels.length > 0 && <p className="text-[11px] text-ink-3">Registered candidates: {relevantModels.map((model) => `${model.display_name} (${humanize(model.status)})`).join("; ")}.</p>}
-        <Link to="/validation" className="text-[11px] text-accent-text hover:underline">Validation Center</Link>
+        {relevantModels.length > 0 && <p className="text-2xs text-ink-3">Registered candidates: {relevantModels.map((model) => `${model.display_name} (${humanize(model.status)})`).join("; ")}.</p>}
+        <Link to="/validation" className="text-2xs text-accent-text hover:underline">Validation Center</Link>
       </div>
     );
   }

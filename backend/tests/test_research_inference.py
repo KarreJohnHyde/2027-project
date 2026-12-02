@@ -682,3 +682,24 @@ def test_applicability_reference_math_and_binding(tmp_path):
             image_ood.load_reference(path, sha, checkpoint)
     with pytest.raises(image_ood.OodReferenceError, match="OOD_REFERENCE_MISSING"):
         image_ood.load_reference(tmp_path / "absent.npz", digest, "a" * 64)
+
+
+def test_a_refused_inline_claim_returns_the_queued_job_and_its_reason(client, test_users, research_registry, monkeypatch):
+    # Regression (2026-11-22): when memory admission refused the inline claim, this route answered a bare
+    # "The model runtime is busy" 409 with no job reference, while the analysis route reports RESOURCE_ADMISSION_DEFERRED
+    # with the queued job and Retry-After. Both now answer the same way, and the queued job completes once admitted.
+    from app.services import memory_admission
+    headers = {**get_auth_headers(test_users["clinician_a"]), "Idempotency-Key": "refused-claim"}
+    upload_id = _upload(client, headers)
+    monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "inline")
+    monkeypatch.setattr(memory_admission, "check", lambda: {"allowed": False})
+    url, request = f"/api/v1/uploads/{upload_id}/research-inference", {"model_id": MODEL_ID, "declared_input_type": "ENDOSCOPY"}
+    deferred = client.post(url, json=request, headers=headers)
+    assert deferred.status_code == 409, deferred.text
+    assert deferred.json()["error_code"] == "RESOURCE_ADMISSION_DEFERRED" and deferred.headers["Retry-After"] == "1"
+    job = deferred.json()["queued_job"]
+    assert job["status"] == "QUEUED" and job["attempts"] == 0
+    monkeypatch.setattr(memory_admission, "check", lambda: {"allowed": True})
+    completed = client.post(url, json=request, headers=headers)
+    assert completed.status_code == 201, completed.text
+    assert completed.json()["status"] == "COMPLETED"

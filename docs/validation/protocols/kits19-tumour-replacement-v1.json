@@ -1,0 +1,86 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "kits19-tumour-replacement-v1",
+  "prepared_on": "2026-11-17",
+  "state": "BLOCKED_PENDING_RIGHTS_AND_HARDWARE_REVIEW",
+  "operational_authorization": {
+    "instruction_date": "2026-11-17",
+    "gpu_training_authorized": false,
+    "rights_review_reference": "PENDING_RIGHTS_REVIEW",
+    "rights_review": {"status": "PENDING_RIGHTS_REVIEW"},
+    "hardware_stability_review": {"status": "HOLD_AFTER_THREE_CRASHES"},
+    "owner_approval": {"status": "NOT_GRANTED_FOR_GPU_TRAINING"},
+    "proposed_limits_not_authorization": {"maximum_gpu_vram_gib": 4, "maximum_wall_seconds": 900},
+    "allowed_work": ["repair_preparation", "static_checks", "cpu_only_unit_tests", "data_integrity_checks", "mocked_training_tests"],
+    "stop_conditions": ["CUDA_ERROR", "MEMORY_EXHAUSTION", "DRIVER_RESET", "HARDWARE_INSTABILITY"],
+    "automatic_training_retry": false,
+    "existing_checkpoint_and_results_preserved": true,
+    "independent_evaluation_required_before_promotion": true
+  },
+  "replaces_for_research_comparison": "ct_kidney_tumour_segresnet (run ct_kidney_tumour_segresnet-20261109, FAILED_DECLARED_TARGET: held-out tumour Dice 0.000 on 32/32 tumour-positive patients)",
+  "failed_entry_handling": "The failed registry entry, its FAILED status, research_quality_assessment block and checkpoint stay unchanged. The replacement is a separate candidate (candidate_id below) sealed with scripts/seal_model_candidate.py; it is never written over the failed entry and is not registered by this protocol.",
+  "candidate_id": "ct_kidney_tumour_segresnet_r2",
+  "objective": "Learn the renal_tumour class on the same data, split and preprocessing, changing only the training factors implicated in the failure.",
+  "root_cause_evidence": {
+    "training_budget": "20 epochs x 60 iterations x batch 2 = 2,400 patches; about 7 s GPU per epoch; training loss still falling at epoch 20 (0.797); best epoch = last epoch",
+    "selection": "validation mean case macro foreground Dice (kidney and tumour averaged); a kidney-only model scores about 0.41 and was selected",
+    "monitoring": "no per-structure validation Dice recorded in that run (logging was added later)",
+    "capacity": "SegResNet init_filters 8",
+    "not_implicated_by_preflight": "see artifacts/kits-replacement-preflight-2026-11-17/preflight.json for tumour voxels retained after 3 mm resampling, sampling probability and window saturation"
+  },
+  "data": {
+    "manifest_path": "_derived/datasets/kits19-segmentation/manifest.json",
+    "dataset_version": "455cfd7c06b0a16e608b510704e19226da325a82729425b8c1a696c05ff575dd",
+    "licence": "CC BY-NC-SA 4.0 (KiTS19 data); non-commercial research only; attribution and share-alike apply to derived data and must be reviewed for weights",
+    "required_before_training": [
+      "rights_registry entries kits19-labels:dataset and kits19-labels:annotations reviewed (training_use, model_weights_restrictions, reviewer, review_date) instead of REVIEW_REQUIRED",
+      "owner confirmation that training may run (GPU training is on hold since 2026-11-13 after three workstation crashes)"
+    ]
+  },
+  "splits": {
+    "policy": "unchanged: sha256(20261109:patient_id) ordering, 146 train / 32 val / 32 test patients",
+    "test_access": "The test split is read once, after selection is final, by the final evaluation command. No training, tuning, early stopping or threshold choice may use it."
+  },
+  "preprocessing": {
+    "version": "nifti-foreground-crop-channel-zscore-resample-v2 (unchanged)",
+    "target_spacing_mm": [3.0, 3.0, 3.0],
+    "ct_clip_hu": [-73.0, 296.0],
+    "ct_mean": 101.9496,
+    "ct_std": 72.4723,
+    "reason_unchanged": "Isolates the training-protocol change; spacing or window changes are a separate, later experiment."
+  },
+  "training": {
+    "trainer": "python -m ml_training.volumetric_multichannel train",
+    "epochs": 300,
+    "iterations_per_epoch": 200,
+    "batch_size": 2,
+    "patch_size": [96, 96, 96],
+    "init_filters": 16,
+    "learning_rate": 0.0003,
+    "foreground_probability": 0.67,
+    "class_weights": [0.5, 1.0, 3.0],
+    "validate_every": 10,
+    "selection": "minimum_structure",
+    "selection_rule": "maximise the minimum over kidney and renal_tumour of the validation mean case Dice",
+    "seed": 20261117,
+    "budget_estimate": "about 120,000 patches (50x the failed run). On the recorded GPU rate this is several hours; CPU-only training is impractical for this budget.",
+    "stop_rule": "If validation renal_tumour mean Dice is below 0.10 after epoch 75, stop, record the run as failed, and investigate before any further run."
+  },
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "evaluated_on": "held-out test split, once, serving inference path, per patient",
+    "primary": {"metric": "renal_tumour mean case Dice over tumour-positive test patients", "threshold": 0.5, "and_patient_bootstrap_95ci_lower_at_least": 0.4},
+    "guards": [
+      {"metric": "kidney mean case Dice", "threshold": 0.8},
+      {"metric": "tumour-positive test patients with zero predicted tumour voxels", "maximum": 3},
+      {"metric": "absolute mean renal_tumour volume bias (ml)", "maximum": 50.0}
+    ],
+    "rationale": "A minimum showing the class is learned, set well below published KiTS19 tumour Dice (about 0.85 for nnU-Net). Passing does not establish clinical accuracy or clear the model for clinical use.",
+    "if_failed": "Record FAILED_DECLARED_TARGET for the candidate; keep every run and checkpoint; do not change thresholds after seeing test results."
+  },
+  "after_passing": [
+    "Seal the candidate (weights, preprocessing, labels, thresholds, evaluation, split manifest, model card) with scripts/seal_model_candidate.py.",
+    "Independent scientific review and owner decision before any registry change; the failed entry remains for comparison.",
+    "Research inference only; clinical activation stays blocked."
+  ]
+}

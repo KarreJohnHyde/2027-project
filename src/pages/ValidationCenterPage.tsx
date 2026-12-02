@@ -1,13 +1,17 @@
 import { useState } from "react";
+import PairedBenchmarkPanel from "../components/PairedBenchmarkPanel";
+import TemporalBenchmarkPanel from "../components/TemporalBenchmarkPanel";
+import DocumentFieldBenchmarkPanel from "../components/DocumentFieldBenchmarkPanel";
+import StrictTargetPanel from "../components/StrictTargetPanel";
 import { FlaskConical } from "lucide-react";
 import { CalibrationChart, ChartFrame, ConfusionMatrix, CurveChart } from "../components/charts";
-import { Badge, Button, Card, Disclosure, ErrorBlock, Field, KeyValue, LoadingBlock, Metric, PageHeader, Segmented, SelectInput, StatusBadge, Table, TextInput, Unavailable } from "../components/ui";
-import { api, type EvaluationResult, type EvaluationSplit, type EvaluationTask } from "../services/api";
+import { Badge, Button, Card, Disclosure, ErrorBlock, Field, FileInput, KeyValue, LoadingBlock, Metric, PageHeader, Segmented, SelectInput, StatusBadge, Table, TextInput, Unavailable } from "../components/ui";
+import { api, type EvaluationResult, type EvaluationSplit, type EvaluationTask, type TemporalBenchmarkResult } from "../services/api";
 import { datasetName, licenceLabel, publicText, taskName } from "../lib/displayNames";
 import { Link, useLocation } from "../lib/router";
 import { errorMessage, formatCount, formatDate, formatNumber, humanize } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
-import { normalizeTrainedReport } from "../lib/trainedReport";
+import { normalizeTrainedReport, splitCountTotal } from "../lib/trainedReport";
 
 /** A run identifier names its model; the UI shows only the run's UTC time. */
 function runLabel(runId: unknown): string {
@@ -20,7 +24,7 @@ type Task = EvaluationTask | "segmentation" | "segmentation_batch" | "detection"
 /** Input formats; the kit's column names (score, patient_id) are accepted as aliases. */
 const COLUMNS: Record<Task, string> = {
   classification: "y_true (0/1), y_score or score [, group_id or patient_id]",
-  multiclass: "y_true, y_pred (labels)",
+  multiclass: "y_true, y_pred (labels) [, group_id or patient_id]",
   regression: "y_true, y_pred [, lower, upper, group_id]",
   survival: "time, event (0/1), risk_score [, group_id]",
   forecast: "patient_id, target, horizon, y_true, y_pred",
@@ -53,8 +57,6 @@ const SPLITS: Array<{ value: EvaluationSplit | ""; label: string }> = [
   { value: "validation", label: "Validation (not reportable)" },
   { value: "development", label: "Development (not reportable)" },
 ];
-
-const FILE_INPUT = "block w-full text-xs text-ink-2 file:mr-2 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-2 file:py-1 file:text-xs file:text-ink";
 
 function ContextBanner({ result }: { result: EvaluationResult }) {
   const context = result.evaluation_context;
@@ -103,20 +105,28 @@ function MetricWithInterval({ label, value, interval }: { label: string; value: 
   );
 }
 
-function AccuracyObjective({ result }: { result: EvaluationResult }) {
-  const target = result.accuracy_target as { objective: string; point_estimate_exceeds: boolean; ci_lower_bound_exceeds: boolean | null } | undefined;
-  if (!target) return null;
-  const verdict = target.ci_lower_bound_exceeds === null
-    ? "not assessable without a confidence interval"
-    : target.ci_lower_bound_exceeds ? "the 95% CI lower bound exceeds 0.95" : "the 95% CI lower bound does not exceed 0.95";
+function ClassificationObjective({ result }: { result: EvaluationResult }) {
+  const target = result.classification_target;
+  if (!target) return <p className="text-xs text-ink-2">Re-evaluate these predictions to assess the 98% accuracy and precision objective.</p>;
   return (
-    <p className="text-xs leading-5 text-ink-2">
-      <span className="font-medium text-ink">Accuracy objective</span> ({target.objective}): {verdict}; the point estimate {target.point_estimate_exceeds ? "exceeds" : "does not exceed"} 0.95.
-    </p>
+    <section aria-label="Classification performance objective" className="space-y-2 rounded-xl border border-line p-4 text-xs leading-5 text-ink-2">
+      <p className="font-medium text-ink">Accuracy and precision above {formatNumber(target.target * 100, 0)}%</p>
+      <p>{humanize(target.status)} · {humanize(target.independence_assumption)} · {target.excluded_rows} excluded rows</p>
+      <Table headers={["Metric", "Correct / evaluated", "Estimate", "Adjusted interval"]} dense>
+        {Object.entries(target.metrics).map(([name, metric]) => {
+          return <tr key={name}><td>{metric.label}</td><td>{metric.successes} / {metric.denominator}</td><td>{formatNumber(metric.value, 4)}</td><td>{metric.interval.status === "COMPUTED" ? `${formatNumber(metric.interval.low, 4)} – ${formatNumber(metric.interval.high, 4)}` : humanize(metric.interval.status)}</td></tr>;
+        })}
+      </Table>
+      <p>Every lower bound must exceed the target. Adjusted intervals target {formatNumber(target.joint_confidence_level * 100, 0)}% joint confidence under the recorded sampling assumptions. Cluster-bootstrap coverage is approximate. Assessment applies to this supplied cohort. Independent reference and model eligibility are recorded in the evaluation context.</p>
+    </section>
   );
 }
 
 function ResultView({ result }: { result: EvaluationResult }) {
+  if (result.task_type === "document_fields") return <DocumentFieldBenchmarkPanel key={result.run_id} savedResult={result as unknown as import("../services/api").DocumentFieldResult} />;
+  if (result.task_type === "temporal_baselines") {
+    return <TemporalBenchmarkPanel key={result.run_id} savedResult={result as unknown as TemporalBenchmarkResult} />;
+  }
   const intervals = (result.confidence_intervals_95 ?? {}) as Record<string, Interval>;
   const provenance = {
     source: `Uploaded predictions · SHA-256 ${result.input_sha256.slice(0, 16)}…`,
@@ -139,6 +149,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
           <MetricWithInterval label="Sensitivity" value={metrics.sensitivity_recall} interval={intervals.sensitivity_recall} />
           <MetricWithInterval label="Specificity" value={metrics.specificity} interval={intervals.specificity} />
           <MetricWithInterval label="Accuracy" value={metrics.accuracy} interval={intervals.accuracy} />
+          <MetricWithInterval label="Precision (PPV)" value={metrics.precision_ppv} interval={intervals.precision_ppv} />
           <MetricWithInterval label="Balanced accuracy" value={metrics.balanced_accuracy} />
           <MetricWithInterval label="F1" value={metrics.f1} interval={intervals.f1} />
           <MetricWithInterval label="MCC" value={metrics.mcc} interval={intervals.mcc} />
@@ -146,7 +157,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
         {typeof (result.confidence_intervals_95 as Record<string, unknown> | undefined)?.status === "string" && (
           <Unavailable compact code={String((result.confidence_intervals_95 as Record<string, unknown>).status)} reason={String((result.confidence_intervals_95 as Record<string, unknown>).requirement ?? "")} />
         )}
-        <AccuracyObjective result={result} />
+        <ClassificationObjective result={result} />
         <div className="grid gap-4 xl:grid-cols-2">
           <ChartFrame title="ROC curve" status="COMPUTED" provenance={provenance} columns={["FPR", "TPR", "Threshold"]} rows={(result.curves?.roc ?? []).map((point) => [formatNumber(point.fpr, 3), formatNumber(point.tpr, 3), formatNumber(point.threshold, 3)])}>
             <CurveChart points={result.curves?.roc ?? []} x="fpr" y="tpr" xLabel="False positive rate" yLabel="True positive rate" chance="diagonal" />
@@ -168,7 +179,9 @@ function ResultView({ result }: { result: EvaluationResult }) {
   }
   if (result.task_type === "multiclass") {
     return (
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="space-y-4">
+        <ClassificationObjective result={result} />
+        <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Confusion matrix"><ConfusionMatrix labels={result.labels as string[]} matrix={result.confusion_matrix as number[][]} /></Card>
         <Card title="Per class" padded={false}>
           <Table headers={["Class", "Support", "Precision", "Recall", "F1"]} dense>
@@ -176,6 +189,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
           </Table>
           <p className="p-3 text-xs text-ink-2">Accuracy {formatNumber(result.metrics.accuracy, 3)} · macro F1 {formatNumber(result.metrics.macro_f1, 3)}</p>
         </Card>
+        </div>
       </div>
     );
   }
@@ -220,7 +234,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
             return [String(group.target), String(group.horizon), formatCount(group.n as number), formatCount(group.n_patients as number), formatNumber(group.mae as number, 4), intervalText(ci.mae ?? ci), formatNumber(group.rmse as number, 4), intervalText(ci.rmse ?? ci), formatNumber(group.mean_error_bias as number, 4)];
           })}
         />
-        <p className="p-3 text-[11px] leading-4 text-ink-3">{((result.assumptions as string[]) ?? []).join(" ")}</p>
+        <p className="p-3 text-2xs leading-4 text-ink-3">{((result.assumptions as string[]) ?? []).join(" ")}</p>
       </Card>
     );
   }
@@ -237,7 +251,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
         <Card title="Per analyte" padded={false}>
           <PerGroupTable headers={["Analyte code", "n", "Match rate"]} rows={perAnalyte.map((row) => [row.analyte_code, formatCount(row.n), formatNumber(row.match_rate, 3)])} />
         </Card>
-        <p className="text-[11px] leading-4 text-ink-3">{String(result.caveat ?? "")}</p>
+        <p className="text-2xs leading-4 text-ink-3">{String(result.caveat ?? "")}</p>
       </div>
     );
   }
@@ -280,7 +294,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
               page.exact ? "Yes" : "No",
             ])}
           />
-          {result.per_page_truncated === true && <p className="p-3 text-[11px] text-ink-3">Per-page rows are truncated; aggregate metrics and the page manifest cover the complete supplied partition.</p>}
+          {result.per_page_truncated === true && <p className="p-3 text-2xs text-ink-3">Per-page rows are truncated; aggregate metrics and the page manifest cover the complete supplied partition.</p>}
         </Card>
         <Card title="OCR evaluation provenance">
           <KeyValue columns={3} items={[
@@ -289,7 +303,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
             { label: "Page manifest SHA-256", value: String(provenance.page_manifest_sha256 ?? "—"), mono: true },
           ]} />
         </Card>
-        <p className="text-[11px] leading-4 text-ink-3">{((result.assumptions as string[]) ?? []).join(" ")}</p>
+        <p className="text-2xs leading-4 text-ink-3">{((result.assumptions as string[]) ?? []).join(" ")}</p>
       </div>
     );
   }
@@ -374,9 +388,9 @@ function ResultView({ result }: { result: EvaluationResult }) {
               />
             </div>
           )}
-          {result.documents_truncated === true && <p className="mt-2 text-[11px] text-ink-3">Per-document rows are truncated; the manifest digest covers the complete supplied manifest.</p>}
+          {result.documents_truncated === true && <p className="mt-2 text-2xs text-ink-3">Per-document rows are truncated; the manifest digest covers the complete supplied manifest.</p>}
         </Card>
-        <p className="text-[11px] leading-4 text-ink-3">{((result.assumptions as string[]) ?? []).join(" ")}</p>
+        <p className="text-2xs leading-4 text-ink-3">{((result.assumptions as string[]) ?? []).join(" ")}</p>
       </div>
     );
   }
@@ -390,7 +404,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
         <Card title="Per category" padded={false}>
           <PerGroupTable headers={["Category", "Reference boxes", "AP @[.50:.95]"]} rows={categories.map((row) => [row.name, formatCount(row.reference_boxes), row.ap_50_95 === null ? "Undefined" : formatNumber(row.ap_50_95, 3)])} />
         </Card>
-        <p className="text-[11px] leading-4 text-ink-3">{String(result.evaluation_protocol ?? "")}{Number(result.reference_area_derived_from_bbox) > 0 ? ` Area was derived from the box for ${formatCount(result.reference_area_derived_from_bbox as number)} reference annotation(s).` : ""}</p>
+        <p className="text-2xs leading-4 text-ink-3">{String(result.evaluation_protocol ?? "")}{Number(result.reference_area_derived_from_bbox) > 0 ? ` Area was derived from the box for ${formatCount(result.reference_area_derived_from_bbox as number)} reference annotation(s).` : ""}</p>
       </div>
     );
   }
@@ -406,7 +420,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
           <Metric label="Mean IoU, non-empty references" value={formatNumber(result.metrics.mean_iou_nonempty_reference, 3)} />
           <Metric label="Mean HD95" value={formatNumber(result.metrics.mean_hausdorff_95, 3)} note={`${unit} · ${formatCount(result.metrics.n_pairs_with_surface_distance as number)} pairs`} />
         </div>
-        <p className="text-[11px] leading-4 text-ink-3">{String(result.empty_mask_convention ?? "")}</p>
+        <p className="text-2xs leading-4 text-ink-3">{String(result.empty_mask_convention ?? "")}</p>
         <Card title="Per mask pair" padded={false}>
           <PerGroupTable headers={["Patient", "Reference mask", "Dice", "IoU", "HD95"]} rows={pairs.map((pair) => [pair.patient_id, pair.reference_mask + (pair.reference_empty ? " (empty)" : ""), formatNumber(pair.dice, 3), formatNumber(pair.iou, 3), pair.hausdorff_95 === null ? "—" : formatNumber(pair.hausdorff_95, 3)])} />
         </Card>
@@ -418,7 +432,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
       <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {["dice", "iou", "volumetric_similarity", "hausdorff", "hausdorff_95", "average_symmetric_surface_distance"].map((key) => <Metric key={key} label={humanize(key)} value={formatNumber(result.metrics[key], 3)} note={key.includes("haus") || key.includes("distance") ? String((result.spacing as Record<string, unknown>)?.unit ?? "") : undefined} />)}
       </div>
-      {typeof result.empty_mask_convention === "string" && <p className="text-[11px] leading-4 text-ink-3">{result.empty_mask_convention}</p>}
+      {typeof result.empty_mask_convention === "string" && <p className="text-2xs leading-4 text-ink-3">{result.empty_mask_convention}</p>}
     </div>
   );
 }
@@ -426,7 +440,7 @@ function ResultView({ result }: { result: EvaluationResult }) {
 function FileField({ label, hint, accept, onFile }: { label: string; hint?: string; accept: string; onFile: (file: File | null) => void }) {
   return (
     <Field label={label} hint={hint}>
-      <input type="file" accept={accept} onChange={(event) => onFile(event.target.files?.[0] ?? null)} className={FILE_INPUT} />
+      <FileInput aria-label={label} accept={accept} onChange={(event) => onFile(event.target.files?.[0] ?? null)} />
     </Field>
   );
 }
@@ -528,7 +542,7 @@ function EvaluateTab({ onResult }: { onResult: (result: EvaluationResult) => voi
 
       {error && <div className="mt-3"><ErrorBlock message={error} /></div>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-xs leading-5 text-ink-3">Runs remain exploratory unless model ID, immutable checkpoint SHA-256, dataset ID/version, held-out split, and the uploaded evaluation bytes resolve exactly through the local model bundle, evaluation report, and dataset-task audit. Eligibility is research reporting provenance only, never clinical activation. Bootstrap intervals use 1,000 percentile resamples with a recorded seed, resampling patients when a patient or group column is present, and are withheld below 20 rows or 5 per class. File formats match MedTwin_2_Validation_Kit.</p>
+        <p className="max-w-2xl text-xs leading-5 text-ink-3">Runs remain exploratory until model, checkpoint, dataset/version, split and evaluation bytes match their registered evidence. Bootstrap intervals use 1,000 seeded resamples, with patient or group resampling where supplied. The 98% accuracy and precision objective uses adjusted exact binomial intervals for independent rows and cluster intervals for grouped rows. File formats match MedTwin_2_Validation_Kit.</p>
         <Button variant="primary" icon={FlaskConical} loading={busy} disabled={!file || (pairTask && !second) || ((task === "clinical_nlp" || task === "ocr") && (!deidentified || !independentlyAnnotated))} onClick={() => void run()}>Compute metrics</Button>
       </div>
     </Card>
@@ -537,10 +551,19 @@ function EvaluateTab({ onResult }: { onResult: (result: EvaluationResult) => voi
 
 function RunsTab({ onOpen }: { onOpen: (result: EvaluationResult) => void }) {
   const runs = useAsync(() => api.getEvaluationRuns(), []);
+  const [opening, setOpening] = useState<number | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+  async function open(runId: number) {
+    setOpening(runId); setOpenError(null);
+    try { onOpen(await api.getEvaluationRun(runId)); }
+    catch (error) { setOpenError(errorMessage(error)); }
+    finally { setOpening(null); }
+  }
   if (!runs.data) return runs.error ? <ErrorBlock message={runs.error} /> : <LoadingBlock />;
   if (runs.data.length === 0) return <Unavailable code="NOT_AVAILABLE" reason="No evaluation has been run. No model in this workspace has held-out predictions yet." />;
   return (
     <Card title="Persisted evaluation runs" padded={false}>
+      {openError && <div className="p-3"><ErrorBlock message={openError} /></div>}
       <Table headers={["Run", "Task", "Dataset", "Model", "Reporting", "n", "Input", "Created", ""]} dense>
         {runs.data.map((run) => (
           <tr key={run.run_id}>
@@ -548,7 +571,7 @@ function RunsTab({ onOpen }: { onOpen: (result: EvaluationResult) => void }) {
             <td><StatusBadge status={run.reporting_status === "ELIGIBLE_FOR_REPORTING" ? "VALID" : "EXPLORATORY"} label={run.reporting_status === "ELIGIBLE_FOR_REPORTING" ? "Reportable" : "Exploratory"} /></td>
             <td className="tabular">{formatCount(run.n_samples)}</td>
             <td className="max-w-[12rem] truncate text-xs" title={run.input_sha256}>{run.input_filename}</td><td className="text-xs">{formatDate(run.created_at, true)}</td>
-            <td><Button size="sm" onClick={() => void api.getEvaluationRun(run.run_id).then(onOpen)}>Open</Button></td>
+            <td><Button size="sm" disabled={opening !== null} onClick={() => void open(run.run_id)}>{opening === run.run_id ? "Opening…" : "Open"}</Button></td>
           </tr>
         ))}
       </Table>
@@ -567,9 +590,9 @@ function EarlierEquationMap() {
     <Table headers={["Equation", "Title", "Module", "Status", "Measured"]} dense>
       {map.data.equations.map((equation) => (
         <tr key={equation.equation_id}>
-          <td className="whitespace-nowrap font-mono text-[11px]">{equation.equation_id}</td><td className="text-xs text-ink">{equation.title}</td>
+          <td className="whitespace-nowrap font-mono text-2xs">{equation.equation_id}</td><td className="text-xs text-ink">{equation.title}</td>
           <td className="max-w-[14rem] text-xs text-ink-2">{equation.implementation_module ?? "—"}</td><td><StatusBadge status={equation.status} /></td>
-          <td className="max-w-sm text-[11px] text-ink-3">{humanize(equation.measured_metric.status)}{equation.measured_metric.reason ? `: ${equation.measured_metric.reason}` : ""}</td>
+          <td className="max-w-sm text-2xs text-ink-3">{humanize(equation.measured_metric.status)}{equation.measured_metric.reason ? `: ${equation.measured_metric.reason}` : ""}</td>
         </tr>
       ))}
     </Table>
@@ -593,9 +616,9 @@ function TraceabilityTab() {
         <Table headers={["ID", "Section", "Claim", "Module", "Status", "Evidence", "Gap"]} dense>
           {claims.map((claim) => (
             <tr key={claim.id}>
-              <td className="font-mono text-[11px]">{claim.id}</td><td className="text-xs text-ink-2">{claim.section}</td><td className="max-w-sm text-xs text-ink">{claim.claim}</td>
+              <td className="font-mono text-2xs">{claim.id}</td><td className="text-xs text-ink-2">{claim.section}</td><td className="max-w-sm text-xs text-ink">{claim.claim}</td>
               <td className="max-w-[12rem] text-xs text-ink-2">{claim.module}</td><td><StatusBadge status={claim.status} /></td>
-              <td className="max-w-[14rem] text-[11px] text-ink-3">{claim.evidence.join("; ")}</td><td className="max-w-[14rem] text-[11px] text-ink-3">{claim.gap ?? "—"}</td>
+              <td className="max-w-[14rem] text-2xs text-ink-3">{claim.evidence.join("; ")}</td><td className="max-w-[14rem] text-2xs text-ink-3">{claim.gap ?? "—"}</td>
             </tr>
           ))}
         </Table>
@@ -639,7 +662,7 @@ function MultilabelReport({ report }: { report: Report }) {
               <td className="text-ink">{String(row.class)}</td>
               <td className="tabular">{formatCount(row.positives as number)}</td>
               <td className="tabular">{formatNumber(row.prevalence as number, 3)}</td>
-              <td className="tabular">{formatNumber(row.auroc as number, 3)}<span className="block text-[11px] text-ink-3">{ciText(row.auroc_95ci)}</span></td>
+              <td className="tabular">{formatNumber(row.auroc as number, 3)}<span className="block text-2xs text-ink-3">{ciText(row.auroc_95ci)}</span></td>
               <td className="tabular">{formatNumber(row.auprc as number, 3)}</td>
               <td className="tabular">{formatNumber(row.threshold_from_validation as number, 3)}</td>
               <td className="tabular">{formatNumber(row.sensitivity as number, 3)}</td>
@@ -652,9 +675,9 @@ function MultilabelReport({ report }: { report: Report }) {
         </Table>
       </Card> : <p className="text-xs text-ink-3">Per-class results are not recorded in this report. No values have been inferred from aggregate scores.</p>}
       {typeof integrity.files_verified === "number" && (
-        <p className="text-[11px] leading-4 text-ink-3">Integrity: {formatCount(integrity.files_verified as number)} files verified against {String(integrity.against)}; {formatCount((integrity.leads_checksum_and_first_sample_verified as number) ?? 0)} leads checked against their header checksum and first sample.</p>
+        <p className="text-2xs leading-4 text-ink-3">Integrity: {formatCount(integrity.files_verified as number)} files verified against {String(integrity.against)}; {formatCount((integrity.leads_checksum_and_first_sample_verified as number) ?? 0)} leads checked against their header checksum and first sample.</p>
       )}
-      {typeof report.benchmark_context === "string" && <p className="text-[11px] leading-4 text-ink-3">{publicText(report.benchmark_context)}</p>}
+      {typeof report.benchmark_context === "string" && <p className="text-2xs leading-4 text-ink-3">{publicText(report.benchmark_context)}</p>}
     </>
   );
 }
@@ -719,7 +742,7 @@ function VolumetricReport({ report }: { report: Report }) {
           {Object.entries(structures).map(([name, row]) => (
             <tr key={name}>
               <td className="text-ink">{humanize(name)}</td>
-              <td className="tabular">{formatNumber(row.mean_dice as number, 3)}<span className="block text-[11px] text-ink-3">{ciText(row.mean_dice_95ci)}</span></td>
+              <td className="tabular">{formatNumber(row.mean_dice as number, 3)}<span className="block text-2xs text-ink-3">{ciText(row.mean_dice_95ci)}</span></td>
               {cardiac ? <><td className="tabular">{formatNumber(row.mean_dice_ed as number, 3)}</td>
               <td className="tabular">{formatNumber(row.mean_dice_es as number, 3)}</td>
               <td className="tabular">{formatNumber(row.mean_hd95_mm as number, 1)}</td>
@@ -741,7 +764,7 @@ function VolumetricReport({ report }: { report: Report }) {
                 <td className="tabular">{formatNumber(row.predicted_mean as number, 1)}</td>
                 <td className="tabular">{formatNumber(row.bias as number, 1)}</td>
                 <td className="tabular">{limits.length === 2 ? `${formatNumber(limits[0], 1)} to ${formatNumber(limits[1], 1)}` : "—"}</td>
-                <td className="tabular">{formatNumber(row.mean_absolute_error as number, 1)}<span className="block text-[11px] text-ink-3">{ciText(row.mean_absolute_error_95ci)}</span></td>
+                <td className="tabular">{formatNumber(row.mean_absolute_error as number, 1)}<span className="block text-2xs text-ink-3">{ciText(row.mean_absolute_error_95ci)}</span></td>
                 <td className="tabular">{formatNumber(row.pearson_r as number, 3)}</td>
               </tr>
             );
@@ -749,7 +772,105 @@ function VolumetricReport({ report }: { report: Report }) {
         </Table>
       </Card>}
       {Object.keys(lesion).length > 0 && <Card title="Lesion detection (test volumes)"><KeyValue columns={3} items={numbers(lesion, ["lesion_sensitivity", "lesion_f1", "false_positive_components_per_case"])} /><p className="mt-2 text-xs text-ink-3">{String(lesion.definition ?? "")}</p></Card>}
-      {typeof report.spacing_note === "string" && <p className="text-[11px] leading-4 text-ink-3">{report.spacing_note}</p>}
+      {typeof report.spacing_note === "string" && <p className="text-2xs leading-4 text-ink-3">{report.spacing_note}</p>}
+    </>
+  );
+}
+
+function TabularBinaryReport({ report }: { report: Report }) {
+  const metrics = (report.metrics ?? {}) as Record<string, number>;
+  const intervals = (report.confidence_intervals_95 ?? {}) as Record<string, unknown>;
+  const positives = (report.positives ?? {}) as Record<string, number>;
+  const calibration = (report.calibration ?? {}) as Record<string, string>;
+  const evaluationStatus = typeof report.evaluation_status === "string" ? report.evaluation_status : null;
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="AUROC" value={formatNumber(metrics.auroc, 3)} note={`${ciText(intervals.auroc)} · n ${formatCount(report.test_n as number)}${typeof positives.test === "number" ? ` (${formatCount(positives.test)} positive)` : ""}`} />
+        <Metric label="AUPRC" value={formatNumber(metrics.auprc, 3)} note={ciText(intervals.auprc)} />
+        <Metric label="Sensitivity" value={formatNumber(metrics.sensitivity, 3)} note={typeof metrics.threshold === "number" ? `Threshold ${formatNumber(metrics.threshold, 3)}` : undefined} />
+        <Metric label="Specificity" value={formatNumber(metrics.specificity, 3)} />
+      </div>
+      <Card title="Calibration and operating point">
+        <KeyValue columns={3} items={numbers(metrics, ["brier", "brier_prevalence_baseline", "brier_skill", "ece_10_bins", "threshold", "test_positive_share"])} />
+        {(calibration.method || calibration.operating_threshold) && (
+          <p className="mt-2 text-xs text-ink-3">{[calibration.method, calibration.operating_threshold].filter(Boolean).join(" · ")}</p>
+        )}
+        {evaluationStatus && (
+          <p className="mt-1 text-xs text-warning-text">Evaluation status: {humanize(evaluationStatus)}</p>
+        )}
+      </Card>
+    </>
+  );
+}
+
+function EcgBeatReport({ report }: { report: Report }) {
+  const metrics = (report.metrics ?? {}) as Record<string, unknown>;
+  const intervals = (report.confidence_intervals_95 ?? {}) as Record<string, unknown>;
+  const perClassObj = (metrics.per_class ?? {}) as Record<string, Record<string, number | null>>;
+  const classNames = Object.keys(perClassObj);
+  const confusion = metrics.confusion_matrix as number[][] | undefined;
+  const testRecords = ((report.records ?? {}) as Record<string, unknown[]>).test;
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Metric label="Accuracy" value={formatNumber(metrics.accuracy as number, 3)} note={`n ${formatCount(report.test_n as number)} beats`} />
+        <Metric label="Macro F1" value={formatNumber(metrics.macro_f1 as number, 3)} note={ciText(intervals.macro_f1)} />
+        {Array.isArray(testRecords) && <Metric label="Test patient records" value={formatCount(testRecords.length)} note="Inter-patient held-out split" />}
+      </div>
+      {classNames.length > 0 && (
+        <Card title="Per beat class (test)" eyebrow="Held-out measured values; — means undefined or not recorded" padded={false}>
+          <Table headers={["Beat class", "Support", "Sensitivity", "PPV", "F1"]} dense>
+            {classNames.map((label) => {
+              const row = perClassObj[label] ?? {};
+              return (
+                <tr key={label}>
+                  <td className="font-mono text-ink">{label}</td>
+                  <td className="tabular">{formatCount(row.support as number)}</td>
+                  <td className="tabular">{formatNumber(row.sensitivity as number, 3)}</td>
+                  <td className="tabular">{row.positive_predictive_value === null || row.positive_predictive_value === undefined ? "—" : formatNumber(row.positive_predictive_value, 3)}</td>
+                  <td className="tabular">{formatNumber(row.f1 as number, 3)}</td>
+                </tr>
+              );
+            })}
+          </Table>
+        </Card>
+      )}
+      {Array.isArray(confusion) && classNames.length > 0 && (
+        <Card title="Confusion matrix (test)">
+          <ConfusionMatrix labels={classNames} matrix={confusion} />
+        </Card>
+      )}
+    </>
+  );
+}
+
+function VideoRegressionReport({ report }: { report: Report }) {
+  const test = (report.test ?? {}) as Record<string, unknown>;
+  const metrics = (test.metrics ?? {}) as Record<string, number>;
+  const intervals = (test.metrics_95ci ?? {}) as Record<string, unknown>;
+  const reducedEf = (test.reduced_ef_discrimination ?? {}) as Record<string, unknown>;
+  const servingGate = (report.test_serving_gate ?? {}) as Record<string, unknown>;
+  return (
+    <>
+      <Card title={`Video regression on the test split (n ${formatCount(metrics.n)} videos)`} eyebrow={typeof test.accepted_by_gate === "number" && typeof test.videos === "number" ? `Accepted by input gate: ${formatCount(test.accepted_by_gate)} of ${formatCount(test.videos)}` : undefined}>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Metric label="MAE" value={formatNumber(metrics.mae, 3)} note={ciText(intervals.mae)} />
+          <Metric label="RMSE" value={formatNumber(metrics.rmse, 3)} note={ciText(intervals.rmse)} />
+          <Metric label="Bias" value={formatNumber(metrics.bias, 3)} note="Predicted minus reference" />
+          <Metric label="R²" value={formatNumber(metrics.r2, 3)} note={ciText(intervals.r2)} />
+        </div>
+        {typeof servingGate.note === "string" && <p className="mt-2 text-xs text-ink-3">{servingGate.note}</p>}
+      </Card>
+      {typeof reducedEf.auroc_of_negative_estimate === "number" && (
+        <Card title="Reduced ejection fraction discrimination (test)">
+          <KeyValue columns={3} items={[
+            { label: "Definition", value: String(reducedEf.definition ?? "—") },
+            { label: "Positives", value: formatCount(reducedEf.positives as number) },
+            { label: "AUROC", value: `${formatNumber(reducedEf.auroc_of_negative_estimate, 3)} (${ciText(reducedEf.auroc_95ci)})` },
+          ]} />
+        </Card>
+      )}
     </>
   );
 }
@@ -759,7 +880,7 @@ function TrainedModelReport({ modelId }: { modelId: string }) {
   if (!evaluation.data) return evaluation.error ? <ErrorBlock message={evaluation.error} /> : <LoadingBlock label="Reading evaluation report" />;
   const normalized = normalizeTrainedReport(evaluation.data.report, evaluation.data.task);
   const report = normalized.report;
-  const license = (report.dataset_license ?? {}) as Record<string, unknown>;
+  const license = (report.dataset_license ?? evaluation.data.dataset_license) as Parameters<typeof licenceLabel>[0];
   const checkpoint = (report.checkpoint ?? {}) as Record<string, unknown>;
   const test = (report.test ?? {}) as Report;
   const clean = (report.test_without_cross_split_duplicates ?? {}) as Report;
@@ -778,7 +899,7 @@ function TrainedModelReport({ modelId }: { modelId: string }) {
           { label: "Dataset", value: `${report.dataset_id || report.dataset ? datasetName(String(report.dataset_id ?? report.dataset)) : "Not recorded"} (${typeof report.dataset_version === "string" && report.dataset_version ? `version ${report.dataset_version.slice(0, 16)}…` : "version not recorded"})` },
           { label: "Licence", value: <>{licenceLabel(license)} · <Link to="/attribution" className="text-accent-text hover:underline">Data sources and licences</Link></> },
           { label: "Split", value: typeof report.split_method === "string" && report.split_method ? publicText(report.split_method) : "Not recorded" },
-          { label: "Split counts", value: Object.entries((report.split_counts ?? {}) as Record<string, number>).map(([split, count]) => `${split} ${formatCount(count)}`).join(" · ") || "Not recorded" },
+          { label: "Split counts", value: Object.entries((report.split_counts ?? {}) as Record<string, unknown>).map(([split, count]) => `${split} ${formatCount(splitCountTotal(count))}`).join(" · ") || "Not recorded" },
           { label: "Checkpoint SHA-256", value: String(checkpoint.sha256 ?? "—"), mono: true },
           { label: "Training time", value: typeof report.training_seconds === "number" ? `${formatNumber((report.training_seconds as number) / 60, 1)} min` : "—" },
         ]} />
@@ -787,6 +908,9 @@ function TrainedModelReport({ modelId }: { modelId: string }) {
       {normalized.kind === "multilabel" && <MultilabelReport report={report} />}
       {normalized.kind === "survival" && <SurvivalReport report={report} />}
       {normalized.kind === "volume" && <VolumetricReport report={report} />}
+      {normalized.kind === "tabular_binary" && <TabularBinaryReport report={report} />}
+      {normalized.kind === "ecg_beats" && <EcgBeatReport report={report} />}
+      {normalized.kind === "video_regression" && <VideoRegressionReport report={report} />}
       {normalized.kind === "classification" && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -808,17 +932,19 @@ function TrainedModelReport({ modelId }: { modelId: string }) {
       {test.metrics !== undefined && (
         <Card title={`Detection on the test split (n ${formatCount(test.n_images as number)} images, ${formatCount(test.reference_boxes as number)} reference boxes)`}>
           <KeyValue columns={3} items={[...numbers(test.metrics, ["map_50_95", "ap_50", "ap_75", "ar_100"]), ...numbers(operating.test, ["threshold", "precision", "recall", "f1"]).map((item) => ({ ...item, label: `Operating point: ${item.label}` }))]} />
-          {clean.metrics !== undefined && <p className="mt-2 text-[11px] text-ink-3">Without test images that have a near-duplicate in another split (n {formatCount(clean.n_images as number)}): {numbers(clean.metrics, ["map_50_95", "ap_50"]).map((item) => `${item.label} ${item.value}`).join(" · ")}.</p>}
+          {clean.metrics !== undefined && <p className="mt-2 text-2xs text-ink-3">Without test images that have a near-duplicate in another split (n {formatCount(clean.n_images as number)}): {numbers(clean.metrics, ["map_50_95", "ap_50"]).map((item) => `${item.label} ${item.value}`).join(" · ")}.</p>}
         </Card>
       )}
       {test.mean_foreground_dice_per_image !== undefined && (
         <Card title={`Segmentation on the test split (n ${formatCount(test.n_images as number)} images)`}>
           <KeyValue columns={3} items={[
             { label: "Mean foreground Dice per image", value: `${formatNumber(test.mean_foreground_dice_per_image as number, 3)} (${ciText(intervals.mean_foreground_dice_per_image)})` },
-            { label: `Whole-${String(report.foreground_label ?? "vessel")} Dice`, value: `${formatNumber(test.vessel_dice as number, 3)} (${ciText(intervals.vessel_dice)})` },
-            ...numbers(test, ["macro_segment_dice", "vessel_iou", "vessel_hd95_px_at_model_resolution"]),
+            { label: `${humanize(String(report.foreground_label ?? "foreground"))} Dice (foreground union)`, value: `${formatNumber(test.vessel_dice as number, 3)} (${ciText(intervals.vessel_dice)})` },
+            ...numbers(test, ["macro_segment_dice"]),
+            { label: "Foreground IoU", value: formatNumber(test.vessel_iou as number, 3) },
+            { label: "Foreground HD95 (model-grid px)", value: formatNumber(test.vessel_hd95_px_at_model_resolution as number, 3) },
           ]} />
-          {clean.mean_foreground_dice_per_image !== undefined && <p className="mt-2 text-[11px] text-ink-3">Without near-duplicate test images (n {formatCount(clean.n_images as number)}): mean Dice {formatNumber(clean.mean_foreground_dice_per_image as number, 3)}.</p>}
+          {clean.mean_foreground_dice_per_image !== undefined && <p className="mt-2 text-2xs text-ink-3">Without near-duplicate test images (n {formatCount(clean.n_images as number)}): mean Dice {formatNumber(clean.mean_foreground_dice_per_image as number, 3)}.</p>}
         </Card>
       )}
       {Array.isArray(report.limitations) && <ul className="list-disc space-y-0.5 pl-4 text-xs leading-5 text-ink-2">{(report.limitations as string[]).map((item) => <li key={item}>{publicText(item)}</li>)}</ul>}
@@ -859,7 +985,7 @@ function TestEvidenceTab() {
     <Card title="Recorded test evidence" eyebrow={`Recorded ${formatDate(String(evidence.recorded_at), true)} · commit ${String(evidence.git_commit ?? "—").slice(0, 10)}`} padded={false}>
       <Table headers={["Suite", "Command", "Result", "Passed", "Failed", "Skipped", "Duration"]} dense>
         {suites.map((suite) => (
-          <tr key={String(suite.name)}><td className="font-medium text-ink">{String(suite.name)}</td><td className="max-w-xs font-mono text-[11px] text-ink-2">{String(suite.command)}</td><td><StatusBadge status={String(suite.result)} /></td><td className="tabular">{String(suite.passed ?? "—")}</td><td className="tabular">{String(suite.failed ?? "—")}</td><td className="tabular">{String(suite.skipped ?? "—")}</td><td className="tabular">{suite.duration_seconds ? `${formatNumber(suite.duration_seconds as number, 1)} s` : "—"}</td></tr>
+          <tr key={String(suite.name)}><td className="font-medium text-ink">{String(suite.name)}</td><td className="max-w-xs font-mono text-2xs text-ink-2">{String(suite.command)}</td><td><StatusBadge status={String(suite.result)} /></td><td className="tabular">{String(suite.passed ?? "—")}</td><td className="tabular">{String(suite.failed ?? "—")}</td><td className="tabular">{String(suite.skipped ?? "—")}</td><td className="tabular">{suite.duration_seconds ? `${formatNumber(suite.duration_seconds as number, 1)} s` : "—"}</td></tr>
         ))}
       </Table>
     </Card>
@@ -868,7 +994,7 @@ function TestEvidenceTab() {
 
 export default function ValidationCenterPage() {
   const { search } = useLocation();
-  const [tab, setTab] = useState<"evaluate" | "runs" | "trained" | "traceability" | "tests">(() => search.has("model") ? "trained" : "evaluate");
+  const [tab, setTab] = useState<"evaluate" | "runs" | "trained" | "targets" | "traceability" | "tests">(() => search.get("view") === "targets" ? "targets" : search.has("model") ? "trained" : "evaluate");
   const [result, setResult] = useState<EvaluationResult | null>(null);
   return (
     <>
@@ -876,11 +1002,15 @@ export default function ValidationCenterPage() {
         eyebrow="Validation Center"
         title="Model evaluation, traceability and test evidence"
         description="Only task-appropriate metrics are computed, on held-out predictions you upload. A metric describes those predictions; it validates a model only when the data are genuinely held out and patient-level partitioned."
-        actions={<Segmented label="Validation view" value={tab} onChange={setTab} options={[{ value: "evaluate", label: "Evaluate" }, { value: "runs", label: "Runs" }, { value: "trained", label: "Trained models" }, { value: "traceability", label: "Traceability" }, { value: "tests", label: "Test evidence" }]} />}
+        actions={<Segmented label="Validation view" value={tab} onChange={setTab} options={[{ value: "evaluate", label: "Evaluate" }, { value: "runs", label: "Runs" }, { value: "trained", label: "Trained models" }, { value: "targets", label: "Strict targets" }, { value: "traceability", label: "Traceability" }, { value: "tests", label: "Test evidence" }]} />}
       />
       {tab === "evaluate" && <EvaluateTab onResult={setResult} />}
       {tab === "runs" && <RunsTab onOpen={(next) => { setResult(next); setTab("evaluate"); }} />}
+      {tab === "evaluate" && <div className="mt-4"><PairedBenchmarkPanel /></div>}
+      {tab === "evaluate" && <div className="mt-4"><TemporalBenchmarkPanel /></div>}
+      {tab === "evaluate" && <div className="mt-4"><DocumentFieldBenchmarkPanel /></div>}
       {tab === "trained" && <TrainedModelsTab />}
+      {tab === "targets" && <StrictTargetPanel initialModel={search.get("model")} />}
       {tab === "traceability" && <TraceabilityTab />}
       {tab === "tests" && <TestEvidenceTab />}
       {result && tab === "evaluate" && (

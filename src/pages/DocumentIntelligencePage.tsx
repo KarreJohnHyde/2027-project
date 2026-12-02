@@ -1,3 +1,4 @@
+import ProcessingDiagnostics from "../components/ProcessingDiagnostics";
 import { useState, type ReactNode } from "react";
 import PdfFilmPanels from "../components/PdfFilmPanels";
 import { Box, FileCheck2 } from "lucide-react";
@@ -38,7 +39,7 @@ function PageTypesCard({ text, statements, measurements }: { text: ScreenedText 
                 {group.members.map((page) => {
                   const counts = countOn(page.page);
                   return (
-                    <li key={page.page} className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] text-ink-2">
+                    <li key={page.page} className="flex flex-wrap items-baseline justify-between gap-2 text-2xs text-ink-2">
                       <span>
                         Page {page.page}{page.document_type?.continued_from_page ? ` (continues page ${page.document_type.continued_from_page})` : ""}
                         <span className="ml-1 text-ink-3">· {page.method === "OCR" ? `OCR${page.mean_confidence ? ` ${formatNumber(page.mean_confidence, 2)}` : ""}` : humanize(page.method)}</span>
@@ -79,7 +80,7 @@ function PrivacyScreenCard({ text }: { text: ScreenedText | null }) {
               {Object.entries(screen.identifiers_masked).map(([category, count]) => <li key={category}><Badge tone="warning" icon={false}>{humanize(category)} × {count}</Badge></li>)}
             </ul>
           )}
-          <p className="mt-2 text-[11px] leading-5 text-ink-3">{screen.notice} {humanize(screen.verification)}.</p>
+          <p className="mt-2 text-2xs leading-5 text-ink-3">{screen.notice} {humanize(screen.verification)}.</p>
         </>
       )}
     </Card>
@@ -114,8 +115,8 @@ function DateCheckCard({ text, attributes, examDate }: { text: ScreenedText | nu
           ))}
         </ul>
       )}
-      {mismatch && <p className="mt-2 text-[11px] leading-5 text-ink-3">No printed date lies within {EXAM_DATE_TOLERANCE_DAYS} days of the entered examination date. Each measurement keeps its own page's date; correct the examination date or the case association rather than the extracted values.</p>}
-      {conflicts.map((conflict) => <p key={conflict.page} className="mt-1 text-[11px] text-ink-3">Page {conflict.page} prints dates more than a week apart: {conflict.dates.map((value) => formatDate(value)).join(", ")}.</p>)}
+      {mismatch && <p className="mt-2 text-2xs leading-5 text-ink-3">No printed date lies within {EXAM_DATE_TOLERANCE_DAYS} days of the entered examination date. Each measurement keeps its own page's date; correct the examination date or the case association rather than the extracted values.</p>}
+      {conflicts.map((conflict) => <p key={conflict.page} className="mt-1 text-2xs text-ink-3">Page {conflict.page} prints dates more than a week apart: {conflict.dates.map((value) => formatDate(value)).join(", ")}.</p>)}
     </Card>
   );
 }
@@ -207,13 +208,13 @@ export default function DocumentIntelligencePage() {
     return (
       <>
         <PageHeader eyebrow="Document Intelligence" title="Clinical document analysis" />
-        <EmptyState title="No report uploads" detail="Upload a de-identified PDF (embedded text or scanned), DOCX, XLSX, TXT, CSV, FHIR JSON or HL7 v2 result message to extract source-linked statements and measurements." action={<Link to="/upload" className="text-sm text-accent-text hover:underline">Open the upload center</Link>} />
+        <EmptyState title="No report uploads" detail="Upload a de-identified PDF (embedded text or scanned), a phone photograph of a printed report (PNG/JPEG, read as report text in Document-only intake), DOCX, XLSX, TXT, CSV, FHIR JSON or HL7 v2 result message to extract source-linked statements and measurements." action={<Link to="/upload" className="text-sm text-accent-text hover:underline">Open the upload center</Link>} />
       </>
     );
   }
 
   const filterSelect = (key: keyof typeof filters, label: string, values: string[]) => (
-    <label className="text-[11px] text-ink-3">
+    <label className="text-2xs text-ink-3">
       {label}
       <SelectInput value={filters[key]} onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))} className="mt-0.5 h-8 text-xs">
         {filterOptions(values).map((value) => <option key={value} value={value}>{value === "ALL" ? "All" : key === "page_type" ? value : humanize(value)}</option>)}
@@ -223,6 +224,7 @@ export default function DocumentIntelligencePage() {
 
   return (
     <>
+      <ProcessingDiagnostics caseId={selected!.id} />
       <PageHeader
         eyebrow="Document Intelligence"
         title="Source-linked clinical text"
@@ -246,7 +248,7 @@ export default function DocumentIntelligencePage() {
           {text.loading && <LoadingBlock label="Parsing document" />}
           {text.error && <ErrorBlock message={text.error} onRetry={text.reload} />}
           {text.data && <HighlightedText text={text.data.text} spans={spans} activeId={activeId} onActivate={setActiveId} />}
-          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3 text-[11px] text-ink-2">
+          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3 text-2xs text-ink-2">
             <span className="flex items-center gap-1"><span aria-hidden className="h-3 w-5 rounded-sm bg-[color-mix(in_srgb,var(--mt-accent)_24%,transparent)]" /> Affirmed, certain</span>
             <span className="flex items-center gap-1"><span aria-hidden className="h-3 w-5 rounded-sm bg-[color-mix(in_srgb,var(--mt-warning)_28%,transparent)]" /> Uncertain</span>
             <span className="flex items-center gap-1"><span aria-hidden className="h-3 w-5 rounded-sm bg-[color-mix(in_srgb,var(--mt-map-verified)_18%,transparent)]" /> Hypothetical</span>
@@ -283,7 +285,7 @@ export default function DocumentIntelligencePage() {
               </p>
             )}
             {identityAttributes.length > 0 && (
-              <p className="mt-2 text-[11px] leading-5 text-ink-3">
+              <p className="mt-2 text-2xs leading-5 text-ink-3">
                 Review heuristic: documented sex values differ or documented ages span more than two years. A clean result is not identity proof.
               </p>
             )}
@@ -309,7 +311,7 @@ export default function DocumentIntelligencePage() {
                 {attributes.map((attribute) => (
                   <li key={attribute.id} className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-medium text-ink">{humanize(attribute.name)}</span>
-                    <span className="text-ink-2">{attribute.value_text ?? <StatusBadge status={attribute.parse_status} />} <span className="text-[11px] text-ink-3">“{attribute.source_span}”</span></span>
+                    <span className="text-ink-2">{attribute.value_text ?? <StatusBadge status={attribute.parse_status} />} <span className="text-2xs text-ink-3">“{attribute.source_span}”</span></span>
                   </li>
                 ))}
               </ul>
@@ -349,7 +351,7 @@ export default function DocumentIntelligencePage() {
                 <td>
                   <span className="font-medium text-ink">{statement.entity}</span>
                   {members.length > 1 && <span className="ml-1.5"><Badge tone="info" icon={false} title="Mentions of this finding in this document">×{members.length} mentions</Badge></span>}
-                  <span className="block text-[11px] text-ink-3">
+                  <span className="block text-2xs text-ink-3">
                     {humanize(statement.category)}
                     {[...new Set(members.map((member) => member.section).filter(Boolean))].map((section) => ` · ${section}`).join("")}
                     {` · p.${[...new Set(members.map((member) => pageOf(pageStarts, member.source_span_start ?? member.char_start)))].join(", ")}`}
@@ -364,7 +366,7 @@ export default function DocumentIntelligencePage() {
                 <td className="text-xs text-ink-2">
                   {statement.anatomical_site ?? "—"}
                   {statement.anatomy_system && (
-                    <Link to={`/anatomy-studio?system=${statement.anatomy_system}${statement.atlas_structure_id ? `&variant=atlas-${statement.anatomy_system}` : ""}`} className="mt-0.5 flex items-center gap-1 text-[11px] text-accent-text hover:underline"><Box size={11} aria-hidden /> {humanize(statement.anatomy_system)}</Link>
+                    <Link to={`/anatomy-studio?system=${statement.anatomy_system}${statement.atlas_structure_id ? `&variant=atlas-${statement.anatomy_system}` : ""}`} className="mt-0.5 flex items-center gap-1 text-2xs text-accent-text hover:underline"><Box size={11} aria-hidden /> {humanize(statement.anatomy_system)}</Link>
                   )}
                 </td>
                 <td className="max-w-[12rem]"><div className="flex flex-wrap gap-1">{statement.cues.map((cue, index) => <Badge key={index} tone="neutral" icon={false} title={cue.type}>{cue.text}</Badge>)}</div></td>
@@ -382,9 +384,9 @@ export default function DocumentIntelligencePage() {
           <Table headers={["Measurement", "Value", "Documented interval", "Position", "Code", "Date", "Source"]} dense>
             {measurements.map((measurement) => (
               <tr key={measurement.id} className={activeId === `m${measurement.id}` ? "bg-accent-soft" : ""} onClick={() => setActiveId(`m${measurement.id}`)}>
-                <td><span className="font-medium text-ink">{measurement.display_name}</span><span className="block font-mono text-[11px] text-ink-3">{measurement.name}</span><span className="block text-[11px] text-ink-3">{measurement.specimen && measurement.specimen !== "NOT_DOCUMENTED" ? `Specimen: ${measurement.specimen}` : "Specimen not printed for this row"}</span></td>
-                <td className="whitespace-nowrap tabular text-ink">{documentedValue(measurement, 3)}{measurement.conversion_status !== "AS_DOCUMENTED" && <span className="block text-[11px] text-ink-3">{humanize(measurement.conversion_status)}</span>}{measurement.documented_category && <span className="block text-[11px] text-ink-3">Printed category: {measurement.documented_category}</span>}</td>
-                <td className="max-w-xs text-xs text-ink-2">{intervalText(measurement)}{measurement.documented_flag && <span className="block"><StatusBadge status={measurement.documented_flag} label={`Flag: ${humanize(measurement.documented_flag)}`} /></span>}{occurrenceNote(measurement) && <span className="block text-[11px] text-ink-3">{occurrenceNote(measurement)}</span>}</td>
+                <td><span className="font-medium text-ink">{measurement.display_name}</span><span className="block font-mono text-2xs text-ink-3">{measurement.name}</span><span className="block text-2xs text-ink-3">{measurement.specimen && measurement.specimen !== "NOT_DOCUMENTED" ? `Specimen: ${measurement.specimen}` : "Specimen not printed for this row"}</span></td>
+                <td className="whitespace-nowrap tabular text-ink">{documentedValue(measurement, 3)}{measurement.conversion_status !== "AS_DOCUMENTED" && <span className="block text-2xs text-ink-3">{humanize(measurement.conversion_status)}</span>}{measurement.documented_category && <span className="block text-2xs text-ink-3">Printed category: {measurement.documented_category}</span>}</td>
+                <td className="max-w-xs text-xs text-ink-2">{intervalText(measurement)}{measurement.documented_flag && <span className="block"><StatusBadge status={measurement.documented_flag} label={`Flag: ${humanize(measurement.documented_flag)}`} /></span>}{occurrenceNote(measurement) && <span className="block text-2xs text-ink-3">{occurrenceNote(measurement)}</span>}</td>
                 <td><StatusBadge status={measurement.documented_range_position} /></td>
                 <td className="text-xs text-ink-2">{measurement.canonical_code ? <span title={measurement.code_mapping_status ?? undefined}>LOINC {measurement.canonical_code}</span> : "—"}</td>
                 <td className="whitespace-nowrap text-xs text-ink-2">{measurement.documented_date ? formatDate(measurement.documented_date) : "—"}{measurement.source_page ? ` · p.${measurement.source_page}` : ""}</td>

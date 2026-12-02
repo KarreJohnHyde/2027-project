@@ -2,3 +2,4 @@
 # No endpoint accepts serialized estimators or trains on patient uploads.
 scikit-learn==1.9.1
 joblib==1.6.0
+threadpoolctl==3.7.0

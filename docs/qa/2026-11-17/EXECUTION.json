@@ -1,0 +1,123 @@
+{
+  "schema_version": "medtwin.supplied-files-browser-audit.v1",
+  "recorded_at": "2026-11-16T22:34:00.656258+00:00",
+  "outcome": "FUNCTIONAL_WITH_OPEN_DEFECTS",
+  "source_snapshot_sha256": "d8efbf28a94b476be709dff8b3e3cfdc7e2501f041bac6f17bd0ad34fe9d0aa7",
+  "source_unchanged": true,
+  "original_inputs_unchanged": true,
+  "frontend_check": {
+    "command": "npm run check",
+    "exit_code": 0,
+    "lint_warnings": 24
+  },
+  "fresh_public_browser_runs": {
+    "synthetic-regression": {
+      "passed": 52,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "ct-series-recheck": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "private_corrected_focus": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "route_count": 24,
+  "private_evidence_location": "OUTSIDE_CHECKOUT_OWNER_LOCAL_APPDATA",
+  "private_summary": "artifacts/browser-verification-2026-11-17/private-functional-summary.json",
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "P1",
+      "status": "OPEN"
+    },
+    {
+      "id": "F02",
+      "priority": "P1",
+      "status": "OPEN"
+    },
+    {
+      "id": "F03",
+      "priority": "P2",
+      "status": "OPEN"
+    },
+    {
+      "id": "F04",
+      "priority": "P2",
+      "status": "OPEN"
+    },
+    {
+      "id": "F05",
+      "priority": "P2",
+      "status": "OPEN"
+    },
+    {
+      "id": "F06",
+      "priority": "P3",
+      "status": "OPEN"
+    }
+  ],
+  "application_code_changed": false,
+  "commit_push_merge_performed": false,
+  "existing_user_data_modified": false,
+  "limitations": [
+    "Same-agent source spot check, not an independent clinical benchmark.",
+    "Optional WSL secondary NLP and RadGraph disabled.",
+    "24-route sweep does not exercise every control.",
+    "CT full-suite failure retained despite isolated recheck pass.",
+    "Historical backend full suite not rerun."
+  ],
+  "final_checks": {
+    "documentation": {
+      "markdown_files": 218,
+      "missing_local_links": 0,
+      "unresolved_source_references": 0,
+      "gap_markers_for_contextual_review": 229
+    },
+    "privacy_tree": {
+      "files_scanned": 1339,
+      "unallowlisted_findings": 0,
+      "history_clearance": false
+    },
+    "git_diff_check_exit_code": 0,
+    "critical_review": "Completed separately against retained evidence; all six defects remain open."
+  },
+  "artifacts": [
+    {
+      "path": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "sha256": "2141db7d4c33840461890c2d05e5c0b5296af10f5dae5f3d70fabf5cb9ab80bd"
+    },
+    {
+      "path": "artifacts/browser-verification-2026-11-17/private-functional-summary.json",
+      "sha256": "b428455705fb6d6a897a6dba74b97e817243a013395d1fc257a8873dc7b3d669"
+    },
+    {
+      "path": "artifacts/browser-verification-2026-11-17/synthetic-regression/record.json",
+      "sha256": "f86843f469cb6956deb04a01bf07f95a70bd4093baa39da36ba9ec21afd3bd44"
+    },
+    {
+      "path": "artifacts/browser-verification-2026-11-17/ct-series-recheck/record.json",
+      "sha256": "1fbe2973d9c87062093e578ef5797f01d8bd78b26ed2b2507d71451bda95d335"
+    },
+    {
+      "path": "artifacts/browser-verification-2026-11-17/frontend-check.log",
+      "sha256": "29e66e33c5ae06c39271ec0e2d808010302828deb435a4a80fe64539fa009838"
+    },
+    {
+      "path": "artifacts/browser-verification-2026-11-17/documentation-audit.json",
+      "sha256": "dcc8908f89a9774d0e0bbd7aedc217f61191d668a44c20eb9a051686ddfa9f7f"
+    },
+    {
+      "path": "artifacts/browser-verification-2026-11-17/privacy-tree.json",
+      "sha256": "b3d68a5dfc3b5f0b2a1a2bae743789160ffb3660327b7e3967d15e8008b7760c"
+    }
+  ]
+}

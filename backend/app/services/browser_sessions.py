@@ -15,14 +15,17 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import Request, Response
+from sqlalchemy import delete, insert, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import config
-from app.models.entities import BrowserSession, User
+from app.models.entities import BrowserSession, EntryKey, User
 
 COOKIE_NAME = "medtwin_session"
 COOKIE_PATH = "/api"
@@ -32,6 +35,10 @@ ROTATE_AFTER = timedelta(hours=12)
 ROTATION_GRACE = timedelta(minutes=2)
 LAST_USED_RESOLUTION = timedelta(minutes=5)
 ENTRY_KEY_WINDOW = timedelta(hours=1)
+# A claim still without an account this long after it was made belongs to a request that died before it could finish
+# or release it (a killed process); a retry may take it over rather than wait out ENTRY_KEY_WINDOW. Creating a visitor
+# or a demo takes seconds.
+PENDING_STALE_AFTER = timedelta(minutes=5)
 KINDS = ("VISITOR", "GUEST", "ACCOUNT")
 # A one-time sign-in link for a registered account. It is stored like a session but is never accepted as one: it can
 # only be exchanged, once and within LINK_LIFETIME, for a new ACCOUNT session (POST /auth/link).
@@ -68,14 +75,76 @@ def create(db: Session, user: User, kind: str, lifetime: timedelta, entry_key: O
     return raw, session
 
 
-def find_by_entry_key(db: Session, entry_key: str, kind: str) -> Optional[BrowserSession]:
-    """The session an earlier request with the same Idempotency-Key created, within ENTRY_KEY_WINDOW."""
-    session = (db.query(BrowserSession)
-               .filter(BrowserSession.entry_key_hash == digest(entry_key), BrowserSession.kind == kind)
-               .order_by(BrowserSession.id.desc()).first())
-    if session is None or _now() - _naive(session.created_at) > ENTRY_KEY_WINDOW:
-        return None
-    return session
+@dataclass(frozen=True)
+class EntryClaim:
+    """An Idempotency-Key claim (an entry_keys row) as this request read it. Binding and releasing match on
+    (id, created_at), which a takeover changes, so a slow request can never bind or delete a claim it no longer owns."""
+    id: int
+    created_at: datetime
+    user_id: int | None
+
+
+class EntryKeyTakenOver(RuntimeError):
+    """This request ran past PENDING_STALE_AFTER and a retry took its claim over; its account must not be kept."""
+
+
+def _read_claim(db: Session, kind: str, key_hash: str) -> EntryClaim | None:
+    row = db.execute(select(EntryKey.id, EntryKey.created_at, EntryKey.user_id)
+                     .where(EntryKey.kind == kind, EntryKey.key_hash == key_hash)).first()
+    return None if row is None else EntryClaim(row[0], row[1], row[2])
+
+
+def claim_entry_key(db: Session, entry_key: str, kind: str) -> tuple[bool, EntryClaim]:
+    """Claim an Idempotency-Key for creating one VISITOR or GUEST account. Returns (owns, claim).
+
+    owns=True: this request must create the account, call bind_entry_key in the same transaction, and call
+    release_entry_key if it fails. owns=False: an earlier request within ENTRY_KEY_WINDOW holds the key; claim.user_id
+    is its account, or None while that request is still creating it. The database unique constraint decides concurrent
+    claims, so this holds across backend workers. An expired claim, or one left pending past PENDING_STALE_AFTER, is
+    taken over by a conditional update that only one request can win, so it never reopens the old account."""
+    key_hash = digest(entry_key)
+    for _ in range(3):  # each pass that loses a race re-reads the winner's claim
+        now = _now()
+        existing = _read_claim(db, kind, key_hash)
+        if existing is None:
+            try:
+                db.execute(insert(EntryKey).values(kind=kind, key_hash=key_hash, user_id=None, created_at=now))
+                db.commit()
+            except IntegrityError:  # a concurrent request inserted the same (kind, key) first
+                db.rollback()
+                continue
+            mine = _read_claim(db, kind, key_hash)
+            if mine is not None:
+                return True, mine
+            continue
+        age = now - _naive(existing.created_at)
+        if age <= ENTRY_KEY_WINDOW and not (existing.user_id is None and age > PENDING_STALE_AFTER):
+            return False, existing
+        taken = db.execute(update(EntryKey).where(EntryKey.id == existing.id, EntryKey.created_at == existing.created_at)
+                           .values(user_id=None, created_at=now))
+        db.commit()
+        if getattr(taken, "rowcount", 0) == 1:
+            return True, EntryClaim(existing.id, now, None)
+    raise RuntimeError("The entry request key could not be claimed; retry the request.")
+
+
+def bind_entry_key(db: Session, claim: EntryClaim, user: User) -> None:
+    """Record the account this request created for its claim, in the caller's transaction: commit it together with the
+    account. Raises EntryKeyTakenOver when a retry took the claim over meanwhile, so the caller rolls its account back
+    instead of leaving two accounts for one key."""
+    bound = db.execute(update(EntryKey).where(EntryKey.id == claim.id, EntryKey.created_at == claim.created_at,
+                                              EntryKey.user_id.is_(None)).values(user_id=user.id))
+    if getattr(bound, "rowcount", 0) != 1:
+        raise EntryKeyTakenOver("A later request with this key took it over.")
+
+
+def release_entry_key(db: Session, claim: EntryClaim) -> None:
+    """Undo this request's claim when its account was not created, so the key is not left pending until it expires.
+    A claim that is bound, or that another request has taken over, is left alone."""
+    db.rollback()
+    db.execute(delete(EntryKey).where(EntryKey.id == claim.id, EntryKey.created_at == claim.created_at,
+                                      EntryKey.user_id.is_(None)))
+    db.commit()
 
 
 def resolve(db: Session, raw: Optional[str]) -> tuple[Optional[User], Optional[BrowserSession]]:

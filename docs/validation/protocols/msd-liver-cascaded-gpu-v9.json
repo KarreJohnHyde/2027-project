@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "msd-liver-cascaded-gpu-v9",
+  "prepared_on": "2026-11-24",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "ct_liver_tumour_segresnet_gpu_v9",
+  "task_id": "msd-task03-liver",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §5 (weak-model tumour remediation) on 2026-11-24 after CPU r1 failed 0.40 tumour target on sub-2 mL lesions at 3 mm spacing.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~6-10 h GPU sequentially under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "msd-task03-liver",
+    "licence": "CC-BY-SA 4.0 (MSD Task03 dataset.json)",
+    "manifest_path": "_derived/datasets/msd-liver/manifest.json",
+    "manifest_sha256": "011362c93cb4a88da336dd670f8af856a4ead762abd0bf22345aa677e11dc437",
+    "split": "patient-level sha256(20261109:patient) 91 train / 20 val / 20 test; test split sealed after r1 and only evaluated once on frozen v9 candidate",
+    "r1_failure_analysis": "CPU r1 achieved 0.9335 liver Dice [0.9183, 0.9465] but 0.3500 tumour Dice [0.2073, 0.4960] (0.3684 on 19 positive; 6/19 zero-Dice mostly 0.12-2.01 mL lesions washed out by 3 mm resampling)."
+  },
+  "baseline": {
+    "candidate_id": "ct_liver_tumour_segresnet_cpu_r1",
+    "checkpoint_sha256": "54e1d10f7b3a951258e6fb5724964f33d4b58f243a408d37ee11d4200669410a",
+    "liver_dice": 0.9335,
+    "tumour_dice_all20": 0.35,
+    "tumour_dice_positive19": 0.3684,
+    "gap_to_strict_0_98": -0.630001
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "architecture": "Two-stage cascaded 3-D pipeline: Stage 1 coarse organ localization -> Stage 2 high-resolution liver-ROI crop (1.0-1.5 mm isotropic spacing) with SegResNet-32 or nnU-Net 3D fullres",
+    "loss_and_sampling": "Focal + boundary-weighted DiceCE loss, 75% tumour-foreground crop sampling, channels_last_3d, AMP",
+    "estimated_gpu_hours": 8.0
+  },
+  "targets": {
+    "intermediate_research_gate": "liver mean Dice >= 0.95, tumour mean Dice over positive test cases >= 0.70, zero-predicted tumour cases <= 10%, with explicit <2 mL vs >=2 mL tumour size strata",
+    "v9_strict_objective": "tumour Dice > 0.98 and liver Dice > 0.98 (documenting irreducible inter-rater/sub-2 mL boundary ceiling if capped below 0.98)",
+    "external_validation_required": true
+  }
+}

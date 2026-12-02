@@ -23,6 +23,9 @@ import json
 import math
 import re
 import sys
+import time
+import hashlib
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
@@ -70,6 +73,7 @@ class TrainConfig:
     save_predictions: bool = False
     torch_threads: int | None = None
     allow_synthetic_test_fixture: bool = False
+    preprocessing: str = PREPROCESSING_VERSION
 
 
 def _resolve_device(requested: str) -> torch.device:
@@ -151,6 +155,7 @@ class PatchDataset(Dataset):
         patch_size: Sequence[int],
         patches_per_case: int,
         seed: int,
+        preprocessing: str = PREPROCESSING_VERSION,
     ) -> None:
         self.cases = cases
         self.root = root
@@ -158,6 +163,7 @@ class PatchDataset(Dataset):
         self.patches_per_case = int(patches_per_case)
         self.seed = int(seed)
         self.epoch = 0
+        self.preprocessing = preprocessing
 
     def set_epoch(self, epoch: int) -> None:
         self.epoch = int(epoch)
@@ -167,9 +173,14 @@ class PatchDataset(Dataset):
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         case_index = index // self.patches_per_case
-        image, mask, _ = _load_case(self.cases[case_index], self.root)
+        image, mask, source = _load_case(self.cases[case_index], self.root)
+        if self.preprocessing == "ct-window-resample-v1":
+            from ml_training.ct_preprocessing import prepare
+            image, mask, _ = prepare(image, mask, source.affine)
+        else:
+            image = _normalise(image)
         rng = np.random.default_rng(self.seed + self.epoch * 1_000_003 + index)
-        image, mask = _sample_patch(_normalise(image), mask, self.patch_size, rng)
+        image, mask = _sample_patch(image, mask, self.patch_size, rng)
         return torch.from_numpy(image[None]), torch.from_numpy(mask[None])
 
 
@@ -242,14 +253,23 @@ def evaluate_cases(
     *,
     amp: bool,
     prediction_dir: Path | None = None,
+    preprocessing: str = PREPROCESSING_VERSION,
+    include_surface_metrics: bool = False,
 ) -> dict[str, Any]:
     model.eval()
     metrics = []
     if prediction_dir is not None:
         prediction_dir.mkdir(parents=True, exist_ok=True)
     for case in cases:
+        started = time.perf_counter()
         image, reference, image_nii = _load_case(case, root)
-        tensor = torch.from_numpy(_normalise(image)[None, None]).to(dev)
+        transform = None
+        if preprocessing == "ct-window-resample-v1":
+            from ml_training.ct_preprocessing import prepare
+            prepared, _, transform = prepare(image, reference, image_nii.affine)
+        else:
+            prepared = _normalise(image)
+        tensor = torch.from_numpy(prepared[None, None]).to(dev)
         with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
             logits = sliding_window_inference(
                 tensor,
@@ -260,16 +280,29 @@ def evaluate_cases(
                 mode="constant",
             )
         prediction = logits.float().argmax(1)[0].cpu().numpy().astype(np.uint16)
+        if transform is not None:
+            from ml_training.ct_preprocessing import restore
+            prediction = restore(prediction, transform)
         class_metrics = {
             str(label["id"]): _metric_for_class(prediction, reference, int(label["id"]))
             for label in labels[1:]
         }
+        if include_surface_metrics:
+            from ml_training.segmentation_metrics import surface_metrics
+            if image_nii.header.get_xyzt_units()[0] == "mm":
+                for label in labels[1:]:
+                    class_metrics[str(label["id"])].update(surface_metrics(prediction, reference, int(label["id"]), image_nii.affine))
+            else:
+                for values in class_metrics.values():
+                    values.update(hd95_mm=None, average_surface_distance_mm=None, surface_metric_status="UNAVAILABLE_UNDECLARED_MM_UNITS")
         defined_dice = [item["dice"] for item in class_metrics.values() if item["dice"] is not None]
         defined_iou = [item["iou"] for item in class_metrics.values() if item["iou"] is not None]
         metrics.append(
             {
                 "case_id": case["case_id"],
                 "patient_id": case["patient_id"],
+                "preprocessing_transform": transform,
+                "end_to_end_seconds": time.perf_counter() - started,
                 "classes": class_metrics,
                 "macro_foreground_dice": float(np.mean(defined_dice)) if defined_dice else None,
                 "macro_foreground_iou": float(np.mean(defined_iou)) if defined_iou else None,
@@ -280,7 +313,17 @@ def evaluate_cases(
             header = image_nii.header.copy()
             header.set_data_dtype(np.uint16)
             nib.save(nib.Nifti1Image(prediction, image_nii.affine, header), str(prediction_dir / f"{safe_id}.nii.gz"))
-    return _summarize_case_metrics(metrics, labels)
+    result = _summarize_case_metrics(metrics, labels)
+    if include_surface_metrics:
+        from ml_training.common import bootstrap_ci
+        eligible = [row for row in metrics if row["macro_foreground_dice"] is not None]
+        result["patient_bootstrap_ci95"] = {"status": "NOT_COMPUTED_SMALL_PATIENT_SAMPLE", "minimum_patients": 20}
+        if len({row["patient_id"] for row in eligible}) >= 20:
+            values = np.array([row["macro_foreground_dice"] for row in eligible])
+            result["patient_bootstrap_ci95"] = bootstrap_ci(lambda indices: float(values[indices].mean()), len(values),
+                np.array([row["patient_id"] for row in eligible]), seed=20261116, unit="patient")
+        result["surface_metric_semantics"] = "Native-mm orthogonal grids only; empty masks and unknown units remain undefined. Raw per-case/class distances are retained."
+    return result
 
 
 def _checkpoint_payload(
@@ -293,8 +336,10 @@ def _checkpoint_payload(
     best_state: dict[str, torch.Tensor],
     manifest: dict[str, Any],
     config: TrainConfig,
+    run_id: str = "",
 ) -> dict[str, Any]:
     return {
+        "run_id": run_id,
         "kind": "volumetric_semantic_segmenter",
         "trainer_version": TRAINER_VERSION,
         "epoch": epoch,
@@ -316,7 +361,7 @@ def _checkpoint_payload(
             "strides": [2] * (len(config.channels) - 1),
             "num_res_units": 1,
         },
-        "preprocessing_version": PREPROCESSING_VERSION,
+        "preprocessing_version": config.preprocessing,
         "patch_size": list(config.patch_size),
         "seed": config.seed,
     }
@@ -324,8 +369,16 @@ def _checkpoint_payload(
 
 def run_training(config: TrainConfig) -> dict[str, Any]:
     """Execute training and held-out evaluation after all fail-closed gates pass."""
+    from ml_training.authorization import require_training_authorization
+    require_training_authorization(getattr(config,"model_id",""),str(config.manifest_path))
 
+    if config.output_dir.exists() and any(config.output_dir.iterdir()) and config.resume is None:
+        raise ValueError("OUTPUT_DIRECTORY_NOT_EMPTY: choose a new run directory; existing artifacts are preserved.")
+    if config.output_dir.exists() and any(config.output_dir.iterdir()) and config.resume is not None:
+        if config.resume.resolve().parent != config.output_dir.resolve() or not (config.output_dir / "execution.json").is_file():
+            raise ValueError("OUTPUT_DIRECTORY_BELONGS_TO_ANOTHER_RUN: resume into a new directory or the checkpoint's own recorded run.")
     manifest = json.loads(config.manifest_path.read_text(encoding="utf-8"))
+    require_training_authorization(getattr(config,"model_id",""),manifest.get("dataset_id",""))
     # This must precede validate_manifest: a blocked real-data run must not load
     # even one patient image while attempting to train.
     license_evidence = enforce_training_license(
@@ -333,6 +386,13 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
         config.registry_path,
         allow_synthetic_test_fixture=config.allow_synthetic_test_fixture,
     )
+    if config.preprocessing not in {PREPROCESSING_VERSION, "ct-window-resample-v1"}:
+        raise ValueError("Unsupported preprocessing profile")
+    if config.preprocessing == "ct-window-resample-v1":
+        for case in manifest["cases"]:
+            header = nib.load(str(Path(manifest["dataset_root"]) / case["image_path"])).header
+            if header.get_xyzt_units()[0] != "mm" or len(case["shape"]) != 3:
+                raise ValueError("CT preprocessing requires explicit 3D millimetre geometry")
     validation = validate_manifest(manifest, verify_hashes=True)
 
     if config.epochs < 1 or config.batch_size < 1 or config.patches_per_case < 1:
@@ -368,12 +428,15 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
     best_score = -1.0
     best_state: dict[str, torch.Tensor] = copy.deepcopy({key: value.detach().cpu() for key, value in model.state_dict().items()})
     resume_evidence = None
+    run_id = hashlib.sha256(f"{sha256_file(config.manifest_path)}:{config.seed}:{config.preprocessing}:{config.output_dir.resolve()}".encode()).hexdigest()
     if config.resume is not None:
         checkpoint = torch.load(config.resume, map_location=dev, weights_only=False)
         if checkpoint.get("dataset_version") != manifest["dataset_version"]:
             raise ValueError("Resume checkpoint dataset_version does not match the manifest.")
         if checkpoint.get("labels") != manifest["labels"]:
             raise ValueError("Resume checkpoint labels do not match the manifest.")
+        if checkpoint.get("preprocessing_version") != config.preprocessing:
+            raise ValueError("Resume preprocessing profile does not match.")
         model.load_state_dict(checkpoint["state_dict"])
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         start_epoch = int(checkpoint["epoch"]) + 1
@@ -381,11 +444,36 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
         best_score = float(checkpoint.get("best_validation_mean_case_dice", -1.0))
         best_state = {key: value.detach().cpu() for key, value in checkpoint.get("best_state_dict", checkpoint["state_dict"]).items()}
         resume_evidence = {"path": str(config.resume.resolve()), "sha256": sha256_file(config.resume), "from_epoch": int(checkpoint["epoch"])}
+        run_id = checkpoint.get("run_id") or hashlib.sha256(f"{sha256_file(config.manifest_path)}:{config.seed}:{config.preprocessing}:{config.resume.parent.resolve()}".encode()).hexdigest()
 
     config.output_dir.mkdir(parents=True, exist_ok=True)
     execution_path = config.output_dir / "execution.json"
+    prior_execution_sha256 = None
+    if execution_path.exists() and not resume_evidence:
+        raise ValueError("EXECUTION_RECORD_ALREADY_EXISTS: choose a new output directory.")
+    if resume_evidence:
+        history = config.output_dir / "checkpoint_history"
+        history.mkdir(exist_ok=True)
+        for previous in (config.output_dir / "best.pt", config.output_dir / "last.pt"):
+            if not previous.is_file(): continue
+            digest = sha256_file(previous)
+            archived = history / f"{digest}.pt"
+            if archived.exists():
+                if sha256_file(archived) != digest: raise ValueError("CHECKPOINT_HISTORY_INTEGRITY_FAILURE")
+            else:
+                if shutil.disk_usage(config.output_dir).free < previous.stat().st_size + 1024**2:
+                    raise ValueError("CHECKPOINT_HISTORY_STORAGE_UNAVAILABLE")
+                shutil.copy2(previous, archived)
+        if execution_path.exists():
+            prior_execution_sha256 = sha256_file(execution_path)
+            archived = history / f"{prior_execution_sha256}.execution.json"
+            if archived.exists() and sha256_file(archived) != prior_execution_sha256:
+                raise ValueError("EXECUTION_HISTORY_INTEGRITY_FAILURE")
+            if not archived.exists(): shutil.copy2(execution_path, archived)
     execution = {
         "execution_status": "RUNNING",
+        "run_id": run_id,
+        "prior_execution_sha256": prior_execution_sha256,
         "trainer_version": TRAINER_VERSION,
         "manifest_path": str(config.manifest_path.resolve()),
         "manifest_sha256": sha256_file(config.manifest_path),
@@ -411,7 +499,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
             "amp_requested": config.amp,
             "amp_effective": amp_effective,
             "deterministic_algorithms": determinism,
-            "preprocessing_version": PREPROCESSING_VERSION,
+            "preprocessing_version": config.preprocessing,
         },
         "resume": resume_evidence,
         "epochs": [],
@@ -420,7 +508,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
     execution_path.write_text(json.dumps(execution, indent=2) + "\n", encoding="utf-8")
 
     dataset = PatchDataset(
-        splits["train"], root, config.patch_size, config.patches_per_case, config.seed
+        splits["train"], root, config.patch_size, config.patches_per_case, config.seed, config.preprocessing
     )
     last_checkpoint = config.output_dir / "last.pt"
     best_checkpoint = config.output_dir / "best.pt"
@@ -440,6 +528,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
             best_state=best_state,
             manifest=manifest,
             config=config,
+            run_id=run_id,
         )
         torch.save({**inherited, "state_dict": best_state}, best_checkpoint)
     for epoch in range(start_epoch, config.epochs + 1):
@@ -475,6 +564,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
             config.patch_size,
             dev,
             amp=amp_effective,
+            preprocessing=config.preprocessing,
         )
         score = validation_metrics["mean_case_macro_foreground_dice"]
         comparable_score = float(score) if score is not None else -1.0
@@ -497,6 +587,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
             best_state=best_state,
             manifest=manifest,
             config=config,
+            run_id=run_id,
         )
         torch.save(payload, last_checkpoint)
         if best_epoch == epoch:
@@ -514,6 +605,8 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
         dev,
         amp=amp_effective,
         prediction_dir=prediction_dir,
+        preprocessing=config.preprocessing,
+        include_surface_metrics=True,
     )
     execution.update(
         {
@@ -609,6 +702,7 @@ def _training_config_from_args(args: argparse.Namespace, *, synthetic: bool = Fa
         save_predictions=args.save_predictions,
         torch_threads=args.torch_threads,
         allow_synthetic_test_fixture=synthetic,
+        preprocessing=getattr(args, "preprocessing", PREPROCESSING_VERSION),
     )
 
 
@@ -630,6 +724,7 @@ def _add_training_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--save-predictions", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--torch-threads", type=int)
+    parser.add_argument("--preprocessing", choices=(PREPROCESSING_VERSION, "ct-window-resample-v1"), default=PREPROCESSING_VERSION)
 
 
 def main(argv: list[str] | None = None) -> int:

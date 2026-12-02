@@ -8,11 +8,13 @@ import { Link } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
 import { useSelectedCase, useWorkspace } from "../state/workspace";
 
-type Row = { id: string; file: File; status: "QUEUED" | "INCOMPATIBLE" | "UPLOADING" | "STORED" | "PROCESSING" | "COMPLETED" | "ERROR"; progress: number; upload?: UploadedFile; jobStatus?: string; message?: string };
+type Row = { id: string; file: File; status: "QUEUED" | "INCOMPATIBLE" | "UPLOADING" | "STORED" | "PROCESSING" | "COMPLETED" | "ERROR"; progress: number; upload?: UploadedFile; jobStatus?: string; message?: string; readAsReport: boolean };
 
 const ACCEPT = ".txt,.md,.csv,.json,.hl7,.pdf,.docx,.xlsx,.dcm,.nii,.gz,.nrrd,.mha,.png,.jpg,.jpeg,.bmp,.hea,.dat,.edf,.bdf";
 const INTAKE_FORMATS = { COMBINED: ACCEPT, DOCUMENT_ONLY: ".txt,.md,.csv,.json,.hl7,.pdf,.docx,.xlsx,.png,.jpg,.jpeg,.bmp", SCAN_ONLY: ".dcm,.nii,.nii.gz,.nrrd,.mha,.png,.jpg,.jpeg,.bmp" };
 type IntakeMode = keyof typeof INTAKE_FORMATS;
+// A phone photograph or scan of a printed report arrives as PNG/JPEG/BMP; it is read as report text only when asked.
+const PHOTO = /\.(png|jpe?g|bmp)$/i;
 
 export default function UploadCenterPage() {
   const selected = useSelectedCase()!;
@@ -37,7 +39,7 @@ function UploadWorkspace({ selected }: { selected: Case }) {
     if (!list) return;
     const next = [...list].map((file, index): Row => {
       const compatible = INTAKE_FORMATS[intakeMode].split(",").some((ext) => file.name.toLowerCase().endsWith(ext));
-      return { id: `${Date.now()}-${index}-${file.name}`, file, status: compatible ? "QUEUED" : "INCOMPATIBLE", progress: 0, ...(!compatible ? { message: `Unsupported file format for ${humanize(intakeMode)} intake. Select the appropriate mode; the server still verifies actual content.` } : {}) };
+      return { id: `${Date.now()}-${index}-${file.name}`, file, status: compatible ? "QUEUED" : "INCOMPATIBLE", progress: 0, readAsReport: intakeMode === "DOCUMENT_ONLY" && PHOTO.test(file.name), ...(!compatible ? { message: `Unsupported file format for ${humanize(intakeMode)} intake. Select the appropriate mode; the server still verifies actual content.` } : {}) };
     });
     setRows((current) => [...current, ...next]);
     setSameCase(false);
@@ -56,7 +58,8 @@ function UploadWorkspace({ selected }: { selected: Case }) {
           deidentified: true,
           isAssociated: true,
           ...(examinationId !== "" ? { examinationId } : {}),
-          associationNotes: `Intake mode ${intakeMode}; uploaded through MedTwin with explicit case-match confirmation. Mode is declared context, not model eligibility.`,
+          ...(row.readAsReport ? { readAsReport: true } : {}),
+          associationNotes: `Intake mode ${intakeMode}${row.readAsReport ? "; photograph read as report text" : ""}; uploaded through MedTwin with explicit case-match confirmation. Mode is declared context, not model eligibility.`,
         }, (progress) => update(row.id, { progress }));
         update(row.id, { status: process ? "PROCESSING" : "STORED", upload, progress: 1 });
         if (process) {
@@ -89,12 +92,12 @@ function UploadWorkspace({ selected }: { selected: Case }) {
       <PageHeader eyebrow="Upload center" title={`Add evidence to ${selected.pseudonymous_id}`} description="Files are validated by extension, MIME type and content signature, hashed with SHA-256 and bound to this case. Processing runs the transparent extractors and OCR for scanned pages; clinical imaging inference abstains without a validated model, and research-only image models are run separately from Medical Imaging." />
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <Card title="Files">
-          <Field label="Intake mode" hint="Choose a batch type before adding files. PNG/JPEG can be report scans or medical images; actual content and model contracts are checked independently.">
+          <Field label="Intake mode" hint="Choose a batch type before adding files. Document-only reads PNG/JPEG/BMP photographs of printed reports as report text; in Combined mode choose per photograph. Actual content and model contracts are checked independently.">
             <SelectInput aria-label="Intake mode" value={intakeMode} disabled={busy || rows.length > 0} onChange={(event) => setIntakeMode(event.target.value as IntakeMode)}>
               <option value="COMBINED">Combined documents, scans and signals</option><option value="DOCUMENT_ONLY">Document-only</option><option value="SCAN_ONLY">Scan-only</option>
             </SelectInput>
           </Field>
-          <div onDragOver={(event) => event.preventDefault()} onDrop={onDrop} className="flex flex-col items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface-2 px-4 py-8 text-center">
+          <div onDragOver={(event) => event.preventDefault()} onDrop={onDrop} className="mt-3 flex flex-col items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface-2 px-4 py-8 text-center">
             <FileUp aria-hidden size={22} className="text-ink-3" />
             <p className="mt-2 text-sm font-medium text-ink">Drop de-identified files here</p>
             <p className="mt-1 text-xs text-ink-3">Reports up to 25 MB; images and volumes up to 512 MB. DICOM series are uploaded file by file.</p>
@@ -106,17 +109,26 @@ function UploadWorkspace({ selected }: { selected: Case }) {
               <Table headers={["File", "Size", "Status", "SHA-256 / message", ""]} dense>
                 {rows.map((row) => (
                   <tr key={row.id}>
-                    <td className="max-w-[14rem] truncate font-medium text-ink" title={row.file.name}>{row.file.name}</td>
+                    <td className="max-w-[14rem] text-ink">
+                      <span className="block truncate font-medium" title={row.file.name}>{row.file.name}</span>
+                      {PHOTO.test(row.file.name) && intakeMode === "COMBINED" && row.status === "QUEUED" ? (
+                        <label className="mt-1 flex items-center gap-1.5 text-2xs text-ink-2">
+                          <input type="checkbox" checked={row.readAsReport} onChange={(event) => update(row.id, { readAsReport: event.target.checked })} className="accent-[var(--mt-accent)]" data-testid="read-as-report" />
+                          Photo of a printed report: read its text
+                        </label>
+                      ) : row.readAsReport ? <span className="mt-0.5 block text-2xs text-ink-3">Read as report text</span> : null}
+                    </td>
                     <td className="whitespace-nowrap text-xs text-ink-2">{formatBytes(row.file.size)}</td>
                     <td>
                       {row.status === "UPLOADING" ? (
-                        <div className="w-28"><div className="h-1.5 overflow-hidden rounded bg-surface-3"><div className="h-full bg-accent" style={{ width: `${Math.round(row.progress * 100)}%` }} /></div><span className="text-[11px] tabular text-ink-3">{Math.round(row.progress * 100)}%</span></div>
+                        <div className="w-28"><div className="h-1.5 overflow-hidden rounded bg-surface-3"><div className="h-full bg-accent" style={{ width: `${Math.round(row.progress * 100)}%` }} /></div><span className="text-2xs tabular text-ink-3">{Math.round(row.progress * 100)}%</span></div>
                       ) : <StatusBadge status={row.jobStatus && row.status === "COMPLETED" ? row.jobStatus : row.status} />}
                     </td>
                     <td className="max-w-[18rem] text-xs text-ink-2">
-                      {row.upload && <code className="block truncate text-[11px]" title={row.upload.file_hash}>{row.upload.file_hash}</code>}
+                      {row.upload && <code className="block truncate text-2xs" title={row.upload.file_hash}>{row.upload.file_hash}</code>}
                       {row.message && <span className="block break-words">{row.message}</span>}
-                      {row.upload?.modality === "IMAGE" && <Link to={`/imaging?upload=${row.upload.id}`} className="text-[11px] text-accent-text hover:underline">Review metadata</Link>}
+                      {row.upload?.modality === "IMAGE" && <Link to={`/imaging?upload=${row.upload.id}`} className="text-2xs text-accent-text hover:underline">Review metadata</Link>}
+                      {row.upload?.modality === "REPORT" && row.status === "COMPLETED" && <Link to={`/documents/verify?upload=${row.upload.id}`} className="text-2xs text-accent-text hover:underline">Check extracted values against the page</Link>}
                     </td>
                     <td>{["QUEUED", "INCOMPATIBLE"].includes(row.status) && <button type="button" aria-label={`Remove ${row.file.name}`} onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))} className="rounded p-1 text-ink-3 hover:text-ink"><Trash2 size={14} /></button>}</td>
                   </tr>

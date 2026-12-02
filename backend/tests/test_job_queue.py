@@ -13,8 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from app.models.entities import QueuedJob
+from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.database import Base
+from app.models.entities import Case, ModalityType, QueuedJob, UploadedFile, User, UserRole
 from app.services import job_queue
+from app.services.auth import get_password_hash
 from tests.conftest import get_auth_headers
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -77,7 +83,7 @@ def test_cancellation_and_terminal_conflict(client, test_users, db_session, monk
     _case_id, upload_id = _report_upload(client, headers, "CASE-QUEUE-CANCEL")
     job_id = client.post(f"/api/v1/uploads/{upload_id}/analysis-jobs", headers=headers).json()["queued_job"]["id"]
     assert client.post(f"/api/v1/jobs/{job_id}/cancel", headers=headers).json()["status"] == "CANCELLED"
-    assert job_queue.claim(db_session, "test-worker") is None
+    assert job_queue._claim(db_session, "test-worker") is None
     assert client.post(f"/api/v1/jobs/{job_id}/cancel", headers=headers).status_code == 409
     other = get_auth_headers(test_users["clinician_b"])
     assert client.get(f"/api/v1/jobs/{job_id}", headers=other).status_code in {403, 404}
@@ -85,21 +91,21 @@ def test_cancellation_and_terminal_conflict(client, test_users, db_session, monk
 
 def test_running_job_cancels_at_its_next_checkpoint(db_session, test_users):
     job, _ = job_queue.enqueue(db_session, "TEST_NOOP", payload={"value": 1}, requested_by=test_users["admin"])
-    claimed = job_queue.claim(db_session, "w1", job_id=job.id)
-    job_queue.cancel(db_session, claimed)
-    assert job_queue.run_claimed(db_session, claimed, "w1").status == "CANCELLED"
+    claimed = job_queue._claim(db_session, "w1", job_id=job.id)
+    job_queue.cancel(db_session,claimed,reference=job_queue.job_reference(claimed))
+    assert job_queue.run_claimed(db_session,claimed,"w1",execution_claim=job_queue.claim_identity(claimed)).status=="CANCELLED"
 
 
 def test_expired_lease_is_reclaimed_then_failed_after_max_attempts(db_session, test_users):
     job, _ = job_queue.enqueue(db_session, "TEST_NOOP", payload={"value": 7}, requested_by=test_users["admin"], max_attempts=2)
-    job_queue.claim(db_session, "crashed-worker", job_id=job.id)
+    job_queue._claim(db_session, "crashed-worker", job_id=job.id)
     job.lease_expires_at = job_queue.now() - timedelta(seconds=1)
     db_session.commit()
-    reclaimed = job_queue.claim(db_session, "new-worker", job_id=job.id)
+    reclaimed = job_queue._claim(db_session, "new-worker", job_id=job.id)
     assert reclaimed is not None and reclaimed.attempts == 2 and reclaimed.lease_owner == "new-worker"
     reclaimed.lease_expires_at = job_queue.now() - timedelta(seconds=1)
     db_session.commit()
-    assert job_queue.claim(db_session, "third-worker", job_id=job.id) is None
+    assert job_queue._claim(db_session, "third-worker", job_id=job.id) is None
     db_session.refresh(job)
     assert job.status == "FAILED" and job.last_error.startswith("LEASE_EXPIRED")
 
@@ -109,13 +115,14 @@ def test_a_job_is_claimed_once_and_gpu_quota_is_respected(db_session, test_users
     gpu_a, _ = job_queue.enqueue(db_session, "TEST_NOOP", payload={"value": "a"}, requested_by=test_users["admin"], resource="GPU")
     gpu_b, _ = job_queue.enqueue(db_session, "TEST_NOOP", payload={"value": "b"}, requested_by=test_users["admin"], resource="GPU")
     cpu, _ = job_queue.enqueue(db_session, "TEST_NOOP", payload={"value": "c"}, requested_by=test_users["admin"])
-    assert job_queue.claim(db_session, "w1", job_id=gpu_a.id).id == gpu_a.id
-    assert job_queue.claim(db_session, "w2", job_id=gpu_a.id) is None
-    assert job_queue.claim(db_session, "w2", job_id=gpu_b.id) is None, "only one GPU job may run at a time"
-    assert job_queue.claim(db_session, "w2").id == cpu.id
-    finished = job_queue.run_claimed(db_session, db_session.get(QueuedJob, gpu_a.id), "w1")
+    claimed_a=job_queue.claim_execution(db_session,"w1",job_id=gpu_a.id,expected_job=job_queue.job_reference(gpu_a))
+    assert claimed_a.identity.job_id==gpu_a.id
+    assert job_queue._claim(db_session, "w2", job_id=gpu_a.id) is None
+    assert job_queue._claim(db_session, "w2", job_id=gpu_b.id) is None, "only one GPU job may run at a time"
+    assert job_queue._claim(db_session, "w2").id == cpu.id
+    finished=job_queue.run_claimed(db_session,claimed_a.job,"w1",execution_claim=claimed_a.identity)
     assert finished.status == "SUCCEEDED" and finished.result_ref == {"echo": "a"}
-    assert job_queue.claim(db_session, "w2", job_id=gpu_b.id) is not None
+    assert job_queue._claim(db_session, "w2", job_id=gpu_b.id) is not None
 
 
 SEED = textwrap.dedent("""
@@ -142,7 +149,7 @@ SEED = textwrap.dedent("""
         job, _ = job_queue.enqueue(db, "UPLOAD_ANALYSIS", payload={"file_id": record.id}, requested_by=user, case_id=case.id, file_id=record.id)
         if scenario == "crashed":
             from datetime import timedelta
-            job_queue.claim(db, "crashed-worker", job_id=job.id)
+            job_queue._claim(db, "crashed-worker", job_id=job.id)
             job.lease_expires_at = job_queue.now() - timedelta(seconds=5)
             db.commit()
         print(job.id)
@@ -175,3 +182,223 @@ def test_jobs_survive_process_restarts(tmp_path, scenario):
     assert attempts == (1 if scenario == "queued" else 2)
     assert json.loads(result_ref)["inference_run_id"] > 0
     assert measurements == [("hemoglobin",)]
+
+
+class _FakePgDiag:
+    def __init__(self, constraint_name: str | None) -> None:
+        self.constraint_name = constraint_name
+
+
+class _FakePgOrig(Exception):
+    def __init__(self, sqlstate: str, constraint_name: str | None = None, message: str = "") -> None:
+        super().__init__(message or f"pg sqlstate={sqlstate} constraint={constraint_name}")
+        self.sqlstate = sqlstate
+        self.diag = _FakePgDiag(constraint_name)
+
+
+def _setup_isolated_queue_db(tmp_path):
+    db_path = tmp_path / "enqueue_race.db"
+    engine = create_engine(f"sqlite:///{db_path.as_posix()}")
+    Base.metadata.create_all(bind=engine)
+    session = Session(bind=engine)
+    user = User(
+        username="race_user",
+        email="race@test.medtwin",
+        hashed_password=get_password_hash("SyntheticPass123!"),
+        full_name="Race Test",
+        role=UserRole.CLINICIAN,
+        is_active=True,
+    )
+    session.add(user)
+    session.commit()
+    case = Case(pseudonymous_id="CASE-QUEUE-RACE", created_by_id=user.id)
+    session.add(case)
+    session.commit()
+    upload = UploadedFile(
+        case_id=case.id,
+        filename="race.txt",
+        stored_filename="race.txt",
+        file_path="race.txt",
+        file_hash="0" * 64,
+        file_size_bytes=12,
+        mime_type="text/plain",
+        modality=ModalityType.REPORT,
+    )
+    session.add(upload)
+    session.commit()
+    return engine, session, user, case, upload
+
+
+def _run_with_race_flush_error(
+    monkeypatch,
+    *,
+    orig_exc: BaseException,
+    rival_factory,
+    fn,
+):
+    orig_flush = Session.flush
+    orig_rollback = Session.rollback
+    state = {"tripped": False, "inject": False}
+
+    def _race_flush(self, objects=None):
+        if not state["tripped"] and any(isinstance(obj, QueuedJob) for obj in self.new):
+            state["tripped"] = True
+            state["inject"] = True
+            raise IntegrityError("INSERT INTO queued_jobs", {}, orig_exc)
+        return orig_flush(self, objects=objects)
+
+    def _race_rollback(self):
+        res = orig_rollback(self)
+        if state["inject"]:
+            state["inject"] = False
+            self.add(rival_factory())
+            self.commit()
+        return res
+
+    monkeypatch.setattr(Session, "flush", _race_flush)
+    monkeypatch.setattr(Session, "rollback", _race_rollback)
+    return fn()
+
+
+@pytest.mark.parametrize(
+    "orig_exc",
+    [
+        _FakePgOrig("23505", "uq_queued_jobs_identity"),
+        _FakePgOrig("23503", "queued_jobs_case_id_fkey"),
+        _FakePgOrig("23502", None),
+        Exception("UNIQUE constraint failed: queued_jobs.job_identity"),
+        Exception("FOREIGN KEY constraint failed"),
+        Exception("NOT NULL constraint failed: queued_jobs.kind"),
+    ],
+)
+def test_enqueue_reraises_unrelated_integrity_errors_even_when_rival_job_exists(
+    tmp_path, monkeypatch, orig_exc: BaseException,
+):
+    engine, session, user, case, upload = _setup_isolated_queue_db(tmp_path)
+    payload = {"value": "race"}
+    active = job_queue.active_key("TEST_NOOP", upload.id, payload)
+    try:
+        with pytest.raises(IntegrityError):
+            _run_with_race_flush_error(
+                monkeypatch,
+                orig_exc=orig_exc,
+                rival_factory=lambda: QueuedJob(
+                    kind="TEST_NOOP",
+                    status="QUEUED",
+                    resource="CPU",
+                    case_id=case.id,
+                    file_id=upload.id,
+                    payload=payload,
+                    idempotency_key="idem-existing",
+                    active_key=active,
+                    requested_by_id=user.id,
+                ),
+                fn=lambda: job_queue.enqueue(
+                    session,
+                    "TEST_NOOP",
+                    payload=payload,
+                    requested_by=user,
+                    case_id=case.id,
+                    file_id=upload.id,
+                    idempotency_key="idem-existing",
+                    reuse_active=True,
+                ),
+            )
+    finally:
+        session.close()
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("orig_exc", "idempotency_key", "reuse_active", "rival_idem"),
+    [
+        (_FakePgOrig("23505", "queued_jobs_idempotency_key_key"), "idem-race", False, "idem-race"),
+        (_FakePgOrig("23505", "ix_queued_jobs_idempotency_key"), "idem-race", False, "idem-race"),
+        (_FakePgOrig("23505", "uq_queued_jobs_active_key"), None, True, None),
+        (Exception("UNIQUE constraint failed: queued_jobs.idempotency_key"), "idem-race", False, "idem-race"),
+        (Exception("UNIQUE constraint failed: queued_jobs.active_key"), None, True, None),
+    ],
+)
+def test_enqueue_reuses_concurrent_job_on_expected_unique_violation(
+    tmp_path, monkeypatch, orig_exc: BaseException, idempotency_key: str | None, reuse_active: bool, rival_idem: str | None,
+):
+    engine, session, user, case, upload = _setup_isolated_queue_db(tmp_path)
+    payload = {"value": "race"}
+    active = job_queue.active_key("TEST_NOOP", upload.id, payload)
+    try:
+        returned, created = _run_with_race_flush_error(
+            monkeypatch,
+            orig_exc=orig_exc,
+            rival_factory=lambda: QueuedJob(
+                kind="TEST_NOOP",
+                status="QUEUED",
+                resource="CPU",
+                case_id=case.id,
+                file_id=upload.id,
+                payload=payload,
+                idempotency_key=rival_idem,
+                active_key=active,
+                requested_by_id=user.id,
+            ),
+            fn=lambda: job_queue.enqueue(
+                session,
+                "TEST_NOOP",
+                payload=payload,
+                requested_by=user,
+                case_id=case.id,
+                file_id=upload.id,
+                idempotency_key=idempotency_key,
+                reuse_active=reuse_active,
+            ),
+        )
+        assert created is False
+        assert returned.file_id == upload.id
+        assert returned.idempotency_key == rival_idem
+    finally:
+        session.close()
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "orig_exc",
+    [
+        _FakePgOrig("23505", "queued_jobs_idempotency_key_key"),
+        Exception("UNIQUE constraint failed: queued_jobs.idempotency_key"),
+    ],
+)
+def test_enqueue_does_not_fall_back_to_active_job_on_idempotency_violation(
+    tmp_path, monkeypatch, orig_exc: BaseException,
+):
+    engine, session, user, case, upload = _setup_isolated_queue_db(tmp_path)
+    payload = {"value": "race"}
+    active = job_queue.active_key("TEST_NOOP", upload.id, payload)
+    try:
+        with pytest.raises(IntegrityError):
+            _run_with_race_flush_error(
+                monkeypatch,
+                orig_exc=orig_exc,
+                rival_factory=lambda: QueuedJob(
+                    kind="TEST_NOOP",
+                    status="QUEUED",
+                    resource="CPU",
+                    case_id=case.id,
+                    file_id=upload.id,
+                    payload=payload,
+                    idempotency_key="idem-other",
+                    active_key=active,
+                    requested_by_id=user.id,
+                ),
+                fn=lambda: job_queue.enqueue(
+                    session,
+                    "TEST_NOOP",
+                    payload=payload,
+                    requested_by=user,
+                    case_id=case.id,
+                    file_id=upload.id,
+                    idempotency_key="idem-missing",
+                    reuse_active=True,
+                ),
+            )
+    finally:
+        session.close()
+        engine.dispose()

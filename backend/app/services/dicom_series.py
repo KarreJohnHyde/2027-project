@@ -22,14 +22,19 @@ from typing import Any, Callable, Optional, Sequence
 
 import numpy as np
 
-from app.services.imaging_readers import IDENTIFYING_DICOM_KEYWORDS, MAX_VOXEL_BYTES
+from app.services.imaging_readers import (  # noqa: F401  (DIRECTION_COSINE_TOLERANCE re-exported)
+    DIRECTION_COSINE_TOLERANCE,
+    IDENTIFYING_DICOM_KEYWORDS,
+    MAX_VOXEL_BYTES,
+    valid_direction_cosines,
+)
 
-ORIENTATION_TOLERANCE = 1e-4  # direction-cosine difference
+ORIENTATION_TOLERANCE = 1e-4  # direction-cosine difference between slices; validity: imaging_readers.valid_direction_cosines
 POSITION_TOLERANCE_MM = 1e-3  # two slices this close are the same position
 GAP_FACTOR = 1.5  # a step this many times the median spacing means slices are missing
 UNIFORMITY_TOLERANCE = 0.05  # relative spread of slice steps allowed without a gap
 REJECTING_ISSUES = frozenset({
-    "NO_DICOM_GEOMETRY", "MULTIPLE_SERIES", "SERIES_NOT_FOUND", "SINGLE_SLICE", "INCONSISTENT_ORIENTATION",
+    "NO_DICOM_GEOMETRY", "INVALID_ORIENTATION", "MULTIPLE_SERIES", "SERIES_NOT_FOUND", "SINGLE_SLICE", "INCONSISTENT_ORIENTATION",
     "INCONSISTENT_MATRIX", "DUPLICATE_SLICE_POSITION", "MISSING_SLICES", "NONUNIFORM_SLICE_SPACING", "VOLUME_TOO_LARGE",
     "CARDIAC_PHASE_REQUIRED", "CARDIAC_PHASE_OUT_OF_RANGE",
 })
@@ -149,6 +154,10 @@ def assemble_series(paths: Sequence[Path], series_reference: Optional[str] = Non
         return report
     if any(item.position is None or item.orientation is None or item.pixel_spacing is None for item in slices):
         report["issues"].append("NO_DICOM_GEOMETRY")
+        return report
+    if not all(valid_direction_cosines(item.orientation) and item.position is not None and np.isfinite(item.position).all()
+               for item in slices):
+        report["issues"].append("INVALID_ORIENTATION")
         return report
 
     orientation = slices[0].orientation

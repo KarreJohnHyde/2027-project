@@ -196,7 +196,7 @@ def query_records(request: MatchedRecordsQuery) -> dict:
             row["input_provenance"] = _source_bytes(row.pop("_identity"), publisher)
             row.pop("_errors")
         return {**result, "status": "MATCHED_RECORDS_AVAILABLE", "rows": page}
-    except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
+    except (OSError, ValueError, KeyError, TypeError, csv.Error, arena.model_inference.InferenceNotPermitted) as error:
         # Error strings are fixed codes only: never echo raw input rows or paths.
-        reason = str(error) if isinstance(error, ValueError) and str(error).replace("_", "").isalnum() else "RECORDED_SOURCE_OR_PROVENANCE_UNAVAILABLE"
+        reason = str(error) if isinstance(error, (ValueError, arena.model_inference.InferenceNotPermitted)) and str(error).replace("_", "").isalnum() else "RECORDED_SOURCE_OR_PROVENANCE_UNAVAILABLE"
         return {**result, "status": "UNAVAILABLE", "reason": reason, "rows": []}

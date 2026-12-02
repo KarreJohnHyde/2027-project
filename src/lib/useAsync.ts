@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type DependencyList } from "react";
+import { useCallback, useEffect, useState, type DependencyList } from "react";
 import { errorMessage } from "./format";
+import { startAsyncTask } from "./asyncTask";
 
 export type AsyncState<T> = {
   data: T | null;
@@ -9,30 +10,22 @@ export type AsyncState<T> = {
 };
 
 /** Runs an async loader when its dependencies change; stale responses are discarded. */
-export function useAsync<T>(loader: () => Promise<T> | null, deps: DependencyList): AsyncState<T> {
-  const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: false });
+export function useAsync<T>(loader: (signal: AbortSignal) => Promise<T> | null, deps: DependencyList): AsyncState<T> {
+  const [settled, setSettled] = useState<{ run: typeof loader; nonce: number; data: T | null; error: string | null } | null>(null);
   const [nonce, setNonce] = useState(0);
-  const latest = useRef(0);
   const run = useCallback(loader, deps); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const ticket = ++latest.current;
-    const promise = run();
-    if (!promise) {
-      setState({ data: null, error: null, loading: false });
-      return;
-    }
-    setState((current) => ({ ...current, loading: true, error: null }));
-    promise.then(
-      (data) => {
-        if (ticket === latest.current) setState({ data, error: null, loading: false });
-      },
-      (error: unknown) => {
-        if (ticket === latest.current) setState({ data: null, error: errorMessage(error), loading: false });
-      },
+    return startAsyncTask(run,
+      (data) => setSettled({ run, nonce, data, error: null }),
+      (error: unknown) => setSettled({ run, nonce, data: null, error: errorMessage(error) }),
     );
   }, [run, nonce]);
 
   const reload = useCallback(() => setNonce((value) => value + 1), []);
-  return { ...state, reload };
+  // A changed case/source hides prior data immediately, before passive effect
+  // cleanup. Refreshing the same loader may retain its data while it reloads.
+  const sameInput = settled?.run === run;
+  const loading = !sameInput || settled.nonce !== nonce;
+  return { data: sameInput ? settled.data : null, error: !loading ? settled?.error ?? null : null, loading, reload };
 }

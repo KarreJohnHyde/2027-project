@@ -20,6 +20,13 @@ class WorkerRecoveryTests(unittest.TestCase):
         self.assertTrue(all(result["checks"].values()))
         self.assertFalse(result["application_or_qa_database_accessed"])
 
+    def test_registered_child_crash_before_handler_reclaims_exactly_one_result(self):
+        result = module.exercise(registered=True)
+        self.assertEqual(result["status"], "VERIFIED", result)
+        self.assertEqual([step["exit_code"] for step in result["steps"]], [0, 73, 0, 0])
+        self.assertTrue(result["checks"]["durable_entry_checkpoint"])
+        self.assertTrue(result["checks"]["completed_once"])
+
     def test_existing_workspace_is_refused_before_application_import(self):
         with self.assertRaisesRegex(ValueError, "temporary workspace"):
             module.validate_workspace(ROOT, "not-a-marker")

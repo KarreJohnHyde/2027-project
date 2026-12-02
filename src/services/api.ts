@@ -1,3 +1,6 @@
+import { readResponseBody } from './responseBody';
+import { pollUntilTerminal, retryTransient } from '../lib/jobPolling';
+import type { ResearchWorkspace, ResearchRecord, ImpactPreview, JsonValue } from '../types/researchLab';
 import type {
   HealthPackage,
   IeeeValidationResponse,
@@ -259,6 +262,8 @@ export interface UploadOptions {
   examinationId?: ResourceId;
   isAssociated?: boolean;
   associationNotes?: string;
+  /** Read a PNG/JPEG/BMP photograph of a printed report as report text (OCR), not as a medical image. */
+  readAsReport?: boolean;
 }
 
 export interface AnalysisJobFinding {
@@ -290,7 +295,28 @@ export interface AnalysisJob {
 
 export type QueuedJobStatus = 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
 
+export interface EvidenceInspection {
+  case_id: number; item_id: number; kind: "measurement" | "statement"; review_status: string; extraction_method: string;
+  original: Record<string, unknown>; reviewed_view: Record<string, unknown>; corrections: unknown[];
+  source: { upload_id: number | null; filename: string | null; page: number | null; active: boolean; sha256: string | null; [key: string]: unknown };
+}
+export interface DocumentFieldResult {
+  run_id: number; n: number; status: string; reference_fields: number; predicted_fields: number;
+  joint_precision: number | null; joint_recall: number | null; software_capture_false_positives: number;
+  [key: string]: unknown;
+}
+export interface DeviceSnapshot {
+  status: string; age_seconds: number | null; producer_connected: boolean;
+  new_frame: null | { sequence: number; source_kind: string; device_time_s: number; quality_flags: string[];
+    channels: Array<{ index: number; label: string; unit: string; sampling_rate_hz: number; min: number[]; max: number[] }> };
+}
+export interface PerformanceSnapshot {
+  scope: string;
+  series: Array<{ series: string; samples: number; failures: number; p50_ms: number; p95_ms: number; max_ms: number }>;
+}
+
 export interface QueuedJob {
+  diagnostics?: { request_id?: string | null; attempts?: Array<Record<string, unknown>> } | null;
   id: number;
   kind: string;
   status: QueuedJobStatus;
@@ -344,6 +370,25 @@ export interface VideoTimelineOutput {
   tracking?: { method: string; status: string; semantics: string; tracks: Array<{ track_id: number; frames_marked: number; first_time_s: number; last_time_s: number }> };
   /** Runs of the same per-frame top class (classification models). */
   class_runs?: { status: string; semantics: string; top_class_changes: number; runs: Array<{ top_class: string; first_time_s: number; last_time_s: number; frames: number }> };
+  /** Post-hoc centered-window smoothing across scored frames (display summary only, never evaluated on video). */
+  temporal_smoothing?: {
+    method: string;
+    window: number;
+    metric: 'area_fraction' | 'top_probability' | 'boxes_above_threshold' | null;
+    status: string;
+    semantics: string;
+    points: Array<{
+      frame_index: number;
+      time_s: number;
+      raw: number;
+      raw_class?: string;
+      smoothed_mean: number;
+      smoothed_median: number;
+      smoothed_top_class?: string;
+      smoothed_top_probability?: number;
+    }>;
+    summary: Record<string, number>;
+  };
 }
 
 export interface VideoMetadata {
@@ -420,6 +465,8 @@ export type ResearchOutput =
       image_size: [number, number];
       segments: Array<{ class_index: number; segment: string; area_px: number; rle: { size: [number, number]; counts: string } }>;
       vessel_area_px: number;
+      foreground_area_px?: number;
+      foreground_classes?: string[];
       foreground_label?: string;
       encoding: string;
     }
@@ -513,7 +560,11 @@ export type CocoRle = { size: [number, number]; counts: string };
 
 export interface VolumeSurfaces {
   run_id: number;
-  frame: 'VOXEL_GRID_SCALED_MM';
+  frame: 'VOXEL_GRID_SCALED_MM' | 'RAS_MM';
+  voxel_to_ras_mm?: number[][];
+  native_shape_ijk?: number[];
+  structures_without_surface?: string[];
+  source?: { run_id: number; upload_id: number; ordered_upload_ids?: number[]; source_file_sha256: string; mask_output_sha256: string };
   voxel_spacing_mm: [number, number, number];
   extent_mm: [number, number, number];
   registered_to_atlas: false;
@@ -1240,7 +1291,7 @@ export interface PrognosisEvaluation {
   observed: {
     status: string;
     biomarker_series: BiomarkerSeries[];
-    imaging_studies: Array<{ upload_id: number; filename: string; examination_id: number | null; date: string | null; status: string }>;
+    imaging_studies: Array<{ upload_id: number; filename: string; examination_id: number | null; date: string | null; status: string; association_basis: "CASE_SOURCE" | "REVIEWED_MODEL_ASSOCIATION" | "DICOM_BODY_PART" }>;
   };
   scenarios: { A: ScenarioBlock; B: ScenarioBlock };
   treatment_effect: { status: string; reason_codes: string[]; target_trial_specification: Record<string, null>; estimate: null };
@@ -1360,6 +1411,16 @@ function evaluationForm(context: EvaluationContextInput, spacing?: PixelSpacing)
   return form;
 }
 
+export interface TemporalBenchmarkResult {
+  run_id: number;
+  n: number;
+  status: string;
+  unit: string;
+  live_forecast_eligible: false;
+  clinical_activation: false;
+  metrics: Record<string, { status: string; mae: number | null; rmse: number | null; patients: number }>;
+}
+
 export interface EvaluationResult {
   run_id: number;
   input_sha256: string;
@@ -1373,6 +1434,20 @@ export interface EvaluationResult {
   curves?: { roc: Array<{ fpr: number; tpr: number; threshold: number | null }>; pr: Array<{ recall: number; precision: number; threshold: number }> };
   calibration?: { bins?: Array<{ bin_low: number; bin_high: number; count: number; mean_predicted: number; observed_fraction: number }>; expected_calibration_error?: number; status?: string };
   evaluation_context?: EvaluationContext;
+  classification_target?: {
+    target: number;
+    status: string;
+    joint_confidence_level: number;
+    excluded_rows: number;
+    independence_assumption: string;
+    metrics: Record<string, {
+      label: string;
+      value: number | null;
+      successes: number;
+      denominator: number;
+      interval: { status: string; low?: number; high?: number; confidence_level: number };
+    }>;
+  };
   [key: string]: unknown;
 }
 
@@ -1457,7 +1532,7 @@ export interface EvidenceSynthesis {
   model_output_mask: Record<string, number>;
   report_findings: Array<{
     entity: string; assertion: string; laterality: string | null; anatomical_site: string | null;
-    review_status: string; anatomical_association: string; examination_id: number | null; atlas_structure_id: string | null;
+    review_status: string; certainty: string; temporality: string; anatomical_association: string; examination_id: number | null; atlas_structure_id: string | null;
     sources: Array<{ upload_id: number; statement_id: number; page: number | null; sha256: string;
       source_span: string; normalized_span: string; review_status: string }>;
   }>;
@@ -1497,7 +1572,14 @@ export interface ConcordanceSummary {
   case_id: number;
   total_comparisons: number;
   discordant_count: number;
-  items: Array<{ finding_category: string; report_entity: string; report_status: string; model_label: string; is_discordant: boolean; review_flag: string; notes: string | null }>;
+  truncated: boolean;
+  items: Array<{
+    finding_category: string; report_entity: string; report_status: string; model_label: string;
+    is_discordant: boolean; review_flag: string; notes: string | null;
+    report_statement_id: number; model_finding_id: number; model_run_id: number; examination_id: number;
+    report_upload_id: number; model_upload_id: number; report_page: number | null; report_quote: string;
+    model_id: string; model_reading: string; score: number;
+  }>;
   notice: string;
 }
 
@@ -1627,6 +1709,12 @@ export interface Finding {
   representation_level: RepresentationLevel;
   anatomical_region: string | null;
   mapping_status: string;
+  recorded_representation_level?: RepresentationLevel;
+  recorded_anatomical_region?: string | null;
+  recorded_mapping_status?: string;
+  recorded_tre_score?: number | null;
+  recorded_tre_threshold?: number | null;
+  independent_reference_status?: "UNVALIDATED";
   tre_score: number | null;
   tre_threshold: number | null;
   evidence_provenance: Record<string, unknown> | null;
@@ -1814,6 +1902,7 @@ export interface ModelActivationGate {
 }
 
 export interface ModelRegistryRecord {
+  execution?: { can_run_new_inputs: boolean; state: string; workflow: string | null; alternatives: string[]; notice: string };
   model_id: string;
   display_name: string;
   domain: string;
@@ -1857,6 +1946,27 @@ export interface TabularField {
   may_be_blank: boolean;
 }
 
+export interface SurvivalContract {
+  model_id: string; display_name: string; population: string; source: string; source_units: string; runnable: boolean;
+  horizons_days: number[]; fields: { name: string; minimum: number; maximum: number; allowed_values: number[] | null }[];
+}
+
+export interface CompatibilityContract {
+  adapter_id: string; notice: string; original_architecture_available: false;
+  routes: { declared_input_type: string; task: string; provider_id: string; display_name: string; handler: string; input_contract: string }[];
+}
+export interface LongitudinalReadiness {
+  status: string; requirements: string[]; notice: string; training_authorized: false;
+  learned_forecasting_available: false; patient_specific_mapping_activated: false;
+}
+export interface LongitudinalPreflight extends LongitudinalReadiness {
+  metadata_checks_passed: boolean; patients: number; examinations: number; stored: false;
+  issues: { code: string; patient_id?: string; examination_id?: string }[];
+}
+export interface SurvivalResult {
+  model_id: string; estimates: { horizon_days: number; survival_probability: number; event_probability: number }[];
+  notice: string; checkpoint_sha256: string; stored: false;
+}
 export interface TabularContract {
   model_id: string;
   display_name: string;
@@ -1939,6 +2049,179 @@ export interface CapabilityRegistryResponse {
   capability_count: number;
   operational_count: number;
   capabilities: CapabilityRecord[];
+}
+
+export interface ModelGovernanceCandidate {
+  candidate_id: string;
+  state: string;
+  version?: string | null;
+  base_checkpoint_sha256?: string | null;
+  frozen_test_used?: boolean | null;
+  research_only?: boolean | null;
+}
+
+export interface ModelGovernanceChampion {
+  candidate_id: string | null;
+  checkpoint_sha256?: string | null;
+  set_utc?: string | null;
+}
+
+export interface ModelGovernanceStatus {
+  model_id: string;
+  read_only: boolean;
+  automatic_actions: string;
+  snapshot: {
+    status: string;
+    refresh_command: string;
+    generated_utc?: string | null;
+    model_listed?: boolean;
+  };
+  lifecycle: {
+    policy?: { status: string; enabled?: boolean; auto_promote?: boolean; reason?: string };
+    enabled?: boolean;
+    auto_promote?: boolean;
+    candidates?: ModelGovernanceCandidate[];
+    events?: number;
+    chain_intact?: boolean;
+    research_champion?: ModelGovernanceChampion | string | null;
+    rollback_target?: string | null;
+    serving_registry_changed?: boolean;
+  } | null;
+  monitoring: {
+    policy?: { status: string; enabled?: boolean; reason?: string; model_id_refused?: string };
+    enabled?: boolean;
+    reference_versions?: string[];
+    drift_reports?: number;
+    latest_drift?: { status?: string | null; reasons?: string[] | null; registered_utc?: string | null; reference_version?: string | null } | null;
+    events?: number;
+    chain_intact?: boolean;
+    notice?: string;
+  } | null;
+}
+
+export interface BiomedBertInterval {
+  low?: number | null;
+  high?: number | null;
+}
+
+export interface BiomedBertHeldOutSummary {
+  status: string;
+  documents?: number | null;
+  data?: string | null;
+  micro?: { precision?: number | null; recall?: number | null; f1?: number | null };
+  per_label_f1?: Record<string, number | null>;
+  micro_f1_ci95?: [number, number] | BiomedBertInterval | null;
+  token_f1?: number | null;
+  pcs?: number | null;
+  cues?: number | null;
+  ci95?: Record<string, unknown> | [number, number] | null;
+}
+
+export interface BiomedBertTaskStatus {
+  task_id: string;
+  served: boolean;
+  not_served_reason: string | null;
+  labels: string[];
+  candidate: Record<string, unknown> | null;
+  frozen_at: string | null;
+  head_state_sha256: string | null;
+  integrity: string;
+  held_out: BiomedBertHeldOutSummary;
+}
+
+export interface BiomedBertStatusResponse {
+  schema_version: string;
+  lifecycle: string;
+  serving_enabled: boolean;
+  switch: string;
+  output_kind: string;
+  domain: {
+    evaluated_domain: string;
+    applicability_gate: string;
+    outside_evaluated_domain: string;
+  };
+  replaces: string[];
+  feeds_reports: boolean;
+  promotion: string;
+  tasks: BiomedBertTaskStatus[];
+  limitations: string[];
+}
+
+export interface BiomedBertSpan {
+  start: number;
+  end: number;
+  label: string;
+  text: string;
+}
+
+export interface BiomedBertExtractResponse {
+  task_id: string;
+  output_status: string;
+  lifecycle: string;
+  spans: BiomedBertSpan[];
+  scores: null;
+  domain: {
+    evaluated_domain: string;
+    applicability_gate: string;
+    outside_evaluated_domain: string;
+  };
+  limitations: string[];
+}
+
+export interface FusionPilotMetrics {
+  macro_f1: number;
+  balanced_accuracy: number;
+  accuracy: number;
+  macro_auroc_ovr: number;
+  brier_multiclass: number;
+  ece: number;
+}
+
+export interface FusionPilotConformal {
+  alpha: number;
+  calibration_n: number;
+  threshold: number;
+  test_marginal_coverage: number;
+  mean_set_size: number;
+  empty_sets: number;
+}
+
+export interface FusionPilotArm {
+  test: FusionPilotMetrics;
+  conformal_lac?: FusionPilotConformal;
+  test_metadata_missing?: FusionPilotMetrics;
+}
+
+export interface FusionPilotComparison {
+  delta_macro_f1: number;
+  ci95: [number, number];
+  excludes_zero: boolean;
+  resamples: number;
+  unit: string;
+}
+
+export interface FusionPilotSeedStability {
+  runs: Array<{ seed: number; val_macro_f1: number; test_macro_f1: number }>;
+  test_macro_f1_min: number;
+  test_macro_f1_max: number;
+}
+
+export interface FusionPilotResponse {
+  status: string;
+  protocol_verified: boolean;
+  protocol_id?: string;
+  protocol_sha256?: string;
+  expected_protocol_sha256?: string | null;
+  result_path?: string;
+  protocol_path?: string;
+  reason?: string;
+  split_counts?: Record<string, number>;
+  test_patients?: number;
+  strongest_single_modality_on_validation?: string;
+  arms: Record<string, FusionPilotArm>;
+  paired: Record<string, FusionPilotComparison>;
+  F_seed_stability?: FusionPilotSeedStability;
+  scope?: string;
 }
 
 export interface DatasetRegistryRecord {
@@ -2161,13 +2444,75 @@ function rejectsRegistrationProfileFields(error: unknown): error is ApiError {
 }
 
 class ApiClient {
+  getCompatibilityContract(adapterId: string): Promise<CompatibilityContract> {
+    return this.request(`/research-models/${encodeURIComponent(adapterId)}/compatibility-contract`);
+  }
+  async runCompatibilityModel(uploadId: ResourceId, body: { model_id: string; provider_id: string; declared_input_type: string; task: string; attest_source_input: boolean }): Promise<ResearchRun> {
+    const result = await this.request<ResearchRun | { queued_job: QueuedJob }>(`/uploads/${resourcePath(uploadId)}/compatibility-inference`, { method: "POST", body: JSON.stringify(body) });
+    return "queued_job" in result ? this.fetchCompletedRun(await this.waitForJob(result.queued_job)) : result;
+  }
+  getLongitudinalReadiness(): Promise<LongitudinalReadiness> { return this.request("/research/longitudinal-readiness"); }
+  getLongitudinalTemplate(): Promise<unknown> { return this.request("/research/longitudinal-template"); }
+  preflightLongitudinal(body: unknown): Promise<LongitudinalPreflight> {
+    return this.request("/research/longitudinal-preflight", { method: "POST", body: JSON.stringify(body) });
+  }
+  getSurvivalContract(modelId: string): Promise<SurvivalContract> {
+    return this.request(`/research-models/${encodeURIComponent(modelId)}/survival-contract`);
+  }
+
+  runSurvivalModel(modelId: string, values: Record<string, number>, populationConfirmed: boolean): Promise<SurvivalResult> {
+    return this.request(`/research-models/${encodeURIComponent(modelId)}/survival-inference`, { method: 'POST', body: JSON.stringify({ values, population_confirmed: populationConfirmed }) });
+  }
+  getResearchWorkspace(caseId: number): Promise<ResearchWorkspace> {
+    return this.request(`/cases/${caseId}/research-lab`);
+  }
+
+  getResearchEvidenceVersion(caseId: number): Promise<{ sha256: string; source_versions: Record<string, string>; active_source_ids: number[] }> {
+    return this.request(`/cases/${caseId}/research-lab/evidence-version`);
+  }
+
+  registerResearchExport(caseId: number, body: Record<string, JsonValue>): Promise<ResearchRecord> {
+    return this.request(`/cases/${caseId}/research-lab/export-registrations`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  createResearchRecord(caseId: number, body: Record<string, JsonValue>): Promise<ResearchRecord> {
+    return this.request(`/cases/${caseId}/research-lab/records`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  getResearchRecord(caseId: number, id: string): Promise<ResearchRecord> {
+    return this.request(`/cases/${caseId}/research-lab/records/${encodeURIComponent(id)}`);
+  }
+
+  previewResearchImpact(caseId: number, target: { source_id?: number; review_id?: number }): Promise<ImpactPreview> {
+    return this.request(`/cases/${caseId}/research-lab/impact-preview`, { method: 'POST', body: JSON.stringify(target) });
+  }
+
+  decideResearchRecord(caseId: number, id: string, decision: 'APPROVED' | 'REJECTED', rationale: string): Promise<ResearchRecord> {
+    return this.request(`/cases/${caseId}/research-lab/records/${encodeURIComponent(id)}/decision`, { method: 'POST', body: JSON.stringify({ decision, rationale }) });
+  }
+
+  getResearchNetworkPackage(caseId: number, id: string): Promise<Record<string, JsonValue>> {
+    return this.request(`/cases/${caseId}/research-lab/networks/${encodeURIComponent(id)}/package`);
+  }
+
+  async getResearchAnnotationImage(caseId: number, sourceId: number, options: { view: string; page: number; axis: string; slice_index: number }) {
+    const query = new URLSearchParams(Object.entries(options).map(([k, v]) => [k, String(v)]));
+    const { blob, headers } = await this.requestBlob(`/cases/${caseId}/research-lab/annotation-sources/${sourceId}/image?${query}`);
+    return { url: URL.createObjectURL(blob), info: JSON.parse(headers.get('X-MedTwin-Annotation') ?? '{}') as { width: number; height: number; source_sha256: string } };
+  }
+
+  async downloadResearchStudyPackage(caseId: number, id: string): Promise<Blob> {
+    return (await this.requestBlob(`/cases/${caseId}/research-lab/packages/${encodeURIComponent(id)}/download`)).blob;
+  }
   /**
    * A bearer token held in memory only, for a caller that sets one explicitly. The web app itself signs in with the
    * HttpOnly session cookie, which scripts on the page cannot read, so nothing secret is kept in browser storage.
    */
   private token: string | null = null;
+  private pendingRegistry: { promise: Promise<ModelRegistryResponse> } | null = null;
 
   setToken(token: string | null): void {
+    this.pendingRegistry = null;
     this.token = token;
   }
 
@@ -2191,11 +2536,35 @@ class ApiClient {
     }
   }
 
+  inspectEvidence(caseId: number, kind: "measurement" | "statement", itemId: number): Promise<EvidenceInspection> {
+    return this.request(`/cases/${caseId}/evidence/${kind}/${itemId}`);
+  }
+
+  retryQueuedJob(jobId: number): Promise<{ job: QueuedJob; created: boolean; retry_of_job_id: number }> {
+    return this.request(`/jobs/${jobId}/retry`, { method: "POST" });
+  }
+
+  resumeQueuedJob(jobId: number): Promise<QueuedJob> {
+    return this.request(`/jobs/${jobId}/resume`, { method: "POST" });
+  }
+
+  getPerformance(): Promise<PerformanceSnapshot> { return this.request("/system/performance"); }
+  getDeviceCapabilities(): Promise<{ transport_enabled: boolean }> { return this.request("/device-signals/capabilities"); }
+  getDeviceSnapshot(caseId: number, session: string): Promise<DeviceSnapshot> { return this.request(`/cases/${caseId}/device-signals/${encodeURIComponent(session)}`); }
+  closeDeviceSession(caseId: number, session: string): Promise<{ status: string }> { return this.request(`/cases/${caseId}/device-signals/${encodeURIComponent(session)}`, { method: "DELETE" }); }
+
+  evaluateDocumentFields(gold: File, predictions: File, deidentified: boolean, independent: boolean): Promise<DocumentFieldResult> {
+    const body = new FormData(); body.append("gold", gold); body.append("predictions", predictions);
+    body.append("deidentified", String(deidentified)); body.append("independently_annotated", String(independent));
+    return this.request("/evaluation/document-fields", { method: "POST", body });
+  }
+
   private async request<T>(
     endpoint: `/${string}`,
     options: RequestInit = {},
     authenticated = true,
   ): Promise<T> {
+    const requestedToken = this.token;
     const headers = new Headers(options.headers);
     if (authenticated && this.token) headers.set('Authorization', `Bearer ${this.token}`);
     if (options.body !== undefined && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
@@ -2203,22 +2572,18 @@ class ApiClient {
     }
 
     const response = await this.send(`${API_V1_BASE}${endpoint}`, options, headers);
-    const rawBody = response.status === 204 ? '' : await response.text();
     let body: unknown;
-    if (rawBody) {
-      try {
-        body = JSON.parse(rawBody) as unknown;
-      } catch {
-        body = rawBody;
-      }
+    try { body = await readResponseBody(response); }
+    catch {
+      throw new ApiError(response.ok ? 502 : response.status, 'The server response could not be read. Retry the request.', undefined, response.headers.get('X-Request-ID'));
     }
 
     if (!response.ok) {
-      if (response.status === 401 && endpoint !== '/auth/login') this.setToken(null);
+      if (response.status === 401 && endpoint !== '/auth/login' && this.token === requestedToken) this.setToken(null);
       const detail =
         body && typeof body === 'object' && 'detail' in body
           ? (body as { detail: unknown }).detail
-          : body;
+          : body && typeof body === 'object' && 'message' in body ? (body as { message: unknown }).message : body;
       // A 413 without the API's JSON detail came from the hosting platform or proxy (Vercel
       // accepts at most 4.5 MB per request), whose error page is not a useful message.
       const rejectedBeforeApi = response.status === 413 && !(body && typeof body === 'object');
@@ -2372,7 +2737,15 @@ class ApiClient {
   }
 
   getModels(): Promise<ModelRegistryResponse> {
-    return this.request<ModelRegistryResponse>('/models');
+    if (this.pendingRegistry) return this.pendingRegistry.promise;
+    const promise = this.request<ModelRegistryResponse>('/models');
+    const pending = { promise };
+    this.pendingRegistry = pending;
+    const clear = () => { if (this.pendingRegistry === pending) this.pendingRegistry = null; };
+    // Share only a concurrent read, never a cached result across a refresh or
+    // authentication change. Both branches handle cleanup without a rejected fork.
+    void promise.then(clear, clear);
+    return promise;
   }
 
   /** Input contract (development envelope) of a tabular research model. */
@@ -2394,6 +2767,25 @@ class ApiClient {
 
   getModel(modelId: ResourceId): Promise<ModelRegistryRecord> {
     return this.request<ModelRegistryRecord>(`/models/${resourcePath(modelId)}`);
+  }
+
+  getModelGovernance(modelId: string): Promise<ModelGovernanceStatus> {
+    return this.request<ModelGovernanceStatus>(`/models/${encodeURIComponent(modelId)}/governance`);
+  }
+
+  getBiomedBertStatus(): Promise<BiomedBertStatusResponse> {
+    return this.request<BiomedBertStatusResponse>('/research/biomedbert/status');
+  }
+
+  extractBiomedBertSpans(task: string, text: string): Promise<BiomedBertExtractResponse> {
+    return this.request<BiomedBertExtractResponse>(`/research/biomedbert/${encodeURIComponent(task)}/extract`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+  }
+
+  getFusionPilot(): Promise<FusionPilotResponse> {
+    return this.request<FusionPilotResponse>('/research/fusion-pilot');
   }
 
   getCapabilities(): Promise<CapabilityRegistryResponse> {
@@ -2507,6 +2899,7 @@ class ApiClient {
       formData.append('examination_id', String(options.examinationId));
     }
     if (options.associationNotes) formData.append('association_notes', options.associationNotes);
+    if (options.readAsReport) formData.append('read_as', 'REPORT');
 
     return this.request<UploadedFile>(`/cases/${resourcePath(caseId)}/uploads`, {
       method: 'POST',
@@ -2530,6 +2923,7 @@ class ApiClient {
     formData.append('is_associated', String(options.isAssociated ?? true));
     if (options.examinationId !== undefined) formData.append('examination_id', String(options.examinationId));
     if (options.associationNotes) formData.append('association_notes', options.associationNotes);
+    if (options.readAsReport) formData.append('read_as', 'REPORT');
     return new Promise((resolve, reject) => {
       const request = new XMLHttpRequest();
       request.open('POST', `${API_V1_BASE}${endpoint}`);
@@ -2594,15 +2988,13 @@ class ApiClient {
     return this.request<QueuedJob>(`/jobs/${resourcePath(jobId)}/cancel`, { method: 'POST' });
   }
 
-  /** Polls a durable job until it is terminal; resolves with the analysis-run id it produced. */
+  /**
+   * Polls a durable job until it is terminal; resolves with the analysis-run id it produced. A transient network or
+   * gateway failure while polling is retried rather than abandoning the job (QA F02); persistent loss of contact
+   * raises JobContactLostError with the job id, so the caller can re-attach with reattachResearchJob.
+   */
   async waitForJob(job: QueuedJob, onUpdate?: (job: QueuedJob) => void, intervalMs = 1500): Promise<number> {
-    let current = job;
-    while (current.status === 'QUEUED' || current.status === 'RUNNING') {
-      onUpdate?.(current);
-      await new Promise((resolve) => setTimeout(resolve, intervalMs));
-      current = await this.getQueuedJob(current.id);
-    }
-    onUpdate?.(current);
+    const current = await pollUntilTerminal(job, (id) => this.getQueuedJob(id), { isTransient: isServerUnavailable, onUpdate, intervalMs });
     const runId = current.result_ref?.inference_run_id;
     if (current.status !== 'SUCCEEDED' || runId === undefined) {
       throw new ApiError(500, current.status === 'CANCELLED' ? 'The job was cancelled.' : `The job failed: ${current.last_error ?? 'no detail recorded'}`);
@@ -2629,7 +3021,7 @@ class ApiClient {
     return this.request('/research-learning');
   }
 
-  getResearchModelEvaluation(modelId: string): Promise<{ model_id: string; task: string; gate: { allowed: boolean; blockers: string[] }; report: Record<string, unknown> }> {
+  getResearchModelEvaluation(modelId: string): Promise<{ model_id: string; task: string; gate: { allowed: boolean; blockers: string[] }; dataset_license?: string | null; report: Record<string, unknown> }> {
     return this.request(`/research-models/${encodeURIComponent(modelId)}/evaluation`);
   }
 
@@ -2655,7 +3047,7 @@ class ApiClient {
       body: JSON.stringify({ model_id: modelId, interval_s: intervalS, max_frames: maxFrames, attest_gi_endoscopy_video: true }),
     });
     if (!('queued_job' in response)) return response;
-    return this.getResearchRun(await this.waitForJob(response.queued_job, onQueued));
+    return this.fetchCompletedRun(await this.waitForJob(response.queued_job, onQueued));
   }
 
   listReferenceAnnotations(uploadId: ResourceId): Promise<{ file_id: number; annotations: ReferenceAnnotation[] }> {
@@ -2732,7 +3124,7 @@ class ApiClient {
       }),
     });
     if (!('queued_job' in response)) return response;
-    return this.getResearchRun(await this.waitForJob(response.queued_job, onQueued));
+    return this.fetchCompletedRun(await this.waitForJob(response.queued_job, onQueued));
   }
 
   getPortalCases(): Promise<PortalCase[]> {
@@ -2789,16 +3181,36 @@ class ApiClient {
       }),
     });
     if (!('queued_job' in response)) return response;
-    return this.getResearchRun(await this.waitForJob(response.queued_job, onQueued));
+    return this.fetchCompletedRun(await this.waitForJob(response.queued_job, onQueued));
   }
 
   getResearchRun(runId: ResourceId): Promise<ResearchRun> {
     return this.request<ResearchRun>(`/research-inference/${resourcePath(runId)}`);
   }
 
+  /** Loads the stored run a finished job produced, re-reading after a transient failure instead of losing it (QA F02). */
+  private fetchCompletedRun(runId: ResourceId): Promise<ResearchRun> {
+    return retryTransient(() => this.getResearchRun(runId), { isTransient: isServerUnavailable });
+  }
+
+  /** Re-attaches to a durable job after lost contact and loads its stored result. Never starts another inference. */
+  async reattachResearchJob(jobId: number, onUpdate?: (job: QueuedJob) => void): Promise<ResearchRun> {
+    return this.fetchCompletedRun(await this.waitForJob(await this.getQueuedJob(jobId), onUpdate));
+  }
+
   /** Surfaces of a volumetric run's own mask, in the scan's voxel frame (mm); not registered to the atlas. */
-  getVolumeSurfaces(runId: ResourceId): Promise<VolumeSurfaces> {
-    return this.request<VolumeSurfaces>(`/research-inference/${resourcePath(runId)}/surfaces`);
+  getVolumeSurfaces(runId: ResourceId, space: 'voxel' | 'world' = 'voxel'): Promise<VolumeSurfaces> {
+    return this.request<VolumeSurfaces>(`/research-inference/${resourcePath(runId)}/surfaces?space=${space}`);
+  }
+
+  evaluatePairedBenchmark(file: File, deidentified: boolean): Promise<Record<string, unknown>> {
+    const form = new FormData(); form.append('file', file); form.append('deidentified', String(deidentified));
+    return this.request<Record<string, unknown>>('/evaluation/paired', { method: 'POST', body: form });
+  }
+
+  evaluateTemporalBenchmark(file: File, deidentified: boolean): Promise<TemporalBenchmarkResult> {
+    const form = new FormData(); form.append('file', file); form.append('deidentified', String(deidentified));
+    return this.request<TemporalBenchmarkResult>('/evaluation/temporal-baselines', { method: 'POST', body: form });
   }
 
   getAnalysisJob(jobId: ResourceId): Promise<AnalysisJob> {
@@ -3073,7 +3485,7 @@ class ApiClient {
       body: JSON.stringify({ attest_ct_volume: true, fast }),
     });
     if (!('queued_job' in response)) return response;
-    return this.getResearchRun(await this.waitForJob(response.queued_job, onQueued));
+    return this.fetchCompletedRun(await this.waitForJob(response.queued_job, onQueued));
   }
 
   /** Runs the third-party chest-radiograph research model; the result is a finding pending review. */

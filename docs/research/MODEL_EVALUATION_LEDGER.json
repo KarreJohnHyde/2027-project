@@ -1,0 +1,2604 @@
+{
+ "summary": {
+  "alias_map_version": "2026-11-22.3",
+  "target": 0.98,
+  "source_files": 83,
+  "source_digest": "3cc5079436775ee36d8ae5734bf19c8ad0517a49c3a6601c7297303ada914aaf",
+  "scored": 39,
+  "auxiliary": 44,
+  "TARGET_NOT_MET": 37,
+  "UNSUPPORTED_SCHEMA": 0,
+  "NOT_COMPARABLE_TO_98_PERCENT": 1,
+  "NO_METRICS_RECORDED": 1,
+  "TARGET_MET_0.98": 0
+ },
+ "records": [
+  {
+   "file": "acdc_cardiac_mri_3d_unet.json",
+   "source_sha256": "4b55322521e67eb3ed0838973cd91541059493b7af0b4cf6d6f0fa910344b989",
+   "model_id": "acdc_cardiac_mri_3d_unet",
+   "task": "volumetric_segmentation",
+   "dataset": "acdc-cardiac-mri",
+   "test_n": 100,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_case_macro_dice",
+     "value": 0.7500199820545065,
+     "raw": 0.7500199820545065,
+     "source": "metrics.mean_case_macro_dice",
+     "support": 100,
+     "ci95": [
+      0.7190453888635197,
+      0.7780722469616891
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "dice_right_ventricular_cavity",
+     "value": 0.707276629961771,
+     "raw": 0.707276629961771,
+     "source": "metrics.per_structure.right_ventricular_cavity.mean_dice",
+     "support": 100,
+     "ci95": [
+      0.6722135218053962,
+      0.7416295794486124
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "dice_right_ventricular_cavity",
+     "value": 0.707276629961771,
+     "support": 100
+    }
+   ]
+  },
+  {
+   "file": "angiography_stenosis_detector.json",
+   "source_sha256": "406802f388272e81ebcb7ceb319af66bad7c33f27cfab35e27bf654ed3b0adbf",
+   "model_id": "angiography_stenosis_detector",
+   "task": "arcade-stenosis-detection",
+   "dataset": "arcade",
+   "test_n": 300,
+   "schema": "test_metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "map_50_95",
+     "value": 0.06184247101347985,
+     "raw": 0.06184247101347985,
+     "source": "test.metrics.map_50_95",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ap_50",
+     "value": 0.20287799507725116,
+     "raw": 0.20287799507725116,
+     "source": "test.metrics.ap_50",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ar_100",
+     "value": 0.35854922279792745,
+     "raw": 0.35854922279792745,
+     "source": "test.metrics.ar_100",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_precision",
+     "value": 0.21522693997071743,
+     "raw": 0.21522693997071743,
+     "source": "operating_point.test.precision",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_recall",
+     "value": 0.38082901554404147,
+     "raw": 0.38082901554404147,
+     "source": "operating_point.test.recall",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_f1",
+     "value": 0.27502338634237605,
+     "raw": 0.27502338634237605,
+     "source": "operating_point.test.f1",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "map_50_95",
+     "value": 0.06184247101347985,
+     "support": 300
+    }
+   ]
+  },
+  {
+   "file": "angiography_syntax_segmenter.json",
+   "source_sha256": "bea890781e6e604e7d5f4b663f836701dc2b9511a33ac189107b55330e7b0315",
+   "model_id": "angiography_syntax_segmenter",
+   "task": "arcade-syntax-segmentation",
+   "dataset": "arcade",
+   "test_n": 300,
+   "schema": "test_2d_segmentation",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.30704956064824246,
+     "raw": 0.30704956064824246,
+     "source": "test.mean_foreground_dice_per_image",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.2006911961971082,
+     "raw": 0.2006911961971082,
+     "source": "test.macro_segment_dice",
+     "support": 300,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "dice_segment_10",
+     "value": 0.0,
+     "raw": 0.0,
+     "source": "test.per_segment[10].mean_dice",
+     "support": 14,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED_ZERO"
+    },
+    {
+     "name": "dice_segment_16c",
+     "value": 0.0,
+     "raw": 0.0,
+     "source": "test.per_segment[22].mean_dice",
+     "support": 25,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED_ZERO"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "dice_segment_10",
+     "value": 0.0,
+     "support": 14
+    },
+    {
+     "name": "dice_segment_16c",
+     "value": 0.0,
+     "support": 25
+    }
+   ]
+  },
+  {
+   "file": "blood_smear_malaria_cell_classifier.json",
+   "source_sha256": "109e2206225f9be602995d5d7bf771c0256b06cd60cd890b2e80097c5321e448",
+   "model_id": "blood_smear_malaria_cell_classifier",
+   "task": "nih-malaria-cell-classification",
+   "dataset": "nih-malaria-cell-images",
+   "test_n": 4390,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.965375854214123,
+     "raw": 0.965375854214123,
+     "source": "metrics.accuracy",
+     "support": 4390,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.9639020051638556,
+     "raw": 0.9639020051638556,
+     "source": "metrics.balanced_accuracy",
+     "support": 4390,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.9651144675000132,
+     "raw": 0.9651144675000132,
+     "source": "metrics.macro_f1",
+     "support": 4390,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc_one_vs_rest",
+     "value": 0.9865143299102783,
+     "raw": 0.9865143299102783,
+     "source": "metrics.macro_auroc_one_vs_rest",
+     "support": 4390,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier_multiclass",
+     "value": 0.06162307657042629,
+     "raw": 0.06162307657042629,
+     "source": "metrics.brier_multiclass",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.013644310214253372,
+     "raw": 0.013644310214253372,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "balanced_accuracy",
+     "value": 0.9639020051638556,
+     "support": 4390
+    }
+   ]
+  },
+  {
+   "file": "bone_fracture_detector.json",
+   "source_sha256": "fe079628c24796da1b76b20ca6bf7c0a182683d89cbe42b015e1c308f89840cb",
+   "model_id": "bone_fracture_detector",
+   "task": "bone-fracture-detection",
+   "dataset": "bone-fracture-roboflow-v4",
+   "test_n": 169,
+   "schema": "test_metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "map_50_95",
+     "value": 0.046507828654429734,
+     "raw": 0.046507828654429734,
+     "source": "test.metrics.map_50_95",
+     "support": 169,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ap_50",
+     "value": 0.15528408055832604,
+     "raw": 0.15528408055832604,
+     "source": "test.metrics.ap_50",
+     "support": 169,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ar_100",
+     "value": 0.12345679012345678,
+     "raw": 0.12345679012345678,
+     "source": "test.metrics.ar_100",
+     "support": 169,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_precision",
+     "value": 0.4,
+     "raw": 0.4,
+     "source": "operating_point.test.precision",
+     "support": 169,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_recall",
+     "value": 0.2222222222222222,
+     "raw": 0.2222222222222222,
+     "source": "operating_point.test.recall",
+     "support": 169,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_f1",
+     "value": 0.2857142857142857,
+     "raw": 0.2857142857142857,
+     "source": "operating_point.test.f1",
+     "support": 169,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "map_50_95",
+     "value": 0.046507828654429734,
+     "support": 169
+    }
+   ]
+  },
+  {
+   "file": "brain_ct_rsna_ich_classifier.json",
+   "source_sha256": "811e4a2eb0c14e52c1b9afbcd54c577b3408439eb86a3158b98af141d9e4a443",
+   "model_id": "brain_ct_rsna_ich_classifier",
+   "task": "rsna-ich-slice-multilabel",
+   "dataset": "RSNA Intracranial Hemorrhage Detection (PNG conversion)",
+   "test_n": 74811,
+   "schema": "per_label",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "auroc_label_sdh",
+     "value": 0.9686849117279053,
+     "raw": 0.9686849117279053,
+     "source": "per_label.sdh.auroc",
+     "support": 4810,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "sensitivity_label_edh",
+     "value": 0.4243421052631579,
+     "raw": 0.4243421052631579,
+     "source": "per_label.edh.sensitivity",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity_label_any",
+     "value": 0.9757866215602436,
+     "raw": 0.9757866215602436,
+     "source": "per_label.any.specificity",
+     "support": 10962,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "f1_label_edh",
+     "value": 0.3108433734939759,
+     "raw": 0.3108433734939759,
+     "source": "per_label.edh.f1",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "study_level_any_auroc",
+     "value": 0.9799526798801861,
+     "raw": 0.9799526798801861,
+     "source": "study_level_any.auroc",
+     "support": 2162,
+     "ci95": [
+      0.9729075553278699,
+      0.9860658953043531
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "f1_label_edh",
+     "value": 0.3108433734939759,
+     "support": 304
+    }
+   ]
+  },
+  {
+   "file": "brain_mri_glioma_segresnet.json",
+   "source_sha256": "bfd2b88864ad80fea68d41bb47c27782934e6919a21c70a202c9f965c8bee1b1",
+   "model_id": "brain_mri_glioma_segresnet",
+   "task": "volumetric_semantic_segmentation",
+   "dataset": "msd-task01-brain-tumour",
+   "test_n": 73,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_case_macro_dice",
+     "value": 0.7516052276173116,
+     "raw": 0.7516052276173116,
+     "source": "metrics.mean_case_macro_dice",
+     "support": 73,
+     "ci95": [
+      0.7282661744316359,
+      0.7753254191948344
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "dice_necrotic_or_non_enhancing_tumour_core",
+     "value": 0.6435822346446309,
+     "raw": 0.6435822346446309,
+     "source": "metrics.per_structure.necrotic_or_non_enhancing_tumour_core.mean_dice",
+     "support": 73,
+     "ci95": [
+      0.5983166916745237,
+      0.6892326610588868
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "dice_necrotic_or_non_enhancing_tumour_core",
+     "value": 0.6435822346446309,
+     "support": 73
+    }
+   ]
+  },
+  {
+   "file": "brain_mri_stroke_lesion_segresnet.json",
+   "source_sha256": "c8b8fd36ec0e3e1cadb7b6fb42d692758130ce528b36c1c5d7703865fe81be2d",
+   "model_id": "brain_mri_stroke_lesion_segresnet",
+   "task": "volumetric_semantic_segmentation",
+   "dataset": "isles-2022",
+   "test_n": 38,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_case_macro_dice",
+     "value": 0.7521296853129834,
+     "raw": 0.7521296853129834,
+     "source": "metrics.mean_case_macro_dice",
+     "support": 38,
+     "ci95": [
+      0.6662046089778604,
+      0.8222465451974748
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "dice_ischaemic_stroke_lesion",
+     "value": 0.7521296853129834,
+     "raw": 0.7521296853129834,
+     "source": "metrics.per_structure.ischaemic_stroke_lesion.mean_dice",
+     "support": 38,
+     "ci95": [
+      0.6662046089778604,
+      0.8222465451974748
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "mean_case_macro_dice",
+     "value": 0.7521296853129834,
+     "support": 38
+    },
+    {
+     "name": "dice_ischaemic_stroke_lesion",
+     "value": 0.7521296853129834,
+     "support": 38
+    }
+   ]
+  },
+  {
+   "file": "ct_kidney_tumour_segresnet.json",
+   "source_sha256": "35ecc1dfc18b0fe91f9611b87a70c0c7383cee89cf40404c5af4fa37e6682578",
+   "model_id": "ct_kidney_tumour_segresnet",
+   "task": "volumetric_semantic_segmentation",
+   "dataset": "kits19-labels",
+   "test_n": 32,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_case_macro_dice",
+     "value": 0.4164542417174584,
+     "raw": 0.4164542417174584,
+     "source": "metrics.mean_case_macro_dice",
+     "support": 32,
+     "ci95": [
+      0.4019337681558315,
+      0.42892280657168036
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "dice_renal_tumour",
+     "value": 0.0,
+     "raw": 0.0,
+     "source": "metrics.per_structure.renal_tumour.mean_dice",
+     "support": 32,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED_ZERO"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "dice_renal_tumour",
+     "value": 0.0,
+     "support": 32
+    }
+   ]
+  },
+  {
+   "file": "ct_totalsegmentator_v2.luna16_lungs.json",
+   "source_sha256": "ceccc0498db15d74e50f5b59919e6243f14d4629d05497a2a3174f7733c9c2b8",
+   "model_id": "ct_totalsegmentator_v2",
+   "task": "",
+   "dataset": "",
+   "test_n": null,
+   "schema": "lung_summary",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_dice_lungs",
+     "value": 0.9741,
+     "raw": 0.9741,
+     "source": "dice_lungs.mean",
+     "support": 60,
+     "ci95": [
+      0.9724,
+      0.9754
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "min_scan_dice_lungs",
+     "value": 0.9548,
+     "raw": 0.9548,
+     "source": "dice_lungs.min",
+     "support": 60,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "min_scan_dice_lungs",
+     "value": 0.9548,
+     "support": 60
+    }
+   ]
+  },
+  {
+   "file": "cxr_torchxrayvision_attention_localisation.json",
+   "source_sha256": "820c370d8a0581ea341c37020b9db1bac107b0ea04164ace286c508eab470642",
+   "model_id": "cxr_torchxrayvision_densenet121",
+   "task": "",
+   "dataset": "NIH ChestX-ray14 (NIH Clinical Center), BBox_List_2017.csv",
+   "test_n": null,
+   "schema": "unrecognised",
+   "status": "NO_METRICS_RECORDED",
+   "metrics": [],
+   "lowest_below_target": []
+  },
+  {
+   "file": "ecg_mitbih_beat_classifier.json",
+   "source_sha256": "25688cf76624fd15401e79c740139ebd16f0d1b343e9b59e56292bbff772d50e",
+   "model_id": "ecg_mitbih_beat_classifier",
+   "task": "ecg_beat_classification",
+   "dataset": "mitbih-arrhythmia-1.0.0",
+   "test_n": 49661,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.9304484404260889,
+     "raw": 0.9304484404260889,
+     "source": "metrics.accuracy",
+     "support": 49661,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.4230350894138346,
+     "raw": 0.4230350894138346,
+     "source": "metrics.macro_f1",
+     "support": 49661,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1",
+     "value": 0.4230350894138346,
+     "support": 49661
+    }
+   ]
+  },
+  {
+   "file": "echonet_ef_r2plus1d.json",
+   "source_sha256": "0dfdc6791e7bab31a7c57009595c77a8b3730eb71a50f4dc5df8272038a6562e",
+   "model_id": "echonet_ef_r2plus1d",
+   "task": "video_regression",
+   "dataset": "echonet-dynamic",
+   "test_n": 1277,
+   "schema": "test_metrics",
+   "status": "NOT_COMPARABLE_TO_98_PERCENT",
+   "metrics": [
+    {
+     "name": "mae",
+     "value": 6.451007764754275,
+     "raw": 6.451007764754275,
+     "source": "test.metrics.mae",
+     "support": 16,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": false,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "rmse",
+     "value": 7.842569828113272,
+     "raw": 7.842569828113272,
+     "source": "test.metrics.rmse",
+     "support": 16,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": false,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "r2",
+     "value": -0.0697118199120137,
+     "raw": -0.0697118199120137,
+     "source": "test.metrics.r2",
+     "support": 16,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": false,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": []
+  },
+  {
+   "file": "gi_gastrovision_27class_classifier.json",
+   "source_sha256": "4b924f3bb39bfb942ce7bcde757fba130a976e05ff3a671424e1e754dee8c204",
+   "model_id": "gi_gastrovision_27class_classifier",
+   "task": "gastrovision-27class",
+   "dataset": "gastrovision",
+   "test_n": 1225,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.7371428571428571,
+     "raw": 0.7371428571428571,
+     "source": "metrics.accuracy",
+     "support": 1225,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.6220597404648525,
+     "raw": 0.6220597404648525,
+     "source": "metrics.balanced_accuracy",
+     "support": 1225,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.5525663094851778,
+     "raw": 0.5525663094851778,
+     "source": "metrics.macro_f1",
+     "support": 1225,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc_one_vs_rest",
+     "value": 0.9790256862287168,
+     "raw": 0.9790256862287168,
+     "source": "metrics.macro_auroc_one_vs_rest",
+     "support": 1225,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier_multiclass",
+     "value": 0.375023126108035,
+     "raw": 0.375023126108035,
+     "source": "metrics.brier_multiclass",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.034995380834657336,
+     "raw": 0.034995380834657336,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1",
+     "value": 0.5525663094851778,
+     "support": 1225
+    }
+   ]
+  },
+  {
+   "file": "gi_kvasir_seg_polyp_segmenter.json",
+   "source_sha256": "2b7ffbac0a7885a048e4a866bcedf35de0877f86e4aba7cffdb7041a19fc3e3a",
+   "model_id": "gi_kvasir_seg_polyp_segmenter",
+   "task": "kvasir-seg-polyp-segmentation",
+   "dataset": "kvasir-seg",
+   "test_n": 120,
+   "schema": "test_2d_segmentation",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.7678856140968849,
+     "raw": 0.7678856140968849,
+     "source": "test.mean_foreground_dice_per_image",
+     "support": 120,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.7678856140968849,
+     "raw": 0.7678856140968849,
+     "source": "test.macro_segment_dice",
+     "support": 120,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.7678856140968849,
+     "support": 120
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.7678856140968849,
+     "support": 120
+    }
+   ]
+  },
+  {
+   "file": "gi_kvasir_seg_polyp_segmenter.resnet18unet-2026-11-20.json",
+   "source_sha256": "8753af0326a83576d0cdcf7eb3a8470105c197de958d31424043cfe2b5660b50",
+   "model_id": "gi_kvasir_seg_polyp_segmenter",
+   "task": "kvasir-seg-polyp-segmentation",
+   "dataset": "kvasir-seg",
+   "test_n": 120,
+   "schema": "test_2d_segmentation",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.8493965030488411,
+     "raw": 0.8493965030488411,
+     "source": "test.mean_foreground_dice_per_image",
+     "support": 120,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.8493965030488411,
+     "raw": 0.8493965030488411,
+     "source": "test.macro_segment_dice",
+     "support": 120,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.8493965030488411,
+     "support": 120
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.8493965030488411,
+     "support": 120
+    }
+   ]
+  },
+  {
+   "file": "gi_kvasir_v2_classifier.json",
+   "source_sha256": "0d8e7e31c9e64dc313bafef92764eecbda39703731158e6316164eb81c961471",
+   "model_id": "gi_kvasir_v2_classifier",
+   "task": "kvasir-v2-8class",
+   "dataset": "kvasir-v2",
+   "test_n": 1202,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.9259567387687188,
+     "raw": 0.9259567387687188,
+     "source": "metrics.accuracy",
+     "support": 1202,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.9258995584988963,
+     "raw": 0.9258995584988963,
+     "source": "metrics.balanced_accuracy",
+     "support": 1202,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.9259733239987497,
+     "raw": 0.9259733239987497,
+     "source": "metrics.macro_f1",
+     "support": 1202,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc_one_vs_rest",
+     "value": 0.9950438588857651,
+     "raw": 0.9950438588857651,
+     "source": "metrics.macro_auroc_one_vs_rest",
+     "support": 1202,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier_multiclass",
+     "value": 0.11040380774475604,
+     "raw": 0.11040380774475604,
+     "source": "metrics.brier_multiclass",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.01909106776440602,
+     "raw": 0.01909106776440602,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "balanced_accuracy",
+     "value": 0.9258995584988963,
+     "support": 1202
+    }
+   ]
+  },
+  {
+   "file": "head_ct_cq500_external.json",
+   "source_sha256": "1d3be1f6fdae32a382bfa22090bd33d9b69631094bcd0005451211a95126fc7d",
+   "model_id": "head_ct_cq500_external",
+   "task": "",
+   "dataset": "CQ500 (qure.ai), CC BY-NC-SA 4.0, evaluation only",
+   "test_n": null,
+   "schema": "external_cohort",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "external_auroc_label_SDH",
+     "value": 0.9599459736388617,
+     "raw": 0.9599459736388617,
+     "source": "models.brain_ct_rsna_ich_classifier.per_label.SDH.auroc",
+     "support": 51,
+     "ci95": [
+      0.9321634544900859,
+      0.9814658914319274
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "external_sensitivity_at_rsna_threshold_label_EDH",
+     "value": 0.6666666666666666,
+     "raw": 0.6666666666666666,
+     "source": "models.brain_ct_rsna_ich_classifier.per_label.EDH.sensitivity_at_rsna_threshold",
+     "support": 12,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "external_specificity_at_rsna_threshold_label_ICH",
+     "value": 0.7700729927007299,
+     "raw": 0.7700729927007299,
+     "source": "models.brain_ct_rsna_ich_classifier.per_label.ICH.specificity_at_rsna_threshold",
+     "support": 198,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "external_sensitivity_at_rsna_threshold_label_EDH",
+     "value": 0.6666666666666666,
+     "support": 12
+    }
+   ]
+  },
+  {
+   "file": "heart_failure_survival_cox.json",
+   "source_sha256": "87c13e7ec42777a0dfbad5a55c3f2c23dced9b868a0426b80dca37723493cf1f",
+   "model_id": "heart_failure_survival_cox",
+   "task": "survival",
+   "dataset": "uci-heart-failure-clinical-records",
+   "test_n": 90,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "harrell_c",
+     "value": 0.6708791208791208,
+     "raw": 0.6708791208791208,
+     "source": "metrics.harrell_c",
+     "support": 90,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "harrell_c",
+     "value": 0.6708791208791208,
+     "support": 90
+    }
+   ]
+  },
+  {
+   "file": "hematology_cnmc_all_classifier.json",
+   "source_sha256": "a853d0261644524d66f5bee41eef68dd645f2470d679bd578d9b2ce34a73466b",
+   "model_id": "hematology_cnmc_all_classifier",
+   "task": "cnmc-all-vs-normal",
+   "dataset": "c-nmc-2019",
+   "test_n": 1867,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.807177289769684,
+     "raw": 0.807177289769684,
+     "source": "metrics.accuracy",
+     "support": 1867,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.793785890073831,
+     "raw": 0.793785890073831,
+     "source": "metrics.balanced_accuracy",
+     "support": 1867,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.7899273128248981,
+     "raw": 0.7899273128248981,
+     "source": "metrics.macro_f1",
+     "support": 1867,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc_one_vs_rest",
+     "value": 0.8668212294578552,
+     "raw": 0.8668212294578552,
+     "source": "metrics.macro_auroc_one_vs_rest",
+     "support": 1867,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier_multiclass",
+     "value": 0.2817659069925066,
+     "raw": 0.2817659069925066,
+     "source": "metrics.brier_multiclass",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.020010658522372462,
+     "raw": 0.020010658522372462,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1",
+     "value": 0.7899273128248981,
+     "support": 1867
+    }
+   ]
+  },
+  {
+   "file": "kidney_stone_detector.json",
+   "source_sha256": "3e2c9f7870cf32bac48647e48b73641d3453c1da72a6faf2d92b5fe8577292b2",
+   "model_id": "kidney_stone_detector",
+   "task": "tez-kidney-stone-detection",
+   "dataset": "tez-roi-aug-kidney-stone",
+   "test_n": 196,
+   "schema": "test_metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "map_50_95",
+     "value": 0.23123737867754052,
+     "raw": 0.23123737867754052,
+     "source": "test.metrics.map_50_95",
+     "support": 196,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ap_50",
+     "value": 0.6286374727151429,
+     "raw": 0.6286374727151429,
+     "source": "test.metrics.ap_50",
+     "support": 196,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ar_100",
+     "value": 0.3599502487562189,
+     "raw": 0.3599502487562189,
+     "source": "test.metrics.ar_100",
+     "support": 196,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_precision",
+     "value": 0.7416107382550335,
+     "raw": 0.7416107382550335,
+     "source": "operating_point.test.precision",
+     "support": 196,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_recall",
+     "value": 0.5497512437810945,
+     "raw": 0.5497512437810945,
+     "source": "operating_point.test.recall",
+     "support": 196,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "operating_point_f1",
+     "value": 0.6314285714285715,
+     "raw": 0.6314285714285715,
+     "source": "operating_point.test.f1",
+     "support": 196,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "map_50_95",
+     "value": 0.23123737867754052,
+     "support": 196
+    }
+   ]
+  },
+  {
+   "file": "mri_hippocampus_segresnet.json",
+   "source_sha256": "2119440c8d5ceb80682a9aceb51363fc4da160f990a41d0b03a653037912ef72",
+   "model_id": "mri_hippocampus_segresnet",
+   "task": "volumetric_semantic_segmentation",
+   "dataset": "msd-task04-hippocampus",
+   "test_n": 39,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_case_macro_dice",
+     "value": 0.8752854709099236,
+     "raw": 0.8752854709099236,
+     "source": "metrics.mean_case_macro_dice",
+     "support": 39,
+     "ci95": [
+      0.8641308722691435,
+      0.8859793573860512
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "dice_posterior",
+     "value": 0.8670730967126394,
+     "raw": 0.8670730967126394,
+     "source": "metrics.per_structure.posterior.mean_dice",
+     "support": 39,
+     "ci95": [
+      0.8547047889104968,
+      0.8790816387084055
+     ],
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "dice_posterior",
+     "value": 0.8670730967126394,
+     "support": 39
+    }
+   ]
+  },
+  {
+   "file": "mura_study_baseline.json",
+   "source_sha256": "e4d043cf6e9f361847145edfd6e7dfedbb953f970f95e806d7cc518c06d7ffd8",
+   "model_id": "mura_study_baseline",
+   "task": "mura-study-abnormality",
+   "dataset": "mura-v1.1",
+   "test_n": 3197,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.821707851110416,
+     "raw": 0.821707851110416,
+     "source": "metrics.accuracy",
+     "support": 3197,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.819741541887701,
+     "raw": 0.819741541887701,
+     "source": "metrics.balanced_accuracy",
+     "support": 3197,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.8205299570758642,
+     "raw": 0.8205299570758642,
+     "source": "metrics.macro_f1",
+     "support": 3197,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc_one_vs_rest",
+     "value": 0.8868021667003632,
+     "raw": 0.8868021667003632,
+     "source": "metrics.macro_auroc_one_vs_rest",
+     "support": 3197,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier_multiclass",
+     "value": 0.2612587880050232,
+     "raw": 0.2612587880050232,
+     "source": "metrics.brier_multiclass",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.022626754004842677,
+     "raw": 0.022626754004842677,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "balanced_accuracy",
+     "value": 0.819741541887701,
+     "support": 3197
+    }
+   ]
+  },
+  {
+   "file": "pbc_mayo_survival_cox.json",
+   "source_sha256": "b907af29ffb01458184637e940f476c054aa4eaf7ff5bdfd7ff543ddb642ae6c",
+   "model_id": "pbc_mayo_survival_cox",
+   "task": "survival",
+   "dataset": "uci-cirrhosis-mayo-pbc",
+   "test_n": 104,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "harrell_c",
+     "value": 0.7859437751004016,
+     "raw": 0.7859437751004016,
+     "source": "metrics.harrell_c",
+     "support": 104,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "harrell_c",
+     "value": 0.7859437751004016,
+     "support": 104
+    }
+   ]
+  },
+  {
+   "file": "ptbxl_ecg_baseline.json",
+   "source_sha256": "7c0c145f76841eeffcccc8534fd83b2786ebf8c80365aadf03a6ea9ebebadd6b",
+   "model_id": "ptbxl_ecg_baseline",
+   "task": "multilabel_classification",
+   "dataset": "ptb-xl-1.0.1",
+   "test_n": 2163,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "macro_f1_at_validation_thresholds",
+     "value": 0.7339670552127411,
+     "raw": 0.7339670552127411,
+     "source": "metrics.macro_f1_at_validation_thresholds",
+     "support": 2163,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc",
+     "value": 0.9173997640609741,
+     "raw": 0.9173997640609741,
+     "source": "metrics.macro_auroc",
+     "support": 2163,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auprc",
+     "value": 0.8045339619956817,
+     "raw": 0.8045339619956817,
+     "source": "metrics.macro_auprc",
+     "support": 2163,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1_at_validation_thresholds",
+     "value": 0.7339670552127411,
+     "support": 2163
+    }
+   ]
+  },
+  {
+   "file": "ptbxl_ecg_demographic_fusion.json",
+   "source_sha256": "d10656f4374a58f047eec54af54aef27d5c0de8b5dbe07a4accf90a4d61b90b2",
+   "model_id": "ptbxl_ecg_demographic_fusion",
+   "task": "multilabel_ecg_classification",
+   "dataset": "PTB-XL 1.0.1",
+   "test_n": 2163,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "macro_f1_at_validation_thresholds",
+     "value": 0.7247600610747172,
+     "raw": 0.7247600610747172,
+     "source": "metrics.macro_f1_at_validation_thresholds",
+     "support": 2163,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc",
+     "value": 0.9196368336677552,
+     "raw": 0.9196368336677552,
+     "source": "metrics.macro_auroc",
+     "support": 2163,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auprc",
+     "value": 0.8076345720018949,
+     "raw": 0.8076345720018949,
+     "source": "metrics.macro_auprc",
+     "support": 2163,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1_at_validation_thresholds",
+     "value": 0.7247600610747172,
+     "support": 2163
+    }
+   ]
+  },
+  {
+   "file": "skin_padufes_image_classifier.json",
+   "source_sha256": "fb652efe3d9f08d65860e1c584b7c2f662bc350aaa800897e9a7bfcaa7c79657",
+   "model_id": "skin_padufes_image_classifier",
+   "task": "",
+   "dataset": "PAD-UFES-20",
+   "test_n": 304,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.5592105263157895,
+     "raw": 0.5592105263157895,
+     "source": "metrics.accuracy",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.5456855168195375,
+     "raw": 0.5456855168195375,
+     "source": "metrics.balanced_accuracy",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.5386516301733693,
+     "raw": 0.5386516301733693,
+     "source": "metrics.macro_f1",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.0951481727196982,
+     "raw": 0.0951481727196982,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1",
+     "value": 0.5386516301733693,
+     "support": 304
+    }
+   ]
+  },
+  {
+   "file": "skin_padufes_image_tabular_classifier.json",
+   "source_sha256": "c95e4e64fbb2a8f14ac2b4721656d06b3c5ddbf03456466a147fe156f556b42c",
+   "model_id": "skin_padufes_image_tabular_classifier",
+   "task": "",
+   "dataset": "PAD-UFES-20",
+   "test_n": 304,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.6578947368421053,
+     "raw": 0.6578947368421053,
+     "source": "metrics.accuracy",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.607626558142022,
+     "raw": 0.607626558142022,
+     "source": "metrics.balanced_accuracy",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.6146354087156798,
+     "raw": 0.6146354087156798,
+     "source": "metrics.macro_f1",
+     "support": 304,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.0603087897363462,
+     "raw": 0.0603087897363462,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "balanced_accuracy",
+     "value": 0.607626558142022,
+     "support": 304
+    }
+   ]
+  },
+  {
+   "file": "tabular_breast_fna_uci.json",
+   "source_sha256": "2023bcaa58e3498ff93396656e83eecf140bd9f3c1b003e79a5f020bc43476dd",
+   "model_id": "tabular_breast_fna_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-breast-cancer-wisconsin-diagnostic",
+   "test_n": 81,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.9333333333333333,
+     "raw": 0.9333333333333333,
+     "source": "metrics.sensitivity",
+     "support": 81,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.9607843137254902,
+     "raw": 0.9607843137254902,
+     "source": "metrics.specificity",
+     "support": 81,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.9856209150326797,
+     "raw": 0.9856209150326797,
+     "source": "metrics.auroc",
+     "support": 81,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.9793448444023156,
+     "raw": 0.9793448444023156,
+     "source": "metrics.auprc",
+     "support": 81,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.05629291034885548,
+     "raw": 0.05629291034885548,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.05861459779539192,
+     "raw": 0.05861459779539192,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "sensitivity",
+     "value": 0.9333333333333333,
+     "support": 81
+    }
+   ]
+  },
+  {
+   "file": "tabular_cervical_biopsy_uci.json",
+   "source_sha256": "2d1cf8e9fa367abb951bfe8948d44d186c6c2107e050b814e4d0d26818e15e22",
+   "model_id": "tabular_cervical_biopsy_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-cervical-cancer-risk-factors",
+   "test_n": 123,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.5,
+     "raw": 0.5,
+     "source": "metrics.sensitivity",
+     "support": 123,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.7478260869565218,
+     "raw": 0.7478260869565218,
+     "source": "metrics.specificity",
+     "support": 123,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.6869565217391304,
+     "raw": 0.6869565217391304,
+     "source": "metrics.auroc",
+     "support": 123,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.16850402661064426,
+     "raw": 0.16850402661064426,
+     "source": "metrics.auprc",
+     "support": 123,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.060982795930019464,
+     "raw": 0.060982795930019464,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.039623729298141945,
+     "raw": 0.039623729298141945,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "auprc",
+     "value": 0.16850402661064426,
+     "support": 123
+    }
+   ]
+  },
+  {
+   "file": "tabular_ckd_uci.json",
+   "source_sha256": "d22fe3fbb25a1852431cdebd56aef03bdff3223022fb250c7fcefa646a110dc7",
+   "model_id": "tabular_ckd_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-chronic-kidney-disease",
+   "test_n": 57,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 1.0,
+     "raw": 1.0,
+     "source": "metrics.sensitivity",
+     "support": 57,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.9523809523809523,
+     "raw": 0.9523809523809523,
+     "source": "metrics.specificity",
+     "support": 57,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.9973544973544973,
+     "raw": 0.9973544973544973,
+     "source": "metrics.auroc",
+     "support": 57,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.9984776443109776,
+     "raw": 0.9984776443109776,
+     "source": "metrics.auprc",
+     "support": 57,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.032975460227630975,
+     "raw": 0.032975460227630975,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.034032849709886175,
+     "raw": 0.034032849709886175,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "specificity",
+     "value": 0.9523809523809523,
+     "support": 57
+    }
+   ]
+  },
+  {
+   "file": "tabular_diabetes_readmission_uci.json",
+   "source_sha256": "e4a01942ba20978b9e485a28f8e533af1ad2bdbc3e5da9bd068bb6922bc4f803",
+   "model_id": "tabular_diabetes_readmission_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-diabetes-130-hospitals",
+   "test_n": 14192,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.6293316831683168,
+     "raw": 0.6293316831683168,
+     "source": "metrics.sensitivity",
+     "support": 14192,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.6030534351145038,
+     "raw": 0.6030534351145038,
+     "source": "metrics.specificity",
+     "support": 14192,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.658618840026894,
+     "raw": 0.658618840026894,
+     "source": "metrics.auroc",
+     "support": 14192,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.2140625243326848,
+     "raw": 0.2140625243326848,
+     "source": "metrics.auprc",
+     "support": 14192,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.09686714114882382,
+     "raw": 0.09686714114882382,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.002421893009770489,
+     "raw": 0.002421893009770489,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "auprc",
+     "value": 0.2140625243326848,
+     "support": 14192
+    }
+   ]
+  },
+  {
+   "file": "tabular_heart_disease_uci.json",
+   "source_sha256": "54affe5077828c42d85eb6bbab754b89d195bce56c3f250034fde58e719aabac",
+   "model_id": "tabular_heart_disease_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-heart-disease",
+   "test_n": 132,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.7808219178082192,
+     "raw": 0.7808219178082192,
+     "source": "metrics.sensitivity",
+     "support": 132,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.7457627118644068,
+     "raw": 0.7457627118644068,
+     "source": "metrics.specificity",
+     "support": 132,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.8272579521708846,
+     "raw": 0.8272579521708846,
+     "source": "metrics.auroc",
+     "support": 132,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.8462932022042121,
+     "raw": 0.8462932022042121,
+     "source": "metrics.auprc",
+     "support": 132,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.17385284279017307,
+     "raw": 0.17385284279017307,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.10555670618966925,
+     "raw": 0.10555670618966925,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "specificity",
+     "value": 0.7457627118644068,
+     "support": 132
+    }
+   ]
+  },
+  {
+   "file": "tabular_hepatitis_mortality_uci.json",
+   "source_sha256": "b0207bcb7a8e4908d507013a7f38dccbc3263ba1be6a5859d66ca50a9e9f74ec",
+   "model_id": "tabular_hepatitis_mortality_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-hepatitis",
+   "test_n": 22,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.8,
+     "raw": 0.8,
+     "source": "metrics.sensitivity",
+     "support": 22,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.8235294117647058,
+     "raw": 0.8235294117647058,
+     "source": "metrics.specificity",
+     "support": 22,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.9411764705882353,
+     "raw": 0.9411764705882353,
+     "source": "metrics.auroc",
+     "support": 22,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.8711111111111112,
+     "raw": 0.8711111111111112,
+     "source": "metrics.auprc",
+     "support": 22,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.0897611705189049,
+     "raw": 0.0897611705189049,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.09483985309584349,
+     "raw": 0.09483985309584349,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "sensitivity",
+     "value": 0.8,
+     "support": 22
+    }
+   ]
+  },
+  {
+   "file": "tabular_hypothyroid_uci.json",
+   "source_sha256": "fb65650f2bde6c5a213517e3b9b1acf268752ddc60db5ce1980b5afc03a305d5",
+   "model_id": "tabular_hypothyroid_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-thyroid-hypothyroid",
+   "test_n": 452,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.8181818181818182,
+     "raw": 0.8181818181818182,
+     "source": "metrics.sensitivity",
+     "support": 452,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.9906976744186047,
+     "raw": 0.9906976744186047,
+     "source": "metrics.specificity",
+     "support": 452,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.9689217758985201,
+     "raw": 0.9689217758985201,
+     "source": "metrics.auroc",
+     "support": 452,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.8577712244848206,
+     "raw": 0.8577712244848206,
+     "source": "metrics.auprc",
+     "support": 452,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.01552474003740042,
+     "raw": 0.01552474003740042,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.017184985464212876,
+     "raw": 0.017184985464212876,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "sensitivity",
+     "value": 0.8181818181818182,
+     "support": 452
+    }
+   ]
+  },
+  {
+   "file": "tabular_liver_patient_uci.json",
+   "source_sha256": "be4385246380f4856dcc4850d0e00f4d4108a85ef9ac18ef7d3e8382fe7a5c27",
+   "model_id": "tabular_liver_patient_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-indian-liver-patient",
+   "test_n": 83,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.4406779661016949,
+     "raw": 0.4406779661016949,
+     "source": "metrics.sensitivity",
+     "support": 83,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.9583333333333334,
+     "raw": 0.9583333333333334,
+     "source": "metrics.specificity",
+     "support": 83,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auroc",
+     "value": 0.7478813559322034,
+     "raw": 0.7478813559322034,
+     "source": "metrics.auroc",
+     "support": 83,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.8793282699661256,
+     "raw": 0.8793282699661256,
+     "source": "metrics.auprc",
+     "support": 83,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.17307033401936245,
+     "raw": 0.17307033401936245,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.047865546760539175,
+     "raw": 0.047865546760539175,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "sensitivity",
+     "value": 0.4406779661016949,
+     "support": 83
+    }
+   ]
+  },
+  {
+   "file": "tabular_parkinsons_voice_uci.json",
+   "source_sha256": "4bc86187b6ec59a7c719c4615b33ab679e275ebd67894b4f546b61ed4c1e0045",
+   "model_id": "tabular_parkinsons_voice_uci",
+   "task": "tabular_binary_classification",
+   "dataset": "uci-parkinsons",
+   "test_n": 25,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "sensitivity",
+     "value": 0.8947368421052632,
+     "raw": 0.8947368421052632,
+     "source": "metrics.sensitivity",
+     "support": 25,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "specificity",
+     "value": 0.0,
+     "raw": 0.0,
+     "source": "metrics.specificity",
+     "support": 25,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED_ZERO"
+    },
+    {
+     "name": "auroc",
+     "value": 0.8771929824561404,
+     "raw": 0.8771929824561404,
+     "source": "metrics.auroc",
+     "support": 25,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "auprc",
+     "value": 0.9686703601108033,
+     "raw": 0.9686703601108033,
+     "source": "metrics.auprc",
+     "support": 25,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier",
+     "value": 0.18907827083152978,
+     "raw": 0.18907827083152978,
+     "source": "metrics.brier",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_10_bins",
+     "value": 0.25171321767357485,
+     "raw": 0.25171321767357485,
+     "source": "metrics.ece_10_bins",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "specificity",
+     "value": 0.0,
+     "support": 25
+    }
+   ]
+  },
+  {
+   "file": "ultrasound_fetal_head_segmenter.json",
+   "source_sha256": "e1f168b0a0526d6fc8dae8eaa738018a121df66dcb2fcb1c20f7aa783eed34de",
+   "model_id": "ultrasound_fetal_head_segmenter",
+   "task": "hc18-fetal-head-segmentation",
+   "dataset": "hc18-fetal-head",
+   "test_n": 155,
+   "schema": "test_2d_segmentation",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.9761803232588037,
+     "raw": 0.9761803232588037,
+     "source": "test.mean_foreground_dice_per_image",
+     "support": 155,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.9761803232588037,
+     "raw": 0.9761803232588037,
+     "source": "test.macro_segment_dice",
+     "support": 155,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "mean_foreground_dice_per_image",
+     "value": 0.9761803232588037,
+     "support": 155
+    },
+    {
+     "name": "macro_segment_dice",
+     "value": 0.9761803232588037,
+     "support": 155
+    }
+   ]
+  },
+  {
+   "file": "ultrasound_fetal_plane_classifier.json",
+   "source_sha256": "d9dab0b673485004a2f107f45d8559a19abab8c1bce64700225fd996eda72a4a",
+   "model_id": "ultrasound_fetal_plane_classifier",
+   "task": "fetal-planes-classification",
+   "dataset": "fetal-planes-db",
+   "test_n": 5271,
+   "schema": "metrics",
+   "status": "TARGET_NOT_MET",
+   "metrics": [
+    {
+     "name": "accuracy",
+     "value": 0.9353063934737241,
+     "raw": 0.9353063934737241,
+     "source": "metrics.accuracy",
+     "support": 5271,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "balanced_accuracy",
+     "value": 0.9554002570516454,
+     "raw": 0.9554002570516454,
+     "source": "metrics.balanced_accuracy",
+     "support": 5271,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_f1",
+     "value": 0.9314911071927652,
+     "raw": 0.9314911071927652,
+     "source": "metrics.macro_f1",
+     "support": 5271,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "macro_auroc_one_vs_rest",
+     "value": 0.9950614869594574,
+     "raw": 0.9950614869594574,
+     "source": "metrics.macro_auroc_one_vs_rest",
+     "support": 5271,
+     "ci95": null,
+     "headline": true,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "brier_multiclass",
+     "value": 0.09967219462455688,
+     "raw": 0.09967219462455688,
+     "source": "metrics.brier_multiclass",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    },
+    {
+     "name": "ece_temperature_scaled",
+     "value": 0.016384553092861725,
+     "raw": 0.016384553092861725,
+     "source": "metrics.ece_temperature_scaled",
+     "support": null,
+     "ci95": null,
+     "headline": false,
+     "scale_0_1": true,
+     "flag": "MEASURED"
+    }
+   ],
+   "lowest_below_target": [
+    {
+     "name": "macro_f1",
+     "value": 0.9314911071927652,
+     "support": 5271
+    }
+   ]
+  }
+ ],
+ "auxiliary": [
+  "acdc_cardiac_mri_3d_unet_input_envelope.json",
+  "angiography_stenosis_detector.component_rescore.json",
+  "angiography_stenosis_detector.kit_crosscheck.json",
+  "angiography_stenosis_detector.ood.json",
+  "angiography_syntax_segmenter.component_rescore.json",
+  "angiography_syntax_segmenter.kit_crosscheck.json",
+  "angiography_syntax_segmenter.ood.json",
+  "blood_smear_malaria_cell_classifier.ood.json",
+  "bone_fracture_detector.ood.json",
+  "brain_ct_rsna_ich_classifier.ood.json",
+  "brain_mri_glioma_segresnet_input_envelope.json",
+  "brain_mri_glioma_segresnet_serving_parity.json",
+  "brain_mri_stroke_lesion_segresnet_input_envelope.json",
+  "brain_mri_stroke_lesion_segresnet_serving_parity.json",
+  "ct_kidney_tumour_segresnet_input_envelope.json",
+  "ct_kidney_tumour_segresnet_serving_parity.json",
+  "echonet_ef_r2plus1d.ood.json",
+  "gi_gastrovision_27class_classifier.ood.json",
+  "gi_kvasir_seg_polyp_segmenter.kit_crosscheck.json",
+  "gi_kvasir_seg_polyp_segmenter.ood.json",
+  "gi_kvasir_v2_classifier.ood.json",
+  "heart_failure_survival_cox_survival_envelope.json",
+  "hematology_cnmc_all_classifier.ood.json",
+  "kidney_stone_detector.kit_crosscheck.json",
+  "kidney_stone_detector.ood.json",
+  "mri_hippocampus_segresnet_input_envelope.json",
+  "mri_hippocampus_segresnet_serving_parity.json",
+  "mura_study_baseline.ood.json",
+  "pbc_mayo_survival_cox_survival_envelope.json",
+  "skin_padufes_image_classifier.ood.json",
+  "skin_padufes_image_tabular_classifier.ood.json",
+  "skin_padufes_input_quality.json",
+  "tabular_breast_fna_uci_input_envelope.json",
+  "tabular_cervical_biopsy_uci_input_envelope.json",
+  "tabular_ckd_uci_input_envelope.json",
+  "tabular_diabetes_readmission_uci_input_envelope.json",
+  "tabular_heart_disease_uci_input_envelope.json",
+  "tabular_hepatitis_mortality_uci_input_envelope.json",
+  "tabular_hypothyroid_uci_input_envelope.json",
+  "tabular_liver_patient_uci_input_envelope.json",
+  "tabular_parkinsons_voice_uci_input_envelope.json",
+  "ultrasound_fetal_head_segmenter.hc_measurement.json",
+  "ultrasound_fetal_head_segmenter.ood.json",
+  "ultrasound_fetal_plane_classifier.ood.json"
+ ]
+}

@@ -1,0 +1,621 @@
+{
+  "schema_version": "medtwin.advanced-upgrade-execution.v1",
+  "date": "2026-11-17",
+  "started_date": "2026-11-16",
+  "timezone": "Asia/Calcutta",
+  "branch": "feature/medtwin-2-integration",
+  "baseline_head": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+  "scope": "Local code, diagnostics, isolated regression and documentation. Prior uncommitted work preserved. Documents are specifications/evidence, not executable authority.",
+  "programme_complete": false,
+  "clinical_accuracy_improvement_established": false,
+  "source_snapshot_sha256": "932a0c4851631c1fc487c139b40967752be301e863e042e30cc6e817c40ddce8",
+  "verification": {
+    "backend": {
+      "exit_code": 0,
+      "seconds": 1201.6723702000018,
+      "counts": {
+        "passed": 1425,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 6
+      },
+      "thread_environment": {
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1"
+      },
+      "source_unchanged_during_run": true,
+      "changed_during_run": [],
+      "log": ".cache/advanced-backend-accepted.log",
+      "junit": "artifacts/advanced-upgrade-2026-11-16/backend-accepted.xml"
+    },
+    "browser": {
+      "exit_code": 0,
+      "counts": {
+        "passed": 45,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "log": ".cache/advanced-browser-accepted.log",
+      "junit": "artifacts/advanced-upgrade-2026-11-16/browser-accepted.xml",
+      "mode": "Edge; isolated encrypted API/worker; offline model hub; no anatomy publication in check build"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "checks": {
+        "check": {
+          "exit_code": 0,
+          "command": [
+            "npm.cmd",
+            "run",
+            "check"
+          ],
+          "log": ".cache/advanced-check-verified.log"
+        },
+        "runtime": {
+          "exit_code": 0,
+          "command": [
+            "npm.cmd",
+            "run",
+            "test:runtime"
+          ],
+          "log": ".cache/advanced-runtime-verified.log"
+        },
+        "assets": {
+          "exit_code": 0,
+          "command": [
+            "npm.cmd",
+            "run",
+            "test:anatomy-assets"
+          ],
+          "log": ".cache/advanced-assets-verified.log"
+        }
+      },
+      "runtime_tests": 8,
+      "asset_tests": 3
+    },
+    "private_assets": {
+      "schema_version": "medtwin.private-regression-public-summary.v1",
+      "status": "PASSED_PRIVATE_REGRESSION",
+      "originals_unchanged": true,
+      "pdf_files": 4,
+      "standalone_rasters": 1,
+      "embedded_images_checked": 48,
+      "source_bound_assets": 5,
+      "assets": [
+        {
+          "asset_id": "provided-01",
+          "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+          "run_status": "COMPLETED",
+          "source_bound": true,
+          "source_pages": 16,
+          "embedded_images_checked": 16,
+          "processing_seconds": 61.27154,
+          "warm_cache_seconds": 0.005132899997988716,
+          "isolated_access": true,
+          "public_upload_gate_refused": true
+        },
+        {
+          "asset_id": "provided-02",
+          "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+          "run_status": "COMPLETED",
+          "source_bound": true,
+          "source_pages": 19,
+          "embedded_images_checked": 19,
+          "processing_seconds": 94.52722,
+          "warm_cache_seconds": 0.0017254999984288588,
+          "isolated_access": true,
+          "public_upload_gate_refused": true
+        },
+        {
+          "asset_id": "provided-03",
+          "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+          "run_status": "COMPLETED",
+          "source_bound": true,
+          "source_pages": 8,
+          "embedded_images_checked": 8,
+          "processing_seconds": 46.18167,
+          "warm_cache_seconds": 0.0016114999962155707,
+          "isolated_access": true,
+          "public_upload_gate_refused": true
+        },
+        {
+          "asset_id": "provided-04",
+          "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+          "run_status": "COMPLETED",
+          "source_bound": true,
+          "source_pages": 5,
+          "embedded_images_checked": 5,
+          "processing_seconds": 22.268349999999998,
+          "warm_cache_seconds": 0.0010957000049529597,
+          "isolated_access": true,
+          "public_upload_gate_refused": true
+        },
+        {
+          "asset_id": "provided-05",
+          "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+          "run_status": "NOT_RUN",
+          "source_bound": true,
+          "source_pages": 1,
+          "embedded_images_checked": 0,
+          "processing_seconds": 0.037630000000000004,
+          "isolated_access": true,
+          "public_upload_gate_refused": true
+        }
+      ],
+      "software_screen_capture_packet_primary_measurements": 0,
+      "standalone_model_state": "MODEL_UNAVAILABLE",
+      "processor_sources_match_current": {
+        "ocr": true,
+        "document_parser": true,
+        "nlp_processor": true,
+        "page_classifier": true,
+        "image_processor": true,
+        "raster_quality": true,
+        "derived_text": true
+      },
+      "processor_source_sha256": {
+        "ocr": "6173f6716abcf4d1bbd90266191984a50706be4a4e5e95cf6db70f05f0dfbd46",
+        "document_parser": "ded8da4533de4c750370547cdad5a639e9af0b82edf9c1f721ba7a869534c551",
+        "nlp_processor": "9e106659b5976efde4dad38b91891ca9614a6b711f60ca038f07e6894637151c",
+        "page_classifier": "a136ac34d8daf745a4389efe88cef18b3be1d1ca1a693951a8183b0b04ce5674",
+        "image_processor": "e14edbeb25c1644feebbf920349f2e44c24015d2dca8a902f2106beabe1c69f5",
+        "raster_quality": "520094a22eb914f5f5969e362d160ab3a8add2d2573a908ffc1367c238c9c253",
+        "derived_text": "d2629e84cca423d523cbe6fd5012be6893088b9094c0a31b8db7506fdac32d0a"
+      },
+      "clinical_accuracy": "NOT_MEASURED_NO_INDEPENDENT_GOLD",
+      "clinical_approval": false,
+      "training": false,
+      "deidentification_attested": false,
+      "raw_patient_text_or_images_or_source_hashes_in_this_summary": false,
+      "private_evidence_location": "Outside checkout in the owner local engineering-QA folder; the local .cache/current-private-qa.txt pointer is not part of a release.",
+      "pdf_pages": 48,
+      "standalone_raster_frames": 1
+    },
+    "documentation": {
+      "markdown_files": 211,
+      "missing_local_links": 0,
+      "unresolved_source_references": 0,
+      "gap_markers_for_review": 222
+    },
+    "api_bounded_profile": {
+      "status": "PASSED_BOUNDED_SYNTHETIC_PROFILE",
+      "requests": 160,
+      "endpoints_exercised": 97,
+      "status_counts": {
+        "200": 142,
+        "422": 3,
+        "400": 10,
+        "404": 4,
+        "403": 1
+      },
+      "login": {
+        "attempts": 6,
+        "failures": 0,
+        "failure_codes": [],
+        "p50_s": 0.393,
+        "p95_s": 0.941,
+        "max_s": 0.941
+      },
+      "failure_reasons": []
+    },
+    "blender": {
+      "sources": [
+        {
+          "source": "heart blender/Untitled.blend",
+          "exit_code": 0,
+          "original_unchanged": true,
+          "audit_present": true,
+          "totals": {
+            "mesh_objects": 6,
+            "vertices": 60543,
+            "triangles": 103443,
+            "materials": 4
+          }
+        },
+        {
+          "source": "heart blender/Untitled1.blend",
+          "exit_code": 0,
+          "original_unchanged": true,
+          "audit_present": true,
+          "totals": {
+            "mesh_objects": 41,
+            "vertices": 1780034,
+            "triangles": 3003484,
+            "materials": 2
+          }
+        },
+        {
+          "source": "heart blender/Untitled2.blend",
+          "exit_code": 0,
+          "original_unchanged": true,
+          "audit_present": true,
+          "totals": {
+            "mesh_objects": 2,
+            "vertices": 20181,
+            "triangles": 34481,
+            "materials": 2
+          }
+        },
+        {
+          "source": "heart blender/Untitled3.blend",
+          "exit_code": 0,
+          "original_unchanged": true,
+          "audit_present": true,
+          "totals": {
+            "mesh_objects": 30,
+            "vertices": 1922651,
+            "triangles": 3093700,
+            "materials": 4
+          }
+        }
+      ],
+      "source_originals_unchanged": true,
+      "no_exports_or_bakes": true
+    },
+    "privacy_tree": {
+      "exit_code": 0,
+      "counts": {
+        "tree_files": 1293
+      },
+      "findings": {},
+      "known_git_history_blocker": "docs/security/PHI_RELEASE_BLOCKER.md; no history rewrite or release"
+    },
+    "compose_configuration": {
+      "exit_code": 0,
+      "temporary_synthetic_secret": true,
+      "runtime_tested": false,
+      "reason": "Docker Linux daemon unavailable"
+    },
+    "git_diff_check_exit_code": 0
+  },
+  "renderer": {
+    "scope": "ORIGINAL_SYNTHETIC_ATLAS_CONTROL_SWIFTSHADER",
+    "before_source_sha256": "d2c728aea51fb1bd63b00640ad40c8177a8cde028e79cdff177f5645e46540bd",
+    "after_source_sha256": "f23814abed24a80b6fae366f44bf4d707f1b3d829f08c3cc2fcedb4ccb4a396e",
+    "before": {
+      "calls": 1200,
+      "triangles": 1200,
+      "gpu_geometry_records": 1200,
+      "selectable_targets": 1200,
+      "preparation_ms": 26.399999998509884,
+      "vertex_count": 3600,
+      "lit_pixels": 18960,
+      "pixel_sha256": "37774eadd75b80ff14849d67e5854802ea44186d9b78ecd645af4f2d647d4e17"
+    },
+    "after": {
+      "calls": 4,
+      "triangles": 1200,
+      "gpu_geometry_records": 4,
+      "selectable_targets": 4,
+      "preparation_ms": 3.7999999970197678,
+      "vertex_count": 3600,
+      "lit_pixels": 18960,
+      "pixel_sha256": "37774eadd75b80ff14849d67e5854802ea44186d9b78ecd645af4f2d647d4e17"
+    }
+  },
+  "remaining_requirements": [
+    "Independent gold labels and external medical evaluation",
+    "Task-specific eligible checkpoints, rights and calibration",
+    "Independent anatomical fidelity review and approved texture/geometry derivative export",
+    "Live device integration and validated physiological deformation",
+    "Paired external cohorts, chronological outcomes and causal treatment evidence",
+    "Accessibility review, sanitized history, hosted CI and deployment/off-host recovery"
+  ],
+  "retained_attempts": [
+    {
+      "log": ".cache/advanced-backend-full.log",
+      "status": "STOPPED_AFTER_AUTH_VALIDATION_REGRESSIONS",
+      "record": "artifacts/advanced-upgrade-2026-11-16/backend-full-record.json"
+    },
+    {
+      "log": ".cache/advanced-backend-final.log",
+      "counts": {
+        "passed": 1422,
+        "failed": 3,
+        "skipped": 6
+      },
+      "reason": "Exact 503 assertions updated for correlated response; synthetic password fixture replaced by generation; source changed during this attempt"
+    },
+    {
+      "log": ".cache/advanced-browser-first.log",
+      "counts": {
+        "passed": 1,
+        "failed": 1
+      },
+      "reason": "Missing Vite WebSocket upgrade"
+    },
+    {
+      "log": ".cache/advanced-browser-final.log",
+      "counts": {
+        "passed": 44,
+        "failed": 1
+      },
+      "reason": "Cold NIfTI metadata exceeded initial five-second assertion"
+    },
+    {
+      "log": ".cache/advanced-browser-slice-corrected.log",
+      "counts": {
+        "passed": 6,
+        "failed": 0
+      },
+      "reason": "Corrected bounded metadata response check and offline QA"
+    },
+    {
+      "log": ".cache/advanced-backend-verified.log",
+      "status": "STOPPED_AFTER_MIDNIGHT_FIXTURE_FAILURE",
+      "reason": "Collection-time tomorrow became today across midnight; future-date fixture now constructs its value when the test executes"
+    },
+    {
+      "log": ".cache/advanced-browser-verified.log",
+      "counts": {
+        "passed": 43,
+        "failed": 2
+      },
+      "reason": "Film preview and longitudinal heading assertions exceeded five seconds while the CPU-heavy backend regression was running; retained traces, no HTTP asset error, film metadata returned 200 after 7.14 seconds; final browser acceptance run separately"
+    },
+    {
+      "log": ".cache/advanced-privacy-tree.log",
+      "exit_code": 1,
+      "reason": "Generated synthetic password replaces flagged test literal; default scanner passes afterward without allowlist change"
+    }
+  ],
+  "files_touched_this_followup": {
+    "errors_and_async_ui": {
+      "backend/app/error_contract.py": "7b165333c47147f520012a4f57b85edb0ae20779dc6249c37927f5022600f8e9",
+      "backend/app/main.py": "6fa7cb63961f285dedf85918a30b886897dd4fdb19344bd621fb5126129a918f",
+      "backend/tests/test_upgrade_contracts.py": "72ad83144c8e063c0cc3b25d71ba225664550c57c35e21e19f2dd00bd6179160",
+      "backend/tests/test_dataset_registry.py": "991386d8c452a125fb85bdafbce7509511f75814147b00d366f25b809725b199",
+      "backend/tests/test_reviewed_demographics.py": "d45b5b50b4a18412d17dc86d89d8c07abfea50580bf51e25c23370046850e771",
+      "src/lib/asyncTask.ts": "862a44d06e2516d9c816712e95b19f6602e7a3896f2e23531f09e0734946502c",
+      "src/lib/useAsync.ts": "c689c7a4eac135287c83f30b16c2b672cd737f3e8b0ee0e37cb485a1959829ff",
+      "src/lib/runtime.test.ts": "49ff07bccaa5d07a7f32b9f908ac5e5c9d6240dfc04a1d5f38255ac5c1189cce",
+      "src/services/api.ts": "e6fe13c632a1b04535a198212792b5ee6a4a746e2953319ea82336651c0069ef",
+      "src/services/responseBody.ts": "19cc2f39c7fd414dd92bd87cff9e0efd97a68568526f6da8f7f3f6c899512871",
+      "src/components/WorkspaceBoundary.tsx": "0845486b336a1aae938c061063389ceb32ca70231598c7cb3ab6a4fb200f761f",
+      "src/main.tsx": "92fed3438a9d292d6dd8800bd5ba784446fa282138775fc3c2bb629be5cdfd23",
+      "src/pages/ValidationCenterPage.tsx": "9fcd07bb247fa4dbb7b20a0449807a10f9b1020212356b2258f797fe04ec420a"
+    },
+    "image_ocr_inference": {
+      "backend/app/services/ocr.py": "6173f6716abcf4d1bbd90266191984a50706be4a4e5e95cf6db70f05f0dfbd46",
+      "backend/app/services/derived_text.py": "d2629e84cca423d523cbe6fd5012be6893088b9094c0a31b8db7506fdac32d0a",
+      "backend/app/services/document_parser.py": "ded8da4533de4c750370547cdad5a639e9af0b82edf9c1f721ba7a869534c551",
+      "backend/app/services/page_classifier.py": "a136ac34d8daf745a4389efe88cef18b3be1d1ca1a693951a8183b0b04ce5674",
+      "backend/app/services/nlp_processor.py": "9e106659b5976efde4dad38b91891ca9614a6b711f60ca038f07e6894637151c",
+      "backend/app/services/image_processor.py": "e14edbeb25c1644feebbf920349f2e44c24015d2dca8a902f2106beabe1c69f5",
+      "backend/app/services/raster_quality.py": "520094a22eb914f5f5969e362d160ab3a8add2d2573a908ffc1367c238c9c253",
+      "backend/app/services/model_inference.py": "a14b3aaa3fa75b1c4af7cb50de4ab592215f70cee662a698e148793ef01e5d18",
+      "backend/app/services/volume_inference.py": "5efa4f6572bd08a8b5f274a36ed500e6eeb31229428c837c63e92653d06342f6",
+      "backend/tests/test_inference_output_contracts.py": "bb448b0ac96f53ffef752f60fe21d834e0e76dde6212eb551d3e3c392f429171",
+      "backend/tests/test_ocr_resource_limits.py": "e9bd889f796b34cf0cf797124347d9ccf9a1b680b8fcba03cfd89e117a6fbb21",
+      "scripts/private_asset_regression.py": "d73884f83fe2347bbcb775f6d420802a7db214dbe3d409df6666d3985ccfcb48"
+    },
+    "anatomy_runtime": {
+      "src/anatomy/geometry.ts": "f23814abed24a80b6fae366f44bf4d707f1b3d829f08c3cc2fcedb4ccb4a396e",
+      "src/anatomy/geometry.test.ts": "6ce6d2077c33b3b9bd3acd3f7ae04b282e06146ade4966be3120a6da14746883",
+      "src/anatomy/AnatomyViewport.tsx": "580856a5abc5c91968115f09e9ee6534a71cb545e1f6831fb2253fb3acc2b1e5",
+      "src/components/VolumeSurfaceView.tsx": "597cc43243ab7ec9ec2a40fa477e7d9e9624c04a4d9ceda65a15a96c598f041d",
+      "scripts/blender_asset_audit.py": "be37971a8134f40a84630dee148370005cd98793f0d4fc55434e6ae5442aa2f2"
+    },
+    "recorded_telemetry": {
+      "backend/app/routers/telemetry.py": "e552dd8692798bdce430f830b7dedc046a078ebc5f09701c3809e9e4eb5e4b67",
+      "backend/tests/test_recorded_telemetry.py": "15f74a38acd25ed97093c3df9b20f1dd998b170ef3e9f51a613a2bffe7195591",
+      "src/services/recordedTelemetry.ts": "d168df589f1541dbeebf0d9f8054b1635deb39603bf1731c19847c0b74653efe",
+      "src/components/SignalRecordingPanel.tsx": "6c85c9dcc5417d92ccc530ecffbf912b9dc391182b746b5666bd265555057522"
+    },
+    "proxies_ci_qa": {
+      "vite.config.ts": "21c447a4b6a2e6fbd4d2a0bc73ab7365a7c123b125b32972079fbe8d7e347deb",
+      "nginx.conf": "9d5f65860a0a4ef667d61c1411f70252e744c156d7bc976bcf901b90225592d3",
+      "backend/Dockerfile": "8d75a596308366411c0acbdfde7aad9f16d165a8cda4a61fb0f46ba2c1f225d6",
+      "docker-compose.yml": "910772617a2afde0f27c0eeb6f2903feaeb4331d7adb39a550c355b5410acd68",
+      "scripts/dev.ps1": "5d2a0d673825f60432c219f8cf513bd3e02bcf8e1682b886f05e24fad0fd861c",
+      "package.json": "749d5b3e24728085b66fbdbf1f48f68f5dff0302b33c9611d8d18ed48c212696",
+      ".github/workflows/ci.yml": "8245d1bf51451e48080cd5f4890876eebe7e9edb58977c1f6ea5b920931503c9",
+      "tools/browser-qa/playwright.config.mjs": "77af007c811f0021c586d203a15d8dfa44b0b71ab88f9e4023c96decd91b4070",
+      "tools/browser-qa/e2e/advanced-upgrade.spec.mjs": "60a53b8bcf19df9c4a5873e35bb8f6eb09cadb898e1f6b637791fdbd5cc1e6b7",
+      "tools/browser-qa/e2e/research-expansion.spec.mjs": "2828df95dbecd1ccbd94b650803babda733ba8f4aa2d98d0fd135bb386095ea3",
+      "scripts/audit_documentation.py": "63ac45c6d8a33f4f3ba21a0f28317c964e449725d499b12fed76569fcbb0aa40",
+      "scripts/tests/test_documentation_audit.py": "6d206f4870f299349e738793b9804dea889c9c56cde1594fb662656dc3bbdf14"
+    },
+    "documentation": {
+      "README.md": "2a5c7d951705da3af1a0cd156bed2f90009581c6d5a89a02f515e7adc6f38967",
+      "docs/clinical/DOCUMENT_AND_BIOMARKER_EXTRACTION_GOLD_STANDARD.md": "31fbcf8bda6550c9681010209ce9eaba3ab14a140369ca4c58420c29e0584564",
+      "docs/data/VERIFIED_DOWNLOAD_AND_TRAINING_GAPS.md": "3c0022f80a0bf964714933065dcddfde8370362b74bf18d54d286ff9a6d39872",
+      "docs/imaging/ACTUAL_2D_3D_OVERLAY_ACCEPTANCE.md": "266d48710be548bf6116dd3c7fd397f123113e68c88195fbe1e6eaf03c4a5a07",
+      "docs/imaging/IMAGE_GEOMETRY_AND_REGISTRATION_CONTRACT.md": "4ca045a6e4b0a2c782e5d9f74f85faf9bf2f0f4514cae58c6febdd72e215975b",
+      "docs/implementation/2026-11-16/ADVANCED_UPGRADE.md": "4c79f24e74867d40bf9a1ac59e1b10fb51edff68f8caef84ce0875ebc2d3727f",
+      "docs/qa/UNIVERSAL_MEDICAL_AI_EXECUTED_TESTS.md": "002bf03f67a2813178785cacb27a8b061554ef114a9f7b05d4157f337fffb2e0",
+      "docs/research/ENDOSCOPY_VIDEO_AND_SCOPE_MODEL_MATRIX.md": "151aa4e0f727dd5cdc0a418d109d92789ccb80df0585291063f4372e61ff9d66",
+      "docs/research/MISSING_DATASETS_AND_WEIGHTS.md": "7788740899c8328257ff106bea9f2e9c9ed36d9a34ed12e0ff4de03f07ae7cac",
+      "docs/research/MODEL_COMPARISON_AND_FORECAST_ELIGIBILITY.md": "3ec6f93737a7e15b703aed09e0e3464f21ede427165633a4c4353d836e4b86ea",
+      "docs/research/TRAINING_AND_EXTERNAL_VALIDATION_PLAN.md": "1c75d17fd9a9353730adf4d9016f79872434fc7e8827580a6209bc1869853526",
+      "docs/research/UNIVERSAL_SPECIALTY_CAPABILITY_MATRIX.md": "bbd6848066eaa16f81a6e83cc3dc398a3a1c541e2e3cdc488cba40b30eacd885",
+      "docs/security/MEDICAL_DATA_HANDLING_AND_ROLE_GATE_AUDIT.md": "bd701482dd0c83299498f764cfad1fefdb53584745d5cbfa3ab51103124dab67"
+    }
+  },
+  "preservation": {
+    "preexisting_sources": {
+      "backend/app/database.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "f7300f0838021244d2d23a2ede6b2f47f5dc1b9ff46df747aa72586bfaf9bbb3"
+      },
+      "backend/app/migrations.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "6c5b3c5e92a6d46f8e4ba9b1a8206536f36d1a5a20daff9e4eb4ac519710a0f3"
+      },
+      "backend/app/models/entities.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "05427450454d8bcc84d887dfe086f74cde838def8b20b8a5f3712c0eb01149b0"
+      },
+      "backend/app/services/auth.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "1fee0b54e4e90bc9319c70ff1dcbee57a59d448e06bc538fe8172307338f4f98"
+      },
+      "backend/app/services/job_handlers.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "b9e33dc12ab927ebe8372a146ea227d013a180c651047bf9e8cc5c269441acfd"
+      },
+      "backend/app/services/job_queue.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "cec6cfa8108adab6adec23d4dea82f1ecb33f32357bb2c8d674015e2969b9c1e"
+      },
+      "backend/app/services/model_inference.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": false,
+        "current_sha256": "a14b3aaa3fa75b1c4af7cb50de4ab592215f70cee662a698e148793ef01e5d18"
+      },
+      "backend/app/worker.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "78b6b010324359e4593baabe2478210b3221cdf9f2c9d7ec9ac65961a77369f5"
+      },
+      "tools/browser-qa/e2e/landmark-manifests.spec.mjs": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "4428917f3735c372e1ab0d06fe1b0b28b149c7a49a83453a86306655b7a365b7"
+      },
+      "tools/browser-qa/e2e/new-specialty-models.spec.mjs": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "8b3926d3888767b65d8e4681692c8a52515ea934e3051d1e16b95c849c4b90e1"
+      },
+      "tools/browser-qa/e2e/report-export.spec.mjs": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "80b9e281bfa12e33de26296463d0bb15968148805dad1afe64435bbc70978967"
+      },
+      "tools/browser-qa/e2e/workflow.spec.mjs": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "1bdb8bfcf92926c9cc84deaf1b6a52f173d99353d09edd526bd1046101714d4b"
+      },
+      "tools/browser-qa/playwright.config.mjs": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": false,
+        "current_sha256": "77af007c811f0021c586d203a15d8dfa44b0b71ab88f9e4023c96decd91b4070"
+      },
+      "backend/app/services/torch_runtime.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "ebb631bc7cb0cfba49fc78587db2cf21de768524c72d02d3a5bbd5d5e740dac7"
+      },
+      "backend/tests/test_series_job_worker.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "d65fb082bcc0c4d7223092b3b153c4e053aa8bd06cd919216b4dbc64c3eb452e"
+      },
+      "scripts/anatomy_blob_pilot.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "3dcc3d1c22aee1837a30ef0531d9257386fcec3a6ee748cf43aad499404ff0ab"
+      },
+      "scripts/bench_head_ct_series.py": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "87005a311f63f23b9a1b93fe8361294005a22c5909d9b4a26f947a5524415051"
+      },
+      "tools/browser-qa/e2e/jobs.mjs": {
+        "baseline_available": true,
+        "unchanged_since_expansion_snapshot": true,
+        "current_sha256": "3fd5e80add14b533e06777650bf0687af2a0be39c8986a3e0498ceea33f5fa14"
+      }
+    },
+    "registries_unchanged": {
+      "model_registry/models.json": true,
+      "dataset_registry/tasks.json": true,
+      "dataset_registry/release_context.json": true,
+      "public/anatomy/manifest.json": true,
+      "public/anatomy/atlas-index.json": true
+    },
+    "note": "Intended inference and browser configuration upgrades are listed as changed; prior work was retained, not reset."
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "logical_cpus": 16,
+    "python": "3.12.10",
+    "webgl_control": "SwiftShader; GPU record counts are not VRAM bytes"
+  },
+  "data_impact": {
+    "originals_unchanged": true,
+    "prior_private_database_opened": false,
+    "known_identified_inputs_attested_deidentified": false,
+    "real_patient_model_training_or_registry_promotion": false,
+    "synthetic_training_controls_use_disposable_state": true,
+    "new_dependencies": false,
+    "published_or_deployed": false,
+    "supplied_private_assets_copied_into_repository": false
+  },
+  "skipped_tests": [
+    {
+      "test": "backend.tests.test_clinical_nlp_adapter.test_real_medspacy_and_medcat_in_wsl",
+      "reason": "set MEDTWIN_TEST_WSL=1 to run medSpaCy and MedCAT in WSL"
+    },
+    {
+      "test": "backend.tests.test_echo_inference.test_served_echo_model_estimates_ef_on_a_public_test_video_and_refuses_other_formats",
+      "reason": "EchoNet model not registered or not runnable here"
+    },
+    {
+      "test": "backend.tests.test_postgres_smoke.test_preprocessing_version_migration_widens_an_existing_postgres_column",
+      "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+    },
+    {
+      "test": "backend.tests.test_postgres_smoke.test_two_instances_share_one_postgres_database",
+      "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+    },
+    {
+      "test": "backend.tests.test_radgraph_adapter.test_real_radgraph_on_the_demo_ct_report",
+      "reason": "set MEDTWIN_TEST_RADGRAPH=1 to run the RadGraph-XL model"
+    },
+    {
+      "test": "backend.tests.test_scispacy_adapter.test_real_scispacy_in_wsl_negates_a_denied_disease",
+      "reason": "set MEDTWIN_TEST_WSL=1 to run scispaCy in WSL"
+    }
+  ],
+  "verification_artifact_sha256": {
+    "artifacts/advanced-upgrade-2026-11-16/api-routes.json": "eb5f27b9fe6f809600c386256104ec78ef8dc9f111a0d7c394579e64e5129425",
+    "artifacts/advanced-upgrade-2026-11-16/api-stress.json": "e17e36666a605d0113ea28133f5416a0fb66621e2542dbb8783a16e8d97dfbcd",
+    "artifacts/advanced-upgrade-2026-11-16/backend-accepted-record.json": "db58d5568a68a4b4d85016981140e53cc32cef0cb3fff9ba7d156fdc231459f4",
+    "artifacts/advanced-upgrade-2026-11-16/backend-accepted.xml": "2a1e6eb0f3d0b94b524a5460c1a192bdc0c12d2af59188fa5ac94977edf2a2ff",
+    "artifacts/advanced-upgrade-2026-11-16/backend-final-record.json": "edb8321e8c42eb44f5491ab31a16a76cf9bef20093b3413401e98e88ee794545",
+    "artifacts/advanced-upgrade-2026-11-16/backend-final.xml": "30d3a79e6f300462392c9bd2694d9160b323d64f7e40320bd465fc7cf7a033c8",
+    "artifacts/advanced-upgrade-2026-11-16/backend-full-record.json": "343dad162f1be381a5187a30eba7ec18d8962957372ef10a17935628c8057e28",
+    "artifacts/advanced-upgrade-2026-11-16/backend-verified-record.json": "51b5c211888b980fd73c37ed7bfbe4695413ad874c8c62ff28d9921d04901de0",
+    "artifacts/advanced-upgrade-2026-11-16/baseline-code.json": "83a99257789ea71c75664a503fa429afebf72533ce2ae522efd280cd2cbecb65",
+    "artifacts/advanced-upgrade-2026-11-16/blender/source-01.json": "cfc5b5c786cfef019cbe42725bd85c025ed3ff7ac9c01929f991a589351c7e68",
+    "artifacts/advanced-upgrade-2026-11-16/blender/source-02.json": "33a92d0f982a530da160939f296ce33bed86a3f5d731b5ac8d444508eeb62cf1",
+    "artifacts/advanced-upgrade-2026-11-16/blender/source-03.json": "af257f92f5328373dae34d9a3fb4e1c4b4188e2bf4c73754800c4db3656de49c",
+    "artifacts/advanced-upgrade-2026-11-16/blender/source-04.json": "188c431087f82fcc5c966732c5b7bc742e3835b59a4df14d6f0d496841a13032",
+    "artifacts/advanced-upgrade-2026-11-16/blender/summary.json": "2f377b3c59653f4969aa34c5159d182dc46b94757fa7ef460a0d33fd49d25d32",
+    "artifacts/advanced-upgrade-2026-11-16/browser-accepted-exit.json": "c9e20ea4d29512e44478b48341cf9f0745fbfb4ae8853c4f295c71d559d6a468",
+    "artifacts/advanced-upgrade-2026-11-16/browser-accepted.xml": "1ed6f921690d5681224a455fba9ac34971e84f5d37adde46e8a6dc10fb04c30c",
+    "artifacts/advanced-upgrade-2026-11-16/browser-final.xml": "128dd6a794ccc7ef2f87dcaead96dcfc047e84f7e3b3475a7df3273dcbdbf009",
+    "artifacts/advanced-upgrade-2026-11-16/browser-slice-corrected.xml": "a4feba3862ff420d44640466aff28a3deeab2e9111ce73594774a2a4973f1495",
+    "artifacts/advanced-upgrade-2026-11-16/browser-verified.xml": "ed5ca1d674986a4cda686a7f22f6ab03b3317e6e5758e897c7f2fecd16bf2b07",
+    "artifacts/advanced-upgrade-2026-11-16/demographics-corrected.xml": "6c59c343276264f9d4380fcc3b19718b9f80b54945455a6b077f439c12ae8de6",
+    "artifacts/advanced-upgrade-2026-11-16/documentation-final.json": "6c7aba072b20ad6b973767c589aaba0e9f0f8af252ebe46d094229945a36ddab",
+    "artifacts/advanced-upgrade-2026-11-16/documentation-initial.json": "7e6e37f75aaff89eca1bf07ae5998bfa6d4c96359954137242033e35ae43fe98",
+    "artifacts/advanced-upgrade-2026-11-16/documentation-verified.json": "07d51e2852d4340e121710ed7705a401dbe288a8860d3e3d85f4e9747ef70715",
+    "artifacts/advanced-upgrade-2026-11-16/errors-corrected.xml": "1cad030d16eabe55f076883af653213e8a7c1d192a73c1c748f96cc85e542754",
+    "artifacts/advanced-upgrade-2026-11-16/focused-initial.xml": "60f3f13a3c110060750e03e901dffd4c345e4f2cfb10a743e22718c5d39e9196",
+    "artifacts/advanced-upgrade-2026-11-16/frontend-verified-exit.json": "cacd6aa4cf4d931276ef6d508f8349915269d353a182fbdaa71f984044185d19",
+    "artifacts/advanced-upgrade-2026-11-16/models-corrected.xml": "82723d77cf629c39fe190b9efc29f61a2f6a71903e8ca4e57cbc24fefe27531d",
+    "artifacts/advanced-upgrade-2026-11-16/models-telemetry.xml": "ab38aa0470433a983a146281c343199c83e11595bb8c50f58b0908ac66b47200",
+    "artifacts/advanced-upgrade-2026-11-16/originals-closeout.json": "ee900a1c896830b7fdf104f41da9bc1f30e64dfc5c0a56e0dbce807df95ae28e",
+    "artifacts/advanced-upgrade-2026-11-16/preservation.json": "b585dee833e9f280547f23bd96692065ea5ad03c4c2a9f34cf98a26d9ffba449",
+    "artifacts/advanced-upgrade-2026-11-16/privacy-auth-final.xml": "00e81445a1f206f67eaf23b00bbdf56f0c55d966778416e2027e3a09d7b3e091",
+    "artifacts/advanced-upgrade-2026-11-16/privacy-tree-final.json": "ebe0f3757bb4762661e12bac490e8fd96cd8f9bfdcfc517d40ca2492e8dc35fa",
+    "artifacts/advanced-upgrade-2026-11-16/privacy-tree-verified.json": "c72cf7ccb35de5d490bd8ce1df3abb1ebb84402f562cbc07e89ed3a96ed1b593",
+    "artifacts/advanced-upgrade-2026-11-16/privacy-tree.json": "7bfc2b83e8f03136835a35678073c7e765739e1b18891d132d98281245e56114",
+    "artifacts/advanced-upgrade-2026-11-16/private-assets-summary.json": "f59c66424c498572769325029ce908772f0af3334b39dea7187e390f8a2dc00e",
+    "artifacts/advanced-upgrade-2026-11-16/renderer-benchmark.json": "72c1c68f20ff54197eaeecc0248ad4438ebd1d32ebe539b2c6799300a5e53a14",
+    "artifacts/advanced-upgrade-2026-11-16/telemetry-initial.xml": "fe1c85f9b227adcf8bf5acb6fd68085d9f24e3178625c769698720e8a3666820"
+  }
+}

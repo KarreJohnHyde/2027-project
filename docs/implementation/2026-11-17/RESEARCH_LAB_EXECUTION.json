@@ -1,0 +1,125 @@
+{
+  "schema_version": "medtwin.research-lab-execution.v1",
+  "client_date": "2026-11-17",
+  "workstreams": 9,
+  "state": "RESEARCH_SOFTWARE_IMPLEMENTED_EXTERNAL_VALIDATION_OPEN",
+  "full_python_baseline": {
+    "tests": 1488,
+    "passed": 1483,
+    "failures": 0,
+    "errors": 0,
+    "skipped": [
+      {
+        "name": "test_real_medspacy_and_medcat_in_wsl",
+        "reason": "set MEDTWIN_TEST_WSL=1 to run medSpaCy and MedCAT in WSL"
+      },
+      {
+        "name": "test_preprocessing_version_migration_widens_an_existing_postgres_column",
+        "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+      },
+      {
+        "name": "test_two_instances_share_one_postgres_database",
+        "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+      },
+      {
+        "name": "test_real_radgraph_on_the_demo_ct_report",
+        "reason": "set MEDTWIN_TEST_RADGRAPH=1 to run the RadGraph-XL model"
+      },
+      {
+        "name": "test_real_scispacy_in_wsl_negates_a_denied_disease",
+        "reason": "set MEDTWIN_TEST_WSL=1 to run scispaCy in WSL"
+      }
+    ],
+    "junit_sha256": "f867381f82082862aa85e8f8162734dd1e5928c7e6bbe7b178f4268fa06cf6f1"
+  },
+  "final_acceptance": {
+    "tests": 42,
+    "passed": 42,
+    "failures": 0,
+    "errors": 0,
+    "skipped": [],
+    "junit_sha256": "715c1a540b31814a490c383c60cd97b998fec07a524fb91685b9a39edbd97ed9"
+  },
+  "full_suite_preceded_final_research_lab_hardening": true,
+  "final_acceptance_scope": "All final Research Lab/runner controls and existing human-review/longitudinal regressions; counts overlap the baseline.",
+  "frontend": {
+    "typecheck": true,
+    "build_check": true,
+    "lint_errors": 0,
+    "existing_react_lint_warnings": 24
+  },
+  "browser": {
+    "passed": 4,
+    "skipped": 0,
+    "channel": "msedge",
+    "isolated_encrypted_state": true,
+    "real_worker": true,
+    "mobile_width_px": 375,
+    "desktop_and_mobile_visual_review": true
+  },
+  "privacy_tree_scan_passed": true,
+  "git_history_release_gate_cleared": false,
+  "runtime": {
+    "local_backend_started": false,
+    "reason": "Automatic approval review rejected local backend start: blocked by policy",
+    "local_start_command": "npm run dev:full"
+  },
+  "clinical_activation": false,
+  "independent_clinical_validation": false,
+  "models_trained": false,
+  "registry_promoted": false,
+  "external_site_participation_executed": false,
+  "real_prospective_cohort_evaluated": false,
+  "committed": false,
+  "pushed": false,
+  "deployed": false,
+  "existing_personal_state_used_for_tests": false,
+  "source_files_sha256": {
+    ".env.example": "b5c41d0300131b6959921802df096f4453fab22e1fffe5f06706a4c2eec7e96d",
+    "backend/app/main.py": "984cb785b1747339d63371c718d50364fe22027b1a017b7a2f74148ff6c651bb",
+    "backend/app/services/job_handlers.py": "80d93ffe8aa2b90e5e0159973ac30752762e82c7a9dbfed364fbee2a293f1897",
+    "backend/app/models/research_lab.py": "317056279a0eba24d8cbf0305c263b0b364ed505f7f53f17bdf5e715d142b80c",
+    "backend/app/schemas/research_lab.py": "76ac91bd98d4a17899d2d707245e21b0b5104d850c0030be750fc2779b5a615b",
+    "backend/app/routers/research_lab.py": "2e84faec427680ef711e018be069559634c72b0d7a9af6287342df985a3d7374",
+    "backend/app/services/research_lab_core.py": "6c152aa1e2eb431ceba87e49aeb9d86001ee27867b72c99947ba32eb53884e21",
+    "backend/app/services/research_lab_analysis.py": "705428e343c96f1fd20ca02fa83d28caf5ba2919f30e458cf7e3914efd7438e2",
+    "backend/app/services/research_lab_experiments.py": "8f52cf1277aa3666563ce6875b239b68182e1e6df3fd68f116218a8bbbc50cfc",
+    "backend/app/services/research_lab_jobs.py": "972c8a0d724775070ab52dafb7916c846f6e1b53087eaf50995e9f60aea90342",
+    "backend/tests/test_research_lab.py": "4fa6661ce9536152bb193f879c4f0f543f322bffcfe392a2450599e2286faff4",
+    "scripts/research_lab_exchange.py": "be687d6fe6946fd541be0c89957a50fa0c3813a06a936ae4a304e524321545f6",
+    "scripts/research_lab_experiment.py": "87e73bf48df9074fd246fea2e849cfa521483c6a4f956771c0bcbba1ec8f67fd",
+    "scripts/tests/test_research_lab_runners.py": "1248da4a8f3a41cdd86160b74e0155e4fae0cfa48a8be5b1ac8a1634b826f05c",
+    "src/App.tsx": "7550bcd7e61a9e6ca3eae2073e0dee414041333017f3e1f8a1ced88631c4c3e3",
+    "src/navigation.ts": "1a4c4c24722dd6787ca27572530612573e0d5723d294d1f1325f776c1f43de58",
+    "src/services/api.ts": "17d17db8cda37744ebb17750e8ced84d9c1cfa93d76c84b836ebc9caacee9aef",
+    "src/types/researchLab.ts": "78d3f501119a1691e1dc1858c93884faeb21577889fcca26b6102b81af17f9db",
+    "src/data/researchLabWorkflows.ts": "c8ecae89c19cf986283124e675a12dfa30015a39aeaa4c8fa7805956ae9897be",
+    "src/pages/ResearchLabPage.tsx": "2254d7f22fe03e9f478c989dad1d309b7ef85cb3718fdcde04960d75dbb4ecb1",
+    "src/components/ResearchImpactPreview.tsx": "2a13e13a42196e8273d295e5151d35215a65ee92c51c2e2b3db7bdd4ff6a85c6",
+    "src/components/FindingReview.tsx": "d0842bcfa9e47c561fa1c28e6ce3e6b824f16a65598b7cf6ad39edf44b63b00a",
+    "src/pages/ReportsPage.tsx": "e8a019c92e35993eba6d52cebad5c0b211c3a00f7fb4fb949dd9f75b5918e823",
+    "tools/browser-qa/e2e/research-lab.spec.mjs": "8e029f56e6e11b2e477d01dae2b4e601472b87a3c2dd404a08bc3154c48c15d9",
+    "docs/implementation/2026-11-17/RESEARCH_LAB.md": "773a2772a1c5103fbec5a83e902333d85d82ac86fe871867dc0f31a9a715a703"
+  },
+  "source_manifest_sha256": "6f85dcabd0b272951ec6834d1ead48d5635f38bc2da79c6a987a0231c529499f",
+  "artifacts_sha256": {
+    "artifacts/research-lab-implementation-2026-11-17/browser-final.log": "22a09c78ab7804430230e5f324d02074c27cdc50856651c41d95f9ff115155da",
+    "artifacts/research-lab-implementation-2026-11-17/build.log": "aff81f4d69d7651fd69fe44c5d3c024409f48fe590ab3b04bac313493dcb37a2",
+    "artifacts/research-lab-implementation-2026-11-17/final-acceptance-junit.xml": "594cb434e01377d27e1471c1b146e38ca4345f4e3979c9fdacf48b183c41fba6",
+    "artifacts/research-lab-implementation-2026-11-17/final-acceptance.log": "42efe89ed5a72414783af785e1dd9f71fc18fa51a8ec6218ac0c33f6bca76c43",
+    "artifacts/research-lab-implementation-2026-11-17/focused-final-junit.xml": "108b4bc78d97ef87a6ee1332dbf07517982d48ecd7452dd6ee1626b95a6e8118",
+    "artifacts/research-lab-implementation-2026-11-17/focused-final.log": "8331ceb1ab903e32e1f4042214f4ceb15cc0f976895f4eaea62d1d22fdf34a6d",
+    "artifacts/research-lab-implementation-2026-11-17/focused-junit.xml": "a9eb7a4d3f90cc19a51b802a6bdd4e7da850aafaff1dddc136415127d1f09052",
+    "artifacts/research-lab-implementation-2026-11-17/focused.log": "01923c38173a2b9b280feeba1c2dbb62d33c1a3e22d1322ed24b1ae61ac85f2d",
+    "artifacts/research-lab-implementation-2026-11-17/frontend-final.log": "de272821efe7712bd2cf8d254e671cf9e7dd1d236cf88b45fc1344931d26eaaa",
+    "artifacts/research-lab-implementation-2026-11-17/lint.log": "de8af90e2bf72c3fa8b0847df96c790ed4b39aedb0bf0c4ef8d57e67a6452e27",
+    "artifacts/research-lab-implementation-2026-11-17/privacy.log": "07cf4022917761567b34fba7a3626cf239340f44b5c6b0f1766669af27f4a1f1",
+    "artifacts/research-lab-implementation-2026-11-17/python-junit.xml": "f867381f82082862aa85e8f8162734dd1e5928c7e6bbe7b178f4268fa06cf6f1",
+    "artifacts/research-lab-implementation-2026-11-17/python.log": "0d18c7865b204eacf464ac2011956391fcc2dd75e9f8c9c06eb6904aa369ec2a",
+    "artifacts/research-lab-implementation-2026-11-17/screenshots/desktop.png": "6ab7fd88961c1667742ba82882aef377f60ca9342d1908be8ba410b110d55039",
+    "artifacts/research-lab-implementation-2026-11-17/screenshots/mobile.png": "dbdfaf4f6664c5d2316c0d5e0ee6b8a7525786125f65a7be9c9a6daa1b892190",
+    "artifacts/research-lab-implementation-2026-11-17/typecheck.log": "c7d0986a76f465f3bace90ac1f95b04fc1efba2609604ba01e24847d912526bf",
+    "artifacts/research-lab-implementation-2026-11-17/verified-final-junit.xml": "715c1a540b31814a490c383c60cd97b998fec07a524fb91685b9a39edbd97ed9",
+    "artifacts/research-lab-implementation-2026-11-17/verified-final.log": "caecdc1de3e533feb1b611c55d00970bf2387d0769c571a1d572e2174ee571ec"
+  }
+}

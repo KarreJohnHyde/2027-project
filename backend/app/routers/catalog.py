@@ -306,6 +306,11 @@ def create_case_lab_report(
         source = db.query(UploadedFile).filter(UploadedFile.id == req.source_file_id, UploadedFile.case_id == case_id).first()
         if not source:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source document not found in this case.")
+        if not source.is_associated or source.withdrawn_at is not None or source.superseded_by_file_id is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Use an active, associated source file; this source is withdrawn, superseded or unassociated.",
+            )
 
     codes = [r.code for r in req.results]
     duplicates = sorted({c for c in codes if codes.count(c) > 1})

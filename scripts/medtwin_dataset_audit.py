@@ -194,7 +194,7 @@ def dhash_candidates(rows: list[dict], *, limit: int, threshold: int = 4) -> dic
 
 
 def audit(root: Path, *, sample_per_split: int = 3, byte_budget: int = 512 * 1024**2, max_file_bytes: int = 256 * 1024**2,
-          max_rows: int = 1_000_000, near_limit: int = 256) -> dict:
+          max_rows: int = 1_000_000, near_limit: int = 256, selected_manifests: list[str] | None = None) -> dict:
     registry_path = root / "dataset_registry/tasks.json"
     registry = json.loads(registry_path.read_text(encoding="utf-8-sig"))
     entries = registry.get("datasets", [])
@@ -204,6 +204,12 @@ def audit(root: Path, *, sample_per_split: int = 3, byte_budget: int = 512 * 102
     ecg_metadata = root / "ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.1/ptbxl_database.csv"
     if ecg_metadata.is_file():
         manifest_paths.insert(0, ecg_metadata)
+    if selected_manifests is not None:
+        requested = {(root / name).resolve() for name in selected_manifests}
+        available = {path.resolve() for path in manifest_paths}
+        if not requested or not requested.issubset(available):
+            raise ValueError("Select existing prepared manifests or the registered PTB-XL metadata")
+        manifest_paths = [path for path in manifest_paths if path.resolve() in requested]
     reports = []
     remaining = byte_budget
     for path in manifest_paths:
@@ -266,11 +272,16 @@ def main() -> int:
     parser.add_argument("--max-file-mib", type=int, default=256)
     parser.add_argument("--max-rows", type=int, default=1_000_000)
     parser.add_argument("--near-limit", type=int, default=256)
+    parser.add_argument("--manifest", action="append", help="Audit only these existing prepared manifests, relative to the selected root")
     args = parser.parse_args()
     if min(args.sample_per_split, args.byte_budget_mib, args.max_file_mib, args.max_rows, args.near_limit) < 0 or args.max_rows == 0:
         parser.error("Audit limits must be nonnegative and max rows positive")
-    result = audit(args.root.resolve(), sample_per_split=args.sample_per_split, byte_budget=args.byte_budget_mib * 1024**2,
-                   max_file_bytes=args.max_file_mib * 1024**2, max_rows=args.max_rows, near_limit=args.near_limit)
+    try:
+        result = audit(args.root.resolve(), sample_per_split=args.sample_per_split, byte_budget=args.byte_budget_mib * 1024**2,
+                       max_file_bytes=args.max_file_mib * 1024**2, max_rows=args.max_rows, near_limit=args.near_limit,
+                       selected_manifests=args.manifest)
+    except ValueError as exc:
+        parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(args.output), **result["summary"]}, indent=2))

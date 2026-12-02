@@ -24,12 +24,12 @@ export default function ResearchBaselinePanel({ caseId }: { caseId: number }) {
     catch (err) { setError(errorMessage(err)); } finally { setBusy(false); }
   }
   return <Card title="Longitudinal research baselines" eyebrow="Reviewed measurements · chronological backtesting" className="mt-4">
-    <p className="mb-4 text-sm text-ink-2">Persistence and linear trend use actual dated measurements after source review. A single CT study cannot support an individualized resolution forecast. Disease direction remains indeterminate without defined clinical criteria.</p>
+    <p className="mb-4 text-sm text-ink-2">Persistence and linear trend backtest actual dated measurements after source review. Future predictions remain unavailable until independently validated. Disease direction remains indeterminate without defined clinical criteria.</p>
     <div className="grid gap-3 md:grid-cols-[1.5fr_1fr_8rem_auto] md:items-end">
       <Field label="Observed variable"><SelectInput value={target} onChange={(event) => { setTarget(event.target.value); setResult(null); }}><option value="">Select a source-linked variable</option>{choices.map((item) => <option key={`${item.name}|${item.unit}`} value={`${item.name}|${item.unit}`}>{item.label} ({item.unit})</option>)}</SelectInput></Field>
       <Field label="Baseline"><SelectInput value={method} onChange={(event) => { setMethod(event.target.value as "persistence" | "linear"); setResult(null); }}><option value="persistence">Persistence (3+ reviewed dates)</option><option value="linear">Linear trend (5+ reviewed dates)</option></SelectInput></Field>
       <Field label="Horizon (days)"><TextInput type="number" min={1} max={3650} value={horizon} onChange={(event) => { setHorizon(Number(event.target.value)); setResult(null); }} /></Field>
-      <Button loading={busy} disabled={!choice || !confirmed || horizon < 1 || horizon > 3650} onClick={() => void run()}>Evaluate baseline</Button>
+      <Button loading={busy} disabled={!choice || !confirmed || horizon < 1 || horizon > 3650} onClick={() => void run()}>Backtest history</Button>
     </div>
     <label className="mt-3 flex items-center gap-2 text-xs text-ink-2"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I confirm that these historical observations belong to the same patient.</label>
     {!choices.length && <p className="mt-3 text-xs text-warning-text">Insufficient longitudinal evidence: no extracted numeric variables. Qualitative report findings cannot be turned into a numeric trajectory.</p>}

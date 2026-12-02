@@ -18,6 +18,7 @@ type Route = { component: ComponentType; needsCase?: boolean; fullBleed?: boolea
 const page = (loader: () => Promise<{ default: ComponentType }>) => lazy(loader);
 
 const ROUTES: Record<string, Route> = {
+  "/research/lab": { component: page(() => import("./pages/ResearchLabPage")), needsCase: true, title: "Research Lab" },
   "/universal": { component: page(() => import("./pages/UniversalWorkspacePage")), title: "Case Command Center" },
   "/arena": { component: page(() => import("./pages/ModelArenaPage")), title: "Model Arena" },
   "/": { component: page(() => import("./pages/OverviewPage")), title: "Overview Dashboard" },
@@ -27,6 +28,7 @@ const ROUTES: Record<string, Route> = {
   "/upload": { component: page(() => import("./pages/UploadCenterPage")), needsCase: true, title: "Upload Center" },
   "/documents": { component: page(() => import("./pages/DocumentIntelligencePage")), needsCase: true, title: "Document Intelligence" },
   "/documents/verify": { component: page(() => import("./pages/DocumentVerificationPage")), needsCase: true, title: "Document Verification" },
+  "/processing": { component: page(() => import("./pages/ProcessingPage")), needsCase: true, title: "Processing diagnostics" },
   "/imaging": { component: page(() => import("./pages/MedicalImagingPage")), title: "Medical Imaging" },
   "/biomarkers": { component: page(() => import("./pages/BiomarkerAnalyticsPage")), needsCase: true, title: "Biomarker Analytics" },
   "/history": { component: page(() => import("./pages/HistoricalComparisonPage")), needsCase: true, title: "Historical Comparison" },
@@ -36,6 +38,7 @@ const ROUTES: Record<string, Route> = {
   "/risk": { component: page(() => import("./pages/RiskExplainabilityPage")), title: "Risk & Explainability" },
   "/research/analytics": { component: page(() => import("./pages/ResearchAnalyticsPage")), title: "Research Analytics" },
   "/models": { component: page(() => import("./pages/ModelRegistryPage")), title: "Model Registry" },
+  "/research/organ-coverage": { component: page(() => import("./pages/OrganCoveragePage")), title: "Organ coverage" },
   "/datasets": { component: page(() => import("./pages/DatasetRegistryPage")), title: "Dataset Registry" },
   "/validation": { component: page(() => import("./pages/ValidationCenterPage")), title: "Validation Center" },
   "/reports": { component: page(() => import("./pages/ReportsPage")), needsCase: true, title: "Reports" },

@@ -81,17 +81,17 @@ function Comparison() {
               <Table headers={["Measurement", "Prior", "Current", "Δx", "Δx%", "Rate Δx/Δt", "Sources"]}>
                 {result.numeric_deltas!.map((delta) => (
                   <tr key={`${delta.prior.measurement_id}-${delta.current.measurement_id}`}>
-                    <td><span className="font-medium text-ink">{delta.display_name}</span><span className="block font-mono text-[11px] text-ink-3">{delta.name}</span>{delta.name.endsWith("_size") && <span className="mt-0.5 block text-[11px] text-warning-text">Lesion identity across reports not verified</span>}</td>
-                    <td className="whitespace-nowrap tabular">{formatNumber(delta.prior.value, 4)} {delta.unit}{delta.prior.correction_review_id && <span className="block text-[11px] text-ink-3">Approved correction #{delta.prior.correction_review_id}; original {formatNumber(delta.prior.original_value, 4)}</span>}</td>
-                    <td className="whitespace-nowrap tabular">{formatNumber(delta.current.value, 4)} {delta.unit}{delta.current.correction_review_id && <span className="block text-[11px] text-ink-3">Approved correction #{delta.current.correction_review_id}; original {formatNumber(delta.current.original_value, 4)}</span>}</td>
+                    <td><span className="font-medium text-ink">{delta.display_name}</span><span className="block font-mono text-2xs text-ink-3">{delta.name}</span>{delta.name.endsWith("_size") && <span className="mt-0.5 block text-2xs text-warning-text">Lesion identity across reports not verified</span>}</td>
+                    <td className="whitespace-nowrap tabular">{formatNumber(delta.prior.value, 4)} {delta.unit}{delta.prior.correction_review_id && <span className="block text-2xs text-ink-3">Approved correction #{delta.prior.correction_review_id}; original {formatNumber(delta.prior.original_value, 4)}</span>}</td>
+                    <td className="whitespace-nowrap tabular">{formatNumber(delta.current.value, 4)} {delta.unit}{delta.current.correction_review_id && <span className="block text-2xs text-ink-3">Approved correction #{delta.current.correction_review_id}; original {formatNumber(delta.current.original_value, 4)}</span>}</td>
                     <td className="whitespace-nowrap tabular font-medium text-ink">{formatNumber(delta.absolute_delta, 4)} {delta.unit}</td>
                     <td className="whitespace-nowrap tabular">{delta.percent_change === null ? "Undefined (zero baseline)" : `${formatNumber(delta.percent_change, 2)}%`}</td>
                     <td className="whitespace-nowrap tabular text-ink-2">{intervalDays ? `${formatNumber(delta.absolute_delta / intervalDays, 5)} ${delta.unit}/day` : "—"}</td>
                     <td className="min-w-[16rem] space-y-1.5 text-xs">
                       <SourceExcerpt text={delta.prior.source_span} />
-                      <p className="text-[11px] text-ink-3">{sourceName(delta.prior.source_file_id)}</p>
+                      <p className="text-2xs text-ink-3">{sourceName(delta.prior.source_file_id)}</p>
                       <SourceExcerpt text={delta.current.source_span} />
-                      <p className="text-[11px] text-ink-3">{sourceName(delta.current.source_file_id)}</p>
+                      <p className="text-2xs text-ink-3">{sourceName(delta.current.source_file_id)}</p>
                     </td>
                   </tr>
                 ))}
@@ -100,7 +100,7 @@ function Comparison() {
             {(result.numeric_comparison_blockers?.length ?? 0) > 0 && (
               <div className="border-t border-line p-4">
                 <p className="text-xs font-medium text-ink">Values intentionally not compared</p>
-                <ul className="mt-1 space-y-1 text-[11px] text-ink-3">
+                <ul className="mt-1 space-y-1 text-2xs text-ink-3">
                   {result.numeric_comparison_blockers!.map((item, index) => (
                     <li key={`${item.name}-${item.unit}-${index}`}>{item.name} ({item.unit}): {humanize(item.reason)}{item.prior || item.current ? ` — prior ${item.prior ?? "not documented"}, current ${item.current ?? "not documented"}` : ""}</li>
                   ))}
@@ -114,7 +114,7 @@ function Comparison() {
               <Table headers={["Entity", "Change", "Prior statement", "Current statement"]}>
                 {result.semantic_report_diff!.map((item, index) => (
                   <tr key={`${item.entity}-${item.identity.anatomical_site ?? "unspecified"}-${item.identity.laterality ?? "unspecified"}-${index}`}>
-                    <td className="font-medium text-ink">{item.entity}<span className="block text-[11px] font-normal text-ink-3">{[item.identity.laterality, item.identity.anatomical_site].filter(Boolean).map((value) => humanize(value!)).join(" · ") || "No additional documented localization"}</span></td>
+                    <td className="font-medium text-ink">{item.entity}<span className="block text-2xs font-normal text-ink-3">{[item.identity.laterality, item.identity.anatomical_site].filter(Boolean).map((value) => humanize(value!)).join(" · ") || "No additional documented localization"}</span></td>
                     <td><StatusBadge status={item.change_type} /></td>
                     <td className="max-w-sm text-xs text-ink-2">{item.prior ? <>{humanize(item.prior.assertion)}, {humanize(item.prior.temporality)}, {humanize(item.prior.certainty ?? "NOT_DOCUMENTED")}<span className="block">“{item.prior.source_span}”</span></> : "—"}</td>
                     <td className="max-w-sm text-xs text-ink-2">{item.current ? <>{humanize(item.current.assertion)}, {humanize(item.current.temporality)}, {humanize(item.current.certainty ?? "NOT_DOCUMENTED")}<span className="block">“{item.current.source_span}”</span></> : "—"}</td>
@@ -125,7 +125,7 @@ function Comparison() {
             {(result.semantic_comparison_blockers?.length ?? 0) > 0 && (
               <div className="border-t border-line p-4">
                 <p className="text-xs font-medium text-ink">Statements intentionally not paired</p>
-                <ul className="mt-1 space-y-1 text-[11px] text-ink-3">
+                <ul className="mt-1 space-y-1 text-2xs text-ink-3">
                   {result.semantic_comparison_blockers!.map((item, index) => (
                     <li key={`${item.entity}-${index}`}>{item.entity}: {humanize(item.reason)} ({item.prior.length} prior, {item.current.length} current). Explicit reviewer pairing is required.</li>
                   ))}

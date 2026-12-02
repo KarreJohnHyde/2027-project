@@ -1,0 +1,22 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "nlm-tb-cxr-cpu-v1",
+  "prepared_on": "2026-11-19",
+  "state": "PREDECLARED_BEFORE_TRAINING",
+  "authority": "Owner chat instructions 2026-11-19 ('should all be present'; CPU only, one job at a time). Local research only.",
+  "candidate_id": "cxr_tb_resnet18_cpu_r1",
+  "purpose": "The first lung model trained inside MedTwin (until now only a third-party pretrained chest X-ray model existed).",
+  "data": {"samples": "_derived/datasets/nlm-tb-cxr-classification/samples.csv", "dataset_id": "nlm-tb-cxr",
+           "licence": "NLM public research release (no redistribution outside the research group; citation required); registry authorization VERIFIED",
+           "split": "existing patient-grouped split: 559 train / 118 val / 123 test images, normal vs tuberculosis, Montgomery and Shenzhen sites"},
+  "training": {"trainer": "python -m ml_training.research_2d classify --design holdout", "model": "ResNet-18, ImageNet weights from the local cache only",
+               "epochs": 15, "image_size": 224, "batch_size": 32, "learning_rate": 0.0003, "class_weights": "inverse frequency", "selection": "best validation macro-F1",
+               "device": "cpu", "threads": 8, "seed": 20261119},
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "primary": {"metric": "test AUROC for tuberculosis", "threshold": 0.85, "patient_bootstrap_95ci_lower_at_least": 0.78},
+    "guards": [{"metric": "test balanced accuracy", "threshold": 0.75}],
+    "rationale": "Minimum for a useful research screen on this small two-site dataset; not a clinical threshold. Site effects (two hospitals) are a known confounder and are reported, not removed."
+  },
+  "after_training": "Research candidate only; no registry entry without sealing, independent review and an owner decision."
+}

@@ -30,7 +30,7 @@ def run_concordance_check(
     """
     verify_case_access(case_id, current_user, db)
 
-    result = evaluate_report_concordance(case_id, db)
+    result = evaluate_report_concordance(case_id, db, persist=True)
 
     log_audit_event(
         db=db,

@@ -1,0 +1,45 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "echonet-ood-recal-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "echonet_ef_r2plus1d",
+  "task_id": "echonet-ef-regression",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner approval under Stanford AIMI RUA (~3.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "echonet-ef-regression",
+    "licence": "Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually",
+    "manifest_path": "_derived/datasets/echonet-ef-regression/samples.csv",
+    "manifest_sha256": "43a002279869e70f44e1f52d621e24c5e3e96d5db8d355714f771810c9591299",
+    "train_val_diagnostics": "7,465 train videos (7,465 groups; heterogeneous raw dimensions 112..1040 x 112..768, 28..1002 frames, EF 6.91-96.97) / 1,288 val videos (1,288 groups; normalized 112x112, 37..690 frames, EF 9.48-81.42), 0 group overlap; explains 98.7% test-clip OOD rejection.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "1,277 test videos recorded MAE 6.451% / RMSE 7.843% / R2 -0.070 on only n=16 non-rejected clips. Unit is EF %, so METRIC_NOT_COMPARABLE to 0.98 accuracy."
+  },
+  "baseline": {
+    "checkpoint_sha256": "3e1c66b3146fb65d7bf7d59459a9f3271c5c7821bd12e719bc10c86170180f83",
+    "mae": 6.451,
+    "rmse": 7.8426,
+    "r2": -0.0697,
+    "non_rejected_test_n": 16,
+    "gap_to_strict_0_98": "METRIC_NOT_COMPARABLE (LVEF error in percentage points; target MAE <= 4.5%)"
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["val_ood_recalibrated_r2plus1d", "multi_clip_r2plus1d_32frame", "echoprime_or_timesformer_ef"],
+    "input_resolution_px": [112, 224],
+    "regularization": "Phase 1: post-resize letterbox OOD reference fit on val split (must keep >=95% val acceptance); Phase 2: beat-to-beat multi-clip Huber/SmoothL1 + R2 optimization",
+    "estimated_gpu_hours": 3.5
+  },
+  "targets": {
+    "intermediate_research_gate": "clip acceptance >= 0.95, LVEF MAE <= 4.5%, R2 >= 0.78, <40% LVEF AUROC >= 0.95",
+    "v9_strict_objective": "METRIC_NOT_COMPARABLE to > 0.98 (regression MAE target <= 4.0% EF; secondary EF < 40% classification AUROC > 0.98)",
+    "external_validation_required": true
+  }
+}

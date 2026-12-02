@@ -35,6 +35,7 @@ import re
 import shutil
 import stat
 import sys
+import tempfile
 import time
 import zipfile
 import zlib
@@ -214,7 +215,8 @@ def audit_archive(path: Path, result: ArchiveResult) -> tuple[zipfile.ZipFile | 
     result.overall_ratio = round(result.uncompressed_bytes / compressed, 2)
     result.max_entry_ratio = round(max((info.file_size / info.compress_size for info in files if info.compress_size), default=0.0), 1)
     extensions, categories, top, second = Counter(), Counter(), Counter(), Counter()
-    seen_lower: set[str] = set()
+    seen_lower: dict[str, bool] = {}
+    parent_paths: set[str] = set()
     for info in infos:
         mode = (info.external_attr >> 16) & 0o170000
         if mode == stat.S_IFLNK:
@@ -227,6 +229,18 @@ def audit_archive(path: Path, result: ArchiveResult) -> tuple[zipfile.ZipFile | 
         if fatal:
             result.unsafe_reasons.append(fatal)
         name = info.filename.replace("\\", "/")
+        canonical = "/".join(part for part in name.split("/") if part not in ("", ".")).casefold()
+        if canonical == MARKER.casefold():
+            result.unsafe_reasons.append("RESERVED_IMPORT_MARKER")
+        if canonical in seen_lower:
+            result.unsafe_reasons.append("DUPLICATE_CANONICAL_PATH")
+        # A file cannot also be the parent of another member, on any platform.
+        if any(seen_lower.get("/".join(canonical.split("/")[:i])) is False for i in range(1, len(canonical.split("/")))):
+            result.unsafe_reasons.append("FILE_DIRECTORY_COLLISION")
+        if not info.is_dir() and canonical in parent_paths:
+            result.unsafe_reasons.append("FILE_DIRECTORY_COLLISION")
+        parent_paths.update("/".join(canonical.split("/")[:i]) for i in range(1, len(canonical.split("/"))))
+        seen_lower[canonical] = info.is_dir()
         first = name.strip("/").split("/", 1)[0]
         top[first + ("/" if "/" in name.strip("/") or info.is_dir() else "")] += 0 if info.is_dir() else 1
         if info.is_dir():
@@ -234,9 +248,6 @@ def audit_archive(path: Path, result: ArchiveResult) -> tuple[zipfile.ZipFile | 
         parts = name.strip("/").split("/")
         if len(parts) >= 3:
             second["/".join(parts[:2]) + "/"] += 1
-        if name.lower() in seen_lower:
-            result.notes.append("Case-insensitive duplicate entry names present.")
-        seen_lower.add(name.lower())
         lower = name.lower()
         suffix = ".nii.gz" if lower.endswith(".nii.gz") else PurePosixPath(lower).suffix or "<none>"
         extensions[suffix] += 1
@@ -255,7 +266,8 @@ def audit_archive(path: Path, result: ArchiveResult) -> tuple[zipfile.ZipFile | 
     result.categories = dict(categories.most_common())
     result.top_level = dict(top.most_common(25))
     result.second_level = dict(second.most_common(60))
-    for info in files:
+    # Never decompress metadata from an archive already refused by the safety gate.
+    for info in ([] if result.unsafe_reasons else files):
         lower = info.filename.lower()
         if lower.endswith(".json") and info.file_size < 64 * 1024**2 and result.coco_like_json < 50:
             try:
@@ -274,6 +286,54 @@ def audit_archive(path: Path, result: ArchiveResult) -> tuple[zipfile.ZipFile | 
                     result.license_evidence.append(f"{term} in {PurePosixPath(info.filename).name}")
     result.license_evidence = sorted(set(result.license_evidence))
     return bundle, files
+
+
+def _verify_extraction(final: Path, bundle: zipfile.ZipFile, files: list[zipfile.ZipInfo], result: ArchiveResult) -> None:
+    """Re-read bytes, not just a marker/count; legacy imports are checked in place."""
+    result.extracted_to = str(final)
+    result.status = "EXTRACTION_FAILED"
+    expected = set()
+    base = final.resolve()
+    for info in files:
+        fatal, skip = check_entry_name(info.filename)
+        if fatal or skip:
+            continue
+        relative = PurePosixPath(info.filename.replace("\\", "/")).as_posix()
+        target = final.joinpath(*PurePosixPath(relative).parts)
+        expected.add(target.relative_to(final).as_posix().casefold())
+        if (not target.resolve().is_relative_to(base) or any(part.is_symlink() for part in [target, *target.parents] if part != final.parent)
+                or not target.is_file() or target.stat().st_size != info.file_size):
+            result.notes.append("Existing extraction failed source-byte verification.")
+            return
+        with bundle.open(info) as source:
+            original = hashlib.file_digest(source, "sha256").hexdigest()
+        if sha256_file(target) != original:
+            result.notes.append("Existing extraction failed source-byte verification.")
+            return
+    actual = {p.relative_to(final).as_posix().casefold() for p in final.rglob("*") if p.is_file() and p.name != MARKER}
+    if actual != expected:
+        result.notes.append("Existing extraction contains missing or additional files.")
+        return
+    result.status = "EXTRACTED_VERIFIED"
+    result.notes.append(f"Existing extraction re-verified against {len(expected)} archive file SHA-256 digests.")
+
+
+def verify_extraction(final: Path, bundle: zipfile.ZipFile, files: list[zipfile.ZipInfo], result: ArchiveResult) -> None:
+    try:
+        _verify_extraction(final, bundle, files, result)
+    except (OSError, ValueError, zipfile.BadZipFile, EOFError, zlib.error):
+        result.status = "EXTRACTION_FAILED"
+        result.notes.append("Existing extraction could not be verified against original archive bytes.")
+
+
+def matching_marker(final: Path, archive_sha256: str) -> bool:
+    marker = final / MARKER
+    if final.is_symlink() or marker.is_symlink():
+        raise RuntimeError("Linked extraction destinations or import markers are refused")
+    try:
+        return json.loads(marker.read_text(encoding="utf-8")).get("archive_sha256") == archive_sha256
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def build_index(root: Path, log: Log) -> dict[int, list[Path]]:
@@ -305,7 +365,7 @@ def build_index(root: Path, log: Log) -> dict[int, list[Path]]:
 
 
 def find_existing(files: list[zipfile.ZipInfo], index: dict[int, list[Path]], crc_cache: dict[str, int], locations: dict[str, str] | None = None,
-                  exhaustive: bool = False) -> tuple[int, Counter]:
+                  exhaustive: bool = False, *, bundle: zipfile.ZipFile) -> tuple[int, Counter]:
     """Number of archive files present in the project with identical content, and the roots holding them.
     When `locations` is given it receives entry name -> matched on-disk path. By default the first
     missing entry ends the search (the question is whether the whole archive is present);
@@ -322,6 +382,7 @@ def find_existing(files: list[zipfile.ZipInfo], index: dict[int, list[Path]], cr
         candidates_for.append((info, relative, candidates))
     matched, roots = 0, Counter()
     for info, relative, candidates in candidates_for:
+        source_sha256 = None
         suffix = relative.lower()
         candidates.sort(key=lambda path: not str(path).replace("\\", "/").lower().endswith(suffix))
         for path in candidates:
@@ -332,6 +393,11 @@ def find_existing(files: list[zipfile.ZipInfo], index: dict[int, list[Path]], cr
                 except OSError:
                     crc_cache[key] = -1
             if crc_cache[key] == info.CRC:
+                if source_sha256 is None:
+                    with bundle.open(info) as source:
+                        source_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
+                if sha256_file(path) != source_sha256:
+                    continue
                 normalized = str(path).replace("\\", "/")
                 root = normalized[: -len(relative)].rstrip("/") if normalized.lower().endswith(suffix) else f"<other layout> {path.parent}"
                 roots[root] += 1
@@ -349,20 +415,19 @@ def extract(bundle: zipfile.ZipFile, files: list[zipfile.ZipInfo], result: Archi
     slug = slug_for(result.listed_name)
     final = dest_root / slug
     if final.exists():
-        marker = final / MARKER
-        if marker.exists() and json.loads(marker.read_text(encoding="utf-8")).get("archive_sha256") == result.sha256:
-            present = count_files(final)
-            expected = json.loads(marker.read_text(encoding="utf-8"))["files_written"]
-            result.extracted_to = str(final)
-            result.status = "EXTRACTED_VERIFIED" if present == expected else "EXTRACTION_FAILED"
-            result.notes.append(f"Existing extraction re-verified: {present} of {expected} files present.")
+        if matching_marker(final, result.sha256):
+            verify_extraction(final, bundle, files, result)
             return
         final = dest_root / f"{slug}-{result.sha256[:8]}"
         result.notes.append("Destination existed with different content; extracted beside it instead of overwriting.")
-    staging = dest_root / ".staging" / f"{slug}-{os.getpid()}"
-    if staging.exists():
-        shutil.rmtree(long_path(staging))
-    os.makedirs(long_path(staging), exist_ok=True)
+    if final.exists():
+        if matching_marker(final, result.sha256):
+            verify_extraction(final, bundle, files, result)
+            return
+        raise RuntimeError("Alternate destination already exists; refusing to overwrite it")
+    staging_parent = dest_root / ".staging"
+    staging_parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f"{slug}-", dir=staging_parent))
     staging_real = os.path.realpath(long_path(staging))
     written, skipped, seen = 0, Counter(), set()
     started = time.monotonic()
@@ -439,7 +504,6 @@ def process(path: Path, role: str, args, index, crc_cache, project_copies: dict[
         result.project_copy = str(copy)
         result.project_copy_identical = copy.stat().st_size == result.size_bytes and sha256_file(copy) == result.sha256
     duplicate = next((name for name, digest in listed_hashes.items() if digest == result.sha256 and name != path.name), "")
-    listed_hashes[path.name] = result.sha256
     bundle, files = audit_archive(path, result)
     if bundle is None:
         result.duration_seconds = round(time.monotonic() - started, 1)
@@ -455,7 +519,15 @@ def process(path: Path, role: str, args, index, crc_cache, project_copies: dict[
                 result.status = "UNSAFE" if fatal else "EXTRACTION_FAILED"
                 return result
         locations: dict[str, str] = {}
-        matched, roots = find_existing(files, index, crc_cache, locations, exhaustive=role == "SUPPLEMENTARY")
+        try:
+            matched, roots = find_existing(files, index, crc_cache, locations, exhaustive=role == "SUPPLEMENTARY", bundle=bundle)
+        except (zipfile.BadZipFile, EOFError, zlib.error):
+            result.status = "CORRUPT"
+            return result
+        except OSError:
+            result.status = "EXTRACTION_FAILED"
+            result.notes.append("Existing content could not be verified.")
+            return result
         if duplicate:
             result.duplicate_of_listed = duplicate
             result.status = "ALREADY_PRESENT_VERIFIED"
@@ -481,13 +553,16 @@ def process(path: Path, role: str, args, index, crc_cache, project_copies: dict[
             # Audit mode must still recognise this tool's own earlier extraction (git-ignored
             # _imports is not part of the project index): marker, archive hash and file count.
             final = args.dest / slug_for(result.listed_name)
-            marker = final / MARKER
-            if marker.exists() and json.loads(marker.read_text(encoding="utf-8")).get("archive_sha256") == result.sha256:
-                expected = json.loads(marker.read_text(encoding="utf-8"))["files_written"]
-                present = count_files(final)
-                result.extracted_to = str(final)
-                result.status = "EXTRACTED_VERIFIED" if present == expected else "EXTRACTION_FAILED"
-                result.notes.append(f"Existing extraction re-verified in audit mode: {present} of {expected} files present.")
+            try:
+                if final.exists() and not matching_marker(final, result.sha256):
+                    final = args.dest / f"{slug_for(result.listed_name)}-{result.sha256[:8]}"
+                marker_matches = matching_marker(final, result.sha256)
+            except RuntimeError:
+                result.status = "UNSAFE"
+                result.unsafe_reasons.append("LINKED_EXTRACTION_DESTINATION")
+                return result
+            if marker_matches:
+                verify_extraction(final, bundle, files, result)
                 write_entry_manifest(result, files, {info.filename: str(final.joinpath(*info.filename.replace("\\", "/").strip("/").split("/"))) for info in files}, args)
                 return result
         if matched:
@@ -513,6 +588,8 @@ def process(path: Path, role: str, args, index, crc_cache, project_copies: dict[
             result.notes.append(f"Extraction stopped: {exc}")
         return result
     finally:
+        if result.status in {"EXTRACTED_VERIFIED", "ALREADY_PRESENT_VERIFIED"}:
+            listed_hashes[path.name] = result.sha256
         bundle.close()
         result.duration_seconds = round(time.monotonic() - started, 1)
         log(f"{role} {path.name}: {result.status} ({result.duration_seconds}s)")

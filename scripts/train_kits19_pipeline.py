@@ -14,6 +14,7 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 STATE = ROOT / "artifacts/training/kits19-pipeline-status.json"
 RUN = ROOT / "artifacts/training/ct_kidney_tumour_segresnet-20261109"
 
@@ -22,6 +23,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resume-publish", action="store_true", help="Resume artifact publication after completed frozen train/test; never rerun the test for this continuation")
     args = parser.parse_args()
+    from ml_training.authorization import require_training_authorization
+    require_training_authorization("ct_kidney_tumour_segresnet","kits19")
     import msvcrt
     STATE.parent.mkdir(parents=True, exist_ok=True)
     with STATE.with_suffix(".lock").open("a+b") as lock:

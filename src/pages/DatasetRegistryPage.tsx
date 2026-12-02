@@ -1,8 +1,10 @@
 import { useState } from "react";
 import {
+  Button,
   Card,
   EmptyState,
   KeyValue,
+  LoadingBlock,
   Metric,
   PageHeader,
   Segmented,
@@ -19,6 +21,9 @@ import type {
 } from "../services/api";
 import { datasetName, licenceLabel, licenceStatusLabel, publicText, taskName } from "../lib/displayNames";
 import { formatBytes, formatCount, humanize } from "../lib/format";
+import { useLocation } from "../lib/router";
+import { downloadJson } from "../lib/downloadJson";
+import { compareVerseLabels } from "../data/verseLabels";
 import { useWorkspace } from "../state/workspace";
 import { DATASET_CANDIDATES, LABEL_BOUNDARIES, SYSTEM_COVERAGE, type RoadmapPriority } from "../data/expansionRoadmap";
 
@@ -207,7 +212,7 @@ function TaskAuditDetail({ row }: { row: TaskRow }) {
         ]}
       />
       <div className="mt-4 border-t border-line pt-3">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-ink-3">Audit flags</p>
+        <p className="text-2xs font-medium uppercase tracking-wide text-ink-3">Audit flags</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {flags.map((flag) => <StatusBadge key={flag} status={flag} />)}
         </div>
@@ -221,9 +226,12 @@ function TaskAuditDetail({ row }: { row: TaskRow }) {
   );
 }
 
-function TaskAudit({ audit, discoveryEligible }: { audit: DatasetTaskAuditResponse | null; discoveryEligible: number }) {
-  const [query, setQuery] = useState("");
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+function TaskAudit({ audit, discoveryEligible, datasetId, taskId }: {
+  audit: DatasetTaskAuditResponse | null; discoveryEligible: number; datasetId: string | null; taskId: string | null;
+}) {
+  const [query, setQuery] = useState(datasetId ?? "");
+  const requestedKey = datasetId && taskId ? `${datasetId}/${taskId}` : null;
+  const [selectedKey, setSelectedKey] = useState<string | null>(requestedKey);
   if (!audit) {
     return <EmptyState title="Task audit unavailable" detail="The generated task-level evidence artifact could not be loaded." />;
   }
@@ -239,11 +247,15 @@ function TaskAudit({ audit, discoveryEligible }: { audit: DatasetTaskAuditRespon
   const blocked = tasks.filter((row) => row.task?.readiness === "BLOCKED").length;
   const needle = query.trim().toLowerCase();
   const shown = rows.filter((row) =>
-    [datasetName(row.dataset.id), row.task ? taskName(row.task.task_id, row.task.target) : null, row.dataset.labels, row.task?.target, row.task?.type]
+    [row.dataset.id, row.task?.task_id, datasetName(row.dataset.id), row.task ? taskName(row.task.task_id, row.task.target) : null, row.dataset.labels, row.task?.target, row.task?.type]
       .filter(Boolean)
       .some((value) => String(value).toLowerCase().includes(needle)),
   );
-  const selected = rows.find((row) => row.key === selectedKey) ?? null;
+  const requestedDataset = rows.filter(row => datasetId === row.dataset.id);
+  const selected = selectedKey ? rows.find(row => row.key === selectedKey)
+    : query === datasetId && requestedDataset.length === 1 ? requestedDataset[0] : null;
+  const missingRequest = (requestedKey !== null && selectedKey === requestedKey && !selected)
+    || (datasetId !== null && query === datasetId && !requestedDataset.length);
   return (
     <>
       <Card title="Why the readiness counts differ" eyebrow="Two distinct generated evidence layers" className="mb-4">
@@ -286,11 +298,11 @@ function TaskAudit({ audit, discoveryEligible }: { audit: DatasetTaskAuditRespon
                   key={row.key}
                   data-testid="dataset-task-audit-record"
                   onClick={() => setSelectedKey(row.key)}
-                  className={`cursor-pointer ${selectedKey === row.key ? "bg-accent-soft" : "hover:bg-surface-2"}`}
+                  className={`cursor-pointer ${selected?.key === row.key ? "bg-accent-soft" : "hover:bg-surface-2"}`}
                 >
                   <td className="min-w-44">
-                    <p className="font-medium text-ink">{datasetName(row.dataset.id)}</p>
-                    <p className="mt-0.5 text-[11px] text-ink-3">{row.task ? taskName(row.task.task_id, row.task.target) : "No task defined"}</p>
+                    <button type="button" className="text-left font-medium text-ink" onClick={() => setSelectedKey(row.key)}>{datasetName(row.dataset.id)}</button>
+                    <p className="mt-0.5 text-2xs text-ink-3">{row.task ? taskName(row.task.task_id, row.task.target) : "No task defined"}</p>
                   </td>
                   <td className="min-w-40 text-xs text-ink-2">
                     <p>{taskLabels(row.dataset, row.task)}</p>
@@ -308,7 +320,7 @@ function TaskAudit({ audit, discoveryEligible }: { audit: DatasetTaskAuditRespon
                   <td className="min-w-48">
                     <div className="flex flex-wrap gap-1">
                       {flags.slice(0, 3).map((flag) => <StatusBadge key={`${row.key}-${flag}`} status={flag} />)}
-                      {flags.length > 3 && <span className="text-[11px] text-ink-3">+{flags.length - 3}</span>}
+                      {flags.length > 3 && <span className="text-2xs text-ink-3">+{flags.length - 3}</span>}
                     </div>
                   </td>
                 </tr>
@@ -319,6 +331,8 @@ function TaskAudit({ audit, discoveryEligible }: { audit: DatasetTaskAuditRespon
         <div>
           {selected ? (
             <TaskAuditDetail row={selected} />
+          ) : missingRequest ? (
+            <EmptyState title="Requested audit record unavailable" detail="Select a listed task or change the filter to inspect another dataset." />
           ) : (
             <EmptyState title="Select a task unit" detail="Labels, splits, licence, privacy, readiness, and audit flags appear here." />
           )}
@@ -326,6 +340,31 @@ function TaskAudit({ audit, discoveryEligible }: { audit: DatasetTaskAuditRespon
       </div>
     </>
   );
+}
+
+function VerseComparison() {
+  const models = useWorkspace(state => state.models);
+  const report = compareVerseLabels(models);
+  const states = {
+    SOURCE_UNANNOTATED: "Unannotated in VerSe", MODEL_UNAVAILABLE: "Model registry entry unavailable",
+    EXACT_LABEL_MATCH: "Matching vertebral level", NO_MATCHING_OUTPUT: "No matching registered output",
+  };
+  return <details className="mt-4 rounded-xl border border-line bg-surface p-4">
+    <summary className="cursor-pointer text-sm font-medium">VerSe CT label comparison</summary>
+    <div className="mt-3 space-y-3">
+      <p className="text-sm">{report.matching === null ? "Model output comparison is unavailable."
+        : `${report.matching} of ${report.annotated} annotated vertebral levels have an exact registered TotalSegmentator output.`}
+        {" "}Image accuracy and patient independence require separate evaluation.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <a href={report.source} target="_blank" rel="noreferrer" className="text-xs text-accent-text underline">Publisher label definitions</a>
+        <Button size="sm" onClick={() => downloadJson(report, "medtwin-verse-label-comparison.json")}>Export label comparison</Button>
+      </div>
+      <Table dense headers={["Source ID", "Anatomy", "Registered output", "Mapping"]}>
+        {report.rows.map(row => <tr key={row.sourceId}><td>{row.sourceId}</td><td>{row.anatomy}</td>
+          <td>{row.output ?? "—"}</td><td>{states[row.state]}</td></tr>)}
+      </Table>
+    </div>
+  </details>;
 }
 
 function ExpansionRoadmap() {
@@ -412,7 +451,9 @@ function ExpansionRoadmap() {
           {shownCandidates.map((candidate) => (
             <tr key={candidate.name}>
               <td><StatusBadge status={candidate.priority} /></td>
-              <td className="min-w-44 font-medium text-ink">{candidate.name}</td>
+              <td className="min-w-44 font-medium text-ink">{candidate.name}
+                {candidate.sourceUrl && <a className="block text-xs text-accent-text underline" href={candidate.sourceUrl} target="_blank" rel="noreferrer">Publisher source</a>}
+              </td>
               <td className="whitespace-nowrap text-xs text-ink-2">{candidate.system}</td>
               <td className="min-w-56 text-xs leading-5 text-ink-2">{candidate.capability}</td>
               <td className="min-w-72 text-xs leading-5 text-ink">{candidate.gate}</td>
@@ -420,14 +461,21 @@ function ExpansionRoadmap() {
           ))}
         </Table>
       </Card>
+      {(priority === "ALL" || priority === "HIGH") && <VerseComparison />}
     </>
   );
 }
 
 export default function DatasetRegistryPage() {
+  const { search } = useLocation();
+  return <DatasetRegistry key={search.toString()} datasetId={search.get("dataset")} taskId={search.get("task")} />;
+}
+
+function DatasetRegistry({ datasetId, taskId }: { datasetId: string | null; taskId: string | null }) {
   const registry = useWorkspace((state) => state.datasets);
   const taskAudit = useWorkspace((state) => state.datasetTaskAudit);
-  const [view, setView] = useState<RegistryView>("discovery");
+  const loadingAudit = useWorkspace((state) => state.loadingDatasetTaskAudit);
+  const [view, setView] = useState<RegistryView>(datasetId || taskId ? "task-audit" : "discovery");
   const discoveryEligible = registry?.datasets.filter((dataset) => dataset.training_eligible || dataset.validation_eligible).length ?? 0;
   return (
     <>
@@ -449,7 +497,8 @@ export default function DatasetRegistryPage() {
         }
       />
       {view === "discovery" && <DiscoveryRegistry registry={registry} />}
-      {view === "task-audit" && <TaskAudit audit={taskAudit} discoveryEligible={discoveryEligible} />}
+      {view === "task-audit" && (loadingAudit && !taskAudit ? <LoadingBlock label="Loading dataset task audit" />
+        : <TaskAudit audit={taskAudit} discoveryEligible={discoveryEligible} datasetId={datasetId} taskId={taskId} />)}
       {view === "roadmap" && <ExpansionRoadmap />}
     </>
   );

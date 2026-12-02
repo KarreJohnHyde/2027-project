@@ -13,6 +13,8 @@
     "supabase:link": "npx --yes supabase@2.122.0 link --project-ref taryyyviljuxsdtrvtof",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:anatomy-assets": "node --experimental-strip-types --test src/anatomy/assetProbe.test.ts tools/browser-qa/fixtures/synthetic-glb.test.mjs",
+    "test:runtime": "node --experimental-strip-types --test src/anatomy/geometry.test.ts src/data/verseLabels.test.ts src/lib/runtime.test.ts src/lib/jobPolling.test.ts src/lib/format.test.ts src/lib/temporalHeader.test.ts src/lib/reportSync.test.ts src/lib/confidenceSemantics.test.ts src/lib/governanceAndBiomedbert.test.ts",
     "lint": "oxlint src vite.config.ts",
     "check": "npm run typecheck && npm run lint && npm run build:check",
     "format": "oxfmt .",

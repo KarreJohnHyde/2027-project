@@ -1,0 +1,47 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "mura-study-convnext-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "mura_study_baseline",
+  "task_id": "mura-study-abnormality",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval under Stanford AIMI RUA (~6.0 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "mura-study-abnormality",
+    "licence": "Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually",
+    "manifest_path": "_derived/datasets/mura-study-abnormality/samples.csv",
+    "manifest_sha256": "f61a8da7e75962838f6782a6c51c9801ae425861cc98cfb5b8462592f4406d3e",
+    "train_val_diagnostics": "30,370 train (9,210 groups, 11,102 studies) / 6,438 val (1,974 groups, 2,355 studies), 0 group overlap, 0 study overlap across 7 anatomical regions.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "3,197 test studies/images previously scored (Acc 0.8217, Macro-F1 0.8205, AUROC 0.8868). Tuning restricted to train/val; multi-view study-level pooling required."
+  },
+  "baseline": {
+    "checkpoint_sha256": "e5604f7efe4c480bc58e0a29d159255fb4ba8a08644cfa10de76f665595215be",
+    "accuracy": 0.8217,
+    "balanced_accuracy": 0.8197,
+    "macro_f1": 0.8205,
+    "macro_auroc": 0.8868,
+    "brier_multiclass": 0.2613,
+    "ece_temperature_scaled": 0.0226,
+    "gap_to_strict_0_98": -0.1603
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["convnext_small_mil_study_pool", "densenet169_study_pool", "swin_small_384"],
+    "input_resolution_px": [384, 512],
+    "regularization": "multi-instance study-level attention pooling + body-part conditioned head, CLAHE/window ablation on val, cosine schedule",
+    "estimated_gpu_hours": 6.0
+  },
+  "targets": {
+    "intermediate_research_gate": "study-level accuracy >= 0.88, macro_f1 >= 0.88, AUROC >= 0.93 across all 7 body parts",
+    "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 (documenting MURA inter-radiologist kappa agreement ceiling if capped)",
+    "external_validation_required": true
+  }
+}

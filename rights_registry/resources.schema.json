@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MedTwin rights inventory v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "resources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "medtwin.rights.v1"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "resource_id",
+          "resource_type",
+          "name",
+          "upstream_url",
+          "version_or_commit",
+          "source_author",
+          "copyright_holder",
+          "licence_name",
+          "licence_spdx",
+          "licence_url",
+          "rights_evidence",
+          "file_hash",
+          "attribution_required",
+          "commercial_use",
+          "research_use",
+          "training_use",
+          "modification_allowed",
+          "redistribution_allowed",
+          "share_alike_required",
+          "privacy_restrictions",
+          "model_weights_restrictions",
+          "reviewer",
+          "review_date",
+          "approval_status"
+        ],
+        "properties": {
+          "resource_id": {},
+          "resource_type": {
+            "enum": [
+              "anatomy_asset",
+              "annotations",
+              "code",
+              "dataset",
+              "weights"
+            ]
+          },
+          "name": {},
+          "upstream_url": {},
+          "version_or_commit": {},
+          "source_author": {},
+          "copyright_holder": {},
+          "licence_name": {},
+          "licence_spdx": {},
+          "licence_url": {},
+          "rights_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "file_hash": {},
+          "attribution_required": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "commercial_use": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "research_use": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "training_use": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "modification_allowed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "redistribution_allowed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "share_alike_required": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "privacy_restrictions": {},
+          "model_weights_restrictions": {},
+          "reviewer": {},
+          "review_date": {},
+          "approval_status": {
+            "enum": [
+              "ATTRIBUTION_REQUIRED",
+              "NON_COMMERCIAL",
+              "REDISTRIBUTION_PROHIBITED",
+              "RESTRICTED_RESEARCH_ONLY",
+              "REVIEW_REQUIRED",
+              "UNVERIFIED",
+              "VERIFIED"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

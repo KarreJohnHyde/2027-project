@@ -1,0 +1,158 @@
+{
+  "model_id": "tabular_heart_disease_uci",
+  "target": "angiographic coronary disease (>50% narrowing; 'num' > 0)",
+  "source": "UCI dataset 45 (development part only, seed 20261024)",
+  "units": "as defined in the UCI dataset documentation for this table",
+  "development_rows": 656,
+  "fields": [
+    {
+      "name": "age",
+      "type": "number",
+      "min": 28.0,
+      "max": 77.0,
+      "development_missing_share": 0.0,
+      "may_be_blank": false
+    },
+    {
+      "name": "sex",
+      "type": "number",
+      "min": 0.0,
+      "max": 1.0,
+      "development_missing_share": 0.0,
+      "may_be_blank": false,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "cp",
+      "type": "number",
+      "min": 1.0,
+      "max": 4.0,
+      "development_missing_share": 0.0,
+      "may_be_blank": false,
+      "allowed_values": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    {
+      "name": "trestbps",
+      "type": "number",
+      "min": 0.0,
+      "max": 200.0,
+      "development_missing_share": 0.061,
+      "may_be_blank": true
+    },
+    {
+      "name": "chol",
+      "type": "number",
+      "min": 0.0,
+      "max": 603.0,
+      "development_missing_share": 0.032,
+      "may_be_blank": true
+    },
+    {
+      "name": "fbs",
+      "type": "number",
+      "min": 0.0,
+      "max": 1.0,
+      "development_missing_share": 0.096,
+      "may_be_blank": true,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "restecg",
+      "type": "number",
+      "min": 0.0,
+      "max": 2.0,
+      "development_missing_share": 0.003,
+      "may_be_blank": true,
+      "allowed_values": [
+        0.0,
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "name": "thalach",
+      "type": "number",
+      "min": 63.0,
+      "max": 195.0,
+      "development_missing_share": 0.0564,
+      "may_be_blank": true
+    },
+    {
+      "name": "exang",
+      "type": "number",
+      "min": 0.0,
+      "max": 1.0,
+      "development_missing_share": 0.0564,
+      "may_be_blank": true,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "oldpeak",
+      "type": "number",
+      "min": -2.6,
+      "max": 6.2,
+      "development_missing_share": 0.0655,
+      "may_be_blank": true
+    },
+    {
+      "name": "slope",
+      "type": "number",
+      "min": 1.0,
+      "max": 3.0,
+      "development_missing_share": 0.346,
+      "may_be_blank": true,
+      "allowed_values": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    {
+      "name": "ca",
+      "type": "number",
+      "min": 0.0,
+      "max": 3.0,
+      "development_missing_share": 0.6784,
+      "may_be_blank": true,
+      "allowed_values": [
+        0.0,
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    {
+      "name": "thal",
+      "type": "number",
+      "min": 3.0,
+      "max": 7.0,
+      "development_missing_share": 0.5351,
+      "may_be_blank": true,
+      "allowed_values": [
+        3.0,
+        6.0,
+        7.0
+      ]
+    }
+  ],
+  "rules": [
+    "values outside the development range are refused",
+    "coded fields accept only their development codes",
+    "unknown categories are refused",
+    "blank values are imputed only for fields that were blank in development; more than half blank is refused"
+  ]
+}

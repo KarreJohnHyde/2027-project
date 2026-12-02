@@ -19,13 +19,14 @@ from typing import Any, Iterable, Optional
 from app.models.entities import MedicalMeasurement
 
 
-def occurrence_key(row: MedicalMeasurement) -> tuple[Any, ...]:
+def occurrence_key(row: MedicalMeasurement, effective_fields: Optional[dict[str, Any]] = None) -> tuple[Any, ...]:
     dated = row.documented_date or None
+    fields = effective_fields or {}
     return (
         row.name,
-        round(float(row.value), 9),
-        row.unit,
-        row.result_operator or "=",
+        round(float(fields.get("value", row.value)), 9),
+        fields.get("unit", row.unit),
+        fields.get("result_operator", row.result_operator) or "=",
         ("date", dated) if dated else ("file", row.source_file_id),
     )
 

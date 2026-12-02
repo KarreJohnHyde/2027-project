@@ -141,7 +141,7 @@ def test_masked_gated_fusion_weights_sum_to_one(db_session, test_users):
     assert abs((weights["IMAGE"] + weights["ECG"] + weights["REPORT"]) - 1.0) < 1e-5
 
 
-def test_report_concordance_flags_discordance_without_overwriting(db_session, test_users):
+def test_unlinked_demo_finding_cannot_corroborate_its_own_statement(db_session, test_users):
     """
     Algorithm 1 Line 17:
     Model finding disagrees with report statement -> flag REVIEW_DISCORDANCE.
@@ -179,13 +179,8 @@ def test_report_concordance_flags_discordance_without_overwriting(db_session, te
     db_session.commit()
 
     concordance = evaluate_report_concordance(case.id, db_session)
-    assert concordance["total_comparisons"] == 1
-    assert concordance["discordant_count"] == 1
-    
-    item = concordance["items"][0]
-    assert item["review_flag"] == "REVIEW_DISCORDANCE"
-    assert item["is_discordant"] is True
-    assert item["neither_source_overwritten"] is True
+    assert concordance["total_comparisons"] == 0
+    assert concordance["items"] == []
 
     # Verify both original sources remain unaltered
     refreshed_finding = db_session.query(Finding).filter(Finding.id == finding_img.id).first()
@@ -198,7 +193,7 @@ def test_anatomical_registration_gate_held_out_tre():
     """
     Equations 11-12 & Fig. 4:
     Registration gate tests held-out TRE against tau_TRE.
-    - If TRE <= tau_TRE -> Grants L2 level and region.
+    - If TRE <= tau_TRE -> Coordinate mathematics pass; mapping remains unvalidated.
     - If TRE > tau_TRE -> Reverts to L1 Generic, region is NULL.
     - Empty held-out landmarks -> Fails gate, region is NULL.
     """
@@ -234,8 +229,7 @@ def test_anatomical_registration_gate_held_out_tre():
     assert unverified["representation_level"] == "L1"
     assert unverified["assigned_region"] is None
 
-    # A research-only L2 gate additionally requires explicit reviewed provenance,
-    # an anatomical target and a declaration that Q was independent of fitting.
+    # Manifest approval cannot substitute for real independent geometry evidence.
     gate_pass = evaluate_registration_gate(
         src_pts.tolist(),
         tgt_pts_clean.tolist(),
@@ -244,9 +238,10 @@ def test_anatomical_registration_gate_held_out_tre():
         evidence_manifest_id="fixture-manifest-sha256",
         landmarks_are_independently_held_out=True,
     )
-    assert gate_pass["passed_gate"] is True
-    assert gate_pass["representation_level"] == "L2"
-    assert gate_pass["assigned_region"] == "Synthetic test region"
+    assert gate_pass["registration_quality_passed"] is True
+    assert gate_pass["passed_gate"] is False
+    assert gate_pass["representation_level"] == "L1"
+    assert gate_pass["assigned_region"] is None
     assert gate_pass["tre_error"] < 5.0
 
     # Generate heavily perturbed target points with high independent noise (simulating registration failure with TRE > 10mm)

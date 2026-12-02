@@ -1,0 +1,56 @@
+{
+  "schema_version": "medtwin.validation-result.v1",
+  "recorded_on": "2026-12-02",
+  "candidate_id": "nerve_median_us_unet_cpu_r1",
+  "protocol_id": "nerve-median-ultrasound-cpu-v1",
+  "protocol_path": "docs/validation/protocols/nerve-median-ultrasound-cpu-v1.json",
+  "protocol_sha256": "be8da8a250e89f9399ae2a73e22fff55abed29b7efc12b325dfa5eec4085bed2",
+  "dataset_id": "nerve-median-ultrasound",
+  "architecture": "MONAI 2-D UNet (16-32-64-128-256, 256 px, random init)",
+  "checkpoint_sha256": "ebaac073e7496cbeb1721bc92bde685243ce2dbc1e1caca9ea827ddd6142245f",
+  "split_counts": {
+    "train": 87,
+    "val": 30,
+    "test": 30
+  },
+  "selection": {
+    "selected_epoch": 96,
+    "val_mean_dice": 0.7499714512266598
+  },
+  "test": {
+    "images": 30,
+    "groups": 30,
+    "mean_dice": 0.7285928849172322,
+    "median_dice": 0.8162388192768749,
+    "mean_iou": 0.6036603230607811,
+    "mean_dice_95ci": {
+      "low": 0.6612869529476201,
+      "high": 0.7903890921805753,
+      "resamples": 1000
+    },
+    "by_stratum": {
+      "CTS": {
+        "images": 14,
+        "groups": 14,
+        "mean_dice": 0.7659116450693209,
+        "mean_dice_95ci": {
+          "low": 0.6772766936922908,
+          "high": 0.8524259799326618,
+          "resamples": 1000
+        }
+      },
+      "Control": {
+        "images": 16,
+        "groups": 16,
+        "mean_dice": 0.6959389697841546,
+        "mean_dice_95ci": {
+          "low": 0.5954702033969144,
+          "high": 0.7894987676487483,
+          "resamples": 1000
+        }
+      }
+    }
+  },
+  "gate_verdict": "FAILED_PRIMARY_POINT_THRESHOLD_PASSED_CI_AND_STRATUM_GUARDS",
+  "scope": "RESEARCH_CANDIDATE_ONLY_NOT_CLINICAL_VALIDATION"
+}

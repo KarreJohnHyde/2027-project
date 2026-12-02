@@ -27,19 +27,24 @@ const tools = ["search_case", "get_source", "get_examination", "get_model_proven
 const destinations = new Set(["/universal", "/documents/verify", "/anatomy-studio", "/history", "/imaging", "/models", "/validation"]);
 
 function SourcePreview({ upload, node }: { upload: UploadedFile | undefined; node: Node | undefined }) {
-  const [preview, setPreview] = useState<ReportPageImage | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
   const page = node?.source_page ?? 1;
+  const reportUploadId = upload?.modality === "REPORT" ? upload.id : null;
+  const previewKey = reportUploadId !== null ? `${reportUploadId}:${page}` : null;
+  const [loaded, setLoaded] = useState<{ key: string; preview: ReportPageImage | null; failure: string | null } | null>(null);
   useEffect(() => {
+    if (reportUploadId === null || !previewKey) return;
     let alive = true;
     let url: string | null = null;
-    setPreview(null); setFailure(null);
-    if (upload?.modality === "REPORT") void api.getReportPageImage(upload.id, page).then((result) => {
+    void api.getReportPageImage(reportUploadId, page).then((result) => {
       url = result.url;
-      if (alive) setPreview(result); else URL.revokeObjectURL(result.url);
-    }).catch((error: unknown) => { if (alive) setFailure(errorMessage(error)); });
+      if (alive) setLoaded({ key: previewKey, preview: result, failure: null }); else URL.revokeObjectURL(result.url);
+    }).catch((error: unknown) => {
+      if (alive) setLoaded({ key: previewKey, preview: null, failure: errorMessage(error) });
+    });
     return () => { alive = false; if (url) URL.revokeObjectURL(url); };
-  }, [upload?.id, upload?.modality, page]);
+  }, [reportUploadId, page, previewKey]);
+  const preview = previewKey && loaded?.key === previewKey ? loaded.preview : null;
+  const failure = previewKey && loaded?.key === previewKey ? loaded.failure : null;
   if (!upload) return <EmptyState icon={FileSearch} title="Select a source-linked observation" detail="Its exact source and review status will appear here." />;
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2"><strong className="break-all text-sm">{upload.filename}</strong><Badge>Upload #{upload.id}</Badge></div>
@@ -75,12 +80,14 @@ function CaseControlRoom({ caseId, system }: { caseId: number; system: System | 
   const [view, setView] = useState("twin");
   const [tool, setTool] = useState("search_case");
   const [query, setQuery] = useState("");
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
+  const queryContextKey = `${tool}|${query}|${selection.sourceId ?? ""}|${selection.findingId ?? ""}|${selection.examId ?? ""}|${selection.modelId ?? ""}|${system?.id ?? ""}`;
+  const [askState, setAskState] = useState<{ contextKey: string; answer: Answer | null; busy: boolean; failure: string | null }>({ contextKey: queryContextKey, answer: null, busy: false, failure: null });
+  const answer = askState.contextKey === queryContextKey ? askState.answer : null;
+  const busy = askState.contextKey === queryContextKey ? askState.busy : false;
+  const failure = askState.contextKey === queryContextKey ? askState.failure : null;
   const [anatomyOpen, setAnatomyOpen] = useState(false);
   const requestTicket = useRef(0);
-  useEffect(() => { requestTicket.current += 1; setAnswer(null); setFailure(null); setBusy(false); }, [tool, query, selection.sourceId, selection.findingId, selection.examId, selection.modelId, system?.id]);
+  useEffect(() => { requestTicket.current += 1; }, [queryContextKey]);
   const graphState = useAsync(() => universalJson<Graph>(`/cases/${caseId}/evidence-graph`), [caseId, evidenceVersion]);
   const graph = graphState.data?.case_id === caseId && !graphState.loading ? graphState.data : null;
   const examsState = useAsync(() => api.getExaminations(caseId), [caseId, evidenceVersion]);
@@ -101,14 +108,15 @@ function CaseControlRoom({ caseId, system }: { caseId: number; system: System | 
     const documentedDate = typeof node.details.documented_date === "string" ? node.details.documented_date : null;
     const examDate = examsState.data?.find((exam) => exam.id === node.examination_id)?.exam_date ?? null;
     selection.select({ nodeId: node.id, sourceId: node.source_file_id ?? parentFinding?.source_file_id ?? (node.kind === "upload" ? Number(node.id.split(":").at(-1)) : null), findingId: node.finding_id ?? null, examId: node.examination_id ?? null, timepoint: examDate ?? documentedDate, structureId: typeof anatomy?.details.system_id === "string" ? anatomy.details.system_id : typeof node.details.system_id === "string" ? node.details.system_id : typeof provenance.anatomy_system_of_model === "string" ? provenance.anatomy_system_of_model : null, modelId: typeof provenance.model_id === "string" ? provenance.model_id : typeof node.details.model_id === "string" ? node.details.model_id : null, seriesId: null, sliceIndex: null, overlayIds: [] });
-    setAnswer(null);
+    setAskState((prev) => (prev.answer === null ? prev : { ...prev, answer: null }));
   };
   const pinSource = (id: number) => { const node = graph?.nodes.find((item) => item.id === `upload:${id}`); if (node) choose(node); else selection.select({ sourceId: id, nodeId: `upload:${id}`, findingId: null, examId: null, timepoint: null, modelId: null, structureId: null, sliceIndex: null, overlayIds: [] }); };
   async function ask() {
     const ticket = ++requestTicket.current;
-    setBusy(true); setFailure(null); setAnswer(null);
-    try { const response = await universalJson<Answer>(`/cases/${caseId}/copilot/query`, { method: "POST", body: JSON.stringify({ tool, query, ...(selection.sourceId ? { source_id: selection.sourceId } : {}), ...(selection.findingId ? { finding_id: selection.findingId } : {}), ...(selection.examId ? { exam_id: selection.examId } : {}), ...(selection.modelId ? { model_id: selection.modelId } : {}), ...((selection.structureId || system?.atlas_system) ? { system_id: selection.structureId || system?.atlas_system } : {}) }) }); if (ticket === requestTicket.current) setAnswer(response); }
-    catch (error) { if (ticket === requestTicket.current) setFailure(errorMessage(error)); } finally { if (ticket === requestTicket.current) setBusy(false); }
+    const contextKey = queryContextKey;
+    setAskState({ contextKey, answer: null, busy: true, failure: null });
+    try { const response = await universalJson<Answer>(`/cases/${caseId}/copilot/query`, { method: "POST", body: JSON.stringify({ tool, query, ...(selection.sourceId ? { source_id: selection.sourceId } : {}), ...(selection.findingId ? { finding_id: selection.findingId } : {}), ...(selection.examId ? { exam_id: selection.examId } : {}), ...(selection.modelId ? { model_id: selection.modelId } : {}), ...((selection.structureId || system?.atlas_system) ? { system_id: selection.structureId || system?.atlas_system } : {}) }) }); if (ticket === requestTicket.current) setAskState({ contextKey, answer: response, busy: false, failure: null }); }
+    catch (error) { if (ticket === requestTicket.current) setAskState({ contextKey, answer: null, busy: false, failure: errorMessage(error) }); }
   }
   async function exportSnapshot() {
     if (!graph) return;
@@ -118,13 +126,13 @@ function CaseControlRoom({ caseId, system }: { caseId: number; system: System | 
     const link = document.createElement("a"); link.href = url; link.download = `medtwin-case-${caseId}-${digest.slice(0, 12)}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-2">
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="Case workspace panels">{[["twin", "Twin Control Room"], ["evidence", "Evidence & sources"], ["spatial", "Spatial imaging"], ["history", "Time & comparison"]].map(([id, label], index, tabs) => <button key={id} role="tab" id={`workspace-tab-${id}`} aria-controls={`workspace-panel-${id}`} aria-selected={view === id} tabIndex={view === id ? 0 : -1} onClick={() => setView(id)} onKeyDown={(event) => { const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0; if (direction || event.key === "Home" || event.key === "End") { event.preventDefault(); const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + direction + tabs.length) % tabs.length; setView(tabs[next][0]); document.getElementById(`workspace-tab-${tabs[next][0]}`)?.focus(); } }} className={`rounded-lg px-3 py-2 text-sm font-medium ${view === id ? "bg-accent-soft text-accent-text" : "text-ink-2 hover:bg-surface-2"}`}>{label}</button>)}</div>
       <Button size="sm" onClick={() => void exportSnapshot()} disabled={!graph}>Export evidence snapshot</Button>
     </div>
     {view !== "twin" && <div id="workspace-panel-twin" hidden />}{view !== "spatial" && <div id="workspace-panel-spatial" hidden />}{view !== "history" && <div id="workspace-panel-history" hidden />}{(view !== "evidence" || !graph) && <div id="workspace-panel-evidence" hidden />}
     {view === "twin" && <div role="tabpanel" id="workspace-panel-twin" aria-labelledby="workspace-tab-twin" className="space-y-4">
-      <Card title="One case, synchronized evidence" eyebrow="Source scan · exact finding · anatomy context · observed history"><p className="text-sm text-ink-2">Select an observation below to pin its original source, recorded model and review state. A volumetric finding opens the source-coordinate 2D/3D workstation here. Generic anatomy remains in its independent frame.</p><div aria-live="polite" className="mt-3 rounded-lg border border-line bg-surface-2 p-3 text-xs"><strong>{selected?.label ?? "No observation selected"}</strong><p className="mt-1">{source ? `${source.filename} · upload #${source.id}` : "Select a source-linked finding"}{selection.examId ? ` · examination #${selection.examId}` : " · examination not linked"}{selection.timepoint ? ` · ${selection.timepoint}` : ""}</p></div></Card>
+      <Card title="One case, synchronized evidence" eyebrow="Source scan · exact finding · anatomy context · observed history"><p className="text-sm text-ink-2">Select an observation below to pin its original source, recorded model and review state. A volumetric finding opens the source-coordinate 2D/3D workstation here. Generic anatomy remains in its independent frame.</p><div aria-live="polite" className="mt-3 rounded-lg bg-surface-2 p-3 text-xs"><strong>{selected?.label ?? "No observation selected"}</strong><p className="mt-1">{source ? `${source.filename} · upload #${source.id}` : "Select a source-linked finding"}{selection.examId ? ` · examination #${selection.examId}` : " · examination not linked"}{selection.timepoint ? ` · ${selection.timepoint}` : ""}</p></div></Card>
       {source?.modality === "IMAGE" && !/\.(png|jpe?g|bmp)$/i.test(source.filename) && <Suspense fallback={<LoadingBlock label="Loading patient-source 3D workspace" />}><Imaging key={`${caseId}:${source.id}`} caseId={caseId} uploadId={source.id} findingId={selection.findingId} onSelectUpload={pinSource} /></Suspense>}
       <div className="flex flex-wrap gap-2" aria-label="Synchronized examination timeline"><Button size="sm" onClick={() => selection.select({ examId: null, nodeId: null, sourceId: null, findingId: null, timepoint: null, modelId: null })}>All examination evidence</Button>{examsState.data?.map((exam) => <button key={exam.id} aria-pressed={selection.examId === exam.id} onClick={() => selection.select({ examId: exam.id, timepoint: exam.exam_date, sourceId: null, findingId: null, nodeId: null, modelId: null })} className="rounded-lg border border-line px-3 py-2 text-left text-xs">{exam.exam_date || "Date not recorded"} · #{exam.id}</button>)}</div>
       <Suspense fallback={<LoadingBlock label="Loading selected evidence trust context" />}><TrustEvidence key={`${caseId}:${selected?.id}`} selected={selected} finding={selectedFinding} run={selectedRun} /></Suspense>
@@ -143,7 +151,7 @@ function CaseControlRoom({ caseId, system }: { caseId: number; system: System | 
         <Card title="Evidence-to-source navigation" eyebrow={`${graph.nodes.length} nodes · ${graph.edges.length} recorded links`} actions={<Button size="sm" onClick={graphState.reload}>Refresh</Button>}>
           {view !== "spatial" && <EvidenceNetwork graph={graph} selected={selection.nodeId} choose={choose} />}
           <div className="mt-3 max-h-80 space-y-1 overflow-y-auto" aria-label="Case evidence observations">
-            {filtered.map((node) => <button key={node.id} onClick={() => choose(node)} aria-pressed={selection.nodeId === node.id} className={`flex w-full flex-wrap items-start justify-between gap-2 rounded-lg border p-2 text-left ${selection.nodeId === node.id ? "border-accent bg-accent-soft" : "border-transparent hover:bg-surface-2"}`}><span className="min-w-0 flex-1"><span className="block text-[10px] uppercase tracking-wide text-ink-3">{humanize(node.kind)} · {node.id}</span><span className="block break-words text-xs text-ink">{node.label}</span></span>{node.review_status && <StatusBadge status={node.review_status} />}</button>)}
+            {filtered.map((node) => <button key={node.id} onClick={() => choose(node)} aria-pressed={selection.nodeId === node.id} className={`flex w-full flex-wrap items-start justify-between gap-2 rounded-lg border p-2 text-left ${selection.nodeId === node.id ? "border-accent bg-accent-soft" : "border-transparent hover:bg-surface-2"}`}><span className="min-w-0 flex-1"><span className="block text-2xs uppercase tracking-wide text-ink-3">{humanize(node.kind)} · {node.id}</span><span className="block break-words text-xs text-ink">{node.label}</span></span>{node.review_status && <StatusBadge status={node.review_status} />}</button>)}
           </div>
           {!filtered.length && <EmptyState title="No evidence at this timepoint" />}
         </Card>
@@ -157,10 +165,10 @@ function CaseControlRoom({ caseId, system }: { caseId: number; system: System | 
         <Card title="Uncertainty & reconciliation" eyebrow="No automatic diagnosis">
           <p className="text-sm text-ink-2">{graph.conflicts.length} recorded conflicts · {graph.missing_modalities.length ? `Missing: ${graph.missing_modalities.join(", ")}` : "All tracked modality classes represented"}</p>
           {graph.conflicts.map((conflict, i) => <div key={i} className="mt-2 rounded-lg border border-warning p-2 text-xs text-ink-2">{JSON.stringify(conflict)}</div>)}
-          <p className="mt-3 text-xs leading-5 text-ink-3">{graph.notice}</p><p className="mt-2 break-all font-mono text-[10px] text-ink-3">Snapshot {graph.data_version}</p>
+          <p className="mt-3 text-xs leading-5 text-ink-3">{graph.notice}</p><p className="mt-2 break-all font-mono text-2xs text-ink-3">Snapshot {graph.data_version}</p>
         </Card>
         <Card title={<span className="inline-flex items-center gap-2"><Bot size={16} /> Evidence copilot</span>} eyebrow="Local · deterministic · read only">
-          <div className="grid gap-2 sm:grid-cols-[12rem_1fr]"><SelectInput aria-label="Copilot tool" value={tool} onChange={(e) => { setTool(e.target.value); setAnswer(null); }}>{tools.map((id) => <option key={id} value={id}>{humanize(id)}</option>)}</SelectInput><TextInput aria-label="Search case evidence" maxLength={1000} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search recorded evidence or request a cited draft" /></div>
+          <div className="grid gap-2 sm:grid-cols-[12rem_1fr]"><SelectInput aria-label="Copilot tool" value={tool} onChange={(e) => setTool(e.target.value)}>{tools.map((id) => <option key={id} value={id}>{humanize(id)}</option>)}</SelectInput><TextInput aria-label="Search case evidence" maxLength={1000} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search recorded evidence or request a cited draft" /></div>
           <div className="mt-2 flex flex-wrap items-center gap-3"><Button size="sm" variant="primary" loading={busy} onClick={() => void ask()}>Retrieve evidence</Button><span className="text-xs text-ink-3">Uses the selected source/finding. Corrections require the reviewer controls.</span></div>
           {failure && <div className="mt-2"><ErrorBlock message={failure} /></div>}{answer && <div className="mt-3 space-y-2 rounded-lg border border-line bg-surface-2 p-3"><StatusBadge status={answer.status} /><p className="whitespace-pre-wrap text-sm leading-6 text-ink">{answer.answer}</p>{answer.reason && <p className="text-xs text-ink-3">{answer.reason}</p>}<div className="flex flex-wrap gap-2">{answer.citations.map((citation, i) => <button key={i} className="rounded border border-line px-2 py-1 text-xs text-accent-text" onClick={() => { const node = graph.nodes.find((n) => n.id === citation.node_id); if (node) choose(node); }}>Source {citation.node_id}{citation.page ? ` · p${citation.page}` : ""}</button>)}</div>{answer.actions.filter((action) => { try { const url = new URL(action.path, "https://medtwin.invalid"); return action.path.startsWith("/") && !action.path.startsWith("//") && url.origin === "https://medtwin.invalid" && destinations.has(url.pathname); } catch { return false; } }).map((action, i) => <Button key={i} size="sm" onClick={() => navigate(action.path)}>Open cited workspace</Button>)}</div>}
         </Card>
@@ -188,23 +196,24 @@ export default function UniversalWorkspacePage() {
   const system = useMemo(() => systems.data?.systems.find((item) => item.id === systemId), [systems.data, systemId]);
   return <>
     <PageHeader eyebrow="MedTwin Universal · research workspace" title="Case Command Center" description="Connect original evidence, anatomy, history and model provenance. Explore every body system; run only supported research workflows." actions={<Link to="/upload" className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white">Add case evidence <ArrowUpRight size={14} /></Link>} />
-    <div className="mb-4 flex flex-wrap gap-2"><Badge tone="accent"><Network size={12} /> Evidence linked</Badge><Badge><ShieldCheck size={12} /> Clinical activation disabled</Badge><Badge>Catalogue ≠ diagnosis</Badge><Link to="/arena" className="ml-auto text-xs text-accent-text">Open Model Arena →</Link></div>
+    <div className="mb-4 flex flex-wrap gap-2"><Badge tone="accent" icon={Network}>Evidence linked</Badge><Badge icon={ShieldCheck}>Clinical activation disabled</Badge><Badge>Catalogue ≠ diagnosis</Badge><Link to="/arena" className="ml-auto text-xs text-accent-text">Open Model Arena →</Link></div>
     <div className="mb-4"><Suspense fallback={<LoadingBlock label="Loading measured research readiness" />}><ResearchReadiness /></Suspense></div>
-    {terminology.data && <div className="mb-4 rounded-xl border border-line bg-surface p-3 text-xs text-ink-2"><strong>Official classification reference: ICD-10-CM {terminology.data.version}</strong><span className="ml-2">{terminology.data.available ? `${terminology.data.entry_count.toLocaleString()} source entries indexed` : terminology.data.state}</span><p className="mt-1 leading-5 text-ink-3">{terminology.data.notice}</p></div>}
-    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="min-w-0 space-y-3">
+    {terminology.data && <div className="mb-4 border-l-2 border-line pl-3 text-xs text-ink-2"><strong>Official classification reference: ICD-10-CM {terminology.data.version}</strong><span className="ml-2">{terminology.data.available ? `${terminology.data.entry_count.toLocaleString()} source entries indexed` : terminology.data.state}</span><p className="mt-1 leading-5 text-ink-3">{terminology.data.notice}</p></div>}
+    {/* On wide screens the rail stays in view beside the long control room and scrolls on its own. */}
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[18rem_minmax(0,1fr)]">
+      <aside aria-label="Body systems and catalogue" className="min-w-0 space-y-3 xl:sticky xl:top-[4.5rem] xl:max-h-[calc(100vh-5.5rem)] xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
         <Card title="Whole-body systems" eyebrow="25 evidence workspaces"><label className="mb-2 flex items-center gap-2 text-xs text-ink-2"><Search size={14} /> Search selected system</label><TextInput aria-label="Search conditions and anatomy" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Condition, structure or synonym" />
-          {systems.error && <ErrorBlock message={systems.error} onRetry={systems.reload} />}<div className="mt-3 flex max-h-[27rem] gap-1 overflow-auto xl:flex-col" role="group" aria-label="Body systems">{systems.data?.systems.map((item) => <button key={item.id} aria-pressed={systemId === item.id} onClick={() => { setSystemId(item.id); setConcept(null); setSearch(""); }} className={`min-w-40 rounded-lg px-3 py-2 text-left text-xs ${systemId === item.id ? "bg-accent-soft font-semibold text-accent-text" : "text-ink-2 hover:bg-surface-2"}`}>{item.label}<span className="ml-1 text-[10px]">{item.condition_count}</span></button>)}</div>
+          {systems.error && <ErrorBlock message={systems.error} onRetry={systems.reload} />}<div className="mt-3 flex max-h-[27rem] gap-1 overflow-auto xl:flex-col" role="group" aria-label="Body systems">{systems.data?.systems.map((item) => <button key={item.id} aria-pressed={systemId === item.id} onClick={() => { setSystemId(item.id); setConcept(null); setSearch(""); }} className={`min-w-40 rounded-lg px-3 py-2 text-left text-xs ${systemId === item.id ? "bg-accent-soft font-semibold text-accent-text" : "text-ink-2 hover:bg-surface-2"}`}>{item.label}<span className="ml-1 text-2xs">{item.condition_count}</span></button>)}</div>
         </Card>
         <Card title={system?.label ?? "System catalogue"} eyebrow="Discoverable concepts">
-          {catalogue.error && <ErrorBlock message={catalogue.error} onRetry={catalogue.reload} />}{catalogue.loading ? <LoadingBlock label="Searching catalogue" /> : <div className="max-h-64 space-y-1 overflow-auto">{catalogue.data?.items.map((item) => <button key={item.id} onClick={() => setConcept(item)} aria-pressed={concept?.id === item.id} className="block w-full rounded-lg p-2 text-left hover:bg-surface-2"><span className="block text-xs font-medium text-ink">{item.label}</span><span className="text-[10px] text-ink-3">{humanize(item.kind)}</span></button>)}</div>}<p className="mt-2 text-xs text-ink-3">{catalogue.data?.total ?? 0} matching entries. Progressive curated coverage; licensed terminology imports are versioned.</p>
+          {catalogue.error && <ErrorBlock message={catalogue.error} onRetry={catalogue.reload} />}{catalogue.loading ? <LoadingBlock label="Searching catalogue" /> : <div className="max-h-64 space-y-1 overflow-auto">{catalogue.data?.items.map((item) => <button key={item.id} onClick={() => setConcept(item)} aria-pressed={concept?.id === item.id} className="block w-full rounded-lg p-2 text-left hover:bg-surface-2"><span className="block text-xs font-medium text-ink">{item.label}</span><span className="text-2xs text-ink-3">{humanize(item.kind)}</span></button>)}</div>}<p className="mt-2 text-xs text-ink-3">{catalogue.data?.total ?? 0} matching entries. Progressive curated coverage; licensed terminology imports are versioned.</p>
           {concept && <div className="mt-3 space-y-2 border-t border-line pt-3"><strong className="text-sm">{concept.label}</strong><StatusBadge status={concept.capability_state} /><p className="text-xs text-ink-2">Evidence types: {concept.evidence_types?.join(", ") || "Not specified"}</p><p className="text-xs text-ink-3">Catalogue association supplies context; it does not authorize inference.</p></div>}
         </Card>
       </aside>
       <div className="min-w-0 space-y-4">
         <div><Button size="sm" aria-expanded={structuresOpen} onClick={() => setStructuresOpen(!structuresOpen)}>{structuresOpen ? "Hide" : "Browse"} source anatomy hierarchy</Button>{structuresOpen && <div className="mt-3"><Suspense fallback={<LoadingBlock label="Loading anatomy hierarchy" />}><StructureBrowser caseId={caseId} systemId={systemId} /></Suspense></div>}</div>
         <Card title={`${system?.label ?? "Selected system"} · capability status`} eyebrow="Bound to actual model registry">
-          {capabilities.error && <ErrorBlock message={capabilities.error} onRetry={capabilities.reload} />}<div className="grid gap-2 md:grid-cols-2">{!capabilities.loading && !capabilities.data?.items.length && <EmptyState title="No registered research model for this system" detail="Catalogue, documents, history and anatomy remain available. No prediction is inferred from the absence of a model." />}{!capabilities.loading && capabilities.data?.items.map((model) => <div key={model.model_id} className="rounded-lg border border-line p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold">{model.label}</p><StatusBadge status={model.capability_state} /></div><p className="mt-1 text-xs text-ink-3">{humanize(model.task)}</p>{model.research_gate.blockers.length > 0 && <p className="mt-1 break-words text-[11px] text-ink-2">{model.research_gate.blockers.join(" · ")}</p>}<Link to="/imaging" className="mt-1 inline-block text-xs text-accent-text">Inspect input contract</Link></div>)}</div>
+          {capabilities.error && <ErrorBlock message={capabilities.error} onRetry={capabilities.reload} />}<div className="grid gap-2 md:grid-cols-2">{!capabilities.loading && !capabilities.data?.items.length && <EmptyState title="No registered research model for this system" detail="Catalogue, documents, history and anatomy remain available. No prediction is inferred from the absence of a model." />}{!capabilities.loading && capabilities.data?.items.map((model) => <div key={model.model_id} className="rounded-lg bg-surface-2 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold">{model.label}</p><StatusBadge status={model.capability_state} /></div><p className="mt-1 text-xs text-ink-3">{humanize(model.task)}</p>{model.research_gate.blockers.length > 0 && <p className="mt-1 break-words text-2xs text-ink-2">{model.research_gate.blockers.join(" · ")}</p>}<Link to="/imaging" className="mt-1 inline-block text-xs text-accent-text">Inspect input contract</Link></div>)}</div>
         </Card>
         {caseId ? <CaseControlRoom key={`${userId}:${caseId}`} caseId={caseId} system={system} /> : <EmptyState title="Select or create a research case" detail="Catalogue browsing is available now. A case binds private sources, graph, imaging and copilot to one authorized record." action={<Link to="/cases" className="text-accent-text">Open cases</Link>} />}
       </div>

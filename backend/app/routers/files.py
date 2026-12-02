@@ -5,7 +5,7 @@ Enforces case association, MIME type validation, SHA-256 idempotency, and path t
 
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Literal, Optional
 from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
 from fastapi.responses import StreamingResponse
@@ -15,11 +15,11 @@ from sqlalchemy.orm import Session
 from app.config import RATE_LIMIT_UPLOAD_PER_MINUTE, UPLOAD_DIR
 from app.database import get_db
 from app.security import rate_limit
-from app.models.entities import UploadedFile, User, Examination, DocumentedAttribute, MedicalMeasurement
+from app.models.entities import UploadedFile, User, Examination, DocumentedAttribute, MedicalMeasurement, ModalityType
 from app.schemas.entities import FileUploadResponse, FileWithdrawal
 from app.services.auth import get_current_user, verify_case_access
 from app.services import upload_store
-from app.services.file_storage import save_uploaded_file
+from app.services.file_storage import RASTER_REPORT_EXTENSIONS, extension_of, save_uploaded_file
 from app.services.audit_service import log_audit_event
 
 router = APIRouter(tags=["File Ingestion"])
@@ -51,16 +51,19 @@ async def upload_case_file(
     is_associated: Optional[str] = Form(None),
     association_notes: Optional[str] = Form(None),
     deidentified: bool = Form(...),
+    # "REPORT" reads a PNG/JPEG/BMP photograph of a printed report as report text (OCR) instead of storing it as an image.
+    read_as: Optional[Literal["REPORT"]] = Form(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """
     Ingests and securely binds a digital medical record to an authorized case.
-    Enforces idempotency: If the same file (identical SHA-256) is uploaded again to the case,
-    returns the existing record rather than duplicating work.
+    Enforces idempotency: If the same file (identical SHA-256) is uploaded again to the case with the same intake
+    (image or report), returns the existing record rather than duplicating work. The same photograph can be held
+    once as an image and once as a report, because those are two different readings of the same bytes.
     """
     case = verify_case_access(case_id, current_user, db)
-    is_associated = _form_bool(is_associated, default=True)
+    associated = _form_bool(is_associated, default=True)
 
     if not deidentified:
         raise HTTPException(
@@ -68,7 +71,9 @@ async def upload_case_file(
             detail="Upload rejected: de-identified research-data attestation is required.",
         )
 
-    if examination_id:
+    # "is not None": an examination_id of 0 must be checked too, not stored unchecked (a foreign-key failure after the
+    # bytes were saved).
+    if examination_id is not None:
         exam = db.query(Examination).filter(
             Examination.id == examination_id,
             Examination.case_id == case_id
@@ -80,12 +85,13 @@ async def upload_case_file(
             )
 
     # Save and hash file
-    orig_name, stored_name, file_hash, file_size, modality = await save_uploaded_file(file)
+    orig_name, stored_name, file_hash, file_size, modality = await save_uploaded_file(file, read_as_report=read_as == "REPORT")
 
-    # Idempotency check: see if file hash already stored for this case
+    # Idempotency check: see if file hash already stored for this case with this intake
     existing_file = db.query(UploadedFile).filter(
         UploadedFile.case_id == case_id,
-        UploadedFile.file_hash == file_hash
+        UploadedFile.file_hash == file_hash,
+        UploadedFile.modality == modality,
     ).first()
     if existing_file:
         log_audit_event(
@@ -112,7 +118,7 @@ async def upload_case_file(
         file_size_bytes=file_size,
         mime_type=file.content_type or "application/octet-stream",
         modality=modality,
-        is_associated=is_associated,
+        is_associated=associated,
         association_notes=association_notes
     )
     db.add(db_file)
@@ -132,6 +138,7 @@ async def upload_case_file(
             "size_bytes": file_size,
             "file_hash": file_hash,
             "deidentified_attested": True,
+            **({"read_as": "REPORT"} if read_as == "REPORT" else {}),
         }
     )
 
@@ -230,7 +237,10 @@ async def upload_file_version(
     if previous.superseded_by_file_id is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"code": "NOT_THE_LATEST_VERSION", "latest_successor_id": previous.superseded_by_file_id})
 
-    orig_name, stored_name, file_hash, file_size, modality = await save_uploaded_file(file)
+    # A new photograph of a report that was read as report text is read the same way.
+    keep_report_reading = (previous.modality == ModalityType.REPORT
+                           and extension_of(file.filename or "") in RASTER_REPORT_EXTENSIONS)
+    orig_name, stored_name, file_hash, file_size, modality = await save_uploaded_file(file, read_as_report=keep_report_reading)
     if file_hash == previous.file_hash:
         # Storage is content-addressed: identical bytes resolve to the existing stored file, so
         # nothing may be removed here.
@@ -376,6 +386,22 @@ def update_file_association(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found.")
 
     verify_case_access(file_record.case_id, current_user, db)
+
+    if assoc_in.is_associated:
+        if file_record.withdrawn_at is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "FILE_WITHDRAWN", "detail": "Withdrawn files cannot be re-associated with a case."},
+            )
+        if file_record.superseded_by_file_id is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "FILE_SUPERSEDED",
+                    "latest_successor_id": file_record.superseded_by_file_id,
+                    "detail": "Superseded file versions cannot be re-associated with a case.",
+                },
+            )
 
     file_record.is_associated = assoc_in.is_associated
     if assoc_in.association_notes is not None:

@@ -1,0 +1,263 @@
+"""Isolated, offline detector development with strict references and epoch recovery."""
+from __future__ import annotations
+
+# CLI-only process isolation; library imports keep the caller's device policy.
+if __name__ == "__main__":
+    from ml_training.cpu_launch import configure_cpu_environment
+    configure_cpu_environment()
+
+
+import argparse
+from collections import defaultdict
+import copy
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+from ml_training import detect
+from ml_training.authorization import require_training_authorization
+from ml_training.classification_development import source_weight_rights
+from ml_training.common import ROOT, read_samples, seed_worker, set_seed, sha256_file
+from ml_training.development_run import DevelopmentRun
+from ml_training.detector_data import audit_content, check_manifest, strict_targets, verify_content
+from ml_training.volumetric_manifest import enforce_training_license
+
+
+def threshold_sweep(items, predictions):
+    """Greedy IoU matching once; evaluate only complete score ties, without rounding."""
+    if len(items) != len(predictions): raise ValueError('ONE_PREDICTION_LIST_PER_REFERENCE_IMAGE_REQUIRED')
+    events = defaultdict(lambda: [0, 0])
+    for item, boxes in zip(items, predictions):
+        for box in boxes:
+            if (not math.isfinite(box['score']) or not 0 <= box['score'] <= 1 or len(box['bbox']) != 4
+                    or not all(math.isfinite(v) for v in box['bbox'])): raise ValueError('FINITE_DETECTION_PREDICTIONS_REQUIRED')
+            x1, y1, x2, y2 = box['bbox']
+            if not (0 <= x1 < x2 <= item['width'] and 0 <= y1 < y2 <= item['height']): raise ValueError('IN_BOUNDS_DETECTION_PREDICTIONS_REQUIRED')
+        unmatched = set(range(len(item['boxes'])))
+        for box in sorted(boxes, key=lambda row: (-row['score'], tuple(row['bbox']))):
+            best = max(sorted(unmatched), key=lambda index: detect.iou(box['bbox'], item['boxes'][index]), default=None)
+            positive = best is not None and detect.iou(box['bbox'], item['boxes'][best]) >= .5
+            if positive: unmatched.remove(best)
+            events[float(box['score'])][0 if positive else 1] += 1
+    tp = fp = 0; total = sum(len(item['boxes']) for item in items)
+    def point(threshold):
+        fn = total - tp
+        return {'threshold': threshold, 'tp': tp, 'fp': fp, 'fn': fn, 'precision': tp / (tp + fp) if tp + fp else None,
+                'recall': tp / total if total else None, 'f1': 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None}
+    candidates = [] if events else [point(1.)]
+    for score in sorted(events, reverse=True):
+        tp += events[score][0]; fp += events[score][1]; candidates.append(point(score))
+    chosen = max(candidates, key=lambda row: (row['f1'] if row['f1'] is not None else -1, row['threshold']))
+    return {'chosen': chosen, 'candidates': candidates, 'matching': 'IoU >= 0.5; descending score, then bbox coordinates; one-to-one',
+            'criterion': 'maximum reused-validation F1, higher cutoff breaks equal F1', 'calibrated_probability': False}
+
+
+def build_model(min_size, max_size):
+    model = detect.fasterrcnn_resnet50_fpn_v2(weights=None, weights_backbone=None, min_size=min_size, max_size=max_size)
+    model.roi_heads.box_predictor = detect.FastRCNNPredictor(model.roi_heads.box_predictor.cls_score.in_features, 2)
+    return model
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('task-id', 'model-id', 'display-name', 'modality', 'anatomy'): parser.add_argument('--' + name, required=True)
+    parser.add_argument('--development-only', action='store_true', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--prepare-only', action='store_true')
+    mode.add_argument('--audit-only', action='store_true')
+    parser.add_argument('--content-audit', type=Path)
+    parser.add_argument('--initialization', choices=('registered', 'random'), default='registered')
+    parser.add_argument('--category')
+    parser.add_argument('--yolo-classes')
+    parser.add_argument('--class-name')
+    parser.add_argument('--allow-flip', action='store_true')
+    parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--batch-size', type=int, default=1)
+    parser.add_argument('--lr', type=float, default=.001)
+    parser.add_argument('--min-size', type=int, default=512)
+    parser.add_argument('--max-size', type=int, default=1024)
+    parser.add_argument('--workers', type=int, default=0)
+    parser.add_argument('--threads', type=int, default=2)
+    parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
+    parser.add_argument('--seed', type=int, default=20261024)
+    parser.add_argument('--exploratory', action='store_true')
+    parser.add_argument('--max-train-samples', type=int, default=0)
+    parser.add_argument('--max-val-samples', type=int, default=0)
+    parser.add_argument('--resume-from', type=Path, help='Read an isolated prior epoch state; never overwrite it')
+    parser.add_argument('--stop-after-epoch', type=int, help='Controlled interruption; planned epochs remain unchanged')
+    args = parser.parse_args(argv)
+    if (min(args.epochs, args.batch_size, args.min_size, args.max_size, args.threads) < 1 or args.min_size > args.max_size
+            or min(args.workers, args.max_train_samples, args.max_val_samples) < 0 or not math.isfinite(args.lr) or args.lr <= 0
+            or args.stop_after_epoch is not None and not 1 <= args.stop_after_epoch <= args.epochs): parser.error('Valid positive detector settings and nonnegative sample caps required')
+    require_training_authorization(args.model_id, args.task_id)
+    tasks_path, registry_path = ROOT / 'dataset_registry/tasks.json', ROOT / 'model_registry/models.json'
+    tasks = json.loads(tasks_path.read_text(encoding='utf-8'))
+    matches = [(d, t) for d in tasks['datasets'] for t in d['tasks'] if t['task_id'] == args.task_id]
+    if len(matches) != 1: raise ValueError('EXACT_CANONICAL_DETECTOR_TASK_REQUIRED')
+    dataset, task = matches[0]
+    require_training_authorization(args.model_id, dataset['id'])
+    if task.get('type') != 'DETECTION' or dataset.get('labels') not in {'COCO', 'YOLO'}: raise ValueError('SUPPORTED_DETECTOR_TASK_REQUIRED')
+    if task.get('training_eligible') is not True: raise PermissionError('DETECTOR_DATASET_NOT_TRAINING_ELIGIBLE')
+    rights = enforce_training_license({'dataset_id': dataset['id']}, tasks_path)
+    if task.get('validation_ready') is not True and not args.exploratory: raise PermissionError('EXPLORATORY_DETECTOR_OPT_IN_REQUIRED')
+    prep = task['preparation']; manifest = Path(prep['sample_manifest'])
+    originals = {str(path): sha256_file(path) for path in (tasks_path, registry_path, manifest)}
+    all_rows = read_samples(manifest); check_manifest(all_rows)
+    rows = detect.development_rows(all_rows, enabled=True, seed=args.seed, max_train=args.max_train_samples, max_val=args.max_val_samples)
+    if not all(any(row['split'] == split for row in rows) for split in ('train', 'val')): raise ValueError('NONEMPTY_DETECTOR_DEVELOPMENT_PARTITIONS_REQUIRED')
+    registry = json.loads(registry_path.read_text(encoding='utf-8'))
+    existing = next((row for row in registry['models'] if row['model_id'] == args.model_id), None)
+    bundle = existing.get('artifact_bundle', {}) if existing else {}
+    definition = bundle.get('label_definition', {})
+    category = args.category if args.category is not None else definition.get('category')
+    if category == 'all': category = None
+    if args.yolo_classes:
+        try: yolo_classes = {int(value) for value in args.yolo_classes.split(',')}
+        except ValueError: parser.error('Integer YOLO class ids required')
+        if min(yolo_classes) < 0: parser.error('Nonnegative YOLO class ids required')
+    else: yolo_classes = set(definition['yolo_classes_kept']) if definition.get('yolo_classes_kept') else None
+    class_name = args.class_name
+    if class_name is None and existing: class_name = (existing.get('supported_classes') or [None])[0]
+    class_name = class_name or category or 'target'
+    source = {'method': args.initialization, 'network_downloads': False}; source_checkpoint = None
+    blockers = []
+    if existing:
+        for key in ('checkpoint_path', 'evaluation_report_path', 'model_card_path'):
+            name = bundle.get(key)
+            if name and (ROOT / name).is_file(): originals[str((ROOT / name).resolve())] = sha256_file(ROOT / name)
+    if args.initialization == 'registered':
+        if not existing or not bundle.get('checkpoint_path') or not bundle.get('checkpoint_sha256'): raise ValueError('REGISTERED_DETECTOR_SOURCE_REQUIRED')
+        source_checkpoint = (ROOT / bundle['checkpoint_path']).resolve()
+        if sha256_file(source_checkpoint) != bundle['checkpoint_sha256']: raise ValueError('REGISTERED_DETECTOR_SOURCE_CHANGED')
+        weight_rights = source_weight_rights(args.model_id, bundle['checkpoint_sha256'])
+        source.update(path=str(source_checkpoint), sha256=bundle['checkpoint_sha256'], rights=weight_rights)
+        if not weight_rights['allowed']: blockers.extend(weight_rights['blockers'])
+        registered_category = definition.get('category'); registered_category = None if registered_category == 'all' else registered_category
+        registered_yolo = set(definition['yolo_classes_kept']) if definition.get('yolo_classes_kept') else None
+        if (existing.get('supported_classes') != [class_name]
+                or dataset['labels'] == 'COCO' and category != registered_category or yolo_classes != registered_yolo):
+            raise ValueError('REGISTERED_DETECTOR_TARGET_ONTOLOGY_MISMATCH')
+    if args.content_audit:
+        content = verify_content(args.content_audit, all_rows, manifest, current_bytes=not args.prepare_only and not args.audit_only)
+    else:
+        content = {'status': 'FULL_DETECTOR_CONTENT_AUDIT_REQUIRED'}; blockers.append('FULL_DETECTOR_CONTENT_AUDIT_REQUIRED')
+    rights_path = ROOT / 'rights_registry/resources.json'
+    if rights_path.is_file(): originals[str(rights_path)] = sha256_file(rights_path)
+    if not args.prepare_only and not args.audit_only and blockers: raise PermissionError(';'.join(sorted(set(blockers))))
+    label_definition = {'format': dataset['labels'], 'category': category if dataset['labels'] == 'COCO' else None,
+                        'yolo_classes': sorted(yolo_classes) if yolo_classes is not None else None, 'class_name': class_name}
+    run = DevelopmentRun(args.model_id, args.task_id, vars(args), args.output)
+    run.copy_file('split-manifest.csv', manifest)
+    snapshot = {'originals': originals, 'rights': rights, 'initialization': source, 'content_audit': content,
+        'dataset_id': dataset['id'], 'dataset_version': prep['dataset_version'], 'label_definition': label_definition,
+        'split_counts_used': {split: sum(row['split'] == split for row in rows) for split in ('train', 'val')},
+        'protected_test_rows': sum(row['split'] == 'test' for row in all_rows), 'fit_blockers': sorted(set(blockers)),
+        'source_code_sha256': sha256_file(Path(__file__)), 'data_code_sha256': sha256_file(Path(__import__('ml_training.detector_data', fromlist=['x']).__file__)),
+        'compatibility_helpers_sha256': sha256_file(Path(detect.__file__))}
+    run.write_json('source-snapshot.json', snapshot)
+    if args.prepare_only:
+        run.write_json('preparation.json', {'status': 'PREPARED_NOT_TRAINED', 'fit_blockers': snapshot['fit_blockers'],
+            'source_images_opened': 0, 'annotation_semantics_parsed': False, 'model_constructed': False, 'models_promoted': 0})
+        return 0
+    if args.audit_only:
+        audit_content(all_rows, manifest, run.child('source-content-audit'))
+        return 0
+    items = strict_targets(rows, dataset['labels'], category, yolo_classes)
+    splits = {split: [item for item in items if item['split'] == split] for split in ('train', 'val')}
+    if not all(any(item['boxes'] for item in values) for values in splits.values()): raise ValueError('TARGET_BOX_SUPPORT_REQUIRED_IN_TRAIN_AND_VALIDATION')
+    torch.set_num_threads(args.threads); set_seed(args.seed)
+    if args.device == 'cuda' and (not torch.cuda.is_available() or not torch.cuda.device_count()): raise RuntimeError('EXPLICIT_DETECTOR_CUDA_UNAVAILABLE')
+    dev = torch.device(args.device)
+    model = build_model(args.min_size, args.max_size).to(dev)
+    if source_checkpoint:
+        checkpoint = torch.load(source_checkpoint, map_location='cpu', weights_only=True)
+        if (checkpoint.get('kind') != 'object_detector' or checkpoint.get('classes') != [class_name]
+                or checkpoint.get('task_id') != args.task_id or checkpoint.get('dataset_version') != prep['dataset_version']):
+            raise ValueError('REGISTERED_DETECTOR_SOURCE_SEMANTICS_MISMATCH')
+        model.load_state_dict(checkpoint['state_dict'], strict=True)
+    parameters = [parameter for parameter in model.parameters() if parameter.requires_grad]
+    optimizer = torch.optim.SGD(parameters, lr=args.lr, momentum=.9, weight_decay=1e-4)
+    batches = math.ceil(len(splits['train']) / args.batch_size); steps = args.epochs * batches
+    scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=args.lr, total_steps=steps, pct_start=.1) if steps > 10 else None
+    identity = {'config': {key: value for key, value in vars(args).items() if key not in {'output', 'resume_from', 'stop_after_epoch', 'prepare_only', 'audit_only', 'content_audit'}},
+                'source_code_sha256': snapshot['source_code_sha256'], 'data_code_sha256': snapshot['data_code_sha256'],
+                'manifest_sha256': sha256_file(manifest), 'content_audit_sha256': content['sha256'], 'initialization': source, 'label_definition': label_definition}
+    best_state, best_ap, best_epoch, start, history = None, -1., -1, 1, []
+    if args.resume_from:
+        resume_path = args.resume_from.resolve()
+        if not resume_path.is_relative_to((ROOT / 'artifacts').resolve()) or resume_path.is_relative_to((ROOT / 'artifacts/training').resolve()): raise ValueError('ISOLATED_DETECTOR_RESUME_SOURCE_REQUIRED')
+        resumed = torch.load(resume_path, map_location='cpu', weights_only=True)
+        if resumed.get('identity') != identity or not 0 < resumed['epoch'] < args.epochs: raise ValueError('DETECTOR_RESUME_IDENTITY_OR_EPOCH_MISMATCH')
+        model.load_state_dict(resumed['model']); optimizer.load_state_dict(resumed['optimizer'])
+        if scheduler: scheduler.load_state_dict(resumed['scheduler'])
+        best_state, best_ap, best_epoch = resumed['best_state'], resumed['best_ap'], resumed['best_epoch']
+        start, history = resumed['epoch'] + 1, resumed['history']
+        originals[str(resume_path)] = sha256_file(resume_path)
+    for epoch in range(start, args.epochs + 1):
+        # Every epoch starts from a recorded seed, including augmentation workers.
+        # A resumed run therefore uses the same future orders and random draws.
+        set_seed(args.seed + epoch)
+        loader = DataLoader(detect.DetectionSet(splits['train'], train=True, allow_flip=args.allow_flip), batch_size=args.batch_size,
+            shuffle=True, num_workers=args.workers, collate_fn=detect.collate, worker_init_fn=seed_worker,
+            generator=torch.Generator().manual_seed(args.seed + epoch), drop_last=False, persistent_workers=False)
+        model.train(); loss_total, seen = 0., 0
+        for images, targets in loader:
+            images = [image.to(dev) for image in images]
+            targets = [{key: value.to(dev) for key, value in target.items()} for target in targets]
+            optimizer.zero_grad(set_to_none=True)
+            loss = sum(model(images, targets).values())
+            if not torch.isfinite(loss): raise ValueError('NONFINITE_DETECTOR_LOSS')
+            loss.backward(); torch.nn.utils.clip_grad_norm_(parameters, 10., error_if_nonfinite=True); optimizer.step()
+            if scheduler: scheduler.step()
+            loss_total += float(loss.detach()) * len(images); seen += len(images)
+        predicted = detect.predict(model, splits['val'], dev, batch_size=args.batch_size)
+        validation = detect.score(splits['val'], predicted)
+        ap = validation['metrics'].get('ap_50')
+        if ap is None or not math.isfinite(ap): raise ValueError('FINITE_VALIDATION_AP50_REQUIRED')
+        if ap > best_ap: best_state, best_ap, best_epoch = copy.deepcopy({name: value.cpu() for name, value in model.state_dict().items()}), ap, epoch
+        record = {'epoch': epoch, 'training_images': seen, 'training_loss': loss_total / seen, 'validation_ap50': ap}
+        history.append(record); run.log(**record)
+        state_path = run.child(f'resume-epoch-{epoch:04d}.pt')
+        with state_path.open('xb') as handle: torch.save({'identity': identity, 'epoch': epoch,
+            'model': {name: value.cpu() for name, value in model.state_dict().items()}, 'optimizer': optimizer.state_dict(),
+            'scheduler': scheduler.state_dict() if scheduler else None, 'best_state': best_state, 'best_ap': best_ap, 'best_epoch': best_epoch, 'history': history}, handle)
+        if args.stop_after_epoch == epoch and epoch < args.epochs:
+            run.write_json('interrupted.json', {'status': 'CONTROLLED_EPOCH_INTERRUPTION', 'epoch': epoch, 'resume_path': str(state_path), 'candidate_created': False})
+            return 0
+    model.load_state_dict(best_state)
+    predicted = detect.predict(model, splits['val'], dev, batch_size=args.batch_size)
+    sweep = threshold_sweep(splits['val'], predicted); validation = detect.score(splits['val'], predicted)
+    weights, weight_sha = run.save_checkpoint({'kind': 'object_detector', 'arch': 'fasterrcnn_resnet50_fpn_v2', 'state_dict': best_state,
+        'classes': [class_name], 'min_size': args.min_size, 'max_size': args.max_size, 'score_threshold': sweep['chosen']['threshold'],
+        'task_id': args.task_id, 'dataset_version': prep['dataset_version'], 'development_only': True, 'evaluation_device': dev.type,
+        'label_definition': label_definition, 'preprocessing': 'RGB tensor [0,1]; internal resize; source-pixel boxes'})
+    predictions_path = run.write_json('predictions-validation.json', [{'entry': item['entry'], 'boxes': boxes} for item, boxes in zip(splits['val'], predicted)])
+    report = run.write_json('report.json', {'model_id': args.model_id, 'run_id': run.run_id, **snapshot,
+        'validation': validation, 'validation_operating_point': sweep['chosen'], 'selection': {'criterion': 'reused validation AP50', 'best_epoch': best_epoch},
+        'history': history, 'checkpoint_sha256': weight_sha, 'validation_predictions': str(predictions_path),
+        'confidence_intervals_95': {'status': 'WITHHELD_REUSED_MODEL_AND_THRESHOLD_SELECTION_VALIDATION'},
+        'not_applicable': {'accuracy_specificity_auroc': 'No image-level binary endpoint/negative denominator defined; object detection uses AP, precision and recall at stated IoU.',
+                           'dice': 'Bounding boxes, not lesion segmentation masks.'},
+        'held_out_test': {'status': 'NOT_EVALUATED'}, 'model_registry_mutation': False, 'clinical_validation': False, 'target_98_percent_qualified': False,
+        'scheduler': 'one_cycle' if scheduler else 'constant_for_at_most_ten_steps', 'resume_protocol': 'same planned schedule and deterministic per-epoch seeds'})
+    preprocessing = run.write_json('preprocessing.json', {'input': 'RGB tensor [0,1]', 'min_size': args.min_size, 'max_size': args.max_size, 'output_boxes': 'native image pixels'})
+    labels = run.write_json('labels.json', label_definition)
+    thresholds = run.write_json('thresholds.json', sweep)
+    calibration = run.write_json('calibration.json', {'method': 'NONE', 'score_is_clinical_probability': False})
+    card = run.write_text('model-card.md', f'# Development candidate: {args.display_name}\n\n'
+        f'Model `{args.model_id}`; class `{class_name}`; best reused-validation AP50 {best_ap:.6f} at epoch {best_epoch}.\n\n'
+        'Validation is reused for epoch and score-cutoff selection. No test image was fitted or predicted. No clinical qualification, publication approval or registry promotion.\n')
+    verify_content(args.content_audit, all_rows, manifest, current_bytes=True)
+    if any(sha256_file(Path(path)) != value for path, value in originals.items()): raise ValueError('ORIGINAL_DETECTOR_SOURCE_OR_REGISTRY_CHANGED')
+    run.candidate({'weights': weights, 'preprocessing': preprocessing, 'labels': labels, 'thresholds': thresholds,
+        'calibration': calibration, 'evaluation': report, 'split_manifest': run.child('split-manifest.csv'), 'model_card': card})
+    run.log(event='development_complete', test_images_fitted_or_predicted=0, registry_promoted=False)
+    return 0
+
+
+if __name__ == '__main__': raise SystemExit(main())

@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timezone
+from contextlib import nullcontext
 
 ROOT = Path(__file__).resolve().parents[1]
 KIND = "REVIEW_SYNTHETIC_CONTROL"
@@ -52,7 +53,7 @@ def isolated_environment(workspace: Path, marker: str) -> dict[str, str]:
     return env
 
 
-def child(step: str, workspace: Path, marker: str) -> int:
+def child(step: str, workspace: Path, marker: str, registered: bool) -> int:
     workspace = validate_workspace(workspace, marker)
     expected = f"sqlite:///{(workspace / 'recovery.db').as_posix()}"
     if os.environ.get("ENVIRONMENT") != "test" or os.environ.get("DATABASE_URL") != expected:
@@ -62,7 +63,7 @@ def child(step: str, workspace: Path, marker: str) -> int:
     from app.database import Base, SessionLocal, engine
     from app.migrations import run_migrations
     from app.models.entities import QueuedJob
-    from app.services import job_queue
+    from app.services import job_queue, worker_registry
 
     if Path(engine.url.database).resolve() != workspace / "recovery.db":
         raise ValueError("Recovery child engine resolved outside isolated storage")
@@ -82,10 +83,17 @@ def child(step: str, workspace: Path, marker: str) -> int:
     def state(db, job):
         db.refresh(job)
         return {"job_id": job.id, "status": job.status, "attempts": job.attempts,
+                "registered_worker": job.worker_instance_id is not None,
+                "handler_entry_pending": job.handler_entry_pending,
                 "progress": job.progress, "lease_owner": job.lease_owner,
                 "lease_expires_at": job.lease_expires_at.isoformat() if job.lease_expires_at else None,
                 "result_ref": job.result_ref, "job_rows": db.query(QueuedJob).count(),
                 "control_result_rows": db.execute(text("SELECT COUNT(*) FROM review_control_results")).scalar_one()}
+
+    def worker_scope():
+        if registered:
+            return worker_registry.claiming_as(worker_registry.register(engine, [KIND]))
+        return nullcontext()
 
     with SessionLocal() as db:
         if step == "seed":
@@ -96,7 +104,9 @@ def child(step: str, workspace: Path, marker: str) -> int:
             result = {"step": step, "created": created, "duplicate_created": duplicate_created,
                       "idempotent_same_id": first.id == duplicate.id, **state(db, first)}
         elif step == "crash":
-            claimed = job_queue.claim(db, "synthetic-crashing-child", kinds=[KIND], lease_seconds=1)
+            with worker_scope():
+                execution = job_queue.claim_execution(db, "synthetic-crashing-child", kinds=[KIND], lease_seconds=1)
+            claimed = execution.job if execution else None
             if claimed is None:
                 raise RuntimeError("Crash child did not claim the synthetic control")
             result = {"step": step, "crash_point": "AFTER_COMMITTED_CLAIM_BEFORE_HANDLER", **state(db, claimed)}
@@ -107,11 +117,13 @@ def child(step: str, workspace: Path, marker: str) -> int:
             prior = state(db, before)
             reaped = job_queue.reap_expired(db)
             after_reap = state(db, before)
-            claimed = job_queue.claim(db, "synthetic-recovery-child", kinds=[KIND], lease_seconds=1)
-            if claimed is None:
-                raise RuntimeError("Recovery child did not reclaim the expired synthetic control")
-            claimed_state = state(db, claimed)
-            completed = job_queue.run_claimed(db, claimed, "synthetic-recovery-child", lease_seconds=1)
+            with worker_scope():
+                execution = job_queue.claim_execution(db, "synthetic-recovery-child", kinds=[KIND], lease_seconds=1)
+                if execution is None:
+                    raise RuntimeError("Recovery child did not reclaim the expired synthetic control")
+                claimed_state = state(db, execution.job)
+                completed = job_queue.run_claimed(db, execution.job, "synthetic-recovery-child", lease_seconds=1,
+                                                  execution_claim=execution.identity)
             result = {"step": step, "before": prior, "reaped": reaped, "after_reap": after_reap,
                       "after_claim": claimed_state, **state(db, completed)}
         elif step == "verify":
@@ -128,13 +140,14 @@ def child(step: str, workspace: Path, marker: str) -> int:
     return 0
 
 
-def exercise(*, timeout_seconds: int = 45) -> dict:
+def exercise(*, timeout_seconds: int = 45, registered: bool = False) -> dict:
     result = {"schema_version": "medtwin-isolated-worker-recovery-v1", "generated_at": datetime.now(timezone.utc).isoformat(),
               "python": sys.version.split()[0], "interpreter": sys.executable,
               "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "queue_source_sha256": hashlib.sha256((ROOT / "backend/app/services/job_queue.py").read_bytes()).hexdigest(),
               "scope": "SYNTHETIC_QUEUE_CRASH_RECOVERY_NOT_MODEL_OR_CLINICAL_ACCURACY", "steps": [],
               "database": "NEW_TEMPORARY_SQLITE_DATABASE_ONLY", "application_or_qa_database_accessed": False,
+              "worker_policy": "REGISTERED_DIRECT" if registered else "LEGACY",
               "crash_point": "After committed claim, before synthetic handler; not a generic exactly-once side-effect guarantee"}
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10)
     result["code_revision"] = revision.stdout.strip() if revision.returncode == 0 else None
@@ -148,8 +161,11 @@ def exercise(*, timeout_seconds: int = 45) -> dict:
                 if step == "recover":
                     time.sleep(1.2)  # let the actual one-second committed lease expire
                 started = time.monotonic()
-                process = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--child", step,
-                                          "--workspace", str(workspace), "--marker", marker],
+                command = [sys.executable, str(Path(__file__).resolve()), "--child", step,
+                           "--workspace", str(workspace), "--marker", marker]
+                if registered:
+                    command.append("--registered")
+                process = subprocess.run(command,
                                          env=env, cwd=ROOT, capture_output=True, text=True, timeout=timeout_seconds)
                 payloads = [json.loads(line) for line in process.stdout.splitlines() if line.strip().startswith("{")]
                 evidence = {"step": step, "exit_code": process.returncode, "seconds": round(time.monotonic() - started, 3),
@@ -170,6 +186,12 @@ def exercise(*, timeout_seconds: int = 45) -> dict:
                 "terminal_retry_idempotent": not verified["duplicate_created"] and verified["idempotent_same_id"] and not verified["second_drain_claimed"],
                 "same_job_throughout": len({state["job_id"] for state in (seed, crash, recovered, verified)}) == 1,
             }
+            if registered:
+                checks["durable_entry_checkpoint"] = (
+                    crash["registered_worker"] and crash["handler_entry_pending"] is True
+                    and recovered["after_reap"]["handler_entry_pending"] is None
+                    and verified["registered_worker"] and verified["handler_entry_pending"] is False
+                )
             result["checks"] = checks
             result["status"] = "VERIFIED" if all(checks.values()) else "FAILED"
             result["temporary_database_removed_after_exercise"] = True
@@ -185,12 +207,13 @@ def main() -> int:
     parser.add_argument("--child", choices=("seed", "crash", "recover", "verify"), help=argparse.SUPPRESS)
     parser.add_argument("--workspace", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--marker", help=argparse.SUPPRESS)
+    parser.add_argument("--registered", action="store_true", help="Exercise registered direct worker recovery before handler entry.")
     args = parser.parse_args()
     if args.child:
         if args.workspace is None or not args.marker:
             parser.error("Internal child requires an isolation workspace and marker")
-        return child(args.child, args.workspace, args.marker)
-    result = exercise()
+        return child(args.child, args.workspace, args.marker, args.registered)
+    result = exercise(registered=args.registered)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     args.log.parent.mkdir(parents=True, exist_ok=True)

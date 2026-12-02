@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, FileCheck2, X } from "lucide-react";
 import { Badge, Button, Card, EmptyState, ErrorBlock, LoadingBlock, PageHeader, SelectInput, StatusBadge, TextInput, Unavailable } from "../components/ui";
 import {
@@ -18,6 +18,7 @@ import { pageOf, pageTypeLabel } from "../lib/reportPages";
 import { Link, useLocation } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
 import { useWorkspace } from "../state/workspace";
+import EvidenceInspector from "../components/EvidenceInspector";
 
 type Box = [number, number, number, number];
 type Item =
@@ -40,8 +41,11 @@ const MAX_CORRECTIONS = 20; // per review, as the API enforces
 export default function DocumentVerificationPage() {
   const { search } = useLocation();
   const reports = useWorkspace((state) => state.evidence.uploads).filter((upload) => upload.modality === "REPORT");
-  const [uploadId, setUploadId] = useState<number | null>(Number(search.get("upload")) || reports[0]?.id || null);
-  const activeUpload = reports.find((upload) => upload.id === uploadId) ?? reports[0] ?? null;
+  const queryKey = search.toString();
+  const [choice, setChoice] = useState<{ queryKey: string; id: number } | null>(null);
+  const requested = Number(search.get("upload")) || null;
+  const uploadId = choice?.queryKey === queryKey ? choice.id : requested;
+  const activeUpload = reports.find((upload) => upload.id === uploadId) ?? (requested ? null : reports[0]) ?? null;
   if (!activeUpload) {
     return (
       <>
@@ -52,25 +56,29 @@ export default function DocumentVerificationPage() {
   }
   const reportSelect = (
     <div className="w-72">
-      <SelectInput aria-label="Report" value={activeUpload.id} onChange={(event) => setUploadId(Number(event.target.value))}>
+      <SelectInput aria-label="Report" value={activeUpload.id} onChange={(event) => setChoice({ queryKey, id: Number(event.target.value) })}>
         {reports.map((upload) => <option key={upload.id} value={upload.id}>{upload.filename}</option>)}
       </SelectInput>
     </div>
   );
   // Keyed by upload: page, checks and the draft review start fresh for another report.
-  return <VerificationWorkspace key={activeUpload.id} upload={activeUpload} reportSelect={reportSelect} />;
+  return <VerificationWorkspace key={`${activeUpload.id}:${search.get("item") ?? ""}`} upload={activeUpload} reportSelect={reportSelect} />;
 }
 
 function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload: UploadedFile; reportSelect: ReactNode }) {
+  const { search } = useLocation();
+  const requestedItem = Number(search.get("upload")) === activeUpload.id && /^[ms][1-9]\d*$/.test(search.get("item") ?? "") ? search.get("item") : null;
+  const [inspected, setInspected] = useState<string | null>(requestedItem);
   const evidence = useWorkspace((state) => state.evidence);
   const user = useWorkspace((state) => state.user);
   const loadEvidence = useWorkspace((state) => state.loadEvidence);
   const text = useAsync(() => api.getReportText(activeUpload.id), [activeUpload.id]);
-  const [pageNumber, setPageNumber] = useState(1);
-  const isPdf = activeUpload.filename.toLowerCase().endsWith(".pdf");
+  const [pageNumber, setPageNumber] = useState(() => Math.max(1, Math.min(250, Number(search.get("page")) || 1)));
+  // PDF pages and photographed report pages (PNG/JPEG/BMP read as report text) have a source image.
+  const isPdf = /\.(pdf|png|jpe?g|bmp)$/i.test(activeUpload.filename);
   const image = useAsync<ReportPageImage>(() => (isPdf ? api.getReportPageImage(activeUpload.id, pageNumber) : null), [activeUpload.id, pageNumber, isPdf]);
   const [checks, setChecks] = useState<Record<string, Check>>({});
-  const [activeItem, setActiveItem] = useState<string | null>(null);
+  const [activeItem, setActiveItem] = useState<string | null>(requestedItem);
   const [rationale, setRationale] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<string | null>(null);
@@ -81,8 +89,10 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
   const pages = text.data?.pages ?? [];
   const starts = text.data?.page_starts ?? [0];
   const page = pages[pageNumber - 1];
-  const allItems: Item[] = (() => {
+  const allItems: Item[] = useMemo(() => {
     if (!text.data) return [];
+    const pages = text.data.pages ?? [];
+    const starts = text.data.page_starts ?? [0];
     const measurements = evidence.measurements.filter((measurement) => measurement.source_file_id === activeUpload.id && measurement.duplicate_of_measurement_id == null);
     const statements = evidence.statements.filter((statement) => statement.source_file_id === String(activeUpload.id) && statement.extraction_method === "TRANSPARENT_RULE_BASELINE");
     const relative = (offset: number) => offset - starts[pageOf(starts, offset) - 1];
@@ -97,7 +107,7 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
         return { kind: "statement", id: `s${statement.id}`, statement, box: boxOf(pages[pageOf(starts, start) - 1], relative(start), relative(end)) };
       }),
     ];
-  })();
+  }, [text.data, evidence.measurements, evidence.statements, activeUpload.id]);
   const pageOfItem = (item: Item) => item.kind === "measurement"
     ? item.measurement.source_page ?? pageOf(starts, item.measurement.source_span_start)
     : pageOf(starts, item.statement.source_span_start ?? item.statement.char_start);
@@ -183,6 +193,7 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
           </div>
         }
       />
+      {inspected && <EvidenceInspector caseId={activeUpload.case_id} uploadId={activeUpload.id} kind={inspected[0] === "m" ? "measurement" : "statement"} itemId={Number(inspected.slice(1))} onLocate={setPageNumber} />}
       {text.loading && <LoadingBlock label="Loading the parsed document" />}
       {text.error && <ErrorBlock message={text.error} onRetry={text.reload} />}
       {text.data && (
@@ -212,7 +223,7 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
                 )}
               </div>
             )}
-            <p className="mt-2 text-[11px] leading-4 text-ink-3">
+            <p className="mt-2 text-2xs leading-4 text-ink-3">
               Lines in which the identifier masks found a name, number or address are painted out; logos, signatures and unlabelled names can remain, so this view is limited to people with access to the case.
               Boxes: blue values, amber statements, green checked as matching, red marked as differing.
             </p>
@@ -226,21 +237,22 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
                     const check = checks[item.id];
                     return (
                       <li key={item.id} onMouseEnter={() => setActiveItem(item.id)} className={`rounded-lg border p-2.5 ${activeItem === item.id ? "border-[var(--mt-focus)]" : "border-line"}`}>
+                        <Button size="sm" onClick={() => setInspected(item.id)}>Inspect evidence</Button>
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             {item.kind === "measurement" ? (
                               <>
                                 <p className="text-xs font-medium text-ink">{item.measurement.display_name} <span className="tabular">{documentedValue(item.measurement, 3)}</span></p>
-                                <p className="text-[11px] text-ink-3">Interval {intervalText(item.measurement)} · specimen {item.measurement.specimen === "NOT_DOCUMENTED" ? "not printed" : item.measurement.specimen}</p>
-                                <p className="text-[11px] text-ink-2">“{item.measurement.source_span}”</p>
+                                <p className="text-2xs text-ink-3">Interval {intervalText(item.measurement)} · specimen {item.measurement.specimen === "NOT_DOCUMENTED" ? "not printed" : item.measurement.specimen}</p>
+                                <p className="text-2xs text-ink-2">“{item.measurement.source_span}”</p>
                               </>
                             ) : (
                               <>
                                 <p className="text-xs font-medium text-ink">{item.statement.entity} <span className="font-normal text-ink-3">· {humanize(item.statement.negation)} · {humanize(item.statement.certainty)}</span></p>
-                                <p className="text-[11px] text-ink-2">“{item.statement.source_span}”</p>
+                                <p className="text-2xs text-ink-2">“{item.statement.source_span}”</p>
                               </>
                             )}
-                            {!item.box && <p className="text-[11px] text-ink-3">No box on the page image (embedded text or a value read across lines).</p>}
+                            {!item.box && <p className="text-2xs text-ink-3">No box on the page image (embedded text or a value read across lines).</p>}
                           </div>
                           <div className="flex shrink-0 gap-1">
                             <Button size="sm" variant={check?.verdict === "MATCHES" ? "primary" : "secondary"} icon={Check} onClick={() => setCheck(item.id, check?.verdict === "MATCHES" ? null : { verdict: "MATCHES" })}>Matches</Button>
@@ -249,7 +261,7 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
                         </div>
                         {check?.verdict === "DIFFERS" && (
                           <div className="mt-2 grid gap-2 border-t border-line pt-2 sm:grid-cols-3">
-                            <label className="flex items-center gap-1.5 text-[11px] text-ink-2 sm:col-span-3">
+                            <label className="flex items-center gap-1.5 text-2xs text-ink-2 sm:col-span-3">
                               <input type="checkbox" checked={Boolean(check.remove)} onChange={(event) => setCheck(item.id, { ...check, remove: event.target.checked })} />
                               Not on the page: propose removing it
                             </label>
@@ -284,9 +296,9 @@ function VerificationWorkspace({ upload: activeUpload, reportSelect }: { upload:
               {differing.length > 0 && (
                 <TextInput className="mt-2" aria-label="Reason for the corrections" placeholder="Reason for the corrections (required)" value={rationale} onChange={(event) => setRationale(event.target.value)} />
               )}
-              {!canReview && <p className="mt-2 text-[11px] text-ink-3">Only clinician or administrator accounts can record reviews; the check above is not saved.</p>}
-              {findingIds.length > 1 && <p className="mt-2 text-[11px] text-ink-3">This report was analysed more than once; record the review from the Case Workspace.</p>}
-              {differing.length > MAX_CORRECTIONS && <p className="mt-2 text-[11px] text-ink-3">At most {MAX_CORRECTIONS} corrections fit in one review.</p>}
+              {!canReview && <p className="mt-2 text-2xs text-ink-3">Only clinician or administrator accounts can record reviews; the check above is not saved.</p>}
+              {findingIds.length > 1 && <p className="mt-2 text-2xs text-ink-3">This report was analysed more than once; record the review from the Case Workspace.</p>}
+              {differing.length > MAX_CORRECTIONS && <p className="mt-2 text-2xs text-ink-3">At most {MAX_CORRECTIONS} corrections fit in one review.</p>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"

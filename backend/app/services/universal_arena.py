@@ -114,6 +114,10 @@ def _snapshot(model: dict) -> dict:
             result["metrics_state"] = "TASK_SUMMARY_UNAVAILABLE_SEE_SOURCE_REPORT"
         result["evaluation_url"] = f"/research-models/{model['model_id']}/evaluation"
         result["available_diagnostics"] = [key for key in ("per_class", "per_label", "confusion_matrix", "reliability", "paired_difference", "arms") if key in report]
+    except model_inference.InferenceNotPermitted as exc:
+        result.update(evaluation_state="UNAVAILABLE", evaluation_sha256=None, metrics={}, test_n=None,
+                      test_patients=None, confidence_intervals_95={}, evaluation_reason=str(exc),
+                      report_binding={"status": "REPORT_BINDING_UNVERIFIED", "reasons": [str(exc)]})
     except (OSError, ValueError, KeyError, TypeError):
         result["evaluation_reason"] = "REGISTERED_REPORT_MISSING_OR_UNREADABLE"
     return result

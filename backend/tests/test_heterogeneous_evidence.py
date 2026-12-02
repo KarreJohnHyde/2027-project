@@ -300,17 +300,20 @@ def add_measurements(db, case, upload, finding, user, count):
 
 
 @pytest.mark.parametrize("count,method,available", [(1, "persistence", False), (2, "linear", False), (3, "persistence", True), (5, "linear", True)])
-def test_research_baselines_use_real_dated_values(db_session, test_users, tmp_path, count, method, available):
+def test_research_baselines_backtest_real_dated_values_without_future_predictions(db_session, test_users, tmp_path, count, method, available):
     user = test_users["clinician_a"]
     case, upload, finding = case_and_upload(db_session, user, tmp_path)
     add_measurements(db_session, case, upload, finding, user, count)
     result = evaluate(case.id, db_session, "synthetic_metric", "mm", 30, method)
-    assert (result["predicted_value"] is not None) == available
+    assert result["predicted_value"] is None
+    assert result["baseline_persistence"] is result["baseline_linear"] is None
+    assert result["baseline_analysis"]["forecast_date"] is None
+    assert result["eligibility_status"] == EvidenceStatus.NOT_ELIGIBLE
     assert result["baseline_analysis"]["prediction_interval"] is None
     if available:
         assert len(result["baseline_analysis"]["backtest"]["folds"]) >= 2
-        expected = 10 + (count - 1) * 2 if method == "persistence" else 10 + count * 2
-        assert result["predicted_value"] == pytest.approx(expected)
+        assert result["baseline_analysis"]["status"] == "BACKTEST_ONLY"
+        assert result["ineligibility_reason"].startswith("FORECAST_MODEL_NOT_INDEPENDENTLY_VALIDATED")
     evaluate(case.id, db_session, "synthetic_metric", "mm", 30, method)
     assert db_session.query(ForecastRecord).filter_by(case_id=case.id).count() == 2
 

@@ -1,0 +1,380 @@
+{
+  "schema_version": "medtwin.meta-ai-traceability.v1",
+  "checked_on": "2026-11-26",
+  "base_revision": "0a3108237b93fecb5e47e67ebccaaffd498fabb0",
+  "source_state": "Working tree with local edits, including the new strict-target gate.",
+  "task": "V9 Meta-AI components through META-14, retained by V10",
+  "scope": "Local code and recorded research artifacts. Every workstream has unresolved scientific or operational prerequisites. Tests referenced by a row are available checks. Only the commands in verification were run for this report.",
+  "verification": {
+    "reference_check": ".venv/Scripts/python.exe scripts/verify_meta_ai_traceability.py",
+    "reference_check_result": {
+      "exit_code": 0,
+      "workstreams": 14,
+      "verified_files": 59,
+      "python_files_with_checked_symbols": 41,
+      "historical_estimates_and_intervals_verified": 2
+    },
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "-1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "suites": [
+      {
+        "command": ".venv/Scripts/python.exe -m pytest -q backend/tests/test_model_router.py backend/tests/test_calibration_boundaries.py backend/tests/test_copilot_local_llm.py backend/tests/test_universal_arena.py backend/tests/test_forecast_abstention.py backend/tests/test_research_lab.py::test_target_trial_weighted_arithmetic_and_refusals backend/tests/test_research_lab.py::test_experiments_failures_budget_and_test_seal",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "pytest_seconds": 5.36
+      },
+      {
+        "command": ".venv/Scripts/python.exe -m pytest -q backend/tests/test_fusion_gradients.py backend/tests/test_ecg_fusion_inference.py backend/tests/test_paired_and_rights.py backend/tests/test_universal_intelligence.py::test_graph_stable_provenance_and_bounded_edges backend/tests/test_universal_intelligence.py::test_document_instructions_remain_quoted_data_and_citations_are_members scripts/tests/test_model_lifecycle.py scripts/tests/test_clinical_bert_development.py scripts/tests/test_tabular_development.py::test_history_and_validation_component_closure_never_reassigns_test_to_development",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "pytest_seconds": 16.68
+      }
+    ],
+    "total_passed": 118,
+    "scientific_evaluations_executed": 0,
+    "clinical_releases": 0
+  },
+  "historical_observations": [
+    {
+      "component": "META-02",
+      "evidence": "artifacts/phase2-2026-11-20/padufes-fusion-pilot/result.json",
+      "population": "Previously evaluated PAD-UFES split, 304 images from 199 patients",
+      "metric": "Stacked minus image-only macro F1",
+      "record_path": "paired.E_stacked_minus_A_image_only.delta_macro_f1",
+      "interval_path": "paired.E_stacked_minus_A_image_only.ci95",
+      "estimate": 0.052581997390602764,
+      "ci95": [
+        -0.047504104913948485,
+        0.16467060657324292
+      ],
+      "interpretation": "The paired interval includes zero. The prior pilot did not establish an independent improvement."
+    },
+    {
+      "component": "META-14",
+      "evidence": "docs/validation/models/cxr_torchxrayvision_attention_localisation.json",
+      "population": "984 NIH radiologist boxes, 880 images, 726 patients",
+      "metric": "Fraction of attention peaks inside the corresponding radiologist box",
+      "record_path": "summary.overall.pointing_hit_rate",
+      "interval_path": "summary.overall.pointing_hit_rate_95ci",
+      "estimate": 0.26422764227642276,
+      "ci95": [
+        0.23572170301142265,
+        0.29334978825579505
+      ],
+      "interpretation": "Historical spatial attention benchmark. The classifier's pretraining images may overlap and attention is unsuitable as a lesion boundary."
+    }
+  ],
+  "workstreams": [
+    {
+      "id": "META-01",
+      "component": "Capability-aware routing",
+      "state": "IMPLEMENTED_RULES",
+      "implementation": "The router checks active uploads, declared anatomy and modality, DICOM contradictions, capabilities and abstentions before selecting an adapter.",
+      "gap": "An independently labeled routing corpus covering unsupported, ambiguous, cross-organ and valid inputs is needed for routing accuracy and refusal rates.",
+      "sources": [
+        "backend/app/services/model_router.py::plan_upload",
+        "backend/app/services/model_inference.py"
+      ],
+      "tests": [
+        "backend/tests/test_model_router.py::test_generic_ct_tag_is_not_kidney_stone_anatomy",
+        "backend/tests/test_model_router.py::test_automatic_execution_requires_attestation_and_delegates"
+      ],
+      "training": [],
+      "evaluation": [],
+      "artifacts": []
+    },
+    {
+      "id": "META-02",
+      "component": "Grouped ensembles and stacking",
+      "state": "EXPLORATORY_PILOT",
+      "implementation": "The PAD-UFES pilot fits image and metadata heads, compares calibrated weighted late fusion with a stacker trained on patient-grouped out-of-fold predictions, and bootstraps paired differences.",
+      "gap": "The pilot reused an exposed test cohort. The 95% interval for stacked minus image-only macro F1 includes zero. Each new specialist combination needs matched subjects and a fresh cohort.",
+      "sources": [
+        "ml_training/skin_fusion_pilot.py"
+      ],
+      "tests": [
+        "scripts/tests/test_skin_development.py::test_paired_development_uses_train_statistics_and_no_reserved_images"
+      ],
+      "training": [
+        "ml_training/skin_fusion_pilot.py::main"
+      ],
+      "evaluation": [
+        "ml_training/skin_fusion_pilot.py::paired_bootstrap"
+      ],
+      "artifacts": [
+        "docs/validation/protocols/padufes-fusion-pilot-v1.json",
+        "artifacts/phase2-2026-11-20/padufes-fusion-pilot/result.json"
+      ]
+    },
+    {
+      "id": "META-03",
+      "component": "Calibration and reliability",
+      "state": "IMPLEMENTED_UTILITIES",
+      "implementation": "The calibration service implements temperature scaling, Brier scores and explicit ECE bins. The skin pilot measures conformal set coverage on its recorded split.",
+      "gap": "Task-specific calibration, abstention and conformal coverage require prospective evaluation under the deployment distribution and adequate class and subgroup support.",
+      "sources": [
+        "backend/app/services/calibration_service.py",
+        "ml_training/skin_fusion_pilot.py::conformal"
+      ],
+      "tests": [
+        "backend/tests/test_calibration_boundaries.py::test_zero_and_one_confidences_are_counted_with_hand_computed_error",
+        "backend/tests/test_calibration_boundaries.py::test_temperature_matches_manual_softmax_and_preserves_argmax"
+      ],
+      "training": [],
+      "evaluation": [
+        "backend/app/services/calibration_service.py::compute_expected_calibration_error"
+      ],
+      "artifacts": [
+        "artifacts/phase2-2026-11-20/padufes-fusion-pilot/result.json"
+      ]
+    },
+    {
+      "id": "META-04",
+      "component": "Evidence graph",
+      "state": "IMPLEMENTED_SOFTWARE",
+      "implementation": "The case graph builds source-linked nodes and edges and retains review, supersession, provenance and conflicting statements.",
+      "gap": "Reference-link completeness and correctness need independent annotation across real organ pathways. Graph membership supplies no image localization.",
+      "sources": [
+        "backend/app/services/universal_evidence.py::build_graph",
+        "backend/app/services/evidence_synthesis.py::synthesize"
+      ],
+      "tests": [
+        "backend/tests/test_universal_intelligence.py::test_graph_stable_provenance_and_bounded_edges",
+        "backend/tests/test_universal_intelligence.py::test_withdrawal_supersession_duplicates_and_conflict_context"
+      ],
+      "training": [],
+      "evaluation": [],
+      "artifacts": []
+    },
+    {
+      "id": "META-05",
+      "component": "Multimodal fusion",
+      "state": "EXPLORATORY_PILOT",
+      "implementation": "The paired evaluator checks patient identity, time, inputs and modality availability. Gated fusion supports missing inputs. The ECG and demographic inference path loads a specialist network.",
+      "gap": "A new matched, independently labeled cohort is needed for cross-organ fusion and reproducible improvement against individual modalities. Synthetic network execution verifies serving mechanics.",
+      "sources": [
+        "backend/app/services/paired_evaluation.py::evaluate",
+        "backend/app/services/fusion_layer.py",
+        "backend/app/services/ecg_inference.py"
+      ],
+      "tests": [
+        "backend/tests/test_fusion_gradients.py::test_per_sample_lab_mask_ignores_unavailable_values_and_all_missing_rows",
+        "backend/tests/test_ecg_fusion_inference.py::test_fusion_needs_age_and_sex_and_records_their_source",
+        "backend/tests/test_paired_and_rights.py::test_paired_comparisons_use_common_cohort_and_preserve_missing_sources"
+      ],
+      "training": [
+        "ml_training/ecg_fusion.py",
+        "ml_training/fusion_development.py::fit_scores"
+      ],
+      "evaluation": [
+        "backend/app/services/paired_evaluation.py::evaluate"
+      ],
+      "artifacts": [
+        "docs/validation/MULTIMODAL_PAIRING_PROTOCOL.md",
+        "artifacts/phase2-2026-11-20/padufes-fusion-pilot/result.json"
+      ]
+    },
+    {
+      "id": "META-06",
+      "component": "Source-grounded copilot",
+      "state": "IMPLEMENTED_RULES",
+      "implementation": "Case-scoped retrieval returns cited graph records. An optional loopback text-generation adapter runs after retrieval and falls back when its output fails citation or language checks.",
+      "gap": "The bounded citation checks do not establish claim-level entailment. A frozen independently annotated retrieval and citation benchmark and broader robustness evaluation remain open.",
+      "sources": [
+        "backend/app/services/universal_copilot.py::query_case",
+        "backend/app/services/copilot_local_llm.py::converse"
+      ],
+      "tests": [
+        "backend/tests/test_universal_intelligence.py::test_document_instructions_remain_quoted_data_and_citations_are_members",
+        "backend/tests/test_copilot_local_llm.py::test_unavailable_or_rejected_answers_fall_back"
+      ],
+      "training": [],
+      "evaluation": [],
+      "artifacts": []
+    },
+    {
+      "id": "META-07",
+      "component": "Bounded model selection",
+      "state": "IMPLEMENTED_DEVELOPMENT",
+      "implementation": "The tabular development runner excludes protected test components, fits candidate preprocessing during training folds and chooses among a bounded model set. The research lab stores protocol budgets and test-seal state.",
+      "gap": "Each target requires a frozen independent confirmation cohort and an admitted training protocol. Grouped development folds alone do not establish nested external-performance estimates.",
+      "sources": [
+        "ml_training/tabular_development.py::select_training_only",
+        "backend/app/services/research_lab_experiments.py::experiment_run"
+      ],
+      "tests": [
+        "scripts/tests/test_tabular_development.py::test_history_and_validation_component_closure_never_reassigns_test_to_development",
+        "backend/tests/test_research_lab.py::test_experiments_failures_budget_and_test_seal"
+      ],
+      "training": [
+        "ml_training/tabular_development.py::main"
+      ],
+      "evaluation": [
+        "ml_training/tabular_development.py::diagnostics"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "META-08",
+      "component": "Transfer and foundation learning",
+      "state": "IMPLEMENTED_DEVELOPMENT",
+      "implementation": "The offline BERT tagger can load an exact local encoder, fit span and context heads, and verify patient and text separation.",
+      "gap": "A rights-cleared biomedical encoder, independent annotated documents, an approved task and an evaluation versus the rules baseline are prerequisites for a supported BERT specialist.",
+      "sources": [
+        "ml_training/clinical_bert.py::load_local_backbone",
+        "ml_training/clinical_bert.py::verify_patient_split"
+      ],
+      "tests": [
+        "scripts/tests/test_clinical_bert_development.py::test_patient_and_exact_text_overlap_are_refused",
+        "scripts/tests/test_clinical_bert_development.py::test_token_boundary_mismatch_is_refused_instead_of_moving_gold"
+      ],
+      "training": [
+        "ml_training/clinical_bert.py::fit"
+      ],
+      "evaluation": [
+        "ml_training/clinical_bert.py::predict"
+      ],
+      "artifacts": [
+        "docs/research/V9_MODEL_IMPROVEMENT_LEDGER.json"
+      ]
+    },
+    {
+      "id": "META-09",
+      "component": "Drift and governed continual learning",
+      "state": "IMPLEMENTED_RESEARCH_CONTROLS",
+      "implementation": "Monitoring uses versioned aggregates and group-aware comparisons. The disabled-by-default lifecycle enforces guarded transitions, human approval, an isolated research champion and rollback.",
+      "gap": "Observed performance drift needs adjudicated labels. The local promotion actor is a procedural approval record. Production identity, cryptographic signoff and site operations need separate evidence.",
+      "sources": [
+        "ml_training/model_monitoring.py::drift_report",
+        "ml_training/model_lifecycle.py"
+      ],
+      "tests": [
+        "scripts/tests/test_model_monitoring.py::test_a_window_like_the_reference_shows_no_drift_and_a_shifted_one_is_detected",
+        "scripts/tests/test_model_lifecycle.py::test_promotion_moves_only_the_research_pointer_and_rollback_restores_the_previous_champion"
+      ],
+      "training": [],
+      "evaluation": [
+        "ml_training/model_monitoring.py::compare_paired"
+      ],
+      "artifacts": [
+        "docs/research/MODEL_CONTINUAL_LEARNING_POLICY.md"
+      ]
+    },
+    {
+      "id": "META-10",
+      "component": "Longitudinal and prognostic supervisor",
+      "state": "ELIGIBILITY_AND_BACKTEST",
+      "implementation": "The forecast service checks source-linked observations, chronology and units and returns observed data when validation is absent. The temporal evaluator backtests persistence and linear baselines.",
+      "gap": "A registered horizon-specific model needs an independently evaluated temporal cohort, eligibility envelope, censoring rules where relevant and calibrated uncertainty.",
+      "sources": [
+        "backend/app/services/forecasting_service.py::evaluate_case_forecasting",
+        "backend/app/services/prognosis_registry.py::evaluate_scenarios"
+      ],
+      "tests": [
+        "backend/tests/test_forecast_abstention.py::test_api_retains_backtests_but_refuses_unvalidated_future_values",
+        "backend/tests/test_temporal_baselines.py"
+      ],
+      "training": [],
+      "evaluation": [
+        "backend/app/services/temporal_evaluation.py::evaluate"
+      ],
+      "artifacts": [
+        "docs/validation/LONGITUDINAL_FORECASTING_PROTOCOL.md"
+      ]
+    },
+    {
+      "id": "META-11",
+      "component": "Counterfactual and simulation governance",
+      "state": "EXPLORATORY_ARITHMETIC",
+      "implementation": "The research lab can compute a normalized inverse-propensity-weighted association after checking time zero, positivity, horizon and arm support. A kidney-volume simulation compares held-out points with persistence.",
+      "gap": "Neither adjustment nor a single-subject fit establishes causal identification. Confounder and selection audits, applicable intervention studies and independent validation are unresolved.",
+      "sources": [
+        "backend/app/services/research_lab_analysis.py::trial_analysis",
+        "backend/app/services/research_lab_analysis.py::dynamic_twin"
+      ],
+      "tests": [
+        "backend/tests/test_research_lab.py::test_target_trial_weighted_arithmetic_and_refusals",
+        "backend/tests/test_research_lab.py::test_twin_holdout_does_not_enter_fit"
+      ],
+      "training": [],
+      "evaluation": [
+        "backend/app/services/research_lab_analysis.py::trial_analysis"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "META-12",
+      "component": "Meta-evaluation",
+      "state": "IMPLEMENTED_SOFTWARE",
+      "implementation": "Model Arena verifies artifact and cohort comparability. The strict-target ledger binds checkpoint, population, split, protocol, class and subgroup and retains missing evidence.",
+      "gap": "Independent labeled cohorts, reviewed protocol scopes, rights and independent review are required for scientific claims. Current registered models have no frozen strict-target receipt.",
+      "sources": [
+        "backend/app/services/universal_arena.py::compare_models",
+        "backend/app/services/strict_targets.py::assess_model"
+      ],
+      "tests": [
+        "backend/tests/test_universal_arena.py::test_equal_counts_do_not_establish_matched_cohort",
+        "backend/tests/test_strict_targets.py::test_freeze_receipt_is_required_write_once_and_cannot_be_backdated_by_the_evaluation"
+      ],
+      "training": [],
+      "evaluation": [
+        "backend/app/services/universal_arena.py::paired_comparison",
+        "scripts/export_strict_targets.py::main"
+      ],
+      "artifacts": [
+        "artifacts/audits/v10-strict-targets-2026-11-26.json"
+      ]
+    },
+    {
+      "id": "META-13",
+      "component": "Anatomical intelligence",
+      "state": "IMPLEMENTED_ENGINEERING",
+      "implementation": "Native-space and rigid-registration utilities check source geometry and held-out landmark error, retain transform direction and distinguish unvalidated candidates from atlas reference.",
+      "gap": "Patient-specific registration needs source-linked paired volumes, held-out expert landmarks and structure-specific acceptable error in native units.",
+      "sources": [
+        "backend/app/services/universal_registration.py::register_rigid",
+        "backend/app/services/anatomy_evidence.py"
+      ],
+      "tests": [
+        "backend/tests/test_spatial_registration.py::test_optimizer_transform_direction_and_held_out_tre",
+        "backend/tests/test_spatial_registration.py::test_registration_refuses_unknown_sheared_constant_and_out_of_source_landmarks"
+      ],
+      "training": [],
+      "evaluation": [
+        "scripts/benchmark_spatial_registration.py",
+        "backend/app/services/universal_registration.py::landmark_tre"
+      ],
+      "artifacts": [
+        "docs/validation/ANATOMICAL_REGISTRATION_PROTOCOL.md"
+      ]
+    },
+    {
+      "id": "META-14",
+      "component": "Explainability",
+      "state": "MEASURED_LIMITED_SCOPE",
+      "implementation": "The chest-radiograph path maps a Grad-CAM peak and region to source pixels. An archived localization benchmark compares attention with NIH radiologist boxes. Segmentation overlays are separately identified.",
+      "gap": "The recorded attention hit rate is low and training overlap is possible. Attribution stability, validated SHAP features and independent localization cohorts remain open.",
+      "sources": [
+        "backend/app/services/cxr_research.py",
+        "backend/app/services/risk_registry.py::_explainability_methods"
+      ],
+      "tests": [
+        "backend/tests/test_cxr_research.py::test_attention_marks_are_in_source_pixels_and_follow_the_fixed_rule"
+      ],
+      "training": [],
+      "evaluation": [
+        "scripts/evaluate_cxr_attention_localisation.py::main"
+      ],
+      "artifacts": [
+        "docs/validation/models/cxr_torchxrayvision_attention_localisation.json"
+      ]
+    }
+  ]
+}

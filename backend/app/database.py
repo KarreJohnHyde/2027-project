@@ -71,7 +71,7 @@ def build_engine(url: str, encryption: str = "off", key: Optional[str] = None) -
         # SQLAlchemy's default of 5 + 10 let one browser exhaust the pool while an analysis ran, so a sign-in waited
         # 30 s and failed. File SQLite connections are cheap: match the API's 40 worker threads instead.
         options.update(pool_size=20, max_overflow=20)
-    engine = create_engine(target, connect_args=connect_args, echo=False, pool_pre_ping=True, **options)
+    engine = create_engine(target, connect_args=connect_args, echo=False, hide_parameters=True, pool_pre_ping=True, **options)
     if url.startswith("sqlite"):
         @event.listens_for(engine, "connect")
         def set_sqlite_pragma(dbapi_connection, connection_record):
@@ -84,6 +84,10 @@ def build_engine(url: str, encryption: str = "off", key: Optional[str] = None) -
 
 DATABASE_ENCRYPTION = os.getenv("MEDTWIN_DB_ENCRYPTION", "off").strip().lower()
 engine = build_engine(DATABASE_URL, DATABASE_ENCRYPTION, database_key() if DATABASE_ENCRYPTION == "sqlcipher" else None)
+# Pool observability (route-level aggregates only); see app/services/db_pool_monitor.py.
+from app.services import db_pool_monitor  # noqa: E402
+
+db_pool_monitor.attach(engine)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -124,3 +128,48 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def release_connection(db: Session) -> None:
+    """End the session's current transaction so its pooled connection returns to the pool now, keeping loaded objects.
+
+    A session takes a connection at its first query and keeps it until the transaction ends. Authentication is usually a
+    request's first query, so without this every authenticated request held a connection for its whole duration, even
+    while computing for tens of seconds without the database (registry and catalogue views under CPU load); 40 such
+    requests exhausted the pool and sign-in failed (2026-11-15). Background jobs call it before model computation for the
+    same reason. Pending changes are committed; loaded objects are not expired, so reading them afterwards needs no new
+    connection. Later queries open their own short transactions."""
+    previous = db.expire_on_commit
+    db.expire_on_commit = False
+    try:
+        db.commit()
+    finally:
+        db.expire_on_commit = previous
+
+
+def is_unique_violation(
+    exc: BaseException,
+    *,
+    constraint_names: set[str] | frozenset[str],
+    sqlite_columns: tuple[str, ...] = (),
+) -> bool | None:
+    """Return True if *exc* specifically violated one of *constraint_names*, False if a different
+    constraint or SQLSTATE failed, or None when the driver gives insufficient constraint metadata."""
+    orig = getattr(exc, "orig", exc)
+    sqlstate = getattr(orig, "sqlstate", None) or getattr(orig, "pgcode", None)
+    if sqlstate is not None:
+        if str(sqlstate) != "23505":
+            return False
+        diag = getattr(orig, "diag", None)
+        cname = getattr(diag, "constraint_name", None)
+        if cname:
+            return str(cname) in constraint_names
+        return None
+    msg = str(orig)
+    if msg.startswith("UNIQUE constraint failed:"):
+        cols = tuple(part.strip() for part in msg.split(":", 1)[1].split(","))
+        if sqlite_columns:
+            return cols == tuple(sqlite_columns)
+    if msg.startswith(("NOT NULL constraint failed:", "FOREIGN KEY constraint failed", "CHECK constraint failed:")):
+        return False
+    return None

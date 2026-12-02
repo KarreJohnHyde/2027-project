@@ -27,6 +27,9 @@ TIFF_MAGIC = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
 ECG_EXTENSIONS = (".csv", ".dat", ".hea")
 SIGNAL_EXTENSIONS = (".edf", ".bdf")
 REPORT_EXTENSIONS = (".txt", ".json", ".pdf", ".docx", ".md", ".xlsx", ".hl7")
+# A phone photograph or flatbed scan of a printed report. Stored as an image unless the uploader asks for it to be
+# read as report text (OCR); the bytes are kept unchanged either way.
+RASTER_REPORT_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp")
 
 EXPECTED_MIME_TYPES = {
     ".png": {"image/png", "application/octet-stream"},
@@ -182,9 +185,11 @@ def validate_complete_content(ext: str, path: Path) -> None:
             raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="JSON upload does not parse as UTF-8 JSON.")
 
 
-async def save_uploaded_file(upload_file: UploadFile) -> Tuple[str, str, str, int, ModalityType]:
+async def save_uploaded_file(upload_file: UploadFile, *, read_as_report: bool = False) -> Tuple[str, str, str, int, ModalityType]:
     """
     Validates, streams, hashes, and safely stores the uploaded file.
+    ``read_as_report`` stores a PNG/JPEG/BMP photograph of a printed report as a REPORT (read by OCR) instead of an
+    IMAGE; any other image or scan format is refused, because only a picture of a page can be read as text.
     Returns: (original_filename, stored_filename, file_hash, file_size, modality)
     """
     ensure_upload_dir()
@@ -211,6 +216,14 @@ async def save_uploaded_file(upload_file: UploadFile) -> Tuple[str, str, str, in
         )
 
     modality = detect_modality(original_filename, mime_type)
+    if read_as_report:
+        if ext in RASTER_REPORT_EXTENSIONS:
+            modality = ModalityType.REPORT
+        elif modality != ModalityType.REPORT:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="READ_AS_REPORT_UNSUPPORTED: only a PNG, JPEG or BMP photograph of a printed report can be read as report text.",
+            )
     limit = MAX_IMAGE_UPLOAD_SIZE_BYTES if modality in (ModalityType.IMAGE, ModalityType.SIGNAL) else MAX_UPLOAD_SIZE_BYTES
 
     hasher = hashlib.sha256()

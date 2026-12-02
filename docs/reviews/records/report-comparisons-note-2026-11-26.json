@@ -1,0 +1,14 @@
+{
+  "schema_version": "medtwin.review-record.v1",
+  "review_id": "report-comparisons-note-2026-11-26",
+  "kind": "SOFTWARE_REVIEW",
+  "subject": "GI classifier and fracture detector note: only positive model findings are compared, and a model miss raises no disagreement flag. Nit: also shown for cases with no comparisons. The browser spec was not run by the reviewer.",
+  "author": {"agent": "codex", "session": null},
+  "reviewer": {"agent": "claude-code", "session": "480f2f70-391a-48d3-934a-3da9e1a5362f"},
+  "reviewed_artifacts": [
+    {"path": "src/components/ReportModelComparisons.tsx", "sha256": "17c21d02e8cd187e80e473baeeb2fc1d804c58688457b1391b89a1bdae8dae45"},
+    {"path": "tools/browser-qa/e2e/report-model-comparisons.spec.mjs", "sha256": "9dc8d52ae2579e77bbee9671eea9d10cc40a87bf64cae2739f49063001192dd9"}
+  ],
+  "verdict": "PASS",
+  "recorded_at": "2026-11-26T14:00:00Z"
+}

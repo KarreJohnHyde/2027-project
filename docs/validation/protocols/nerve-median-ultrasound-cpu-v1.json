@@ -1,0 +1,46 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "nerve-median-ultrasound-cpu-v1",
+  "prepared_on": "2026-11-19",
+  "state": "PREDECLARED_BEFORE_TRAINING",
+  "authority": "Owner chat instructions 2026-11-19 ('should all be present'; 'proceed all'; 'proceed everything'; CPU only, one job at a time). Local research only.",
+  "candidate_id": "nerve_median_us_unet_cpu_r1",
+  "purpose": "The first peripheral-nerve model in MedTwin: segmentation of the median nerve cross-section at the carpal tunnel inlet in B-mode ultrasound.",
+  "data": {
+    "archive": "D:/MedTwin_Archives/NerveUltrasound/BiElast-CTS/Final.zip",
+    "archive_md5": "ae04efaf2f63991c63e75bb2cd3ace6c",
+    "archive_sha256": "0ea63e77bb5e0629e38fd2d9acb417441473e052fe20bcc13ec43cdb00284a19",
+    "source": "Zenodo record 20271226 (doi:10.5281/zenodo.20271226); Mohebbi A, Mohebbi S, Mohammadi A, Research Square preprint doi:10.21203/rs.3.rs-9750461/v1 (not peer reviewed)",
+    "licence": "CC BY 4.0 (Zenodo record), open access; citation required",
+    "preparation": "python ml_training/prepare_nerve_ultrasound.py (B-mode images, masks and feature sheet only)",
+    "manifest": "_derived/datasets/nerve-median-ultrasound/samples.csv and preparation.json",
+    "content": "147 wrists (78 healthy controls, 69 clinically confirmed carpal tunnel syndrome), one B-mode image and one radiologist mask each; image sizes 196 x 178 to 676 x 362 px; the nerve covers 1-15 % of the image (median 3 %)",
+    "split": "wrist-level, stratified Control/CTS, seed 20261119: 87 / 30 / 30 wrists (test 16 Control, 14 CTS)"
+  },
+  "findings_before_training": [
+    "The Kaggle 'Ultrasound Nerve Segmentation' competition data was rejected: its rules limit use of the data to the purpose and duration of the competition and grant no licence.",
+    "The release publishes no patient identifier or side, so the two wrists of one person may sit in different partitions (possible person-level leakage); no exact duplicate image exists across wrists.",
+    "The 'FusedB' and 'FusedE' files are the image multiplied by the mask and therefore contain the label; they are not extracted and never used as input.",
+    "The B-mode images were converted from JPEG by the publisher (MATLAB script in the archive), so compression artefacts are present.",
+    "Only 87 training images: results are expected to be noisy, and 30 test wrists give wide intervals."
+  ],
+  "training": {
+    "trainer": "python -m ml_training.research_2d segment (tested in scripts/tests/test_research_2d.py)",
+    "model": "MONAI 2-D UNet, channels 16-32-64-128-256, random initialisation, DiceCE loss, horizontal-flip augmentation",
+    "image_size": 256, "batch_size": 8, "epochs": 150, "learning_rate": 0.0003, "device": "cpu", "threads": 8, "seed": 20261119,
+    "selection": "epoch with the best validation mean Dice; test evaluated once with the selected weights"
+  },
+  "evaluation": {
+    "metric_resolution": "Dice and IoU on the 256 x 256 resampled grid (aspect ratio not preserved), not at native resolution; a stated limitation.",
+    "intervals": "wrist-level bootstrap, 1,000 resamples",
+    "strata": "Control and CTS, each reported with images, wrists, mean Dice and interval; per-image scores in test_dice.csv",
+    "not_evaluated": "cross-sectional area in mm2 (no pixel spacing is published) and any diagnosis of carpal tunnel syndrome"
+  },
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "primary": {"metric": "test mean Dice over all wrists", "threshold": 0.75, "wrist_bootstrap_95ci_lower_at_least": 0.65},
+    "guards": [{"metric": "test mean Dice in each of Control and CTS", "threshold": 0.65}],
+    "rationale": "The median nerve is a small structure (median 3 % of the image), so overlap is harder than for muscle; a useful research segmenter must still reach 0.75 and must not fail on enlarged CTS nerves. Not a clinical threshold; no area or diagnostic claim."
+  },
+  "after_training": "Research candidate only; no registry entry, product exposure or clinical claim without sealing, independent review and an owner decision."
+}

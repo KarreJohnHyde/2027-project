@@ -1,0 +1,57 @@
+{
+  "purpose": "Amendments 3 and 4 to docs/validation/protocols/arcade-syntax-class-imbalance-v1.json, decided and committed before any stage-1 comparative result existed. They cannot enter the protocol file yet: its SHA-256 (BFAB67FE4BDE...) is part of paused run A0's resume identity, and the owner decided that A0 resumes from epoch 7 rather than restarting. They are merged into the protocol's amendments list verbatim (only the commit field filled in) after A0 seed 20261122 finishes and before A1 starts.",
+  "decided_at": "2026-11-26 (UTC), in the commit that adds this file",
+  "observed_when_decided": "A0 seed 20261122 epochs 1-7 on the select half only: unfloored selection primary 0.000083 at epoch 1 and 0.000 at epochs 2-7 (0.00 floored throughout), select-half mean foreground Dice rising to 0.229. The aborted A0 run had shown the same 0.000083 at its only epoch. A1, A2 and A3 not started. No stage-2 run. Confirm half and test split never opened.",
+  "run_ledger_when_decided": {
+    "approved": "at most 8 runs and at most 240 GPU-minutes of guard-session wall time, heat pauses and aborted runs included",
+    "runs": [
+      {"run": 1, "id": "A0-s20261122-aborted-amendment2", "stage": 1, "trainer_sha256": "a3832ed2cd2f...", "protocol_sha256": "cbf365e4fed5...", "status": "ABORTED after epoch 1 (amendment 2)", "guard_minutes": 5.6},
+      {"run": 2, "id": "A0-s20261122", "stage": 1, "trainer_sha256": "43e11bf702ba...", "protocol_sha256": "bfab67fe4bde...", "status": "PAUSED after epoch 7 by the owner's decision; resumes from epoch 7", "guard_minutes": 18.6},
+      {"run": 3, "id": "A1-s20261122", "stage": 1, "status": "NOT_STARTED"},
+      {"run": 4, "id": "A2-s20261122", "stage": 1, "status": "NOT_STARTED"},
+      {"run": 5, "id": "A3-s20261122", "stage": 1, "status": "NOT_STARTED"},
+      {"run": 6, "id": "<best stage-1 intervention arm>-s20261123", "stage": "2 (reduced)", "status": "RESERVED"},
+      {"run": 7, "id": "A0-s20261123", "stage": "2 (reduced)", "status": "RESERVED"},
+      {"run": 8, "status": "UNUSED; not reserved for anything"}
+    ],
+    "guard_minutes_used": 24.2,
+    "guard_minutes_remaining": 215.8
+  },
+  "amendments": [
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": false,
+      "decided_in_commit": "<commit that added docs/validation/protocols/pending/arcade-syntax-class-imbalance-v1.amendments-3-4.json>",
+      "merged_into_protocol": "after A0 seed 20261122 finished, before A1 started",
+      "observed_before_this_amendment": "A0 seed 20261122 epochs 1-7 on the select half (see the pending file's observed_when_decided). Epochs took 121-166 s against the baseline's 29 s.",
+      "by": "Claude Code, on the owner's decision to pause SYNTAX and diagnose the stall",
+      "kind": "THROUGHPUT_ONLY",
+      "clarifications": [
+        "From A1 on, protocol runs build the select-half validation batches once, in-process, with one intra-op thread, and reuse them every epoch (trainer commit 6a0d96a6c7, ml_training/segment.py SHA-256 CCDC22F1DEF7...). A0 seed 20261122 used the trainer it started with (commit 14a4804450, SHA-256 43E11BF702BA...), which started 4 new DataLoader worker processes for validation every epoch; on Windows under the guard that left the GPU idle about 85 s per epoch.",
+        "Evidence of equivalence, CPU, select half only: the 13 validation batches (99 images, images and masks) built by the new path are bit-identical and in the same order to the 4-worker batches. A first version of the change (8653854e49) loaded with the trainer's 2 threads and was not bit-identical (44 % of image values differed, at most 1.2e-6, from multi-threaded rounding in the per-image standardisation); it was never used for a run.",
+        "A0 resumes from its epoch-7 resume.pt under its own trainer, run from a byte-identical isolated copy (artifacts/development/syntax-imbalance-v1/A0-original-trainer/segment.py) so the shared source file is not replaced. The trainer's own identity check accepts it. Model, optimizer, scheduler (step 875 of 5,000) and RNG states are restored; the training data order after the resume differs from an uninterrupted run because the shuffle generator is re-seeded, so A0 is not bit-identical to an uninterrupted run.",
+        "GPU arithmetic (bf16 autocast, cuDNN kernels) is not bit-reproducible between runs in any case; this change does not affect it."
+      ],
+      "unchanged": "selection set (select half), selection key and stopping rule, acceptance criteria and guards, partition, arms, weights, sampling factors, seeds, augmentation, budget, and the unopened confirm half"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": false,
+      "decided_in_commit": "<commit that added docs/validation/protocols/pending/arcade-syntax-class-imbalance-v1.amendments-3-4.json>",
+      "merged_into_protocol": "after A0 seed 20261122 finished, before A1 started",
+      "observed_before_this_amendment": "Only A0 seed 20261122 epochs 1-7 (select half). No result of A1, A2 or A3; no stage-1 comparison.",
+      "by": "Claude Code, recording the owner's approval",
+      "approval": "Owner approved in chat on 2026-11-26 a reduced stage 2: the best eligible stage-1 intervention and the A0 baseline, seed 20261123 only, within the original maximum of 8 runs and 240 GPU-minutes. The stage-2 design in the schedule (seeds 20261123 and 20261124, 4 runs) does not fit: stage 1 uses runs 1-5 because the aborted A0 counts. In a second message the same day (about 09:50 UTC, still before any stage-1 comparative result) the owner approved the three rules below that Claude Code had proposed (0.01 flooring for arm comparison, strict superiority over A0 with ties going to no intervention, the 1.15 budget multiplier), asked for conservative runtime estimates covering both stage-2 runs, kept run 8 spare and not to be used automatically, and asked that the protocol state explicitly which intervention enters stage 2 if A0 leads stage 1, how scores across seeds are aggregated, and how final ties are resolved. This entry was revised accordingly before being merged; the git history of this file shows both versions.",
+      "clarifications": [
+        "Stage 2 is two runs, both with seed 20261123: the stage-2 intervention arm and A0. Seed 20261124 is not run. Run 8 stays unused unless the owner authorises it separately.",
+        "Stage-2 intervention arm: among A1, A2 and A3 (seed 20261122), the arm whose run has the highest selection key at its selected checkpoint. The key is amendment 1 and 2's (select primary floored to 0.01, then select-half mean foreground Dice per image), compared in that order. An exact tie on the whole key goes to the lower arm number (A1, then A2, then A3). A0's stage-1 result plays no part in this choice, so the same intervention enters stage 2 whether or not A0 leads stage 1; there is no registered rule that stops after stage 1, and the baseline-winner rule applies at arm selection.",
+        "Aggregation across seeds: for the stage-2 intervention arm and for A0 separately, the arithmetic mean over seeds 20261122 and 20261123 of the floored select primary of each run at its selected checkpoint. Floored primaries are whole hundredths, so the comparison is made exactly on the sums of those hundredths (integers), with no floating-point tolerance.",
+        "Arm decision: the intervention arm is selected only if its mean is strictly greater than A0's. Otherwise, a tie included, the record is NO_INTERVENTION_SELECTED and the confirm half stays unopened for a later protocol (amendment 1). A tie means the intervention showed no rare-segment advantage on the select half.",
+        "Frozen candidate: within the selected arm, the run with the higher selection key; an exact tie goes to the lower seed (20261122). Its selected checkpoint is frozen (path and SHA-256 recorded) before the confirm half is opened, and it is evaluated once on the confirm half against the registered baseline checkpoint.",
+        "Budget admission, computed only from guard records after A3 finishes. For each of A1, A2 and A3: start-up = guard session start to the first epoch event; slowest epoch = the longest interval between consecutive epoch events (it includes validation, checkpoint writing, duty pauses and heat pauses); finish = the last epoch event to the end of the guard session. Projected minutes for ONE stage-2 run = the largest start-up + 40 x the largest slowest epoch + the largest finish, each maximum taken over A1-A3 separately (40 epochs even if A1-A3 stopped early). The same projection is used for the intervention run and the A0 run: both use the corrected trainer, recipe and data of A1-A3. A0's stage-1 epoch times are reported but not used, because they include the per-epoch worker start-up the corrected trainer removed. Stage 2 starts only if 240 minus every guard minute used so far (aborted runs and heat pauses included) is at least 1.15 x 2 x the projection. Otherwise neither stage-2 run starts and the exact shortfall is reported; stage 2 is never run partly by choice.",
+        "During stage 2, a run that would cross 240 cumulative guard minutes is stopped and reported, and no arm is selected without the owner. If stage 2 cannot run within the budget, no arm is selected from stage 1 alone without a further owner decision."
+      ],
+      "unchanged": "selection set (select half) and confirm half, acceptance criteria (the 0.20 Dice gate with the minimum confirm support of 5 of 10 and 5 of 9 images, the paired bootstrap bound, the false-positive and regression guards), arms, weights, sampling factors, the stage-1 seed, stopping rule, test split never opened, and the note that this gate is not comparable to the >98 % target"
+    }
+  ]
+}

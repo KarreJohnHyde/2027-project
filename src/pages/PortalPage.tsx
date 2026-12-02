@@ -218,7 +218,7 @@ export default function PortalPage() {
                         <div className="h-1.5 overflow-hidden rounded bg-surface-3">
                           <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(uploadProgress * 100)}%` }} />
                         </div>
-                        <p className="mt-1 text-[11px] tabular text-ink-3">{Math.round(uploadProgress * 100)}% uploaded</p>
+                        <p className="mt-1 text-2xs tabular text-ink-3">{Math.round(uploadProgress * 100)}% uploaded</p>
                       </div>
                     )}
                     <Button type="button" className="mt-3" icon={FileUp} loading={uploading} disabled={!selectedFile || !deidentified} onClick={() => void uploadDocument()}>Upload document</Button>

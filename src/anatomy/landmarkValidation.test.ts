@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { canDecideLandmarks, canManageLandmarks, parseLandmarkPairs, validateLandmarkPartition } from "./landmarkValidation.ts";
 
+test("landmark parser rejects finite coordinates outside the operational magnitude limit", () => {
+  assert.throws(() => parseLandmarkPairs(JSON.stringify([{ source: [1e200, 0, 0], target: [0, 0, 0] }]), "held-out"), /10,000/);
+});
+
 const pair = { source: [0, 1, 2] as [number, number, number], target: [3, 4, 5] as [number, number, number] };
 test("landmark parser accepts measured numeric pairs, not empty or nonnumeric defaults", () => {
   assert.deepEqual(parseLandmarkPairs(JSON.stringify([pair]), "held-out"), [pair]);

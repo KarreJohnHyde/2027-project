@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-15T13:10:47+00:00",
+  "generated_at": "2026-11-20T15:26:54+00:00",
   "generator": "scripts/write_validation_status.py",
   "summary": {
-    "models": 44,
+    "models": 47,
     "clinically_activatable": 0,
-    "research_runnable": 31
+    "research_runnable": 34
   },
   "definitions": {
     "clinical_activation": "Requires status VALIDATED, validated=true, a complete artifact bundle, verified licence and matching checkpoint hash.",
@@ -485,11 +485,11 @@
       },
       "held_out_evaluation": {
         "test_n": 120,
-        "mean_foreground_dice": 0.7678856140968849,
-        "vessel_dice": 0.7678856140968849
+        "mean_foreground_dice": 0.8493965030488411,
+        "vessel_dice": 0.8493965030488411
       },
-      "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.json",
-      "checkpoint_sha256": "a5a2c88dc5af67a8993210ca8a3d40ea79b9cd5e0a7cd5f422c1356828115c36"
+      "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.resnet18unet-2026-11-20.json",
+      "checkpoint_sha256": "c15e99e887a247fa79d1892ddac56561b55d21c00856cb402acb4bead6c98e06"
     },
     {
       "model_id": "hematology_cnmc_all_classifier",
@@ -915,10 +915,10 @@
       },
       "held_out_evaluation": {
         "test_n": 81,
-        "auroc": 0.9856209150326797,
+        "auroc": 0.9856209150326798,
         "auroc_95ci": [
-          0.9636438704786657,
-          0.9993149358508836
+          0.965059681533904,
+          0.9988022113022113
         ],
         "sensitivity": 0.9333333333333333,
         "specificity": 0.9607843137254902,
@@ -926,7 +926,7 @@
         "brier_prevalence_baseline": 0.23319856413962073,
         "ece_10_bins": 0.05861459779539192
       },
-      "evaluation_report_path": "docs/validation/models/tabular_breast_fna_uci.json",
+      "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci.json",
       "checkpoint_sha256": "49fdb2adbfa5b076e176b8d6ea4a4ff298d4ad37584b9263121002964d6edd3a"
     },
     {
@@ -953,7 +953,7 @@
         "test_n": 57,
         "auroc": 0.9973544973544973,
         "auroc_95ci": [
-          0.9872114564889501,
+          0.9911200505132801,
           1.0
         ],
         "sensitivity": 1.0,
@@ -962,7 +962,7 @@
         "brier_prevalence_baseline": 0.2327362265312404,
         "ece_10_bins": 0.034032849709886175
       },
-      "evaluation_report_path": "docs/validation/models/tabular_ckd_uci.json",
+      "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci.json",
       "checkpoint_sha256": "d9b81584c5cddb88a6ba006a9a8fbd33eeb26a11d756dabbf92e4c4d249be760"
     },
     {
@@ -986,19 +986,19 @@
         "blockers": []
       },
       "held_out_evaluation": {
-        "test_n": 14192,
-        "auroc": 0.658618840026894,
+        "test_n": 14191,
+        "auroc": 0.6680119284294235,
         "auroc_95ci": [
-          0.6419548439475069,
-          0.6754770390731246
+          0.6532962329783095,
+          0.6829155930983615
         ],
-        "sensitivity": 0.6293316831683168,
-        "specificity": 0.6030534351145038,
-        "brier": 0.09686714114882382,
-        "brier_prevalence_baseline": 0.10090128121810721,
-        "ece_10_bins": 0.002421893009770489
+        "sensitivity": 0.5761138613861386,
+        "specificity": 0.6569383697813121,
+        "brier": 0.09591988283089624,
+        "brier_prevalence_baseline": 0.1009074779791795,
+        "ece_10_bins": 0.005196728734636763
       },
-      "evaluation_report_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
+      "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci.json",
       "checkpoint_sha256": "19bd081a0bbb6dd963d9e3fd423a3e54d56e8c255d0507ff73090bde5f94cdbb"
     },
     {
@@ -1023,18 +1023,18 @@
       },
       "held_out_evaluation": {
         "test_n": 132,
-        "auroc": 0.8272579521708846,
+        "auroc": 0.8994659856048294,
         "auroc_95ci": [
-          0.7483754167824396,
-          0.8912882749287871
+          0.8467772577485041,
+          0.9544005116025591
         ],
-        "sensitivity": 0.7808219178082192,
-        "specificity": 0.7457627118644068,
-        "brier": 0.17385284279017307,
-        "brier_prevalence_baseline": 0.24718789151929765,
-        "ece_10_bins": 0.10555670618966925
+        "sensitivity": 0.8493150684931506,
+        "specificity": 0.7966101694915254,
+        "brier": 0.12420093170749293,
+        "brier_prevalence_baseline": 0.2471878915192977,
+        "ece_10_bins": 0.03239440276914785
       },
-      "evaluation_report_path": "docs/validation/models/tabular_heart_disease_uci.json",
+      "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci.json",
       "checkpoint_sha256": "0bd7617a0da40ff1671b9b821b77b4238d301085706a49f89982051290ee5f52"
     },
     {
@@ -1095,18 +1095,18 @@
       },
       "held_out_evaluation": {
         "test_n": 452,
-        "auroc": 0.9689217758985201,
+        "auroc": 0.9966173361522199,
         "auroc_95ci": [
-          0.913402339482947,
-          0.9986548684281032
+          0.9902423681238374,
+          1.0
         ],
-        "sensitivity": 0.8181818181818182,
-        "specificity": 0.9906976744186047,
-        "brier": 0.01552474003740042,
+        "sensitivity": 0.8636363636363636,
+        "specificity": 1.0,
+        "brier": 0.006620917229692841,
         "brier_prevalence_baseline": 0.046305254531873945,
-        "ece_10_bins": 0.017184985464212876
+        "ece_10_bins": 0.006906767362352306
       },
-      "evaluation_report_path": "docs/validation/models/tabular_hypothyroid_uci.json",
+      "evaluation_report_path": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci.json",
       "checkpoint_sha256": "3307517d37747acafc8cbcb40071b501f1ad4cdde98dbf9bcda9eb8f390bdf54"
     },
     {
@@ -1317,6 +1317,102 @@
       },
       "evaluation_report_path": "docs/validation/models/ultrasound_fetal_plane_classifier.json",
       "checkpoint_sha256": "0f1e7ef110927c0dadd26319b74bc4d76f1aa844f44c16250a4e79fa482244f7"
+    },
+    {
+      "model_id": "mri_hippocampus_segresnet",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "BRAIN_MRI_HIPPOCAMPUS_CROP"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 39,
+        "test_patients": 39,
+        "mean_case_macro_dice": 0.8752854709099236,
+        "anterior_dice": 0.8834978451072077,
+        "posterior_dice": 0.8670730967126394,
+        "hippocampus_dice": 0.900766384191833
+      },
+      "evaluation_report_path": "docs/validation/models/mri_hippocampus_segresnet.json",
+      "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb"
+    },
+    {
+      "model_id": "ultrasound_fetal_head_segmenter",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "OBSTETRIC_ULTRASOUND"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 155,
+        "mean_foreground_dice": 0.9761803232588037,
+        "vessel_dice": 0.9761803232588037
+      },
+      "evaluation_report_path": "docs/validation/models/ultrasound_fetal_head_segmenter.json",
+      "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060"
+    },
+    {
+      "model_id": "echonet_ef_r2plus1d",
+      "status": "READY_UNVALIDATED",
+      "registry_state": "READY_UNVALIDATED",
+      "validated": false,
+      "supported_modalities": [
+        "ECHO"
+      ],
+      "clinical_activation": {
+        "eligible": false,
+        "blockers": [
+          "STATUS_NOT_VALIDATED",
+          "VALIDATION_FLAG_FALSE",
+          "ARTIFACT_BUNDLE_INCOMPLETE"
+        ]
+      },
+      "research_inference": {
+        "allowed": true,
+        "blockers": []
+      },
+      "held_out_evaluation": {
+        "test_n": 16,
+        "test_videos": 16,
+        "mae": 6.4509331787500015,
+        "rmse": 7.842503403911002,
+        "r2": -0.06969369971545913,
+        "bias": -2.0053678700000024,
+        "mae_95ci": [
+          4.216714271703126,
+          8.7701438975
+        ],
+        "reduced_ef_auroc": 0.6785714285714286,
+        "population": "accepted by the format gate and the applicability reference"
+      },
+      "evaluation_report_path": "docs/validation/models/echonet_ef_r2plus1d.json",
+      "checkpoint_sha256": "3e1c66b3146fb65d7bf7d59459a9f3271c5c7821bd12e719bc10c86170180f83"
     }
   ]
 }

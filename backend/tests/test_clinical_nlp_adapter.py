@@ -1,7 +1,7 @@
 """Secondary clinical NLP: medSpaCy context agreement and MedCAT concept statements, failure isolation.
 
-The fake-runner payloads are fixtures; the WSL test (MEDTWIN_TEST_WSL=1) runs real medSpaCy and MedCAT
-(the example pack) on a synthetic sentence."""
+The fake-runner payloads are mapping fixtures. The WSL test (MEDTWIN_TEST_WSL=1) runs real medSpaCy
+on a synthetic sentence while unverified MedCAT linking remains disabled."""
 
 import hashlib
 import os
@@ -32,7 +32,9 @@ def _fake(text, spans, pack):
                                      "similarity": 1.0, "types": []}]}}
 
 
-def test_context_comparison_and_concept_statements():
+def test_context_comparison_and_concept_statements(monkeypatch,tmp_path):
+    # Isolated mapping control; this does not approve a real model pack.
+    monkeypatch.setattr(clinical_nlp_adapter,"model_pack",lambda:tmp_path/"SYNTHETIC_MAPPING_CONTROL.zip")
     rules = _rule_statements()
     concepts, provenance = clinical_nlp_adapter.analyse(TEXT, rules, runner=_fake)
     assert provenance["status"] == "COMPLETED"
@@ -45,13 +47,14 @@ def test_context_comparison_and_concept_statements():
     assert TEXT[concepts[0]["entity_start"]:concepts[0]["entity_end"]] == "kidney failure"
 
 
-def test_the_example_pack_is_labelled_as_a_demonstration(monkeypatch):
+def test_the_example_pack_cannot_enable_general_linking(monkeypatch):
     monkeypatch.delenv("MEDTWIN_MEDCAT_MODEL_PACK", raising=False)
     if not clinical_nlp_adapter.EXAMPLE_PACK.exists():
         pytest.skip("MedCAT example pack not present in this checkout")
-    _, provenance = clinical_nlp_adapter.analyse(TEXT, _rule_statements(), runner=_fake)
-    assert provenance["medcat"]["pack"]["example_pack"] is True
-    assert "not a clinical vocabulary" in provenance["medcat"]["vocabulary_note"]
+    concepts, provenance = clinical_nlp_adapter.analyse(TEXT, _rule_statements(), runner=_fake)
+    assert concepts==[] and clinical_nlp_adapter.model_pack() is None
+    assert provenance["medcat"]["status"]=="MEDCAT_MODEL_PACK_UNAVAILABLE"
+    assert provenance["medspacy_context"]["statements_compared"]>0
 
 
 def _report(tmp_path):
@@ -73,7 +76,8 @@ def test_pipeline_keeps_rule_statements_and_records_the_comparison(tmp_path, mon
     assert result["provenance"]["secondary_clinical_nlp"]["status"] == "COMPLETED"
     rules = [item for item in result["statements"] if not item["category"].startswith("MODEL_")]
     assert len(rules) == len(baseline) and result["label"] == nlp_processor.summarise_statements(baseline)
-    assert [item["entity"] for item in result["statements"] if item["category"] == "MODEL_CONCEPT"] == ["kidney failure"]
+    assert not any(item["category"]=="MODEL_CONCEPT" for item in result["statements"])
+    assert result["provenance"]["secondary_clinical_nlp"]["medcat"]["status"]=="MEDCAT_MODEL_PACK_UNAVAILABLE"
 
 
 def test_worker_failure_keeps_rule_statements(tmp_path, monkeypatch):
@@ -117,15 +121,14 @@ def test_switched_off_by_default_in_tests():
     assert clinical_nlp_adapter.enabled() is False
 
 
-@pytest.mark.skipif(os.getenv("MEDTWIN_TEST_WSL") != "1", reason="set MEDTWIN_TEST_WSL=1 to run medSpaCy and MedCAT in WSL")
-def test_real_medspacy_and_medcat_in_wsl(monkeypatch):
+@pytest.mark.skipif(os.getenv("MEDTWIN_TEST_WSL") != "1", reason="set MEDTWIN_TEST_WSL=1 to run medSpaCy in WSL without unverified MedCAT")
+def test_real_medspacy_without_unverified_medcat_in_wsl(monkeypatch):
     monkeypatch.delenv("MEDTWIN_MEDCAT_MODEL_PACK", raising=False)
     text = "No evidence of pneumonia. The patient has kidney failure."
     rules = nlp_processor.extract_clinical_statements(text)
     concepts, provenance = clinical_nlp_adapter.analyse(text, rules)
-    assert provenance["tools"]["medspacy"]["version"] and provenance["tools"]["medcat"]["version"]
+    assert provenance["tools"]["medspacy"]["version"] and "medcat" not in provenance["tools"]
     assert [(item["entity_text"], item["negation"]) for item in rules] == [("pneumonia", "NEGATED")]
     comparison = provenance["medspacy_context"]
     assert comparison["statements_compared"] == 1 and comparison["agreement"]["negation=NEGATED"] == {"agree": 1, "of": 1}
-    assert [(item["entity"], item["negation"]) for item in concepts] == [("kidney failure", "AFFIRMED")]
-    assert provenance["medcat"]["pack"]["concepts"] == 2 and provenance["medcat"]["pack"]["example_pack"] is True
+    assert concepts==[] and provenance["medcat"]["status"]=="MEDCAT_MODEL_PACK_UNAVAILABLE"

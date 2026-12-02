@@ -242,7 +242,7 @@ def test_the_trainer_evaluates_through_the_serving_path(tmp_path):
         trainer.run_training(trainer.Config(**{**config.__dict__, "output_dir": tmp_path / "work" / "blocked", "allow_synthetic_test_fixture": False}))
 
 
-def test_the_trainer_resumes_from_its_last_epoch_after_an_interruption(tmp_path):
+def test_the_trainer_resumes_from_its_last_epoch_after_an_interruption(tmp_path, monkeypatch):
     from ml_training import volumetric_multichannel as trainer
 
     manifest = trainer.create_synthetic_fixture(tmp_path / "work")
@@ -250,20 +250,39 @@ def test_the_trainer_resumes_from_its_last_epoch_after_an_interruption(tmp_path)
                             device="cpu", epochs=2, iterations_per_epoch=2, batch_size=2, patch_size=(16, 16, 8), init_filters=8,
                             blocks_down=(1, 1), blocks_up=(1,), validate_every=1, amp=False, workers=0, sw_batch_size=1,
                             allow_synthetic_test_fixture=True)
-    first = trainer.run_training(config)
-    resume = torch.load(config.output_dir / "resume.pt", map_location="cpu", weights_only=False)
-    assert resume["epoch"] == 2 and len(resume["epoch_records"]) == 2 and "resumed_from_epoch" not in first
-    # A restart after the last epoch (e.g. a shutdown during the held-out evaluation) continues from the saved state.
-    again = trainer.run_training(config)
-    assert again["resumed_from_epoch"] == 2 and [item["epoch"] for item in again["epochs"]] == [1, 2]
-    assert again["selection"]["best_epoch"] == first["selection"]["best_epoch"]
+    mark = trainer.mark_test_started
+    def interrupt(*args):
+        raise KeyboardInterrupt("after the last epoch, before opening the held-out split")
+
+    monkeypatch.setattr(trainer, "mark_test_started", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        trainer.run_training(config)
+    written = (config.output_dir / "resume.pt").read_bytes()  # the trainer checks it resumes from the bytes it last wrote
+    resume = torch.load(config.output_dir / "resume.pt", map_location="cpu", weights_only=True)
+    assert resume["epoch"] == 2 and len(resume["epoch_records"]) == 2
+
     with pytest.raises(SystemExit, match="different settings"):
         trainer.run_training(trainer.Config(**{**config.__dict__, "learning_rate": 1e-3}))
-    # A manifest regenerated at the same path does not resume the old state (its content hash differs).
-    regenerated = json.loads(manifest.read_text(encoding="utf-8"))
+    source = manifest.read_bytes()
+    regenerated = json.loads(source)
     regenerated["generated_at"] = "2026-11-07T00:00:00+00:00"
     manifest.write_text(json.dumps(regenerated, indent=2) + "\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="manifest_sha256"):
+        trainer.run_training(config)
+
+    manifest.write_bytes(source)
+    legacy = {key: value for key, value in resume.items() if key != "test_guard_schema"}
+    torch.save(legacy, config.output_dir / "resume.pt")
+    with pytest.raises(SystemExit, match="RESUME_REFUSED_LEGACY_TEST_ACCESS_UNKNOWN"):
+        trainer.run_training(config)
+    (config.output_dir / "resume.pt").write_bytes(written)
+    monkeypatch.setattr(trainer, "mark_test_started", mark)
+    again = trainer.run_training(config)
+    assert again["resumed_from_epoch"] == 2 and [item["epoch"] for item in again["epochs"]] == [1, 2]
+    assert again["selection"]["best_epoch"] == resume["best_epoch"]
+    assert again["manifest_validation"]["payload_splits_checked"] == ["train", "val"]
+    assert again["held_out_manifest_validation"]["payload_splits_checked"] == ["test"]
+    with pytest.raises(SystemExit, match="RESUME_REFUSED_TEST_ALREADY_STARTED"):
         trainer.run_training(config)
 
 

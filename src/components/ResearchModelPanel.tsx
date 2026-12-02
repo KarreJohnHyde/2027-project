@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, FlaskConical, Upload, X } from "lucide-react";
+import { SpecialistReportComparisons } from "./ReportModelComparisons";
 import { Badge, Button, Disclosure, ErrorBlock, KeyValue, LoadingBlock, Segmented, SelectInput, StatusBadge, Table, TextInput, Unavailable } from "./ui";
 import { api, type BoxComparison, type RunAgreement, type CocoRle, type FilmAssessment, type ReferenceAnnotation, type ReferenceComparison, type ResearchModel, type ResearchOutput, type ResearchRun } from "../services/api";
 import { licenceLabel, publicText } from "../lib/displayNames";
@@ -7,8 +8,11 @@ import { errorMessage, formatDate, formatNumber, humanize } from "../lib/format"
 import { decodeCocoRle } from "../lib/rle";
 import { Link } from "../lib/router";
 import MaskCorrectionEditor from "./MaskCorrectionEditor";
+import ConfidenceSemantics from "./ConfidenceSemantics";
+import { confidenceFromResearchRun } from "../lib/confidenceSemantics";
 import { useAsync } from "../lib/useAsync";
 import { useWorkspace } from "../state/workspace";
+import { segmentationForegroundLabel } from "../lib/trainedReport";
 
 type Rgba = [number, number, number, number];
 
@@ -125,7 +129,7 @@ export function OverlayLayer({ output, showBelow, highlight, mode = "prediction"
 
 function Legend({ items }: { items: Array<{ label: string; tag: string; rgba: Rgba }> }) {
   return (
-    <ul aria-label="Overlay legend" className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-2">
+    <ul aria-label="Overlay legend" className="flex flex-wrap gap-x-3 gap-y-1 text-2xs text-ink-2">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: rgbaCss(item.rgba) }} />
@@ -164,15 +168,15 @@ function RunReview({ run, onReviewed }: { run: ResearchRun; onReviewed: () => vo
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs font-medium text-ink">Human review</p>
         <StatusBadge status={review?.review_status ?? "PENDING_HUMAN_REVIEW"} />
-        {review && <span className="text-[11px] text-ink-3">{formatDate(review.reviewed_at, true)}{review.reviewer_verified_professional ? " · verified clinician" : " · not a verified clinician"}{review.reviewer_comments ? ` · “${review.reviewer_comments}”` : ""}</span>}
+        {review && <span className="text-2xs text-ink-3">{formatDate(review.reviewed_at, true)}{review.reviewer_verified_professional ? " · verified clinician" : " · not a verified clinician"}{review.reviewer_comments ? ` · “${review.reviewer_comments}”` : ""}</span>}
       </div>
-      <p className="text-[11px] leading-4 text-ink-3">
+      <p className="text-2xs leading-4 text-ink-3">
         The decision is stored beside this run; the model output is never changed. A confirmed output is associated with its organ in the{" "}
         <Link to="/anatomy-studio" className="text-accent-text hover:underline">Anatomy Studio</Link> as a schematic, organ-level link with no location on the model.
       </p>
       {run.finding_id && role ? (
         <div className="flex flex-wrap items-end gap-2">
-          <label className="min-w-48 flex-1 text-[11px] text-ink-3">Comment (optional)<TextInput value={comment} onChange={(event) => setComment(event.target.value)} className="h-8 text-xs" /></label>
+          <label className="min-w-48 flex-1 text-2xs text-ink-3">Comment (optional)<TextInput value={comment} onChange={(event) => setComment(event.target.value)} className="h-8 text-xs" /></label>
           <Button size="sm" icon={Check} loading={busy === "CONFIRMED"} disabled={busy !== null} onClick={() => void submit("CONFIRMED")}>Confirm</Button>
           <Button size="sm" variant="secondary" icon={X} loading={busy === "REJECTED"} disabled={busy !== null} onClick={() => void submit("REJECTED")}>Reject</Button>
         </div>
@@ -193,7 +197,7 @@ function MaskedFigure({ imageUrl, size, masks, label, tag }: { imageUrl: string;
           </svg>
         )}
       </div>
-      <figcaption className="mt-1 text-[11px] leading-4 text-ink-2">{label}{tag && <span className="ml-1 font-mono text-[10px] text-ink-3">{tag}</span>}</figcaption>
+      <figcaption className="mt-1 text-2xs leading-4 text-ink-2">{label}{tag && <span className="ml-1 font-mono text-[10px] text-ink-3">{tag}</span>}</figcaption>
     </figure>
   );
 }
@@ -217,7 +221,7 @@ function ReferencePanel({ uploadId, run, output, imageUrl, onChange, classNames 
   const [file, setFile] = useState<File | null>(null);
   const [source, setSource] = useState<ReferenceAnnotation["source"]>("DATASET_PUBLISHER_ANNOTATION");
   const [detail, setDetail] = useState("");
-  const [className, setClassName] = useState(output.foreground_label ?? output.segments[0]?.segment ?? "");
+  const [className, setClassName] = useState(output.foreground_classes?.length === 1 ? output.foreground_classes[0] : output.segments[0]?.segment ?? "");
   const [independent, setIndependent] = useState(false);
   const [saving, setSaving] = useState(false);
   const reference = annotations.find((item) => item.id === selected) ?? null;
@@ -247,13 +251,13 @@ function ReferencePanel({ uploadId, run, output, imageUrl, onChange, classNames 
     <div className="space-y-3 rounded-lg border border-line p-3">
       <p className="text-xs font-medium text-ink">Reference annotations and reviewer corrections <span className="font-mono text-[10px] text-ink-3">GROUND_TRUTH · REVIEWER_CORRECTION</span></p>
       {annotations.length === 0 ? (
-        <p className="text-[11px] leading-4 text-ink-3">No reference mask or correction is attached to this image, so no agreement can be shown. A mask is compared only when its origin is declared; model output never becomes a reference.</p>
+        <p className="text-2xs leading-4 text-ink-3">No reference mask or correction is attached to this image, so no agreement can be shown. A mask is compared only when its origin is declared; model output never becomes a reference.</p>
       ) : (
         <SelectInput aria-label="Reference annotation" value={selected ?? ""} onChange={(event) => setChosen(Number(event.target.value))}>
           {annotations.map((item) => <option key={item.id} value={item.id}>#{item.id} · {item.class_name} · {item.source_detail}</option>)}
         </SelectInput>
       )}
-      {reference && <p className="text-[11px] leading-4 text-ink-3">{reference.source_label}: {reference.source_detail}. Mask {reference.mask_filename}, thresholded above {reference.binarize_threshold}, SHA-256 <code>{reference.mask_sha256.slice(0, 16)}…</code></p>}
+      {reference && <p className="text-2xs leading-4 text-ink-3">{reference.source_label}: {reference.source_detail}. Mask {reference.mask_filename}, thresholded above {reference.binarize_threshold}, SHA-256 <code>{reference.mask_sha256.slice(0, 16)}…</code></p>}
       {comparison && (
         <>
           <KeyValue columns={3} items={[
@@ -264,7 +268,7 @@ function ReferencePanel({ uploadId, run, output, imageUrl, onChange, classNames 
             { label: "Pixel recall", value: comparison.pixel_recall === null ? "Not defined" : formatNumber(comparison.pixel_recall, 3) },
             { label: "Area model / reference (px)", value: `${formatNumber(comparison.predicted_area_px, 0)} / ${formatNumber(comparison.reference_area_px, 0)}` },
           ]} />
-          <p className="text-[11px] leading-4 text-ink-3">{comparison.semantics} Compared: {comparison.compared}.</p>
+          <p className="text-2xs leading-4 text-ink-3">{comparison.semantics} Compared: {comparison.compared}.</p>
           {imageUrl && (
             <div className="grid grid-cols-3 gap-2">
               <MaskedFigure imageUrl={imageUrl} size={output.image_size} masks={[]} label="Input" />
@@ -287,9 +291,9 @@ function ReferencePanel({ uploadId, run, output, imageUrl, onChange, classNames 
             <SelectInput aria-label="Reference source" value={source} onChange={(event) => setSource(event.target.value as ReferenceAnnotation["source"])}>
               {REFERENCE_SOURCES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </SelectInput>
-            <label className="block text-[11px] text-ink-3">Source detail (dataset, version and split, or annotator)<TextInput value={detail} onChange={(event) => setDetail(event.target.value)} className="h-8 text-xs" /></label>
-            <label className="block text-[11px] text-ink-3">Class<TextInput value={className} onChange={(event) => setClassName(event.target.value)} className="h-8 text-xs" /></label>
-            <label className="flex items-start gap-2 text-[11px] leading-4 text-ink-2">
+            <label className="block text-2xs text-ink-3">Source detail (dataset, version and split, or annotator)<TextInput value={detail} onChange={(event) => setDetail(event.target.value)} className="h-8 text-xs" /></label>
+            <label className="block text-2xs text-ink-3">Class<TextInput value={className} onChange={(event) => setClassName(event.target.value)} className="h-8 text-xs" /></label>
+            <label className="flex items-start gap-2 text-2xs leading-4 text-ink-2">
               <input type="checkbox" checked={independent} onChange={(event) => setIndependent(event.target.checked)} className="mt-0.5 accent-[var(--mt-accent)]" />
               <span>This mask was drawn on this exact image and was not derived from any model's output. White (above 127) marks the class.</span>
             </label>
@@ -346,13 +350,13 @@ function BoxReferencePanel({ uploadId, run, output, imageUrl }: { uploadId: numb
     <div className="space-y-3 rounded-lg border border-line p-3">
       <p className="text-xs font-medium text-ink">Reference boxes <span className="font-mono text-[10px] text-ink-3">GROUND_TRUTH</span></p>
       {annotations.length === 0 ? (
-        <p className="text-[11px] leading-4 text-ink-3">No reference boxes are attached to this image, so no agreement can be shown. Boxes are compared only when their origin is declared; model output never becomes a reference.</p>
+        <p className="text-2xs leading-4 text-ink-3">No reference boxes are attached to this image, so no agreement can be shown. Boxes are compared only when their origin is declared; model output never becomes a reference.</p>
       ) : (
         <SelectInput aria-label="Reference boxes" value={selected ?? ""} onChange={(event) => setChosen(Number(event.target.value))}>
           {annotations.map((item) => <option key={item.id} value={item.id}>#{item.id} · {item.class_name} · {item.boxes?.length ?? 0} box(es) · {item.source_detail}</option>)}
         </SelectInput>
       )}
-      {reference && <p className="text-[11px] leading-4 text-ink-3">{reference.source_label}: {reference.source_detail}. File {reference.mask_filename}, SHA-256 <code>{reference.mask_sha256.slice(0, 16)}…</code></p>}
+      {reference && <p className="text-2xs leading-4 text-ink-3">{reference.source_label}: {reference.source_detail}. File {reference.mask_filename}, SHA-256 <code>{reference.mask_sha256.slice(0, 16)}…</code></p>}
       {comparison && (
         <>
           <KeyValue columns={3} items={[
@@ -363,7 +367,7 @@ function BoxReferencePanel({ uploadId, run, output, imageUrl }: { uploadId: numb
             { label: "Recall", value: comparison.recall === null ? "Not defined" : formatNumber(comparison.recall, 3) },
             { label: "Mean matched IoU", value: comparison.mean_matched_iou === null ? "Not defined" : formatNumber(comparison.mean_matched_iou, 3) },
           ]} />
-          <p className="text-[11px] leading-4 text-ink-3">{comparison.semantics}</p>
+          <p className="text-2xs leading-4 text-ink-3">{comparison.semantics}</p>
           {imageUrl && (
             <figure className="space-y-1">
               <svg viewBox={`0 0 ${width} ${height}`} className="w-full max-w-lg rounded border border-line" role="img"
@@ -374,7 +378,7 @@ function BoxReferencePanel({ uploadId, run, output, imageUrl }: { uploadId: numb
                 {comparison.reference_only_boxes.map((box, index) => rect(box, `r-${index}`, rgbaCss(LAYER_RGBA.reference), true))}
                 {comparison.model_only_boxes.map((item, index) => rect(item.model_box, `m-${index}`, rgbaCss(LAYER_RGBA.prediction), false))}
               </svg>
-              <figcaption className="text-[11px] text-ink-3">Dashed: reference boxes. Solid: model boxes above the display threshold ({formatNumber(comparison.display_score_threshold ?? 0, 2)}).</figcaption>
+              <figcaption className="text-2xs text-ink-3">Dashed: reference boxes. Solid: model boxes above the display threshold ({formatNumber(comparison.display_score_threshold ?? 0, 2)}).</figcaption>
             </figure>
           )}
         </>
@@ -384,13 +388,13 @@ function BoxReferencePanel({ uploadId, run, output, imageUrl }: { uploadId: numb
         <Disclosure summary="Attach reference boxes">
           <form className="space-y-2 p-3" onSubmit={(event) => { event.preventDefault(); void attach(); }}>
             <input type="file" accept=".json,.txt" aria-label="Reference box file" onChange={(event) => setFile(event.target.files?.[0] ?? null)} className="block w-full text-xs text-ink-2" />
-            <p className="text-[11px] leading-4 text-ink-3">JSON <code>{'{"boxes": [[x1, y1, x2, y2]]}'}</code> or COCO <code>bbox</code> entries in this image's pixels, or YOLO lines (normalised boxes or polygons).</p>
+            <p className="text-2xs leading-4 text-ink-3">JSON <code>{'{"boxes": [[x1, y1, x2, y2]]}'}</code> or COCO <code>bbox</code> entries in this image's pixels, or YOLO lines (normalised boxes or polygons).</p>
             <SelectInput aria-label="Reference box source" value={source} onChange={(event) => setSource(event.target.value as ReferenceAnnotation["source"])}>
               {REFERENCE_SOURCES.map((item) => <option key={item.value} value={item.value}>{item.label.replace("mask", "boxes")}</option>)}
             </SelectInput>
-            <label className="block text-[11px] text-ink-3">Source detail (dataset, version and split, or annotator)<TextInput value={detail} onChange={(event) => setDetail(event.target.value)} className="h-8 text-xs" /></label>
-            <label className="block text-[11px] text-ink-3">Class<TextInput value={className} onChange={(event) => setClassName(event.target.value)} className="h-8 text-xs" /></label>
-            <label className="flex items-start gap-2 text-[11px] leading-4 text-ink-2">
+            <label className="block text-2xs text-ink-3">Source detail (dataset, version and split, or annotator)<TextInput value={detail} onChange={(event) => setDetail(event.target.value)} className="h-8 text-xs" /></label>
+            <label className="block text-2xs text-ink-3">Class<TextInput value={className} onChange={(event) => setClassName(event.target.value)} className="h-8 text-xs" /></label>
+            <label className="flex items-start gap-2 text-2xs leading-4 text-ink-2">
               <input type="checkbox" checked={independent} onChange={(event) => setIndependent(event.target.checked)} className="mt-0.5 accent-[var(--mt-accent)]" />
               <span>These boxes were drawn on this exact image and were not derived from any model's output.</span>
             </label>
@@ -435,16 +439,16 @@ function VolumeCorrectionPanel({ run, output, sliceIndex, sliceImageUrl }: { run
               </tr>
             ))}
           </Table>
-          <p className="text-[11px] leading-4 text-ink-3">{data.semantics} Corrected planes: {data.corrected_slices.map((item) => `${item.slice_index} (${humanize(item.structure)}, +${item.voxels_added}/−${item.voxels_removed})`).join("; ")}.</p>
+          <p className="text-2xs leading-4 text-ink-3">{data.semantics} Corrected planes: {data.corrected_slices.map((item) => `${item.slice_index} (${humanize(item.structure)}, +${item.voxels_added}/−${item.voxels_removed})`).join("; ")}.</p>
         </>
       )}
-      {data && data.corrected_slices.length === 0 && <p className="text-[11px] leading-4 text-ink-3">No slice of this run has been corrected.</p>}
+      {data && data.corrected_slices.length === 0 && <p className="text-2xs leading-4 text-ink-3">No slice of this run has been corrected.</p>}
       {role && sliceOutput && sliceImageUrl ? (
         <Disclosure summary={`Correct axial plane ${sliceIndex} (brush and eraser)`}>
           <MaskCorrectionEditor key={`${run.id}-${sliceIndex}`} run={run} output={sliceOutput} imageUrl={sliceImageUrl} classNames={output.structures.map((item) => item.structure)}
             save={(mask, fields) => api.addVolumeSliceCorrection(run.id, sliceIndex as number, mask, fields)} onSaved={() => summary.reload()} />
         </Disclosure>
-      ) : role ? <p className="text-[11px] leading-4 text-ink-3">Show the axial plane to correct it here (corrections are made one axial index plane at a time).</p> : null}
+      ) : role ? <p className="text-2xs leading-4 text-ink-3">Show the axial plane to correct it here (corrections are made one axial index plane at a time).</p> : null}
     </div>
   );
 }
@@ -490,9 +494,9 @@ function RunAgreementPanel({ run, candidates, imageUrl }: { run: ResearchRun; ca
         {agreement.error && <ErrorBlock message={agreement.error} />}
         {result && (
           <>
-            <p className="text-[11px] text-ink-2">First: {name(run)}. Second: {name(other)}.</p>
+            <p className="text-2xs text-ink-2">First: {name(run)}. Second: {name(other)}.</p>
             <KeyValue columns={3} items={metrics} />
-            <p className="text-[11px] leading-4 text-ink-3">{result.semantics}{result.note ? ` ${result.note}` : ""}</p>
+            <p className="text-2xs leading-4 text-ink-3">{result.semantics}{result.note ? ` ${result.note}` : ""}</p>
             {imageUrl && first?.type === "segmentation" && second?.type === "segmentation" && (
               <div className="grid grid-cols-2 gap-2">
                 <MaskedFigure imageUrl={imageUrl} size={first.image_size} masks={first.segments.map((segment) => ({ rle: segment.rle, rgba: LAYER_RGBA.prediction }))} label="First run" tag="MODEL_PREDICTION" />
@@ -506,7 +510,7 @@ function RunAgreementPanel({ run, candidates, imageUrl }: { run: ResearchRun; ca
                   {boxes([...(result.pairs ?? []).map((pair) => pair.first_box), ...(result.only_first_boxes ?? [])], rgbaCss(LAYER_RGBA.prediction), false, first.image_size)}
                   {boxes([...(result.pairs ?? []).map((pair) => pair.second_box), ...(result.only_second_boxes ?? [])], rgbaCss(LAYER_RGBA.reference), true, first.image_size)}
                 </svg>
-                <figcaption className="text-[11px] text-ink-3">Solid: first run. Dashed: second run. Boxes above each run's own display threshold.</figcaption>
+                <figcaption className="text-2xs text-ink-3">Solid: first run. Dashed: second run. Boxes above each run's own display threshold.</figcaption>
               </figure>
             )}
           </>
@@ -541,8 +545,9 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="warning">Research only · not clinically validated</Badge>
         <StatusBadge status={run.latest_review?.review_status ?? "PENDING_HUMAN_REVIEW"} />
-        <span className="text-[11px] text-ink-3">Run #{run.id} · {formatNumber(run.execution_time_ms ?? 0, 0)} ms</span>
+        <span className="text-2xs text-ink-3">Run #{run.id} · {formatNumber(run.execution_time_ms ?? 0, 0)} ms</span>
       </div>
+      <ConfidenceSemantics view={confidenceFromResearchRun(run)} />
       {output.type === "classification" && (
         <>
           <Table headers={["Class", "Probability"]} dense>
@@ -553,7 +558,7 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
               </tr>
             ))}
           </Table>
-          <p className="text-[11px] leading-4 text-ink-3">{output.probability_semantics} No overlay: the model classifies the whole image and does not localise.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.probability_semantics} No overlay: the model classifies the whole image and does not localise.</p>
           {output.clinical_metadata && <p className="text-xs leading-5 text-ink-2">
             Recorded research attributes: age {output.clinical_metadata.values.age}, region {humanize(output.clinical_metadata.values.region)},
             gender {output.clinical_metadata.values.gender ? humanize(output.clinical_metadata.values.gender) : "not documented"}.
@@ -570,11 +575,11 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
                 <td className="text-ink">{humanize(item.label)}</td>
                 <td className="tabular text-ink-2">{formatNumber(item.probability, 3)}</td>
                 <td className="tabular text-ink-3">{formatNumber(item.threshold, 3)}</td>
-                <td>{item.at_or_above_threshold ? <Badge tone="warning">At or above</Badge> : <span className="text-[11px] text-ink-3">Below</span>}</td>
+                <td>{item.at_or_above_threshold ? <Badge tone="warning">At or above</Badge> : <span className="text-2xs text-ink-3">Below</span>}</td>
               </tr>
             ))}
           </Table>
-          <p className="text-[11px] leading-4 text-ink-3">{output.probability_semantics} {output.threshold_semantics} No overlay: the model reads the whole slice and does not localise. {output.numeric_precision}.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.probability_semantics} {output.threshold_semantics} No overlay: the model reads the whole slice and does not localise. {output.numeric_precision}.</p>
         </>
       )}
       {output.type === "detection" && (
@@ -584,17 +589,18 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
             <input type="checkbox" checked={showBelow} onChange={(event) => setShowBelow(event.target.checked)} className="accent-[var(--mt-accent)]" />
             Show proposals below threshold (dashed)
           </label>
-          <p className="text-[11px] leading-4 text-ink-3">{output.score_semantics} Boxes are drawn in {output.coordinate_space}.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.score_semantics} Boxes are drawn in {output.coordinate_space}.</p>
         </>
       )}
+      <SpecialistReportComparisons run={run} />
       {output.type === "segmentation" && (
         <>
-          <p className="text-sm text-ink">{output.segments.length} segment class(es) predicted; {formatNumber(output.vessel_area_px, 0)} px labelled as {output.foreground_label ?? "vessel"}.</p>
+          <p className="text-sm text-ink">{output.segments.length} segment class(es) predicted; {formatNumber(output.foreground_area_px ?? output.vessel_area_px, 0)} px labelled as {humanize(segmentationForegroundLabel(output.foreground_classes ?? output.segments.map((segment) => segment.segment), output.foreground_label))}.</p>
           <SelectInput aria-label="Highlight segment" value={highlight ?? ""} onChange={(event) => setHighlight(event.target.value === "" ? null : Number(event.target.value))}>
             <option value="">All segments (one colour)</option>
             {output.segments.map((segment) => <option key={segment.class_index} value={segment.class_index}>{segment.segment} · {formatNumber(segment.area_px, 0)} px</option>)}
           </SelectInput>
-          <p className="text-[11px] leading-4 text-ink-3">Masks are predicted at the model grid and mapped back to {output.coordinate_space} with nearest-neighbour resampling.</p>
+          <p className="text-2xs leading-4 text-ink-3">Masks are predicted at the model grid and mapped back to {output.coordinate_space} with nearest-neighbour resampling.</p>
         </>
       )}
       {output.type === "ecg_multilabel" && (
@@ -617,8 +623,8 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
             { label: "Precision", value: output.numeric_precision },
             ...(output.demographic_inputs ? [{ label: "Fused inputs", value: `age ${formatNumber(output.demographic_inputs.age_years, 0)} y, sex ${output.demographic_inputs.sex} (${output.demographic_inputs.sources.map(humanize).join(", ")})` }] : []),
           ]} />
-          {output.demographic_inputs?.warnings.length ? <p className="text-[11px] leading-4 text-warning-text">{output.demographic_inputs.warnings.join("; ")}.</p> : null}
-          <p className="text-[11px] leading-4 text-ink-3">{output.probability_semantics} {output.threshold_semantics} {output.input.processing} {output.input.notes.join(" ")} PTB-XL superclasses are ECG annotation groups, not confirmed clinical diagnoses.</p>
+          {output.demographic_inputs?.warnings.length ? <p className="text-2xs leading-4 text-warning-text">{output.demographic_inputs.warnings.join("; ")}.</p> : null}
+          <p className="text-2xs leading-4 text-ink-3">{output.probability_semantics} {output.threshold_semantics} {output.input.processing} {output.input.notes.join(" ")} PTB-XL superclasses are ECG annotation groups, not confirmed clinical diagnoses.</p>
         </>
       )}
       {output.type === "volume_segmentation" && (
@@ -649,9 +655,9 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
               </Table>
             </Disclosure>
           )}
-          {output.input_warnings.length > 0 && <p className="text-[11px] leading-4 text-warning-text">Input notes: {output.input_warnings.join("; ")}.</p>}
+          {output.input_warnings.length > 0 && <p className="text-2xs leading-4 text-warning-text">Input notes: {output.input_warnings.join("; ")}.</p>}
           <SurfacesToggle key={run.id} runId={run.id} />
-          <p className="text-[11px] leading-4 text-ink-3">{output.volume_semantics} Voxel spacing {output.voxel_spacing_mm.map((value) => formatNumber(value, 3)).join(" × ")} mm from the NIfTI header. Masks are drawn on the axial index plane of the current slice.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.volume_semantics} Voxel spacing {output.voxel_spacing_mm.map((value) => formatNumber(value, 3)).join(" × ")} mm from the NIfTI header. Masks are drawn on the axial index plane of the current slice.</p>
         </>
       )}
       {output.type === "series_slice_multilabel" && (
@@ -661,7 +667,7 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
             {output.series_level.at_or_above_threshold ? "at or above" : "below"} its threshold {output.series_level.threshold.toFixed(3)}.
           </p>
           {!output.series_level.complete_coverage && <p className="text-xs text-warning-text">Partial: slices outside the model's training images were not analysed, so a finding on them cannot appear here.</p>}
-          <p className="text-[11px] leading-4 text-ink-3">{output.series_level.rule}</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.series_level.rule}</p>
           <p className="text-xs text-ink-2">{output.slices_analysed} slices analysed, {output.slices_refused} outside the model's training images (not analysed); slices with a label at or above threshold: {output.slices_with_positive_labels.length ? output.slices_with_positive_labels.map((index) => index + 1).join(", ") : "none"}.</p>
           {output.label_maxima && output.label_maxima.length > 0 && (
             <Table headers={["Label", "Highest over the series", "Threshold", "Slice", "At or above threshold"]} dense>
@@ -676,9 +682,9 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
               ))}
             </Table>
           )}
-          {output.slice_input && <p className="text-[11px] leading-4 text-ink-3">Model input: {output.slice_input}.</p>}
+          {output.slice_input && <p className="text-2xs leading-4 text-ink-3">Model input: {output.slice_input}.</p>}
           {output.series_pipeline_external_evaluation && (
-            <p className="text-[11px] leading-4 text-ink-2">
+            <p className="text-2xs leading-4 text-ink-2">
               This checkpoint, run through this same series pipeline, was evaluated externally on {publicText(output.series_pipeline_external_evaluation.dataset)}
               {output.series_pipeline_external_evaluation.scored_scans !== null && ` (${output.series_pipeline_external_evaluation.scored_scans} scans scored)`}
               {output.series_pipeline_external_evaluation.any_haemorrhage?.auroc != null && `: any-haemorrhage AUROC ${output.series_pipeline_external_evaluation.any_haemorrhage.auroc.toFixed(3)}`}
@@ -698,18 +704,18 @@ export function ResultView({ run, showBelow = false, setShowBelow = () => undefi
               ))}
             </Table>
           </div>
-          <p className="text-[11px] leading-4 text-ink-3">{output.probability_semantics} Slices were windowed at level {output.window.center} / width {output.window.width} HU ({output.window.source}); applicability limit {formatNumber(output.applicability.limit, 2)} ({output.applicability.calibration}; {output.applicability.rule}). {output.numeric_precision}.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.probability_semantics} Slices were windowed at level {output.window.center} / width {output.window.width} HU ({output.window.source}); applicability limit {formatNumber(output.applicability.limit, 2)} ({output.applicability.calibration}; {output.applicability.rule}). {output.numeric_precision}.</p>
         </>
       )}
       {output.type === "regression" && (
         <>
           <p className="text-sm text-ink">Estimated LVEF <span className="tabular font-semibold">{formatNumber(output.ef_percent, 1)}%</span>{output.band ? <span className="text-ink-2"> · {output.band}</span> : null}</p>
           <ClipStrip values={output.clip_ef_percent} starts={output.clip_starts} />
-          <p className="text-[11px] leading-4 text-ink-3">{output.estimate_semantics} {output.clip_ef_percent.length} clips of {output.clip_frames} frames (every {output.frame_period}nd frame), starting at the frames shown. {output.numeric_precision}.</p>
+          <p className="text-2xs leading-4 text-ink-3">{output.estimate_semantics} {output.clip_ef_percent.length} clips of {output.clip_frames} frames (every {output.frame_period}nd frame), starting at the frames shown. {output.numeric_precision}.</p>
         </>
       )}
       <Disclosure summary="Run provenance">
-        <pre className="max-h-60 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-5 text-ink-2">{JSON.stringify(run.research_provenance, null, 2)}</pre>
+        <pre className="max-h-60 overflow-auto whitespace-pre-wrap font-mono text-2xs leading-5 text-ink-2">{JSON.stringify(run.research_provenance, null, 2)}</pre>
       </Disclosure>
     </div>
   );
@@ -734,7 +740,7 @@ function ClipStrip({ values, starts }: { values: number[]; starts: number[] }) {
         ))}
         <line x1={0} x2={width} y1={y(mean)} y2={y(mean)} stroke="var(--mt-ink)" strokeWidth={1.5} />
       </svg>
-      <figcaption className="text-[11px] text-ink-3">Clip estimates (0-100 %); solid line: mean {formatNumber(mean, 1)}%; dashed line: 50 %.</figcaption>
+      <figcaption className="text-2xs text-ink-3">Clip estimates (0-100 %); solid line: mean {formatNumber(mean, 1)}%; dashed line: 50 %.</figcaption>
     </figure>
   );
 }
@@ -753,7 +759,7 @@ function Evaluation({ model }: { model: ResearchModel }) {
     <div className="rounded-lg border border-line p-3">
       <p className="text-xs font-medium text-ink">Internal held-out evaluation (public dataset, same source distribution)</p>
       <div className="mt-2"><KeyValue columns={2} items={items} /></div>
-      <p className="mt-2 text-[11px] leading-4 text-ink-3">Licence: {licenceLabel({ name: model.dataset_license })} (<Link to="/attribution" className="text-accent-text hover:underline">data sources and licences</Link>). Checkpoint SHA-256 <code>{model.checkpoint_sha256?.slice(0, 16)}…</code></p>
+      <p className="mt-2 text-2xs leading-4 text-ink-3">Licence: {licenceLabel({ name: model.dataset_license })} (<Link to="/attribution" className="text-accent-text hover:underline">data sources and licences</Link>). Checkpoint SHA-256 <code>{model.checkpoint_sha256?.slice(0, 16)}…</code></p>
     </div>
   );
 }
@@ -928,24 +934,30 @@ export default function ResearchModelPanel({ uploadId, input, assessment, axialS
   const [opacity, setOpacity] = useState(0.8);
   const [referenceState, setReferenceState] = useState<ReferenceState | null>(null);
   const inputType = input === "image_2d" ? declaredInput : model?.supported_modalities[0] ?? "";
-  useEffect(() => {
+  // State that depends on which upload, model or run is shown is adjusted during render when that changes
+  // (React's "adjusting state when a prop changes"), instead of in effects that would render twice.
+  const inputsKey = `${uploadId}:${model?.model_id ?? ""}`;
+  const [lastInputsKey, setLastInputsKey] = useState(inputsKey);
+  if (lastInputsKey !== inputsKey) {
+    setLastInputsKey(inputsKey);
     setSkinAge("");
     setSkinRegion("");
     setSkinGender("");
     setAttested(false);
-  }, [uploadId, model?.model_id]);
+  }
 
   // A stored run is shown again after a reload: the newest one, once per upload.
-  useEffect(() => {
-    if (restored || !stored.data) return;
+  if (!restored && stored.data) {
     setRestored(true);
     if (run === null && storedRuns.length > 0) setRun(storedRuns[0]);
-  }, [restored, stored.data, storedRuns, run]);
+  }
 
-  useEffect(() => {
+  const [lastRunId, setLastRunId] = useState(run?.id);
+  if (lastRunId !== run?.id) {
+    setLastRunId(run?.id);
     setReferenceState(null);
     setLayerMode("prediction");
-  }, [run?.id]);
+  }
 
   useEffect(() => {
     if (filmBlocked) { onOverlay(null); return; }
@@ -1017,7 +1029,7 @@ export default function ResearchModelPanel({ uploadId, input, assessment, axialS
   );
   if (filmBlocked) return <div className="space-y-3">
     <StatusBadge status="ABSTAIN" label="Film input — viewing and report synthesis available" />
-    <p className="text-sm text-ink-2">This upload is a suspected photographed CT film or montage. Native slice models require a digital slice from their supported input distribution. Selecting a crop does not make it a native slice.</p>
+    <p className="text-sm text-ink-2">This upload appears to be a photographed medical film; its modality and any panel layout are not established from the photograph. Native slice models require a digital slice from their supported input distribution. Selecting a crop does not make it a native slice.</p>
     <p className="text-xs text-ink-2">Inspect the candidate panels on the left, review the report, or add a de-identified native image to run an applicable model.</p>
     <div className="flex gap-3 text-xs text-accent-text"><Link to="/documents">Review report</Link><Link to="/multimodal">Open evidence synthesis</Link><Link to="/upload">Add native image</Link></div>
     {results}
@@ -1053,7 +1065,7 @@ export default function ResearchModelPanel({ uploadId, input, assessment, axialS
 
   return (
     <div className="space-y-3">
-      <p className="text-[11px] leading-4 text-ink-2">{listing.data?.notice}</p>
+      <p className="text-2xs leading-4 text-ink-2">{listing.data?.notice}</p>
       {ctAction}
       {inputSelector}
       {automaticSelector}
@@ -1078,7 +1090,7 @@ export default function ResearchModelPanel({ uploadId, input, assessment, axialS
         <span>I confirm this upload is a {listing.data?.input_types[inputType] ?? humanize(inputType)}, the input type this model was trained on. {input === "volume_nifti" ? "The server checks channel count, voxel spacing, axis layout and (for brain models) the share of non-zero voxels against the development data; it cannot verify the MRI sequences, their order, the view or the cardiac phase." : "The server refuses images that read as printed documents or lie outside this model's training distribution (applicability gate); it cannot confirm the modality, and it also refuses some genuine images of the right kind."}</span>
       </label>
       {dicomFrames !== null && input === "image_2d" && (
-        <p className="text-[11px] leading-4 text-ink-2">
+        <p className="text-2xs leading-4 text-ink-2">
           DICOM {dicomFrames > 1 ? `frame ${(displayedFrame ?? 0) + 1} of ${dicomFrames} (the frame on display)` : "frame"} is converted to 8 bits with the model's declared DICOM window if it has one, otherwise the file's own window; the conversion is recorded with the run and the converted frame must still pass the applicability gate.
         </p>
       )}
@@ -1125,7 +1137,7 @@ function RunResults({ uploadId, storedRuns, run, setRun, highlight, setHighlight
             ]} />
           )}
           {run.research_output.type === "segmentation" && (
-            <label className="flex items-center gap-2 text-[11px] text-ink-2">
+            <label className="flex items-center gap-2 text-2xs text-ink-2">
               Overlay opacity
               <input type="range" min={0} max={100} value={Math.round(opacity * 100)} onChange={(event) => setOpacity(Number(event.target.value) / 100)} aria-label="Overlay opacity" className="w-32 accent-[var(--mt-accent)]" />
               <span className="tabular">{Math.round(opacity * 100)}%</span>

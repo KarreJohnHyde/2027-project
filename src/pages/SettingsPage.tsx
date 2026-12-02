@@ -78,10 +78,19 @@ export default function SettingsPage() {
             </Table>
           ) : <p className="p-4 text-sm text-ink-2">{readiness.error ?? "Loading…"}</p>}
         </Card>
-        {user?.role === "admin" && <SystemAudit />}
+        {user?.role === "admin" && <><PerformanceDiagnostics /><SystemAudit /></>}
       </div>
     </>
   );
+}
+
+function PerformanceDiagnostics() {
+  const state = useAsync(() => api.getPerformance(), []);
+  return <Card title="Performance diagnostics" eyebrow="Recent process-local timings · milliseconds" className="xl:col-span-2">
+    {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
+    {state.data && <Table headers={["Stage / route template", "Samples", "p50", "p95", "Maximum", "Failures"]}>{state.data.series.map((row) => <tr key={row.series}><td className="text-xs">{row.series}</td><td>{row.samples}</td><td>{row.p50_ms}</td><td>{row.p95_ms}</td><td>{row.max_ms}</td><td>{row.failures}</td></tr>)}</Table>}
+    <p className="mt-2 text-xs text-ink-3">Bounded recent samples from this API process. Worker attempt timings are recorded on each case job. Nested stage durations overlap.</p>
+  </Card>;
 }
 
 /** Administrator-only, workspace-wide audit trail (metadata only; clinical text is never logged). */
@@ -96,7 +105,7 @@ function SystemAudit() {
           <Table headers={["Event", "Resource", "User", "Time"]} dense>
             {audit.data.map((event) => (
               <tr key={event.id}>
-                <td><span className="font-medium text-ink">{humanize(event.action)}</span>{event.details && <code className="mt-0.5 block max-w-lg truncate text-[11px] text-ink-3" title={JSON.stringify(event.details)}>{JSON.stringify(event.details)}</code>}</td>
+                <td><span className="font-medium text-ink">{humanize(event.action)}</span>{event.details && <code className="mt-0.5 block max-w-lg truncate text-2xs text-ink-3" title={JSON.stringify(event.details)}>{JSON.stringify(event.details)}</code>}</td>
                 <td className="whitespace-nowrap text-xs text-ink-2">{event.resource_type} #{event.resource_id ?? "—"}</td>
                 <td className="whitespace-nowrap text-xs text-ink-2">{event.user_id ?? "system"}</td>
                 <td className="whitespace-nowrap text-xs text-ink-2">{formatDate(event.timestamp, true)}</td>

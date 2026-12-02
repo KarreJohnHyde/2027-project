@@ -41,7 +41,7 @@ def seed_worker(worker_id: int) -> None:
 
 
 def device() -> torch.device:
-    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    return torch.device("cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu")
 
 
 def read_samples(path: Path) -> list[dict]:
@@ -68,10 +68,11 @@ def git_revision() -> dict:
 
 
 def environment() -> dict:
+    cuda_available = device().type == "cuda"
     info = {
         "python": sys.version.split()[0], "platform": platform.platform(), "torch": torch.__version__,
-        "cuda_runtime": torch.version.cuda, "cudnn": torch.backends.cudnn.version(),
-        "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+        "cuda_runtime": torch.version.cuda, "cudnn": torch.backends.cudnn.version() if cuda_available else None,
+        "device": torch.cuda.get_device_name(0) if cuda_available else "cpu",
     }
     for package in ("torchvision", "monai", "numpy", "pycocotools"):
         try:
@@ -93,6 +94,8 @@ class Run:
     started: float = field(default_factory=time.monotonic)
 
     def __post_init__(self) -> None:
+        from ml_training.authorization import require_training_authorization
+        require_training_authorization(self.model_id,self.task_id)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         self.run_id = f"{self.model_id}-{stamp}"
         self.directory = ARTIFACTS / self.run_id
@@ -125,23 +128,48 @@ class Run:
 
 
 def save_resume(path: Path | None, identity: dict, state: dict) -> None:
-    """Write the training state after an epoch (atomically), so a shutdown loses at most the epoch in progress."""
+    """Write the training state after an epoch, so a shutdown loses at most the epoch in progress.
+
+    Through ``ml_training.durable_checkpoint``: temporary file, fsync, reload check, SHA-256 in a manifest, previous
+    generation kept as ``resume.pt.previous``, atomic replace. This narrows the power-failure window; it cannot close
+    it on every storage device, so ``load_resume(..., verify_manifest=True)`` and ``ml_training.run_recovery`` can check
+    the bytes against the manifest."""
     if path is None:
         return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    torch.save({"identity": identity, **state, "saved_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, temporary)
-    os.replace(temporary, path)
+    from ml_training.durable_checkpoint import write_checkpoint
+
+    saved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    write_checkpoint(path, {"identity": identity, **state, "saved_at": saved_at}, required_keys=("identity",),
+                     metadata={"saved_at": saved_at, "epoch": state.get("epoch")})
 
 
-def load_resume(path: Path | None, identity: dict) -> dict | None:
+def load_resume(path: Path | None, identity: dict, *, verify_manifest: bool = False) -> dict | None:
     """The saved training state when ``path`` exists and was written for the same settings; None to start fresh.
 
     A resumed run continues the same optimiser and schedule, but its data order differs from an uninterrupted run,
-    so the run records where it resumed."""
+    so the run records where it resumed.
+
+    ``verify_manifest=True`` also refuses a file whose bytes differ from the SHA-256 that ``save_resume`` recorded.
+    It is opt-in so that trainers with their own preservation records (volumetric_multichannel) keep their refusal
+    order; ``ml_training.run_recovery`` reports the manifest state of every resume.pt before any resume decision."""
     if path is None or not path.exists():
         return None
-    state = torch.load(path, map_location="cpu", weights_only=False)
+    # Older development checkpoints store NumPy's MT19937 uint32 array.
+    core = getattr(np, "_core", None) or np.core
+    reconstruct = core.multiarray._reconstruct
+    legacy_types: list = [np.ndarray, np.dtype, type(np.dtype(np.uint32)),
+                          (reconstruct, "numpy.core.multiarray._reconstruct"),
+                          (reconstruct, "numpy._core.multiarray._reconstruct")]
+    with torch.serialization.safe_globals(legacy_types):
+        state = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(state, dict) or not isinstance(state.get("identity"), dict):
+        raise ValueError(f"INVALID_TRAINING_RESUME: {path}")
+    if verify_manifest:
+        # Bytes that load but differ from what was written (manifest SHA-256) are refused. There is no silent fallback
+        # to resume.pt.previous: durable_checkpoint.recover_previous_generation is an explicit, recorded step.
+        from ml_training.durable_checkpoint import require_valid
+
+        require_valid(path)
     saved = state.get("identity") or {}
     different = sorted(key for key in set(identity) | set(saved) if saved.get(key) != identity.get(key))
     if different:

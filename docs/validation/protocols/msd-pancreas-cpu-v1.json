@@ -1,0 +1,27 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "msd-pancreas-cpu-v1",
+  "prepared_on": "2026-11-19",
+  "state": "PREDECLARED_BEFORE_TRAINING",
+  "authority": "Owner chat instruction 2026-11-19: train and test the pancreas model, CPU only, one job at a time. Local non-commercial research; no registry publication.",
+  "candidate_id": "ct_pancreas_tumour_segresnet_cpu_r1",
+  "data": {"manifest_path": "_derived/datasets/msd-pancreas/manifest.json", "dataset_id": "msd-task07-pancreas", "licence": "CC-BY-SA 4.0 (MSD Task07 dataset.json)",
+           "archive_sha256": "e40181a0229ca85c2588d6ebb90fa6674f84eb1e66f0f968cda088d011769732",
+           "labels": {"0": "background", "1": "pancreas", "2": "tumour"}, "split": "patient-level sha256(20261109:patient) 197 train / 42 val / 42 test",
+           "data_quality_note": "pancreas_290 and pancreas_291 share byte-identical CT with different masks; both are in train (no leakage); recorded, not altered."},
+  "training": {"device": "cpu", "threads": 8, "epochs": 50, "iterations_per_epoch": 200, "batch_size": 2, "patch_size": [80, 80, 80],
+               "init_filters": 16, "target_spacing_mm": [2.0, 2.0, 2.0], "intensity": "ct (window and z-score from training foreground)",
+               "class_weights": [0.5, 1.0, 3.0], "foreground_probability": 0.67, "validate_every": 5, "selection": "minimum_structure", "seed": 20261119,
+               "spacing_reason": "The pancreas is small; 2 mm keeps more of its boundary than the 3 mm used for liver and kidney.",
+               "budget_basis": "Measured 3.15 s per batch-2 step on this CPU (8 threads, SegResNet 16 filters, 80^3 patch) -> about 9 h"},
+  "test_access": "The test split is evaluated once by the trainer after validation-only checkpoint selection.",
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "primary": [{"metric": "pancreas mean case Dice", "threshold": 0.6, "patient_bootstrap_95ci_lower_at_least": 0.5},
+                {"metric": "tumour mean case Dice over tumour-positive test patients", "threshold": 0.25, "patient_bootstrap_95ci_lower_at_least": 0.15}],
+    "guards": [{"metric": "share of tumour-positive test patients with zero predicted tumour voxels", "maximum": 0.4}],
+    "rationale": "Minimum showing both classes are learned on a CPU budget, well below published state of the art; not a clinical threshold.",
+    "if_failed": "Record FAILED_DECLARED_TARGET; keep the run; never change thresholds after seeing test results."
+  },
+  "after_training": "Research candidate only. Sealing, independent review and an owner decision come before any registry entry."
+}

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import logging
+import os
+from uuid import uuid4
 
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Engine
@@ -154,7 +156,44 @@ MIGRATIONS: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
     # The report pipeline's preprocessing version (122 characters) exceeded VARCHAR(64): PostgreSQL rejected every report
     # analysis while SQLite, which ignores declared lengths, accepted it. Widening keeps every existing value.
     ("2026_11_14_001_widen_preprocessing_version", ()),
+    # Duplicate-job prevention for concurrent requests: existing jobs keep a NULL key, which the index ignores.
+    ("2026_11_16_001_queued_job_active_key", (("queued_jobs", "active_key", "VARCHAR(160)"),)),
+    ("2026_11_17_001_job_diagnostics", (("queued_jobs", "diagnostics", "JSON"),)),
+    ("2026_11_17_002_registration_history", ()),
+    ("2026_11_18_001_worker_instances", ()),
+    ("2026_11_18_002_worker_capacity", ()),
+    ("2026_11_18_003_job_execution_token", (("queued_jobs", "execution_token", "VARCHAR(36)"),)),
+    ("2026_11_18_004_job_identity", (("queued_jobs", "job_identity", "VARCHAR(36)"),)),
+    ("2026_11_18_005_execution_bindings", ()),
+    ("2026_11_19_001_handler_entry_pending", (("queued_jobs", "handler_entry_pending", "BOOLEAN"),)),
+    ("2026_11_24_001_audit_provenance_indexes", ()),
+    ("2026_11_28_001_entry_keys", ()),
 )
+# Migrations the owner approves per database after reviewing a migration plan. On a database that already records
+# earlier migrations, startup refuses (before create_all touches anything) until MEDTWIN_APPROVED_MIGRATIONS lists the
+# version. A new, empty database (a test database, a fresh install) is created at the current schema as before.
+# Plan for 2026_11_28_001: docs/implementation/ENTRY_KEYS_MIGRATION_PLAN_2026-11-28.md
+APPROVAL_REQUIRED = frozenset({"2026_11_28_001_entry_keys"})
+
+
+class MigrationApprovalRequired(RuntimeError):
+    """An existing database has a pending migration that needs the owner's approval."""
+
+
+def require_approved_migrations(engine: Engine) -> None:
+    """Raise MigrationApprovalRequired if this existing database would apply an unapproved APPROVAL_REQUIRED migration."""
+    approved = {item.strip() for item in os.getenv("MEDTWIN_APPROVED_MIGRATIONS", "").split(",") if item.strip()}
+    with engine.connect() as connection:
+        if "schema_migrations" not in inspect(connection).get_table_names():
+            return  # a new database
+        done = {row[0] for row in connection.execute(text("SELECT version FROM schema_migrations"))}
+    waiting = sorted(APPROVAL_REQUIRED - done - approved) if done else []
+    if waiting:
+        raise MigrationApprovalRequired(
+            f"This existing database has migrations that need the owner's approval: {', '.join(waiting)}. Nothing was "
+            "changed. Review the migration plan in docs/implementation, then start with MEDTWIN_APPROVED_MIGRATIONS="
+            f"{','.join(waiting)} to apply them."
+        )
 
 
 def run_migrations(engine: Engine) -> list[str]:
@@ -184,6 +223,40 @@ def run_migrations(engine: Engine) -> list[str]:
                 existing = {item["name"] for item in inspector.get_columns(table)}
                 if column not in existing:
                     connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+            if version == "2026_11_18_001_worker_instances":
+                from app.models.entities import WorkerInstance
+                WorkerInstance.__table__.create(connection, checkfirst=True)
+                if "queued_jobs" in tables and "worker_instance_id" not in {
+                    item["name"] for item in inspector.get_columns("queued_jobs")
+                }:
+                    connection.execute(text(
+                        "ALTER TABLE queued_jobs ADD COLUMN worker_instance_id VARCHAR(36) REFERENCES worker_instances(id)"
+                    ))
+            if version == "2026_11_18_002_worker_capacity":
+                if "worker_instances" in inspect(connection).get_table_names():
+                    existing = {item["name"] for item in inspect(connection).get_columns("worker_instances")}
+                    if "execution_policy" not in existing:
+                        connection.execute(text("ALTER TABLE worker_instances ADD COLUMN execution_policy VARCHAR(16) NOT NULL DEFAULT 'DIRECT'"))
+                    if "queued_jobs" in tables:
+                        from app.models.entities import WorkerCapacityReservation
+                        WorkerCapacityReservation.__table__.create(connection, checkfirst=True)
+            if version == "2026_11_18_004_job_identity" and "queued_jobs" in tables:
+                # Add internal lineage only; no original column, timestamp or
+                # clinical value is rewritten. Old consumers must be excluded.
+                missing = connection.execute(text("SELECT id FROM queued_jobs WHERE job_identity IS NULL")).all()
+                for (identifier,) in missing:
+                    connection.execute(text("UPDATE queued_jobs SET job_identity=:identity WHERE id=:id AND job_identity IS NULL"),
+                                       {"identity":str(uuid4()),"id":identifier})
+                connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_queued_jobs_identity ON queued_jobs (job_identity)"))
+            if version == "2026_11_18_005_execution_bindings":
+                # Like the capacity migration, this optional component applies
+                # only when its queue dependencies exist. Focused/legacy schemas
+                # may contain inference tables without the durable queue.
+                if {"worker_instances","worker_capacity_reservations"}.issubset(inspect(connection).get_table_names()):
+                    from app.models.worker_execution import WorkerExecutionBinding,WorkerNativeExitObservation,protect_execution_tables
+                    WorkerExecutionBinding.__table__.create(connection,checkfirst=True)
+                    WorkerNativeExitObservation.__table__.create(connection,checkfirst=True)
+                    protect_execution_tables(connection)
             if (
                 version == "2026_10_29_002_shared_user_emails"
                 and "users" in tables
@@ -221,6 +294,17 @@ def run_migrations(engine: Engine) -> list[str]:
                 if "ix_users_email" not in email_indexes:
                     index_name = engine.dialect.identifier_preparer.quote("ix_users_email")
                     connection.execute(text(f"CREATE INDEX {index_name} ON users (email)"))
+            if version == "2026_11_16_001_queued_job_active_key" and "queued_jobs" in tables:
+                from app.models.entities import QUEUED_JOB_ACTIVE_WHERE
+
+                connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_queued_jobs_active_key ON queued_jobs (active_key) "
+                                        f"WHERE {QUEUED_JOB_ACTIVE_WHERE}"))
+            if version == "2026_11_17_002_registration_history":
+                if "findings" in tables and "landmark_manifests" in tables:
+                    from app.models.entities import AnatomicalMappingEvaluation
+                    AnatomicalMappingEvaluation.__table__.create(connection, checkfirst=True)
+                if "anatomical_mappings" in tables and engine.dialect.name == "postgresql":
+                    connection.execute(text("ALTER TABLE anatomical_mappings ALTER COLUMN coordinate_frame TYPE VARCHAR(128)"))
             if version == "2026_11_14_001_widen_preprocessing_version" and "inference_runs" in tables and engine.dialect.name == "postgresql":
                 connection.execute(text("ALTER TABLE inference_runs ALTER COLUMN preprocessing_version TYPE VARCHAR(255)"))
             if version == "2026_10_29_001_demographic_source_provenance" and "reviewed_demographics" in tables:
@@ -230,6 +314,35 @@ def run_migrations(engine: Engine) -> list[str]:
                     "UPDATE reviewed_demographics SET source_reference_id = source_file_id, source_kind = 'FILE' "
                     "WHERE source_file_id IS NOT NULL AND source_kind IS NULL"
                 ))
+            if version == "2026_11_24_001_audit_provenance_indexes" and "audit_events" in tables:
+                connection.execute(text(
+                    "CREATE INDEX IF NOT EXISTS idx_audit_resource ON audit_events (resource_type, resource_id, timestamp)"
+                ))
+                if engine.dialect.name == "postgresql":
+                    connection.execute(text(
+                        "CREATE INDEX IF NOT EXISTS idx_audit_details_case_id ON audit_events ((details ->> 'case_id'))"
+                    ))
+                elif engine.dialect.name == "sqlite":
+                    connection.execute(text(
+                        "CREATE INDEX IF NOT EXISTS idx_audit_details_case_id ON audit_events (CAST(json_extract(details, '$.case_id') AS VARCHAR))"
+                    ))
+            if version == "2026_11_28_001_entry_keys" and "users" in tables:
+                # A new table with a unique (kind, key_hash) constraint; nothing existing is altered. Existing keys are
+                # carried over once each, bound to the account of the earliest session that recorded them, so a
+                # concurrent duplicate from before this migration keeps both accounts and no account is merged,
+                # deleted or reassigned. A failure records no version and carries no key over; PostgreSQL also rolls
+                # the table back, while SQLite's driver commits CREATE TABLE at once and may leave it empty. Either
+                # way the next start re-runs this step (checkfirst, NOT EXISTS) and completes it.
+                from app.models.entities import EntryKey
+                EntryKey.__table__.create(connection, checkfirst=True)
+                if "browser_sessions" in tables:
+                    connection.execute(text(
+                        "INSERT INTO entry_keys (kind, key_hash, user_id, created_at) "
+                        "SELECT s.kind, s.entry_key_hash, s.user_id, s.created_at FROM browser_sessions s "
+                        "WHERE s.entry_key_hash IS NOT NULL AND s.kind IN ('VISITOR', 'GUEST') AND s.id = ("
+                        "SELECT MIN(t.id) FROM browser_sessions t WHERE t.kind = s.kind AND t.entry_key_hash = s.entry_key_hash) "
+                        "AND NOT EXISTS (SELECT 1 FROM entry_keys e WHERE e.kind = s.kind AND e.key_hash = s.entry_key_hash)"
+                    ))
             connection.execute(
                 text("INSERT INTO schema_migrations (version, applied_at) VALUES (:version, :applied_at)"),
                 {"version": version, "applied_at": datetime.now(timezone.utc).isoformat()},

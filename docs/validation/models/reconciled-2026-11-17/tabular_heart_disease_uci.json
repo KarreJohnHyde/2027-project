@@ -1,0 +1,188 @@
+{
+  "model_id": "tabular_heart_disease_uci",
+  "run_id": "tabular_heart_disease_uci-20261114T071519Z",
+  "task_id": "heart-disease",
+  "task_type": "tabular_binary_classification",
+  "target": "angiographic coronary disease (>50% narrowing; 'num' > 0)",
+  "dataset": "UCI 45",
+  "dataset_id": "uci-heart-disease",
+  "dataset_version": "1c1dfde5e192b797bb6e721f13036b3ec502f3abf0028696341c923b48ff6626",
+  "dataset_license": "CC BY 4.0",
+  "test_n": 132,
+  "test_groups": 132,
+  "split_counts": {
+    "train": 656,
+    "val": 132,
+    "test": 132
+  },
+  "split_method": "Original seeded patient-group split, reproduced against preserved prediction order and source labels",
+  "duplicate_handling": {
+    "rows_shared_with_other_partitions": {
+      "train": 2,
+      "val": 2,
+      "test": 0
+    },
+    "status": "KNOWN_LEAKAGE"
+  },
+  "evaluation_status": "REPRODUCED_EXPOSED_COHORT_RESEARCH_ONLY",
+  "metrics": {
+    "auroc": 0.8994659856048294,
+    "auprc": 0.9031112350775827,
+    "accuracy": 0.8257575757575758,
+    "precision_ppv": 0.8378378378378378,
+    "sensitivity": 0.8493150684931506,
+    "specificity": 0.7966101694915254,
+    "brier": 0.12420093170749293,
+    "brier_prevalence_baseline": 0.2471878915192977,
+    "brier_skill": 0.4975444349473862,
+    "ece_10_bins": 0.03239440276914785,
+    "threshold": 0.49741319590157823
+  },
+  "confidence_intervals_95": {
+    "auroc": {
+      "status": "COMPUTED",
+      "low": 0.8467772577485041,
+      "high": 0.9544005116025591,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "auprc_average_precision": {
+      "status": "COMPUTED",
+      "low": 0.8224555804700677,
+      "high": 0.9674754919723195,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "accuracy": {
+      "status": "COMPUTED",
+      "low": 0.7725378787878788,
+      "high": 0.8863636363636364,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "sensitivity_recall": {
+      "status": "COMPUTED",
+      "low": 0.7466567164179105,
+      "high": 0.9259259259259259,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "specificity": {
+      "status": "COMPUTED",
+      "low": 0.7049180327868853,
+      "high": 0.8793614845119813,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "f1": {
+      "status": "COMPUTED",
+      "low": 0.7794002607561931,
+      "high": 0.8944855868768913,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "mcc": {
+      "status": "COMPUTED",
+      "low": 0.5179719596807325,
+      "high": 0.7713459864933849,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "brier_score": {
+      "status": "COMPUTED",
+      "low": 0.08796972619887113,
+      "high": 0.16690862362398126,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "precision_ppv": {
+      "status": "COMPUTED",
+      "low": 0.7499119718309859,
+      "high": 0.9212902046783626,
+      "resamples": 200,
+      "skipped_resamples": 0
+    }
+  },
+  "bootstrap": {
+    "method": "percentile",
+    "resamples": 200,
+    "seed": 20261024,
+    "unit": "group_id"
+  },
+  "classification_target": {
+    "target": 0.98,
+    "comparison": ">",
+    "status": "BELOW_TARGET",
+    "joint_confidence_level": 0.95,
+    "multiplicity_method": "bonferroni",
+    "metric_count": 2,
+    "metrics": {
+      "accuracy": {
+        "label": "Accuracy",
+        "value": 0.8257575757575758,
+        "successes": 109,
+        "denominator": 132,
+        "point_estimate_exceeds": false,
+        "interval": {
+          "status": "COMPUTED",
+          "low": 0.7536931818181818,
+          "high": 0.8863636363636364,
+          "resamples": 200,
+          "skipped_resamples": 0,
+          "method": "percentile_cluster_bootstrap",
+          "unit": "group_id",
+          "confidence_level": 0.975
+        },
+        "ci_lower_bound_exceeds": false
+      },
+      "precision_ppv": {
+        "label": "Precision (positive predictive value)",
+        "value": 0.8378378378378378,
+        "successes": 62,
+        "denominator": 74,
+        "point_estimate_exceeds": false,
+        "interval": {
+          "status": "COMPUTED",
+          "low": 0.7387426900584795,
+          "high": 0.9240625000000001,
+          "resamples": 200,
+          "skipped_resamples": 0,
+          "method": "percentile_cluster_bootstrap",
+          "unit": "group_id",
+          "confidence_level": 0.975
+        },
+        "ci_lower_bound_exceeds": false
+      }
+    },
+    "evaluated_rows": 132,
+    "excluded_rows": 0,
+    "scope": "SUPPLIED_BINARY_PREDICTIONS_ONLY",
+    "clinical_validation": false,
+    "independence_assumption": "independent_groups"
+  },
+  "checkpoint": {
+    "path": "artifacts/training/tabular_heart_disease_uci-20261114T071519Z/model.joblib",
+    "sha256": "0bd7617a0da40ff1671b9b821b77b4238d301085706a49f89982051290ee5f52"
+  },
+  "held_out_predictions": "artifacts/training/tabular_heart_disease_uci-20261114T071519Z/predictions_test.csv",
+  "limitations": [
+    "Population: Patients referred for coronary angiography at Cleveland, Budapest, Zurich/Basel and Long Beach VA (1980s). Results do not transfer to other populations without external evaluation.",
+    "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+    "Small public cohort: confidence intervals are wide.",
+    "Research-only output; not validated for clinical use.",
+    "Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.",
+    "Original exposed test cohort reproduced using preserved weights and frozen thresholds. Independent external evaluation is required.",
+    "Original split has exact duplicate rows shared with another partition, counted by train/validation/test as {'train': 2, 'val': 2, 'test': 0}.",
+    "Original CSV probabilities use six decimals. Serving parity tolerance is 5e-7 plus 1e-12 numerical slack."
+  ],
+  "evidence_reconciliation": {
+    "source_report_path": "docs/validation/models/tabular_heart_disease_uci.json",
+    "source_report_sha256": "54affe5077828c42d85eb6bbab754b89d195bce56c3f250034fde58e719aabac",
+    "frozen_predictions_sha256": "6a7ae3173225561a07735f10a66ad358add673dfd325d974ff01516297d825c5",
+    "max_probability_error": 4.995599364177039e-07,
+    "original_development_imputer_verified": true,
+    "new_training_runs": 0
+  },
+  "clinical_validation": false,
+  "external_validation": false
+}

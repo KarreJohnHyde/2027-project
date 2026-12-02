@@ -87,8 +87,17 @@ def _logit(p: np.ndarray) -> np.ndarray:
 
 def score_frame(checkpoint: dict, frame) -> np.ndarray:
     """Calibrated probabilities for rows with the training feature columns (the same steps as training and evaluation)."""
-    raw = checkpoint["pipeline"].predict_proba(frame[checkpoint["features"]])[:, 1]
-    return checkpoint["platt"].predict_proba(_logit(raw).reshape(-1, 1))[:, 1]
+    selected = frame[checkpoint["features"]]
+    method = checkpoint.get("raw_score_method", "probability_logit")
+    if method == "probability_logit":
+        scores = _logit(checkpoint["pipeline"].predict_proba(selected)[:, 1])
+    elif method == "decision_function":
+        scores = np.asarray(checkpoint["pipeline"].decision_function(selected), dtype=float)
+    else:
+        raise InferenceNotPermitted("TABULAR_SCORE_METHOD_UNSUPPORTED")
+    if scores.ndim != 1 or not np.isfinite(scores).all():
+        raise InferenceNotPermitted("TABULAR_RAW_SCORES_INVALID")
+    return checkpoint["platt"].predict_proba(scores.reshape(-1, 1))[:, 1]
 
 
 def contract(model_id: str) -> dict:

@@ -1,0 +1,4268 @@
+{
+  "schema_version": "1.0.0",
+  "generated_from": "verified local environment and Phase 1 execution evidence",
+  "models": [
+    {
+      "model_id": "clinical_rules_v1",
+      "display_name": "Transparent clinical-text rules baseline",
+      "domain": "clinical_nlp",
+      "task": "entity_assertion_temporality_extraction",
+      "anatomy": "multi_system",
+      "framework": "python_rules",
+      "adapter": "app.services.nlp_processor",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": null,
+      "device": "cpu",
+      "supported_inputs": [
+        "text/plain",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "supported_classes": [
+        "clinical_entity",
+        "negation",
+        "temporality"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": true,
+      "limitations": [
+        "Transparent rule baseline, not a trained clinical language model.",
+        "No licensed annotated-corpus evaluation has been completed.",
+        "Pages without embedded text are read by local OCR (RapidOCR); OCR-derived measurements are marked OCR_RULE_BASELINE and OCR accuracy is not validated.",
+        "All extracted statements require human review."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": "Extract bounded clinical entities, assertion/negation and temporality from de-identified reports.",
+        "label_definition": null,
+        "preprocessing_version": "document-parser-v1+rules-v1.0.0",
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "DOCUMENT"
+      ]
+    },
+    {
+      "model_id": "monai_runtime",
+      "display_name": "Medical-imaging deep-learning runtime adapter",
+      "domain": "medical_imaging_framework",
+      "task": "training_and_inference_framework",
+      "anatomy": "multi_system",
+      "framework": "monai",
+      "adapter": "ml_training.volumetric",
+      "source_repository": "MONAI-dev",
+      "dependency_environment": ".venv",
+      "weights_path": null,
+      "device": "auto",
+      "supported_inputs": [],
+      "supported_classes": [],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": true,
+      "limitations": [
+        "MONAI 1.6.1 is pinned in the CPU and local GPU dependency locks and integrated into the 2-D and 3-D segmentation pipelines; runtime availability is checked separately.",
+        "This entry is a framework, not a trained or clinically validated medical model; its presence does not validate any model using it."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": null,
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [],
+      "source_display_name": "MONAI segmentation framework runtime"
+    },
+    {
+      "model_id": "medcat_adapter",
+      "display_name": "Clinical concept-linking terminology adapter",
+      "domain": "clinical_nlp",
+      "task": "concept_annotation",
+      "anatomy": "multi_system",
+      "framework": "medcat 2.3.0",
+      "adapter": "app.services.clinical_nlp_adapter",
+      "source_repository": "cogstack-nlp-main/medcat",
+      "dependency_environment": "wsl:~/.medtwin/venv-clinical (scripts/setup_clinical_nlp_wsl.sh; spaCy 3.8.18, MedCAT 2.3.0)",
+      "weights_path": null,
+      "device": "cpu",
+      "supported_inputs": [
+        "text/plain"
+      ],
+      "supported_classes": [],
+      "status": "WEIGHTS_MISSING",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "MedCAT 2.3.0 is installed in WSL and linked into report analysis; it runs on every report when its environment exists.",
+        "The only model pack present is MedCAT's example pack: 2 concepts ('Kidney Failure', 'Failure of Kidneys'), never trained. It demonstrates the integration and is not a clinical vocabulary.",
+        "Concept linking needs a UMLS or SNOMED CT model pack (licensed vocabularies); point MEDTWIN_MEDCAT_MODEL_PACK at one. Packs are pickled: load trusted ones only.",
+        "Linked mentions are separate statements (MODEL_CONCEPT) with rule context; they never replace rule statements. No annotated clinical corpus evaluation."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": "Link clinical concept mentions in de-identified report text to a model pack's concept database.",
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "DOCUMENT"
+      ],
+      "source_display_name": "MedCAT clinical terminology adapter"
+    },
+    {
+      "model_id": "scispacy_adapter",
+      "display_name": "Biomedical named-entity recognition adapter",
+      "domain": "clinical_nlp",
+      "task": "biomedical_entity_recognition",
+      "anatomy": "multi_system",
+      "framework": "spacy_scispacy",
+      "adapter": "app.services.scispacy_adapter",
+      "source_repository": "scispacy-main",
+      "dependency_environment": "wsl:~/.medtwin/venv-nlp (scripts/setup_nlp_wsl.sh; spaCy 3.7.5, scispaCy 0.5.5, en_ner_bc5cdr_md 0.5.4)",
+      "weights_path": null,
+      "device": "cpu",
+      "supported_inputs": [
+        "text/plain",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "supported_classes": [
+        "DISEASE",
+        "CHEMICAL"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Runs in WSL because Windows Smart App Control blocks spaCy's native extensions on this host; on by default wherever its WSL environment is installed (MEDTWIN_SCISPACY=auto; off in tests and on Vercel), about 13-17 s per report.",
+        "Secondary statements only: each entity gets the rule extractor's negation/certainty/temporality context and its own extractor_version; the report label and rule statements are unchanged.",
+        "Pretrained publisher pipeline (BC5CDR diseases/chemicals); MedTwin has no annotated clinical corpus, so no task-specific evaluation exists."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": null,
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "DOCUMENT"
+      ],
+      "source_display_name": "scispaCy biomedical entity adapter"
+    },
+    {
+      "model_id": "medspacy_context_adapter",
+      "display_name": "medSpaCy ConText and section check (second opinion on assertion context)",
+      "domain": "clinical_nlp",
+      "task": "context_assertion_comparison",
+      "anatomy": "multi_system",
+      "framework": "medspacy 1.3.1 (PyRuSH sentences, ConText, sectionizer)",
+      "adapter": "app.services.clinical_nlp_adapter",
+      "source_repository": "medspacy-master",
+      "dependency_environment": "wsl:~/.medtwin/venv-clinical (scripts/setup_clinical_nlp_wsl.sh; spaCy 3.8.18, medSpaCy 1.3.1)",
+      "weights_path": null,
+      "device": "cpu",
+      "supported_inputs": [
+        "text/plain",
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "supported_classes": [
+        "is_negated",
+        "is_uncertain",
+        "is_hypothetical",
+        "is_historical",
+        "is_family"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": true,
+      "limitations": [
+        "Rule-based (ConText algorithm with medSpaCy's default rules), not a trained model.",
+        "Re-assesses the span of every rule statement; agreement and each disagreement are recorded in the report's provenance. It never changes rule statements or the report label.",
+        "No annotated clinical corpus evaluation; agreement between two rule systems is not accuracy."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": "Assess negation, uncertainty, hypothetical, historical and family context of rule-extracted spans.",
+        "label_definition": null,
+        "preprocessing_version": "medspacy-1.3.1-default-context-rules",
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "DOCUMENT"
+      ]
+    },
+    {
+      "model_id": "radgraph_adapter",
+      "display_name": "Radiology report observations and anatomy (RadGraph-XL, third-party)",
+      "domain": "radiology_nlp",
+      "task": "entity_relation_extraction",
+      "anatomy": "multi_system",
+      "framework": "radgraph 0.1.18 (AllenNLP-based DyGIE++; transformers 4.57.6)",
+      "adapter": "app.services.radgraph_adapter",
+      "source_repository": "radgraph-master (0.1.18); weights radgraph-xl.tar.gz from huggingface.co/StanfordAIMI/RRG_scorers (MIT)",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/third_party/radgraph/radgraph-xl",
+      "device": "auto",
+      "supported_inputs": [
+        "text/plain"
+      ],
+      "supported_classes": [
+        "Observation::definitely present",
+        "Observation::definitely absent",
+        "Observation::uncertain",
+        "Anatomy::definitely present",
+        "located_at",
+        "modify",
+        "suggestive_of"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Third-party model (Stanford AIMI) trained on radiology reports (chest X-ray, and CT/MRI for the XL model); MedTwin did not train it and has no annotated corpus to evaluate it.",
+        "Runs only on sentences of pages typed as imaging reports; each observation is a separate statement (MODEL_RADGRAPH_OBSERVATION) and never replaces a rule statement.",
+        "Its own presence label gives negation and certainty, and located_at gives the anatomical site; temporality and experiencer come from the rule extractor.",
+        "Relations can be odd (for example 'normal' located at 'size'); every output needs review."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": "Observation presence/absence/uncertainty and observation-anatomy relations in radiology report sentences",
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "DOCUMENT"
+      ],
+      "source_display_name": "RadGraph radiology relation adapter"
+    },
+    {
+      "model_id": "brain_imaging_adapter",
+      "display_name": "Brain MRI/CT inference adapter",
+      "domain": "neurology_imaging",
+      "task": "unselected",
+      "anatomy": "brain",
+      "framework": "pytorch_monai",
+      "adapter": "planned.imaging.brain",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": null,
+      "device": "auto",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg",
+        "application/dicom",
+        "application/nifti"
+      ],
+      "supported_classes": [],
+      "status": "WEIGHTS_MISSING",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Generic placeholder. Intracranial haemorrhage on head CT slices is covered by brain_ct_rsna_ich_classifier (RSNA ICH, owner-confirmed licence, 2026-11-04); whole-brain masks on CT by ct_totalsegmentator_v2.",
+        "Ischaemic stroke lesions on diffusion MRI are covered by brain_mri_stroke_lesion_segresnet (ISLES 2022) and glioma sub-regions on multi-sequence MRI by brain_mri_glioma_segresnet (Medical Segmentation Decathlon); brain infection has no licensed labelled data."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": null,
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "MRI",
+        "CT"
+      ]
+    },
+    {
+      "model_id": "lung_imaging_adapter",
+      "display_name": "Pulmonary imaging inference adapter",
+      "domain": "pulmonary_imaging",
+      "task": "unselected",
+      "anatomy": "lungs",
+      "framework": "pytorch_monai",
+      "adapter": "planned.imaging.lung",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": null,
+      "device": "auto",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg",
+        "application/dicom",
+        "application/nifti"
+      ],
+      "supported_classes": [],
+      "status": "WEIGHTS_MISSING",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Generic placeholder. Lungs are covered by task models: CT lung lobes by ct_totalsegmentator_v2 (with a local LUNA16 check), chest radiograph findings by cxr_torchxrayvision_densenet121.",
+        "No MedTwin-trained lung model is registered; LUNA16 nodule detection would need its own training and evaluation."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": null,
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "CT",
+        "XRAY"
+      ]
+    },
+    {
+      "model_id": "gi_endoscopy_adapter",
+      "display_name": "Gastrointestinal endoscopy inference adapter",
+      "domain": "gastrointestinal_imaging",
+      "task": "unselected",
+      "anatomy": "gastrointestinal_tract",
+      "framework": "pytorch_monai",
+      "adapter": "planned.imaging.gastrointestinal",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": null,
+      "device": "auto",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_classes": [],
+      "status": "WEIGHTS_MISSING",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Generic placeholder, superseded: GI endoscopy runs on the three trained task models gi_kvasir_v2_classifier, gi_gastrovision_27class_classifier and gi_kvasir_seg_polyp_segmenter."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": null,
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "ENDOSCOPY"
+      ]
+    },
+    {
+      "model_id": "deepsa_angiography_adapter",
+      "display_name": "Coronary angiography vessel-segmentation adapter (external weights unavailable)",
+      "domain": "coronary_angiography",
+      "task": "lesion_and_vessel_analysis",
+      "anatomy": "coronary_vessels",
+      "framework": "unknown",
+      "adapter": "planned.deepsa",
+      "source_repository": "research_document_only",
+      "dependency_environment": "unresolved",
+      "weights_path": null,
+      "device": "auto",
+      "supported_inputs": [],
+      "supported_classes": [],
+      "status": "UNSUPPORTED",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "No executable, weights, or validated dataset contract is registered.",
+        "Sliding-window coverage and severity-threshold inconsistencies require independent reproduction."
+      ],
+      "artifact_bundle": {
+        "dataset_version": null,
+        "dataset_license": null,
+        "split_manifest_path": null,
+        "task_definition": null,
+        "label_definition": null,
+        "preprocessing_version": null,
+        "checkpoint_path": null,
+        "checkpoint_sha256": null,
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "ANGIOGRAPHY"
+      ],
+      "source_display_name": "DeepSA angiography adapter"
+    },
+    {
+      "model_id": "gi_kvasir_v2_classifier",
+      "display_name": "GI endoscopy finding classifier, 8 classes (research)",
+      "domain": "medical_imaging",
+      "task": "image_classification",
+      "anatomy": "intestines",
+      "framework": "torchvision resnet18",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/gi_kvasir_v2_classifier-20261024T151359Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "supported_modalities": [
+        "ENDOSCOPY"
+      ],
+      "supported_classes": [
+        "dyed-lifted-polyps",
+        "dyed-resection-margins",
+        "esophagitis",
+        "normal-cecum",
+        "normal-pylorus",
+        "normal-z-line",
+        "polyps",
+        "ulcerative-colitis"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "The registry found no identifiers in sampled metadata, but the source provides no patient IDs; patient-level separation cannot be verified. Splits keep confirmed near-duplicate groups together.",
+        "Internal held-out test from the same source distribution; no external validation.",
+        "Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "f3eedd730fe4a33d30048a69e1cfe9af3aeae4804b5c20f552bda11450c22cf5",
+        "dataset_license": "Kvasir terms of use: research and educational purposes only; commercial use requires written permission; cite the dataset paper",
+        "split_manifest_path": "_derived/datasets/kvasir-v2-8class/samples.csv",
+        "task_definition": "8 Kvasir findings/landmarks per image",
+        "label_definition": {
+          "source": "publisher class folders",
+          "classes": [
+            "dyed-lifted-polyps",
+            "dyed-resection-margins",
+            "esophagitis",
+            "normal-cecum",
+            "normal-pylorus",
+            "normal-z-line",
+            "polyps",
+            "ulcerative-colitis"
+          ]
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/gi_kvasir_v2_classifier-20261024T151359Z/model.pt",
+        "checkpoint_sha256": "6d7494d19e52c0b5462f90637e35f474d9db1950217e5a40e95cda4bec27a8e4",
+        "calibration": {
+          "method": "temperature_scaling",
+          "parameters": {
+            "temperature": 1.0775630474090576
+          }
+        },
+        "decision_thresholds": {
+          "rule": "argmax over temperature-scaled softmax"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/gi_kvasir_v2_classifier-20261024T151359Z/predictions_test.csv",
+        "evaluation_input": {
+          "evaluation_task": "multiclass",
+          "split": "test",
+          "artifact_path": "artifacts/training/gi_kvasir_v2_classifier-20261024T151359Z/predictions_test.csv",
+          "sha256": "23a9c7439914170a466925b700c7f726da49a41eb3adde6fba9edd02eda3456a",
+          "bytes": 233051,
+          "media_type": "text/csv",
+          "format": "MEDTWIN_MULTICLASS_CSV_V1",
+          "digest_scheme": "SHA256_RAW_BYTES_V1",
+          "required_columns": [
+            "y_true",
+            "y_pred"
+          ],
+          "row_count": 1202
+        },
+        "evaluation_report_path": "docs/validation/models/gi_kvasir_v2_classifier.json",
+        "model_card_path": "docs/models/gi_kvasir_v2_classifier.md",
+        "ood_reference_path": "artifacts/training/gi_kvasir_v2_classifier-20261024T151359Z/ood_reference.npz",
+        "ood_reference_sha256": "e8f7f3faa204150d721031850bc815e70e559ebe8f050d3bcf9cbd6fb587cfa3"
+      },
+      "source_display_name": "Kvasir v2 8-class GI endoscopy classifier (research)"
+    },
+    {
+      "model_id": "angiography_stenosis_detector",
+      "display_name": "Coronary angiography stenosis detector (research)",
+      "domain": "medical_imaging",
+      "task": "object_detection",
+      "anatomy": "heart",
+      "framework": "torchvision fasterrcnn_resnet50_fpn_v2",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/angiography_stenosis_detector-20261024T152607Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "ANGIOGRAPHY"
+      ],
+      "supported_classes": [
+        "stenosis"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Detection scores are not probabilities and are not calibrated.",
+        "Research-only output; not validated for clinical use.",
+        "The conservative duplicate sensitivity analysis excludes every test image in a transitive near-duplicate component spanning publisher splits; it is a post-hoc subset analysis, while the official publisher test result remains unchanged."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "2b1fbdaf7fe5431febcddff60f00b542b2ae4def1605941e532ee195d1229a93",
+        "dataset_license": "CC0 1.0",
+        "split_manifest_path": "_derived/datasets/arcade-stenosis-detection/samples.csv",
+        "task_definition": "stenosis regions (COCO boxes, category 'stenosis')",
+        "label_definition": {
+          "source": "COCO",
+          "category": "stenosis"
+        },
+        "preprocessing_version": "rgb-to-tensor-model-resize-v1",
+        "checkpoint_path": "artifacts/training/angiography_stenosis_detector-20261024T152607Z/model.pt",
+        "checkpoint_sha256": "d06224b406d7e9104f25c03921fcbe78c2aedae0752ce74e9bcbfefae49c05b8",
+        "calibration": null,
+        "decision_thresholds": {
+          "display_score_threshold": 0.75,
+          "chosen_on": "validation max F1 at IoU 0.5"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/angiography_stenosis_detector-20261024T152607Z/predictions_test.json",
+        "evaluation_report_path": "docs/validation/models/angiography_stenosis_detector.json",
+        "model_card_path": "docs/models/angiography_stenosis_detector.md",
+        "ood_reference_path": "artifacts/training/angiography_stenosis_detector-20261024T152607Z/ood_reference.npz",
+        "ood_reference_sha256": "a12b5ed831c21889dd6446369eb2b1529504f03a1eb0115e947c6ec6cd55767d"
+      },
+      "dataset_version_lineage": {
+        "trained_and_evaluated_on": "2b1fbdaf7fe5431febcddff60f00b542b2ae4def1605941e532ee195d1229a93",
+        "current_audit_manifest_prefix": "e4e58c7c8ade713a",
+        "difference": "Only the cross_split_duplicate column changed: the audit now flags whole near-duplicate components (54 images) instead of the endpoints of pixel-confirmed cross-split pairs (41 images). Entries, paths, publisher splits, group ids and labels are identical.",
+        "verification": "The training-time hash was reproduced bit for bit from the current manifest with the earlier flag rule.",
+        "effect": "Headline test metrics unchanged; only the 'without cross-split duplicates' sensitivity subset differs.",
+        "verified_on": "2026-10-25"
+      },
+      "source_display_name": "ARCADE coronary stenosis detector (research)"
+    },
+    {
+      "model_id": "kidney_stone_detector",
+      "display_name": "Renal calculus detector on CT slices (research)",
+      "domain": "medical_imaging",
+      "task": "object_detection",
+      "anatomy": "kidneys",
+      "framework": "torchvision fasterrcnn_resnet50_fpn_v2",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/kidney_stone_detector-20261024T161540Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "CT"
+      ],
+      "supported_classes": [
+        "kidney_stone"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Detection scores are not probabilities and are not calibrated.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "5085472ca7ecf856a18fb95240da90e16f81462283b0317295ca9cdedd38a7f6",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/tez-kidney-stone-detection/samples.csv",
+        "task_definition": "kidney stone boxes (class Tas_Var)",
+        "label_definition": {
+          "source": "YOLO",
+          "category": "kidney_stone"
+        },
+        "preprocessing_version": "rgb-to-tensor-model-resize-v1",
+        "checkpoint_path": "artifacts/training/kidney_stone_detector-20261024T161540Z/model.pt",
+        "checkpoint_sha256": "e9267f9a6e9fb36cc08fd27a888096209febf023ce2f140c5f7d38f6839b9fcb",
+        "calibration": null,
+        "decision_thresholds": {
+          "display_score_threshold": 0.85,
+          "chosen_on": "validation max F1 at IoU 0.5"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/kidney_stone_detector-20261024T161540Z/predictions_test.json",
+        "evaluation_report_path": "docs/validation/models/kidney_stone_detector.json",
+        "model_card_path": "docs/models/kidney_stone_detector.md",
+        "ood_reference_path": "artifacts/training/kidney_stone_detector-20261024T161540Z/ood_reference.npz",
+        "ood_reference_sha256": "840a9bf81da5ec86ccbd04a12a917d47df3712c4ec603a76abd87ae3d591c6c8"
+      },
+      "source_display_name": "TEZ kidney stone detector on CT slices (research)"
+    },
+    {
+      "model_id": "angiography_syntax_segmenter",
+      "display_name": "Coronary artery segment segmenter, SYNTAX segments (research)",
+      "domain": "medical_imaging",
+      "task": "semantic_segmentation",
+      "anatomy": "heart",
+      "framework": "MONAI UNet 2D",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/angiography_syntax_segmenter-20261024T170738Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "ANGIOGRAPHY"
+      ],
+      "supported_classes": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "9a",
+        "10",
+        "10a",
+        "11",
+        "12",
+        "12a",
+        "13",
+        "14",
+        "14a",
+        "15",
+        "16",
+        "16a",
+        "16b",
+        "16c",
+        "12b",
+        "14b"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Evaluated at the model's 512x512 working resolution; distances are in those pixels, not millimetres.",
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Research-only output; not validated for clinical use.",
+        "The conservative duplicate sensitivity analysis excludes every test image in a transitive near-duplicate component spanning publisher splits; it is a post-hoc subset analysis, while the official publisher test result remains unchanged."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "c21bee6dc5bd0a4ef91711802b7a606cec4d6c08b686ed0af0db7f9c959486ba",
+        "dataset_license": "CC0 1.0",
+        "split_manifest_path": "_derived/datasets/arcade-syntax-segmentation/samples.csv",
+        "task_definition": "25 SYNTAX coronary segments (COCO polygons)",
+        "label_definition": {
+          "source": "COCO polygons rasterised to class indices",
+          "classes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "9a",
+            "10",
+            "10a",
+            "11",
+            "12",
+            "12a",
+            "13",
+            "14",
+            "14a",
+            "15",
+            "16",
+            "16a",
+            "16b",
+            "16c",
+            "12b",
+            "14b"
+          ]
+        },
+        "preprocessing_version": "gray-resize512-standardise-v1",
+        "checkpoint_path": "artifacts/training/angiography_syntax_segmenter-20261024T170738Z/model.pt",
+        "checkpoint_sha256": "3a3882071f72192edaec39a3cfd2449faf6d93f367d11dccf3455ba8824ab0a0",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per pixel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/angiography_syntax_segmenter-20261024T170738Z/test_masks",
+        "evaluation_report_path": "docs/validation/models/angiography_syntax_segmenter.json",
+        "model_card_path": "docs/models/angiography_syntax_segmenter.md",
+        "ood_reference_path": "artifacts/training/angiography_syntax_segmenter-20261024T170738Z/ood_reference.npz",
+        "ood_reference_sha256": "ef94b816d6c0aa295e9c08b77fbad1a8965d1c20a3f8c8169479f6cb64a400cf"
+      },
+      "dataset_version_lineage": {
+        "trained_and_evaluated_on": "c21bee6dc5bd0a4ef91711802b7a606cec4d6c08b686ed0af0db7f9c959486ba",
+        "current_audit_manifest_prefix": "0e3c2dec8df98b7a",
+        "difference": "Only the cross_split_duplicate column changed: the audit now flags whole near-duplicate components (6 images) instead of the endpoints of pixel-confirmed cross-split pairs (5 images). Entries, paths, publisher splits, group ids and labels are identical.",
+        "verification": "The training-time hash was reproduced bit for bit from the current manifest with the earlier flag rule.",
+        "effect": "Headline test metrics unchanged; only the 'without cross-split duplicates' sensitivity subset differs.",
+        "verified_on": "2026-10-25"
+      },
+      "source_display_name": "ARCADE SYNTAX coronary segment segmenter (research)"
+    },
+    {
+      "model_id": "gi_gastrovision_27class_classifier",
+      "display_name": "GI endoscopy finding classifier, 27 classes (exploratory research)",
+      "domain": "medical_imaging",
+      "task": "image_classification",
+      "anatomy": "intestines",
+      "framework": "torchvision efficientnet_b0",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/gi_gastrovision_27class_classifier-20261024T173442Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "supported_modalities": [
+        "ENDOSCOPY"
+      ],
+      "supported_classes": [
+        "Accessory tools",
+        "Angiectasia",
+        "Barretts esophagus",
+        "Blood in lumen",
+        "Cecum",
+        "Colon diverticula",
+        "Colon polyps",
+        "Colorectal cancer",
+        "Duodenal bulb",
+        "Dyed-lifted-polyps",
+        "Dyed-resection-margins",
+        "Erythema",
+        "Esophageal varices",
+        "Esophagitis",
+        "Gastric polyps",
+        "Gastroesophageal_junction_normal z-line",
+        "Ileocecal valve",
+        "Mucosal inflammation large bowel",
+        "Normal esophagus",
+        "Normal mucosa and vascular pattern in the large bowel",
+        "Normal stomach",
+        "Pylorus",
+        "Resected polyps",
+        "Resection margins",
+        "Retroflex rectum",
+        "Small bowel_terminal ileum",
+        "Ulcer"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "EXPLORATORY_TRAINING_ONLY",
+        "run_scope": "EXPLORATORY_ONLY",
+        "minimum_samples_per_class": 20,
+        "classes_below_minimum": [
+          {
+            "class": "Angiectasia",
+            "total": 17,
+            "train": 11,
+            "val": 2,
+            "test": 4,
+            "minimum_required": 20
+          },
+          {
+            "class": "Erythema",
+            "total": 15,
+            "train": 10,
+            "val": 2,
+            "test": 3,
+            "minimum_required": 20
+          },
+          {
+            "class": "Esophageal varices",
+            "total": 7,
+            "train": 4,
+            "val": 1,
+            "test": 2,
+            "minimum_required": 20
+          },
+          {
+            "class": "Ulcer",
+            "total": 6,
+            "train": 4,
+            "val": 1,
+            "test": 1,
+            "minimum_required": 20
+          }
+        ],
+        "source_flags": [
+          "TASK_SUPPORTED_BY_LABELS",
+          "LEAKAGE_RISK",
+          "INSUFFICIENT_SAMPLES"
+        ],
+        "effective_flags": [
+          "TASK_SUPPORTED_BY_LABELS",
+          "LEAKAGE_RISK",
+          "INSUFFICIENT_SAMPLES"
+        ]
+      },
+      "class_distribution": {
+        "per_split": {
+          "train": {
+            "Accessory tools": 886,
+            "Angiectasia": 11,
+            "Barretts esophagus": 66,
+            "Blood in lumen": 119,
+            "Cecum": 79,
+            "Colon diverticula": 20,
+            "Colon polyps": 574,
+            "Colorectal cancer": 97,
+            "Duodenal bulb": 143,
+            "Dyed-lifted-polyps": 98,
+            "Dyed-resection-margins": 172,
+            "Erythema": 10,
+            "Esophageal varices": 4,
+            "Esophagitis": 74,
+            "Gastric polyps": 44,
+            "Gastroesophageal_junction_normal z-line": 230,
+            "Ileocecal valve": 140,
+            "Mucosal inflammation large bowel": 20,
+            "Normal esophagus": 98,
+            "Normal mucosa and vascular pattern in the large bowel": 1026,
+            "Normal stomach": 678,
+            "Pylorus": 275,
+            "Resected polyps": 64,
+            "Resection margins": 17,
+            "Retroflex rectum": 46,
+            "Small bowel_terminal ileum": 592,
+            "Ulcer": 4
+          },
+          "val": {
+            "Accessory tools": 189,
+            "Angiectasia": 2,
+            "Barretts esophagus": 14,
+            "Blood in lumen": 25,
+            "Cecum": 16,
+            "Colon diverticula": 4,
+            "Colon polyps": 123,
+            "Colorectal cancer": 20,
+            "Duodenal bulb": 30,
+            "Dyed-lifted-polyps": 21,
+            "Dyed-resection-margins": 36,
+            "Erythema": 2,
+            "Esophageal varices": 1,
+            "Esophagitis": 16,
+            "Gastric polyps": 10,
+            "Gastroesophageal_junction_normal z-line": 49,
+            "Ileocecal valve": 30,
+            "Mucosal inflammation large bowel": 4,
+            "Normal esophagus": 20,
+            "Normal mucosa and vascular pattern in the large bowel": 220,
+            "Normal stomach": 145,
+            "Pylorus": 58,
+            "Resected polyps": 13,
+            "Resection margins": 3,
+            "Retroflex rectum": 10,
+            "Small bowel_terminal ileum": 126,
+            "Ulcer": 1
+          },
+          "test": {
+            "Accessory tools": 191,
+            "Angiectasia": 4,
+            "Barretts esophagus": 15,
+            "Blood in lumen": 27,
+            "Cecum": 18,
+            "Colon diverticula": 5,
+            "Colon polyps": 123,
+            "Colorectal cancer": 22,
+            "Duodenal bulb": 32,
+            "Dyed-lifted-polyps": 22,
+            "Dyed-resection-margins": 38,
+            "Erythema": 3,
+            "Esophageal varices": 2,
+            "Esophagitis": 17,
+            "Gastric polyps": 11,
+            "Gastroesophageal_junction_normal z-line": 51,
+            "Ileocecal valve": 30,
+            "Mucosal inflammation large bowel": 5,
+            "Normal esophagus": 22,
+            "Normal mucosa and vascular pattern in the large bowel": 221,
+            "Normal stomach": 146,
+            "Pylorus": 60,
+            "Resected polyps": 15,
+            "Resection margins": 5,
+            "Retroflex rectum": 11,
+            "Small bowel_terminal ileum": 128,
+            "Ulcer": 1
+          }
+        },
+        "total": {
+          "Accessory tools": 1266,
+          "Angiectasia": 17,
+          "Barretts esophagus": 95,
+          "Blood in lumen": 171,
+          "Cecum": 113,
+          "Colon diverticula": 29,
+          "Colon polyps": 820,
+          "Colorectal cancer": 139,
+          "Duodenal bulb": 205,
+          "Dyed-lifted-polyps": 141,
+          "Dyed-resection-margins": 246,
+          "Erythema": 15,
+          "Esophageal varices": 7,
+          "Esophagitis": 107,
+          "Gastric polyps": 65,
+          "Gastroesophageal_junction_normal z-line": 330,
+          "Ileocecal valve": 200,
+          "Mucosal inflammation large bowel": 29,
+          "Normal esophagus": 140,
+          "Normal mucosa and vascular pattern in the large bowel": 1467,
+          "Normal stomach": 969,
+          "Pylorus": 393,
+          "Resected polyps": 92,
+          "Resection margins": 25,
+          "Retroflex rectum": 67,
+          "Small bowel_terminal ileum": 846,
+          "Ulcer": 6
+        }
+      },
+      "class_imbalance": {
+        "strategy": "inverse_frequency",
+        "enabled": true,
+        "formula": "w_c = N_train / (K * n_train,c)",
+        "computed_from": "training split only",
+        "training_counts": {
+          "Accessory tools": 886,
+          "Angiectasia": 11,
+          "Barretts esophagus": 66,
+          "Blood in lumen": 119,
+          "Cecum": 79,
+          "Colon diverticula": 20,
+          "Colon polyps": 574,
+          "Colorectal cancer": 97,
+          "Duodenal bulb": 143,
+          "Dyed-lifted-polyps": 98,
+          "Dyed-resection-margins": 172,
+          "Erythema": 10,
+          "Esophageal varices": 4,
+          "Esophagitis": 74,
+          "Gastric polyps": 44,
+          "Gastroesophageal_junction_normal z-line": 230,
+          "Ileocecal valve": 140,
+          "Mucosal inflammation large bowel": 20,
+          "Normal esophagus": 98,
+          "Normal mucosa and vascular pattern in the large bowel": 1026,
+          "Normal stomach": 678,
+          "Pylorus": 275,
+          "Resected polyps": 64,
+          "Resection margins": 17,
+          "Retroflex rectum": 46,
+          "Small bowel_terminal ileum": 592,
+          "Ulcer": 4
+        },
+        "weights_by_class": {
+          "Accessory tools": 0.23355070646267034,
+          "Angiectasia": 18.811447811447813,
+          "Barretts esophagus": 3.1352413019079686,
+          "Blood in lumen": 1.7388733271086212,
+          "Cecum": 2.6193155180496954,
+          "Colon diverticula": 10.346296296296297,
+          "Colon polyps": 0.3604981287908117,
+          "Colorectal cancer": 2.1332569683085145,
+          "Duodenal bulb": 1.447034447034447,
+          "Dyed-lifted-polyps": 2.1114890400604684,
+          "Dyed-resection-margins": 1.2030577088716623,
+          "Erythema": 20.692592592592593,
+          "Esophageal varices": 51.73148148148148,
+          "Esophagitis": 2.7962962962962963,
+          "Gastric polyps": 4.702861952861953,
+          "Gastroesophageal_junction_normal z-line": 0.8996779388083735,
+          "Ileocecal valve": 1.478042328042328,
+          "Mucosal inflammation large bowel": 10.346296296296297,
+          "Normal esophagus": 2.1114890400604684,
+          "Normal mucosa and vascular pattern in the large bowel": 0.2016821890116237,
+          "Normal stomach": 0.3052004807167049,
+          "Pylorus": 0.7524579124579125,
+          "Resected polyps": 3.2332175925925926,
+          "Resection margins": 12.172113289760349,
+          "Retroflex rectum": 4.498389694041868,
+          "Small bowel_terminal ileum": 0.34953703703703703,
+          "Ulcer": 51.73148148148148
+        },
+        "normalization": "equal aggregate training-loss contribution per observed class"
+      },
+      "limitations": [
+        "INSUFFICIENT_SAMPLES: classes below the declared minimum of 20: Angiectasia (total=17, train=11, val=2, test=4); Erythema (total=15, train=10, val=2, test=3); Esophageal varices (total=7, train=4, val=1, test=2); Ulcer (total=6, train=4, val=1, test=1). This run was explicitly exploratory; rare-class estimates are unstable and are not validation-ready.",
+        "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.",
+        "The registry found no identifiers in sampled metadata, but the source provides no patient IDs; patient-level separation cannot be verified. Splits keep confirmed near-duplicate groups together.",
+        "Internal held-out test from the same source distribution; no external validation.",
+        "Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "1f2d40f8aa2a284d1776b8e877d116873533757c1199359a1ab1412c5dc047d5",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/gastrovision-27class/samples.csv",
+        "task_definition": "27 GastroVision classes per image",
+        "label_definition": {
+          "source": "publisher class folders",
+          "classes": [
+            "Accessory tools",
+            "Angiectasia",
+            "Barretts esophagus",
+            "Blood in lumen",
+            "Cecum",
+            "Colon diverticula",
+            "Colon polyps",
+            "Colorectal cancer",
+            "Duodenal bulb",
+            "Dyed-lifted-polyps",
+            "Dyed-resection-margins",
+            "Erythema",
+            "Esophageal varices",
+            "Esophagitis",
+            "Gastric polyps",
+            "Gastroesophageal_junction_normal z-line",
+            "Ileocecal valve",
+            "Mucosal inflammation large bowel",
+            "Normal esophagus",
+            "Normal mucosa and vascular pattern in the large bowel",
+            "Normal stomach",
+            "Pylorus",
+            "Resected polyps",
+            "Resection margins",
+            "Retroflex rectum",
+            "Small bowel_terminal ileum",
+            "Ulcer"
+          ]
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/gi_gastrovision_27class_classifier-20261024T173442Z/model.pt",
+        "checkpoint_sha256": "464986a86033a6415af2870ac26a75d06c787e86caf3b9f74b865e4f5ba757f9",
+        "calibration": {
+          "method": "temperature_scaling",
+          "parameters": {
+            "temperature": 1.1170016527175903
+          }
+        },
+        "decision_thresholds": {
+          "rule": "argmax over temperature-scaled softmax"
+        },
+        "abstention_thresholds": null,
+        "validation_readiness": {
+          "validation_ready": false,
+          "readiness": "EXPLORATORY_TRAINING_ONLY",
+          "run_scope": "EXPLORATORY_ONLY",
+          "minimum_samples_per_class": 20,
+          "classes_below_minimum": [
+            {
+              "class": "Angiectasia",
+              "total": 17,
+              "train": 11,
+              "val": 2,
+              "test": 4,
+              "minimum_required": 20
+            },
+            {
+              "class": "Erythema",
+              "total": 15,
+              "train": 10,
+              "val": 2,
+              "test": 3,
+              "minimum_required": 20
+            },
+            {
+              "class": "Esophageal varices",
+              "total": 7,
+              "train": 4,
+              "val": 1,
+              "test": 2,
+              "minimum_required": 20
+            },
+            {
+              "class": "Ulcer",
+              "total": 6,
+              "train": 4,
+              "val": 1,
+              "test": 1,
+              "minimum_required": 20
+            }
+          ],
+          "source_flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "LEAKAGE_RISK",
+            "INSUFFICIENT_SAMPLES"
+          ],
+          "effective_flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "LEAKAGE_RISK",
+            "INSUFFICIENT_SAMPLES"
+          ]
+        },
+        "class_distribution": {
+          "per_split": {
+            "train": {
+              "Accessory tools": 886,
+              "Angiectasia": 11,
+              "Barretts esophagus": 66,
+              "Blood in lumen": 119,
+              "Cecum": 79,
+              "Colon diverticula": 20,
+              "Colon polyps": 574,
+              "Colorectal cancer": 97,
+              "Duodenal bulb": 143,
+              "Dyed-lifted-polyps": 98,
+              "Dyed-resection-margins": 172,
+              "Erythema": 10,
+              "Esophageal varices": 4,
+              "Esophagitis": 74,
+              "Gastric polyps": 44,
+              "Gastroesophageal_junction_normal z-line": 230,
+              "Ileocecal valve": 140,
+              "Mucosal inflammation large bowel": 20,
+              "Normal esophagus": 98,
+              "Normal mucosa and vascular pattern in the large bowel": 1026,
+              "Normal stomach": 678,
+              "Pylorus": 275,
+              "Resected polyps": 64,
+              "Resection margins": 17,
+              "Retroflex rectum": 46,
+              "Small bowel_terminal ileum": 592,
+              "Ulcer": 4
+            },
+            "val": {
+              "Accessory tools": 189,
+              "Angiectasia": 2,
+              "Barretts esophagus": 14,
+              "Blood in lumen": 25,
+              "Cecum": 16,
+              "Colon diverticula": 4,
+              "Colon polyps": 123,
+              "Colorectal cancer": 20,
+              "Duodenal bulb": 30,
+              "Dyed-lifted-polyps": 21,
+              "Dyed-resection-margins": 36,
+              "Erythema": 2,
+              "Esophageal varices": 1,
+              "Esophagitis": 16,
+              "Gastric polyps": 10,
+              "Gastroesophageal_junction_normal z-line": 49,
+              "Ileocecal valve": 30,
+              "Mucosal inflammation large bowel": 4,
+              "Normal esophagus": 20,
+              "Normal mucosa and vascular pattern in the large bowel": 220,
+              "Normal stomach": 145,
+              "Pylorus": 58,
+              "Resected polyps": 13,
+              "Resection margins": 3,
+              "Retroflex rectum": 10,
+              "Small bowel_terminal ileum": 126,
+              "Ulcer": 1
+            },
+            "test": {
+              "Accessory tools": 191,
+              "Angiectasia": 4,
+              "Barretts esophagus": 15,
+              "Blood in lumen": 27,
+              "Cecum": 18,
+              "Colon diverticula": 5,
+              "Colon polyps": 123,
+              "Colorectal cancer": 22,
+              "Duodenal bulb": 32,
+              "Dyed-lifted-polyps": 22,
+              "Dyed-resection-margins": 38,
+              "Erythema": 3,
+              "Esophageal varices": 2,
+              "Esophagitis": 17,
+              "Gastric polyps": 11,
+              "Gastroesophageal_junction_normal z-line": 51,
+              "Ileocecal valve": 30,
+              "Mucosal inflammation large bowel": 5,
+              "Normal esophagus": 22,
+              "Normal mucosa and vascular pattern in the large bowel": 221,
+              "Normal stomach": 146,
+              "Pylorus": 60,
+              "Resected polyps": 15,
+              "Resection margins": 5,
+              "Retroflex rectum": 11,
+              "Small bowel_terminal ileum": 128,
+              "Ulcer": 1
+            }
+          },
+          "total": {
+            "Accessory tools": 1266,
+            "Angiectasia": 17,
+            "Barretts esophagus": 95,
+            "Blood in lumen": 171,
+            "Cecum": 113,
+            "Colon diverticula": 29,
+            "Colon polyps": 820,
+            "Colorectal cancer": 139,
+            "Duodenal bulb": 205,
+            "Dyed-lifted-polyps": 141,
+            "Dyed-resection-margins": 246,
+            "Erythema": 15,
+            "Esophageal varices": 7,
+            "Esophagitis": 107,
+            "Gastric polyps": 65,
+            "Gastroesophageal_junction_normal z-line": 330,
+            "Ileocecal valve": 200,
+            "Mucosal inflammation large bowel": 29,
+            "Normal esophagus": 140,
+            "Normal mucosa and vascular pattern in the large bowel": 1467,
+            "Normal stomach": 969,
+            "Pylorus": 393,
+            "Resected polyps": 92,
+            "Resection margins": 25,
+            "Retroflex rectum": 67,
+            "Small bowel_terminal ileum": 846,
+            "Ulcer": 6
+          }
+        },
+        "class_imbalance": {
+          "strategy": "inverse_frequency",
+          "enabled": true,
+          "formula": "w_c = N_train / (K * n_train,c)",
+          "computed_from": "training split only",
+          "training_counts": {
+            "Accessory tools": 886,
+            "Angiectasia": 11,
+            "Barretts esophagus": 66,
+            "Blood in lumen": 119,
+            "Cecum": 79,
+            "Colon diverticula": 20,
+            "Colon polyps": 574,
+            "Colorectal cancer": 97,
+            "Duodenal bulb": 143,
+            "Dyed-lifted-polyps": 98,
+            "Dyed-resection-margins": 172,
+            "Erythema": 10,
+            "Esophageal varices": 4,
+            "Esophagitis": 74,
+            "Gastric polyps": 44,
+            "Gastroesophageal_junction_normal z-line": 230,
+            "Ileocecal valve": 140,
+            "Mucosal inflammation large bowel": 20,
+            "Normal esophagus": 98,
+            "Normal mucosa and vascular pattern in the large bowel": 1026,
+            "Normal stomach": 678,
+            "Pylorus": 275,
+            "Resected polyps": 64,
+            "Resection margins": 17,
+            "Retroflex rectum": 46,
+            "Small bowel_terminal ileum": 592,
+            "Ulcer": 4
+          },
+          "weights_by_class": {
+            "Accessory tools": 0.23355070646267034,
+            "Angiectasia": 18.811447811447813,
+            "Barretts esophagus": 3.1352413019079686,
+            "Blood in lumen": 1.7388733271086212,
+            "Cecum": 2.6193155180496954,
+            "Colon diverticula": 10.346296296296297,
+            "Colon polyps": 0.3604981287908117,
+            "Colorectal cancer": 2.1332569683085145,
+            "Duodenal bulb": 1.447034447034447,
+            "Dyed-lifted-polyps": 2.1114890400604684,
+            "Dyed-resection-margins": 1.2030577088716623,
+            "Erythema": 20.692592592592593,
+            "Esophageal varices": 51.73148148148148,
+            "Esophagitis": 2.7962962962962963,
+            "Gastric polyps": 4.702861952861953,
+            "Gastroesophageal_junction_normal z-line": 0.8996779388083735,
+            "Ileocecal valve": 1.478042328042328,
+            "Mucosal inflammation large bowel": 10.346296296296297,
+            "Normal esophagus": 2.1114890400604684,
+            "Normal mucosa and vascular pattern in the large bowel": 0.2016821890116237,
+            "Normal stomach": 0.3052004807167049,
+            "Pylorus": 0.7524579124579125,
+            "Resected polyps": 3.2332175925925926,
+            "Resection margins": 12.172113289760349,
+            "Retroflex rectum": 4.498389694041868,
+            "Small bowel_terminal ileum": 0.34953703703703703,
+            "Ulcer": 51.73148148148148
+          },
+          "normalization": "equal aggregate training-loss contribution per observed class"
+        },
+        "held_out_predictions_path": "artifacts/training/gi_gastrovision_27class_classifier-20261024T173442Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/gi_gastrovision_27class_classifier.json",
+        "model_card_path": "docs/models/gi_gastrovision_27class_classifier.md",
+        "ood_reference_path": "artifacts/training/gi_gastrovision_27class_classifier-20261024T173442Z/ood_reference.npz",
+        "ood_reference_sha256": "53669b76e96ff06a5120191024e77e8f97fbb59f95ee8d8149b18d926d1280d1"
+      },
+      "source_display_name": "GastroVision 27-class GI endoscopy classifier (exploratory research)"
+    },
+    {
+      "model_id": "ptbxl_ecg_baseline",
+      "display_name": "12-lead ECG diagnostic-superclass classifier (research)",
+      "domain": "cardiology",
+      "task": "multilabel_ecg_classification",
+      "anatomy": "heart",
+      "framework": "pytorch",
+      "adapter": "ml_training.ecg",
+      "source_repository": "medtwin (ml_training/ecg.py)",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ptbxl_ecg_baseline-20261025T072058Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/wfdb (format 16 header + signal file; 100 Hz, 12-lead, 10 s)",
+        "text/csv (time column in seconds, 12 lead columns, amplitude unit declared by the user; 100 Hz, 10 s)"
+      ],
+      "supported_modalities": [
+        "ECG"
+      ],
+      "inference_input": "ecg_12lead",
+      "supported_classes": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Single-source internal evaluation (PTB-XL, Physikalisch-Technische Bundesanstalt, recordings 1989-1996); no external validation.",
+        "Superclass labels aggregate cardiologist SCP statements; they are not adjudicated clinical diagnoses.",
+        "Only 100 Hz, 10-second, 12-lead resting ECGs in the PTB-XL lead order are in scope; other devices, sampling rates or lead sets are out of distribution.",
+        "Platt calibration was fitted on the validation fold of the same source; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "a1f01931077bf242b541169497def6401e190b30a1408c371fef8eb15a44e104",
+        "dataset_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+        "split_manifest_path": "docs/validation/models/ptbxl_ecg_baseline.json",
+        "task_definition": "Multi-label PTB-XL diagnostic superclasses from SCP statements with diagnostic == 1",
+        "label_definition": {
+          "source": "scp_statements.csv diagnostic_class",
+          "classes": [
+            "NORM",
+            "MI",
+            "STTC",
+            "CD",
+            "HYP"
+          ]
+        },
+        "preprocessing_version": "wfdb16-100hz-10s-leadstd-v1",
+        "checkpoint_path": "artifacts/training/ptbxl_ecg_baseline-20261025T072058Z/model.pt",
+        "checkpoint_sha256": "687f69a2ff1cb50dcd0c5a26759f2d2154090c71746518db150c7638d9efb067",
+        "calibration": {
+          "method": "per-class Platt scaling (validation fold)"
+        },
+        "decision_thresholds": {
+          "rule": "per-class max F1 (validation fold)",
+          "values": {
+            "NORM": 0.3506999909877777,
+            "MI": 0.36250001192092896,
+            "STTC": 0.45339998602867126,
+            "CD": 0.42179998755455017,
+            "HYP": 0.30149999260902405
+          }
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ptbxl_ecg_baseline-20261025T072058Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/ptbxl_ecg_baseline.json",
+        "model_card_path": "docs/models/ptbxl_ecg_baseline.md"
+      },
+      "source_display_name": "PTB-XL 12-lead ECG diagnostic-superclass classifier (research)"
+    },
+    {
+      "model_id": "heart_failure_survival_cox",
+      "display_name": "Heart-failure mortality Cox model (exploratory research)",
+      "domain": "prognosis",
+      "task": "survival_prediction",
+      "anatomy": "heart",
+      "framework": "numpy (ml_training/survival.py)",
+      "adapter": "ml_training.survival",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/heart_failure_survival_cox-20261025T072515Z/model.pt",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular covariates: age, anaemia, log_creatinine_phosphokinase, diabetes, ejection_fraction, high_blood_pressure, log_platelets, log_serum_creatinine, serum_sodium, sex, smoking"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_survival",
+      "supported_classes": [
+        "time_to_death"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 299 heart-failure patients with LVEF <= 45% (NYHA III-IV), Faisalabad Institute of Cardiology and Allied Hospital, Pakistan, April-December 2015 (Ahmad et al., PLoS ONE 2017). Predictions do not transfer to other populations without external validation.",
+        "Cox proportional-hazards assumption not formally tested; small held-out cohort, so confidence intervals are wide.",
+        "Research-only survival estimates; not validated for clinical decision-making."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "NO_HELD_OUT_BRIER_SKILL_OVER_KAPLAN_MEIER",
+        "run_scope": "EXPLORATORY_ONLY",
+        "evidence": {
+          "harrell_c": 0.6708791208791208,
+          "integrated_brier_skill": -0.06526333754966007
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "9c73cea7468ff5d517801ec050fe9993da5912fce4b56f296f8df3b38dd75912",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/heart_failure_survival_cox.json",
+        "task_definition": "Time to all-cause death; censored at end of follow-up",
+        "label_definition": {
+          "event": "death",
+          "time_unit": "days"
+        },
+        "preprocessing_version": "heart-failure-cox-v1",
+        "checkpoint_path": "artifacts/training/heart_failure_survival_cox-20261025T072515Z/model.pt",
+        "checkpoint_sha256": "0073a7eba793269e70640a4b52f469ad3e61235b21b1c2a895a81b5b26b162ed",
+        "calibration": {
+          "method": "Breslow baseline hazard"
+        },
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/heart_failure_survival_cox-20261025T072515Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/heart_failure_survival_cox.json",
+        "model_card_path": "docs/models/heart_failure_survival_cox.md",
+        "input_envelope_path": "docs/validation/models/heart_failure_survival_cox_survival_envelope.json",
+        "input_envelope_sha256": "ed2e4b62e14a7806eedbfe7d8a6bb6bfabf356fec0f878fb005daba3ab8874ae"
+      },
+      "source_display_name": "Heart-failure mortality Cox model (research; UCI heart failure clinical records)"
+    },
+    {
+      "model_id": "pbc_mayo_survival_cox",
+      "display_name": "Primary biliary cholangitis mortality Cox model (research)",
+      "domain": "prognosis",
+      "task": "survival_prediction",
+      "anatomy": "liver",
+      "framework": "numpy (ml_training/survival.py)",
+      "adapter": "ml_training.survival",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/pbc_mayo_survival_cox-20261025T072517Z/model.pt",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular covariates: age_years, log_bilirubin, log_albumin, log_prothrombin, edema"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_survival",
+      "supported_classes": [
+        "time_to_death"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: Mayo Clinic primary biliary cirrhosis patients 1974-1984: 312 randomized trial patients (development) and 106 consenting non-randomized patients (hold-out). Predictions do not transfer to other populations without external validation.",
+        "Liver transplantation is a competing risk censored at transplant; mortality risk may be underestimated.",
+        "Cox proportional-hazards assumption not formally tested; small held-out cohort, so confidence intervals are wide.",
+        "Research-only survival estimates; not validated for clinical decision-making."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "harrell_c": 0.7859437751004016,
+          "integrated_brier_skill": 0.28060030262762947
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "24ae2d5bedbc59898e536b98b152da35bbbb0ed70a2afef0adac8b7c5c8c6d54",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/pbc_mayo_survival_cox.json",
+        "task_definition": "Time to all-cause death; transplant censored",
+        "label_definition": {
+          "event": "death",
+          "time_unit": "days"
+        },
+        "preprocessing_version": "pbc-cox-v1",
+        "checkpoint_path": "artifacts/training/pbc_mayo_survival_cox-20261025T072517Z/model.pt",
+        "checkpoint_sha256": "3d86d29f24382b8d1cac71361eebbbf66ee90237d8b0261fc95077bfcc281af9",
+        "calibration": {
+          "method": "Breslow baseline hazard"
+        },
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/pbc_mayo_survival_cox-20261025T072517Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/pbc_mayo_survival_cox.json",
+        "model_card_path": "docs/models/pbc_mayo_survival_cox.md",
+        "input_envelope_path": "docs/validation/models/pbc_mayo_survival_cox_survival_envelope.json",
+        "input_envelope_sha256": "615b4f57a75deb7d655670057a75a710ba66913fdb987b20e554c8fa33c69317"
+      },
+      "source_display_name": "Primary biliary cirrhosis mortality Cox model, Mayo covariates (research)"
+    },
+    {
+      "model_id": "gi_kvasir_seg_polyp_segmenter",
+      "display_name": "Colorectal polyp segmenter, endoscopy (research)",
+      "domain": "medical_imaging",
+      "task": "semantic_segmentation",
+      "anatomy": "intestines",
+      "framework": "MONAI UNet 2D",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "ENDOSCOPY"
+      ],
+      "supported_classes": [
+        "polyp"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Evaluated at the model's 352x352 working resolution; distances are in those pixels, not millimetres.",
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "4c97d0496ca08a60e9de783bf16eb8eb576393e16a4c70953ca5b8f3a2c36abb",
+        "dataset_license": "Kvasir-SEG terms of use: research and educational purposes only; commercial use forbidden without prior written permission; cite the dataset paper",
+        "split_manifest_path": "_derived/datasets/kvasir-seg-polyp-segmentation/samples.csv",
+        "task_definition": "binary polyp masks",
+        "label_definition": {
+          "source": "publisher binary masks thresholded at 127",
+          "classes": [
+            "polyp"
+          ]
+        },
+        "preprocessing_version": "rgb-resize352-standardise-v1",
+        "checkpoint_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/model.pt",
+        "checkpoint_sha256": "a5a2c88dc5af67a8993210ca8a3d40ea79b9cd5e0a7cd5f422c1356828115c36",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per pixel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/test_masks",
+        "evaluation_report_path": "docs/validation/models/gi_kvasir_seg_polyp_segmenter.json",
+        "model_card_path": "docs/models/gi_kvasir_seg_polyp_segmenter.md",
+        "ood_reference_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/ood_reference.npz",
+        "ood_reference_sha256": "33c537101d6eaae724f44f44d8bbf3ca40860ebd74cb6105b4f9aeb6641bf077"
+      },
+      "source_display_name": "Kvasir-SEG polyp segmenter (research)"
+    },
+    {
+      "model_id": "hematology_cnmc_all_classifier",
+      "display_name": "Leukaemic blast vs normal cell classifier, microscopy (research)",
+      "domain": "medical_imaging",
+      "task": "image_classification",
+      "anatomy": "blood",
+      "framework": "torchvision efficientnet_b0",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/hematology_cnmc_all_classifier-20261025T082713Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "supported_modalities": [
+        "MICROSCOPY"
+      ],
+      "supported_classes": [
+        "all",
+        "hem"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "validation_readiness": {
+        "validation_ready": true,
+        "readiness": "READY_FOR_TRAINING",
+        "run_scope": "STANDARD_INTERNAL_EVALUATION",
+        "minimum_samples_per_class": null,
+        "classes_below_minimum": [],
+        "source_flags": [
+          "TASK_SUPPORTED_BY_LABELS"
+        ],
+        "effective_flags": [
+          "TASK_SUPPORTED_BY_LABELS"
+        ]
+      },
+      "class_distribution": {
+        "per_split": {
+          "train": {
+            "all": 5272,
+            "hem": 2885
+          },
+          "val": {
+            "all": 926,
+            "hem": 504
+          },
+          "test": {
+            "all": 1219,
+            "hem": 648
+          }
+        },
+        "total": {
+          "all": 7417,
+          "hem": 4037
+        }
+      },
+      "class_imbalance": {
+        "strategy": "inverse_frequency",
+        "enabled": true,
+        "formula": "w_c = N_train / (K * n_train,c)",
+        "computed_from": "training split only",
+        "training_counts": {
+          "all": 5272,
+          "hem": 2885
+        },
+        "weights_by_class": {
+          "all": 0.7736153262518968,
+          "hem": 1.4136915077989602
+        },
+        "normalization": "equal aggregate training-loss contribution per observed class"
+      },
+      "limitations": [
+        "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.",
+        "Subject ids come from the publisher's file names. Identical images occur under different subject ids, so subjects sharing an image were joined into clusters, training subjects linked to the test set were removed, and the bootstrap resamples clusters; whether an id denotes one patient cannot be verified.",
+        "Internal held-out test from the same source distribution; no external validation.",
+        "Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "6d29f9139eccdb722b2b625f87c8d81360923eef0fb91e6ce7246055e8c1ba16",
+        "dataset_license": "CC BY 3.0 (TCIA Data Usage Policy; citation required)",
+        "split_manifest_path": "_derived/datasets/cnmc-all-vs-normal/samples.csv",
+        "task_definition": "ALL blast vs normal B-lymphoid precursor cell",
+        "label_definition": {
+          "source": "publisher class folders",
+          "classes": [
+            "all",
+            "hem"
+          ]
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/hematology_cnmc_all_classifier-20261025T082713Z/model.pt",
+        "checkpoint_sha256": "f5ea1fafc826ae524c8d335a5e32019243c58dcd0bda19ef0e9722823ca82736",
+        "calibration": {
+          "method": "temperature_scaling",
+          "parameters": {
+            "temperature": 3.1912505626678467
+          }
+        },
+        "decision_thresholds": {
+          "rule": "argmax over temperature-scaled softmax"
+        },
+        "abstention_thresholds": null,
+        "validation_readiness": {
+          "validation_ready": true,
+          "readiness": "READY_FOR_TRAINING",
+          "run_scope": "STANDARD_INTERNAL_EVALUATION",
+          "minimum_samples_per_class": null,
+          "classes_below_minimum": [],
+          "source_flags": [
+            "TASK_SUPPORTED_BY_LABELS"
+          ],
+          "effective_flags": [
+            "TASK_SUPPORTED_BY_LABELS"
+          ]
+        },
+        "class_distribution": {
+          "per_split": {
+            "train": {
+              "all": 5272,
+              "hem": 2885
+            },
+            "val": {
+              "all": 926,
+              "hem": 504
+            },
+            "test": {
+              "all": 1219,
+              "hem": 648
+            }
+          },
+          "total": {
+            "all": 7417,
+            "hem": 4037
+          }
+        },
+        "class_imbalance": {
+          "strategy": "inverse_frequency",
+          "enabled": true,
+          "formula": "w_c = N_train / (K * n_train,c)",
+          "computed_from": "training split only",
+          "training_counts": {
+            "all": 5272,
+            "hem": 2885
+          },
+          "weights_by_class": {
+            "all": 0.7736153262518968,
+            "hem": 1.4136915077989602
+          },
+          "normalization": "equal aggregate training-loss contribution per observed class"
+        },
+        "held_out_predictions_path": "artifacts/training/hematology_cnmc_all_classifier-20261025T082713Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/hematology_cnmc_all_classifier.json",
+        "model_card_path": "docs/models/hematology_cnmc_all_classifier.md",
+        "ood_reference_path": "artifacts/training/hematology_cnmc_all_classifier-20261025T082713Z/ood_reference.npz",
+        "ood_reference_sha256": "ede79c8e8afe88f0d379b02bbab66701ad2ac43d4e707b3ddfb11bc3ecc0d47e"
+      },
+      "source_display_name": "C-NMC ALL vs normal cell classifier (research)"
+    },
+    {
+      "model_id": "acdc_cardiac_mri_3d_unet",
+      "display_name": "Cardiac cine-MRI ventricular segmenter, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "heart",
+      "framework": "MONAI PyTorch 3-D U-Net",
+      "adapter": "ml_training.volumetric",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/acdc_cardiac_mri_3d_unet-20261025T132755Z/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "MRI"
+      ],
+      "supported_classes": [
+        "background",
+        "right_ventricular_cavity",
+        "myocardium",
+        "left_ventricular_cavity"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Internal held-out evaluation on the publisher's test patients from one centre; no external or clinical validation.",
+        "Cardiac indices are compared with indices from the publisher's reference masks, not with clinically reported values.",
+        "Native acquisition grid without resampling; slice thickness (5-10 mm) limits through-plane accuracy, and HD95 is dominated by it.",
+        "No connected-component post-processing was prespecified; predicted regions away from the heart inflate volumes and HD95, so volumes, ejection fractions and myocardial mass carry large biases and wide limits of agreement.",
+        "Evaluation and training used float16 autocast on CUDA; CUDA cross-entropy is not deterministic, so a rerun can differ slightly.",
+        "Research-only output; upload inference runs only on single 3-D frames inside the recorded development spacing envelope, and nothing here is a patient measurement."
+      ],
+      "pipeline": {
+        "manifest_builder": "python -m ml_training.volumetric_manifest",
+        "trainer": "python -m ml_training.volumetric train",
+        "synthetic_smoke": "python -m ml_training.volumetric smoke",
+        "acdc_manifest_dataset_version": "c0fa24d113128f2d33975747fa82c3d13eea27577c08de895346094544afebcd",
+        "acdc_manifest_validation": "PASSED_298_RETAINED_CASES_149_PATIENTS_PUBLISHER_TEST_FROZEN_ONE_DEVELOPMENT_PATIENT_EXCLUDED_FOR_DUPLICATE_IMAGES",
+        "real_data_training_executed": true,
+        "run_id": "acdc_cardiac_mri_3d_unet-20261025T132755Z",
+        "report_builder": "python -m ml_training.volumetric_report"
+      },
+      "artifact_bundle": {
+        "dataset_version": "c0fa24d113128f2d33975747fa82c3d13eea27577c08de895346094544afebcd",
+        "dataset_license": "CREATIS ACDC public research release; mandatory citation; explicit licence terms not published",
+        "split_manifest_path": "_derived/datasets/acdc-cardiac-segmentation/manifest.json",
+        "task_definition": "Patient-grouped ED/ES cardiac MRI segmentation of right ventricular cavity, myocardium, and left ventricular cavity.",
+        "label_definition": {
+          "source": "ACDC challenge integer-mask convention",
+          "classes": {
+            "0": "background",
+            "1": "right_ventricular_cavity",
+            "2": "myocardium",
+            "3": "left_ventricular_cavity"
+          }
+        },
+        "preprocessing_version": "nifti-native-grid-nonzero-zscore-v1",
+        "checkpoint_path": "artifacts/training/acdc_cardiac_mri_3d_unet-20261025T132755Z/best.pt",
+        "checkpoint_sha256": "b18afcf66effbfd8c8db515958e798cb7b03f322b4a1da354d41edb5edc2d60e",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/acdc_cardiac_mri_3d_unet-20261025T132755Z/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/acdc_cardiac_mri_3d_unet.json",
+        "model_card_path": "docs/models/acdc_cardiac_mri_3d_unet.md",
+        "input_envelope_path": "docs/validation/models/acdc_cardiac_mri_3d_unet_input_envelope.json"
+      },
+      "source_display_name": "ACDC cardiac MRI 3-D U-Net (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "cxr_torchxrayvision_densenet121",
+      "display_name": "Chest radiograph findings, 18 labels (TorchXRayVision DenseNet-121, third-party)",
+      "domain": "medical_imaging",
+      "task": "multilabel_image_classification",
+      "anatomy": "lungs",
+      "framework": "pytorch",
+      "adapter": "app.services.cxr_research",
+      "source_repository": "github.com/mlmed/torchxrayvision (release v1 weights)",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/third_party/torchxrayvision",
+      "device": "auto",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg",
+        "image/bmp"
+      ],
+      "supported_classes": [
+        "Atelectasis",
+        "Consolidation",
+        "Infiltration",
+        "Pneumothorax",
+        "Edema",
+        "Emphysema",
+        "Fibrosis",
+        "Effusion",
+        "Pneumonia",
+        "Pleural_Thickening",
+        "Cardiomegaly",
+        "Nodule",
+        "Mass",
+        "Hernia",
+        "Lung Lesion",
+        "Fracture",
+        "Lung Opacity",
+        "Enlarged Cardiomediastinum"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Third-party pretrained weights (Cohen et al., MIDL 2022) trained on public digital chest radiographs; MedTwin has not evaluated their scores. Their Grad-CAM attention was measured against NIH ChestX-ray14 radiologist boxes (local_evaluation).",
+        "Publisher-scaled outputs (0.5 = operating point) are not probabilities and are not calibrated for any local population.",
+        "A photograph of a printed film is outside the training data; scores near the operating point are reported as weak.",
+        "Grad-CAM attention is shown by lung zone and as a peak with a region (connected area at half the maximum); it shows where a score depends on, not a lesion outline or a detection; nothing is registered to 3-D anatomy.",
+        "Runs from Medical Imaging only after the user states the upload is a frontal chest radiograph and both lungs are found on their expected sides."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "Publisher training: NIH ChestX-ray14, PadChest, CheXpert, MIMIC-CXR, Google, OpenI, RSNA/Kaggle",
+        "dataset_license": "Library Apache-2.0; weights trained on datasets with their own research-use terms",
+        "split_manifest_path": null,
+        "task_definition": "18 thoracic findings, multi-label, frontal chest radiograph",
+        "label_definition": "TorchXRayVision default pathologies",
+        "preprocessing_version": "torchxrayvision-1.5.7: grey levels to [-1024, 1024], centre square crop, 224 px classifier / 512 px anatomy",
+        "checkpoint_path": "artifacts/third_party/torchxrayvision/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt",
+        "checkpoint_sha256": "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899",
+        "calibration": null,
+        "decision_thresholds": "Publisher operating points (each output scaled so 0.5 is the threshold)",
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": null,
+        "model_card_path": null
+      },
+      "supported_modalities": [
+        "XRAY"
+      ],
+      "inference_route": "POST /uploads/{id}/chest-radiograph-analysis (own endpoint; not the generic research route)",
+      "local_evaluation": {
+        "scope": "Grad-CAM attention localisation only (scores not evaluated)",
+        "dataset": "NIH ChestX-ray14 BBox_List_2017 (official test list)",
+        "headline": "attention peak inside the radiologist's box 26.4% of 984 boxes (a random point 7.5%)",
+        "report_path": "docs/validation/models/cxr_torchxrayvision_attention_localisation.json"
+      }
+    },
+    {
+      "model_id": "ct_totalsegmentator_v2",
+      "display_name": "CT organ segmentation, up to 117 structures (TotalSegmentator v2, third-party)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "multi_system",
+      "framework": "nnU-Net v2 (nnunetv2 2.8.1)",
+      "adapter": "app.services.ct_organ_research",
+      "source_repository": "TotalSegmentator-master (2.18.0) with nnUNet-master (2.8.1); weights v2.0.0 from the publisher's GitHub releases",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/third_party/totalsegmentator/weights",
+      "device": "auto",
+      "supported_inputs": [
+        "application/gzip",
+        "application/octet-stream"
+      ],
+      "supported_classes": [
+        "spleen",
+        "kidney_right",
+        "kidney_left",
+        "gallbladder",
+        "liver",
+        "stomach",
+        "pancreas",
+        "adrenal_gland_right",
+        "adrenal_gland_left",
+        "lung_upper_lobe_left",
+        "lung_lower_lobe_left",
+        "lung_upper_lobe_right",
+        "lung_middle_lobe_right",
+        "lung_lower_lobe_right",
+        "esophagus",
+        "trachea",
+        "thyroid_gland",
+        "small_bowel",
+        "duodenum",
+        "colon",
+        "urinary_bladder",
+        "prostate",
+        "kidney_cyst_left",
+        "kidney_cyst_right",
+        "sacrum",
+        "vertebrae_S1",
+        "vertebrae_L5",
+        "vertebrae_L4",
+        "vertebrae_L3",
+        "vertebrae_L2",
+        "vertebrae_L1",
+        "vertebrae_T12",
+        "vertebrae_T11",
+        "vertebrae_T10",
+        "vertebrae_T9",
+        "vertebrae_T8",
+        "vertebrae_T7",
+        "vertebrae_T6",
+        "vertebrae_T5",
+        "vertebrae_T4",
+        "vertebrae_T3",
+        "vertebrae_T2",
+        "vertebrae_T1",
+        "vertebrae_C7",
+        "vertebrae_C6",
+        "vertebrae_C5",
+        "vertebrae_C4",
+        "vertebrae_C3",
+        "vertebrae_C2",
+        "vertebrae_C1",
+        "heart",
+        "aorta",
+        "pulmonary_vein",
+        "brachiocephalic_trunk",
+        "subclavian_artery_right",
+        "subclavian_artery_left",
+        "common_carotid_artery_right",
+        "common_carotid_artery_left",
+        "brachiocephalic_vein_left",
+        "brachiocephalic_vein_right",
+        "atrial_appendage_left",
+        "superior_vena_cava",
+        "inferior_vena_cava",
+        "portal_vein_and_splenic_vein",
+        "iliac_artery_left",
+        "iliac_artery_right",
+        "iliac_vena_left",
+        "iliac_vena_right",
+        "humerus_left",
+        "humerus_right",
+        "scapula_left",
+        "scapula_right",
+        "clavicula_left",
+        "clavicula_right",
+        "femur_left",
+        "femur_right",
+        "hip_left",
+        "hip_right",
+        "spinal_cord",
+        "gluteus_maximus_left",
+        "gluteus_maximus_right",
+        "gluteus_medius_left",
+        "gluteus_medius_right",
+        "gluteus_minimus_left",
+        "gluteus_minimus_right",
+        "autochthon_left",
+        "autochthon_right",
+        "iliopsoas_left",
+        "iliopsoas_right",
+        "brain",
+        "skull",
+        "rib_left_1",
+        "rib_left_2",
+        "rib_left_3",
+        "rib_left_4",
+        "rib_left_5",
+        "rib_left_6",
+        "rib_left_7",
+        "rib_left_8",
+        "rib_left_9",
+        "rib_left_10",
+        "rib_left_11",
+        "rib_left_12",
+        "rib_right_1",
+        "rib_right_2",
+        "rib_right_3",
+        "rib_right_4",
+        "rib_right_5",
+        "rib_right_6",
+        "rib_right_7",
+        "rib_right_8",
+        "rib_right_9",
+        "rib_right_10",
+        "rib_right_11",
+        "rib_right_12",
+        "sternum",
+        "costal_cartilages"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "limitations": [
+        "Third-party published weights (Wasserthal et al., Radiology: AI 2023) trained on 1,559 CT examinations from University Hospital Basel; MedTwin did not train them.",
+        "Runs from Medical Imaging on a CT NIfTI after the user states it is CT; volumes whose voxel values are not Hounsfield units (for example MRI) are refused before the network runs.",
+        "Local external check on LUNA16 lungs: mean Dice 0.9741 (95% CI 0.9724-0.9754) on 60 scans (fast (3 mm TotalSegmentator 'total' model, five lung lobes merged)); agreement with LUNA16's published masks, lungs only.",
+        "Masks are in the scan's own voxel grid and are not registered to the anatomy atlas; volumes are research measurements of the model's masks.",
+        "TotalSegmentator's usage statistics are switched off in its own configuration before every run."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "Publisher training data: TotalSegmentator v2 dataset (1,559 CT examinations)",
+        "dataset_license": "Apache-2.0 (TotalSegmentator code and 'total' task weights)",
+        "split_manifest_path": null,
+        "task_definition": "Voxel labels for up to 117 anatomical structures on CT",
+        "label_definition": "TotalSegmentator class_map['total']",
+        "preprocessing_version": "totalsegmentator-2.18.0: canonical orientation, resample to 1.5 mm (full) or 3 mm (fast), nnU-Net, resampled back",
+        "checkpoint_path": "artifacts/third_party/totalsegmentator/weights/Dataset291_TotalSegmentator_part1_organs_1559subj/nnUNetTrainerNoMirroring__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth",
+        "checkpoint_sha256": "98c429f89fd9b3b08890fbb2b4c08c365ad4655fdcadb45efaa29380129fd890",
+        "calibration": null,
+        "decision_thresholds": "nnU-Net argmax labels",
+        "abstention_thresholds": null,
+        "held_out_predictions_path": null,
+        "evaluation_report_path": "docs/validation/models/ct_totalsegmentator_v2.luna16_lungs.json",
+        "model_card_path": null,
+        "component_checkpoints_sha256": {
+          "Dataset291_TotalSegmentator_part1_organs_1559subj": "98c429f89fd9b3b08890fbb2b4c08c365ad4655fdcadb45efaa29380129fd890",
+          "Dataset292_TotalSegmentator_part2_vertebrae_1532subj": "7022f71829ef00aa14d790a7667bc18eb1691f2fe5b0a38c475862abc84c2457",
+          "Dataset293_TotalSegmentator_part3_cardiac_1559subj": "189010ac67fec3f1704df7547306d0067eabaaf620e0a46a1bdd183afa0800e4",
+          "Dataset294_TotalSegmentator_part4_muscles_1559subj": "655eb40de03aa3de7348b69d7569a1cc3a2dc7969a11c0d60a7331e07df11c28",
+          "Dataset295_TotalSegmentator_part5_ribs_1559subj": "a674364c60b304fbd56feccdd95f8d0fe0c45a5bfa1ef25815516e4dde04d3fc",
+          "Dataset297_TotalSegmentator_total_3mm_1559subj": "1e38e40356adc2706a662e365405a97f862d62a7da65f6bf81d025aee1b979ac",
+          "Dataset298_TotalSegmentator_total_6mm_1559subj": "3489323a4b759506ab46b489eb78b72142f2143aea6e6d828604d754bd7a9270"
+        }
+      },
+      "supported_modalities": [
+        "CT"
+      ],
+      "inference_route": "POST /uploads/{id}/ct-organ-segmentation (own endpoint; queued GPU job)",
+      "local_evaluation": {
+        "scope": "Lungs only (five lobes merged)",
+        "dataset": "LUNA16 published lung masks, 60 randomly sampled scans",
+        "headline": "lung Dice 0.974 (95% CI 0.972-0.975) against LUNA16's published masks",
+        "report_path": "docs/validation/models/ct_totalsegmentator_v2.luna16_lungs.json"
+      }
+    },
+    {
+      "model_id": "mura_study_baseline",
+      "display_name": "Upper-limb radiograph abnormality classifier, MURA (research)",
+      "domain": "medical_imaging",
+      "task": "image_classification",
+      "anatomy": "skeletal",
+      "framework": "torchvision efficientnet_b0",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/mura_study_baseline-20261031T115458Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "supported_modalities": [
+        "XRAY"
+      ],
+      "supported_classes": [
+        "abnormal",
+        "normal"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "validation_readiness": {
+        "validation_ready": true,
+        "readiness": "READY_FOR_TRAINING",
+        "run_scope": "STANDARD_INTERNAL_EVALUATION",
+        "minimum_samples_per_class": null,
+        "classes_below_minimum": [],
+        "source_flags": [
+          "TASK_SUPPORTED_BY_LABELS",
+          "LEAKAGE_RISK_CROSS_SPLIT_NEAR_DUPLICATES"
+        ],
+        "effective_flags": [
+          "TASK_SUPPORTED_BY_LABELS",
+          "LEAKAGE_RISK_CROSS_SPLIT_NEAR_DUPLICATES"
+        ]
+      },
+      "class_distribution": {
+        "per_split": {
+          "train": {
+            "abnormal": 12319,
+            "normal": 18051
+          },
+          "val": {
+            "abnormal": 2554,
+            "normal": 3884
+          },
+          "test": {
+            "abnormal": 1530,
+            "normal": 1667
+          }
+        },
+        "total": {
+          "abnormal": 16403,
+          "normal": 23602
+        }
+      },
+      "class_imbalance": {
+        "strategy": "inverse_frequency",
+        "enabled": true,
+        "formula": "w_c = N_train / (K * n_train,c)",
+        "computed_from": "training split only",
+        "training_counts": {
+          "abnormal": 12319,
+          "normal": 18051
+        },
+        "weights_by_class": {
+          "abnormal": 1.2326487539573017,
+          "normal": 0.8412276328181264
+        },
+        "normalization": "equal aggregate training-loss contribution per observed class"
+      },
+      "limitations": [
+        "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.",
+        "Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.",
+        "Internal held-out test from the same source distribution; no external validation.",
+        "Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use.",
+        "MURA labels whole studies; an upload is scored as one image. The held-out study-level result (mean over a study's views) is AUROC 0.898 (95% CI 0.880-0.917), Cohen's kappa 0.677 (0.632-0.718) on 1,199 studies; single views are less reliable.",
+        "Applicability gate: refuses GI endoscopy, CT slices and microscopy images, but lets 95% of coronary angiograms through (both are greyscale X-ray projections); the declared input type must be right.",
+        "Upper limb only (shoulder, humerus, elbow, forearm, wrist, hand, finger); no lower-limb, spine or chest radiographs."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "873c4587ca667acf4f1e22723195a4c3d77dca45450ad93057334efbfa07323d",
+        "dataset_license": "Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually",
+        "split_manifest_path": "_derived/datasets/mura-study-abnormality/samples.csv",
+        "task_definition": "study-level normal vs abnormal",
+        "label_definition": {
+          "source": "publisher class folders",
+          "classes": [
+            "abnormal",
+            "normal"
+          ]
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/mura_study_baseline-20261031T115458Z/model.pt",
+        "checkpoint_sha256": "e5604f7efe4c480bc58e0a29d159255fb4ba8a08644cfa10de76f665595215be",
+        "calibration": {
+          "method": "temperature_scaling",
+          "parameters": {
+            "temperature": 1.2500369548797607
+          }
+        },
+        "decision_thresholds": {
+          "rule": "argmax over temperature-scaled softmax"
+        },
+        "abstention_thresholds": null,
+        "validation_readiness": {
+          "validation_ready": true,
+          "readiness": "READY_FOR_TRAINING",
+          "run_scope": "STANDARD_INTERNAL_EVALUATION",
+          "minimum_samples_per_class": null,
+          "classes_below_minimum": [],
+          "source_flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "LEAKAGE_RISK_CROSS_SPLIT_NEAR_DUPLICATES"
+          ],
+          "effective_flags": [
+            "TASK_SUPPORTED_BY_LABELS",
+            "LEAKAGE_RISK_CROSS_SPLIT_NEAR_DUPLICATES"
+          ]
+        },
+        "class_distribution": {
+          "per_split": {
+            "train": {
+              "abnormal": 12319,
+              "normal": 18051
+            },
+            "val": {
+              "abnormal": 2554,
+              "normal": 3884
+            },
+            "test": {
+              "abnormal": 1530,
+              "normal": 1667
+            }
+          },
+          "total": {
+            "abnormal": 16403,
+            "normal": 23602
+          }
+        },
+        "class_imbalance": {
+          "strategy": "inverse_frequency",
+          "enabled": true,
+          "formula": "w_c = N_train / (K * n_train,c)",
+          "computed_from": "training split only",
+          "training_counts": {
+            "abnormal": 12319,
+            "normal": 18051
+          },
+          "weights_by_class": {
+            "abnormal": 1.2326487539573017,
+            "normal": 0.8412276328181264
+          },
+          "normalization": "equal aggregate training-loss contribution per observed class"
+        },
+        "held_out_predictions_path": "artifacts/training/mura_study_baseline-20261031T115458Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/mura_study_baseline.json",
+        "model_card_path": "docs/models/mura_study_baseline.md",
+        "ood_reference_path": "artifacts/training/mura_study_baseline-20261031T115458Z/ood_reference.npz",
+        "ood_reference_sha256": "b5bd422e85e4de3755726e788e64a845b62fed6bbcc1eb36057331d144b0196e"
+      }
+    },
+    {
+      "model_id": "brain_ct_rsna_ich_classifier",
+      "display_name": "Intracranial haemorrhage on head CT slices, 5 subtypes (RSNA ICH, research)",
+      "domain": "medical_imaging",
+      "task": "multilabel_image_classification",
+      "anatomy": "brain",
+      "framework": "torchvision efficientnet_b0",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/brain_ct_rsna_ich_classifier-20261104T133551Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "HEAD_CT"
+      ],
+      "supported_classes": [
+        "epidural",
+        "subdural",
+        "intraparenchymal",
+        "intraventricular",
+        "subarachnoid",
+        "any intracranial haemorrhage"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "inference_input": "image_2d",
+      "limitations": [
+        "Haemorrhage subtypes only (RSNA labels); no ischaemic stroke, tumour, infection or other pathology.",
+        "Slice-level model on single-window PNGs; it does not see neighbouring slices or other CT windows.",
+        "Internal held-out test on unseen patients of the same RSNA collection; no external validation.",
+        "Operating thresholds come from the validation patients (maximum F1); probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "a1f6865986d5ada5b57ac86913d4411f5c60b9dea9d607d291d73df44dc39c68",
+        "dataset_license": "RSNA Intracranial Hemorrhage Detection dataset terms (non-commercial research use)",
+        "split_manifest_path": "_derived/datasets/rsna-ich/samples.csv",
+        "task_definition": "Per-slice presence of epidural, subdural, intraparenchymal, intraventricular and subarachnoid haemorrhage, and any",
+        "label_definition": {
+          "source": "RSNA stage_2_train labels",
+          "classes": [
+            "epidural",
+            "subdural",
+            "intraparenchymal",
+            "intraventricular",
+            "subarachnoid",
+            "any intracranial haemorrhage"
+          ]
+        },
+        "preprocessing_version": "png-gray3-resize256-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/brain_ct_rsna_ich_classifier-20261104T133551Z/model.pt",
+        "checkpoint_sha256": "39b8068ea6c9337224db124897d9f1adf14ca6c0ad88bbc9268a59ec7a664a08",
+        "calibration": null,
+        "decision_thresholds": {
+          "epidural": 0.138345,
+          "subdural": 0.331661,
+          "intraparenchymal": 0.41401,
+          "intraventricular": 0.349089,
+          "subarachnoid": 0.429011,
+          "any intracranial haemorrhage": 0.442426
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/brain_ct_rsna_ich_classifier-20261104T133551Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/brain_ct_rsna_ich_classifier.json",
+        "model_card_path": "docs/models/brain_ct_rsna_ich_classifier.md",
+        "ood_sample_manifest_path": "_derived/datasets/rsna-ich/ood_sample.csv",
+        "ood_reference_path": "artifacts/training/brain_ct_rsna_ich_classifier-20261104T133551Z/ood_reference.npz",
+        "ood_reference_sha256": "043a378e947987070658922eeda9c7bd4bca4e1058ada66a09e54b2bbab09e8c"
+      },
+      "dicom_window": {
+        "center": 40,
+        "width": 80,
+        "function": "LINEAR_EXACT",
+        "rounding": "floor",
+        "source": "Width 80 HU measured from the training PNGs' grey-level quantisation (79 reachable levels, truncation); level 40 HU estimated from the parenchyma and CSF peaks (docs/validation/RSNA_PNG_WINDOW_ESTIMATE.md)"
+      },
+      "series_inference": "head_ct_per_slice"
+    },
+    {
+      "model_id": "ptbxl_ecg_demographic_fusion",
+      "display_name": "12-lead ECG + age and sex fusion classifier (research)",
+      "domain": "cardiology",
+      "task": "multilabel_ecg_classification",
+      "anatomy": "heart",
+      "framework": "pytorch",
+      "adapter": "ml_training.ecg_fusion",
+      "source_repository": "medtwin (ml_training/ecg_fusion.py)",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ptbxl_ecg_demographic_fusion-20261105T093352Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/wfdb (format 16 header + signal file; 100 Hz, 12-lead, 10 s)",
+        "text/csv (time column in seconds, 12 lead columns, amplitude unit declared by the user; 100 Hz, 10 s)"
+      ],
+      "supported_modalities": [
+        "ECG"
+      ],
+      "inference_input": "ecg_12lead",
+      "demographic_inputs": [
+        "age_years",
+        "sex"
+      ],
+      "supported_classes": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Single-source internal evaluation (PTB-XL, recordings 1989-1996); no external or clinical validation.",
+        "On the same held-out records, adding age and sex did not measurably change macro AUROC over the ECG-only network (paired difference in the report).",
+        "Age and sex come from the request or the case's reviewed demographics, never from extracted text; without both the run is refused.",
+        "Superclass labels aggregate cardiologist SCP statements; they are not adjudicated clinical diagnoses.",
+        "Only 100 Hz, 10-second, 12-lead resting ECGs in the PTB-XL lead order are in scope.",
+        "Platt calibration was fitted on the validation fold of the same source; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "a1f01931077bf242b541169497def6401e190b30a1408c371fef8eb15a44e104",
+        "dataset_license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+        "split_manifest_path": "docs/validation/models/ptbxl_ecg_demographic_fusion.json",
+        "task_definition": "Multi-label PTB-XL diagnostic superclasses from SCP statements with diagnostic == 1, from the ECG plus age and sex",
+        "label_definition": {
+          "source": "scp_statements.csv diagnostic_class",
+          "classes": [
+            "NORM",
+            "MI",
+            "STTC",
+            "CD",
+            "HYP"
+          ]
+        },
+        "preprocessing_version": "wfdb16-100hz-10s-leadstd-v1",
+        "checkpoint_path": "artifacts/training/ptbxl_ecg_demographic_fusion-20261105T093352Z/model.pt",
+        "checkpoint_sha256": "21a7e9f044f898f99ee21fd93075ec1f4d1de5dc3bd24b2e10b645026b883200",
+        "calibration": {
+          "method": "per-class Platt scaling",
+          "fitted_on": "validation fold"
+        },
+        "decision_thresholds": {
+          "rule": "per-class maximum F1 on the validation fold",
+          "values": {
+            "NORM": 0.39320001006126404,
+            "MI": 0.3894999921321869,
+            "STTC": 0.3955000042915344,
+            "CD": 0.36039999127388,
+            "HYP": 0.22040000557899475
+          }
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ptbxl_ecg_demographic_fusion-20261105T093352Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/ptbxl_ecg_demographic_fusion.json",
+        "model_card_path": "docs/models/ptbxl_ecg_demographic_fusion.md"
+      },
+      "source_display_name": "PTB-XL 12-lead ECG + age/sex fusion classifier (research)"
+    },
+    {
+      "model_id": "brain_mri_stroke_lesion_segresnet",
+      "display_name": "Brain MRI ischaemic stroke lesion segmenter, DWI + ADC, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "brain",
+      "framework": "MONAI SegResNet (PyTorch), 3-D",
+      "adapter": "ml_training.volumetric_multichannel",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/brain_mri_stroke_lesion_segresnet-20261105T092121Z/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "BRAIN_MRI_DIFFUSION"
+      ],
+      "supported_classes": [
+        "background",
+        "ischaemic_stroke_lesion"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Internal held-out test on ISLES 2022 patients from the same centres as training; no external or clinical validation.",
+        "Input: DWI and ADC on one grid, stacked in one 4-D NIfTI with DWI first, skull-stripped like the development data; FLAIR is not used. One development case was not skull-stripped, so the non-zero-share check cannot refuse a head with skull for this model.",
+        "A predicted lesion is a research segmentation of diffusion restriction, not an infarct-core estimate for treatment selection.",
+        "Small lesions are segmented less reliably (Dice by reference lesion volume is reported); false-positive components per case are reported.",
+        "Trained on ischaemic stroke only: haemorrhage, tumour, infection and other causes of diffusion restriction are out of scope.",
+        "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+        "Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly."
+      ],
+      "pipeline": {
+        "dataset_preparation": "python scripts/prepare_brain_mri_datasets.py",
+        "manifest_builder": "python -m ml_training.volumetric_manifest pairs",
+        "trainer": "python -m ml_training.volumetric_multichannel train",
+        "synthetic_smoke": "python -m ml_training.volumetric_multichannel smoke",
+        "publisher": "python scripts/publish_brain_mri_models.py",
+        "run_id": "brain_mri_stroke_lesion_segresnet-20261105T092121Z",
+        "real_data_training_executed": true,
+        "manifest_dataset_version": "577bbf290a101762a6fa117b31706d6acef0ba8b4f24630e50e9088b91432609"
+      },
+      "artifact_bundle": {
+        "dataset_version": "577bbf290a101762a6fa117b31706d6acef0ba8b4f24630e50e9088b91432609",
+        "dataset_license": "CC BY 4.0 (ISLES 2022, multi-centre stroke MRI)",
+        "split_manifest_path": "_derived/datasets/isles22-dwi-adc/manifest.json",
+        "task_definition": "Patient-split segmentation of ischaemic stroke lesions on skull-stripped DWI (b=1000) and ADC.",
+        "label_definition": {
+          "source": "ISLES 2022 binary lesion masks on the DWI grid (publisher's annotation)",
+          "classes": {
+            "0": "background",
+            "1": "ischaemic_stroke_lesion"
+          }
+        },
+        "preprocessing_version": "nifti-foreground-crop-channel-zscore-resample-v2",
+        "checkpoint_path": "artifacts/training/brain_mri_stroke_lesion_segresnet-20261105T092121Z/best.pt",
+        "checkpoint_sha256": "058be494f9b04b603fa47bfc7425707bb6802408eac37d5ce8daa910a86d14ca",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/brain_mri_stroke_lesion_segresnet-20261105T092121Z/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/brain_mri_stroke_lesion_segresnet.json",
+        "model_card_path": "docs/models/brain_mri_stroke_lesion_segresnet.md",
+        "input_envelope_path": "docs/validation/models/brain_mri_stroke_lesion_segresnet_input_envelope.json"
+      },
+      "source_display_name": "Brain MRI ischaemic stroke lesion segmenter, DWI + ADC, 3-D (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "brain_mri_glioma_segresnet",
+      "display_name": "Brain MRI glioma sub-region segmenter, FLAIR/T1/T1c/T2, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "brain",
+      "framework": "MONAI SegResNet (PyTorch), 3-D",
+      "adapter": "ml_training.volumetric_multichannel",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/brain_mri_glioma_segresnet-20261105T182742Z/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "BRAIN_MRI_MULTISEQUENCE"
+      ],
+      "supported_classes": [
+        "background",
+        "peritumoural_oedema",
+        "necrotic_or_non_enhancing_tumour_core",
+        "enhancing_tumour"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Internal held-out test on Medical Segmentation Decathlon cases; no external or clinical validation.",
+        "Gliomas only (BraTS): metastases, meningiomas, abscesses, stroke and other lesions are out of scope.",
+        "Input must be skull-stripped FLAIR, T1, post-contrast T1 and T2, co-registered on a 1 mm grid like the SRI24 atlas, stacked in that order in one 4-D NIfTI.",
+        "BraTS 2016 and 2017 cases are combined; a subject present in both releases cannot be excluded from the case numbers, so split leakage is possible.",
+        "Label 2 combines necrosis and non-enhancing tumour (MSD convention); volumes are research estimates, not RANO measurements.",
+        "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+        "Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly."
+      ],
+      "pipeline": {
+        "dataset_preparation": "python scripts/prepare_brain_mri_datasets.py",
+        "manifest_builder": "python -m ml_training.volumetric_manifest pairs",
+        "trainer": "python -m ml_training.volumetric_multichannel train",
+        "synthetic_smoke": "python -m ml_training.volumetric_multichannel smoke",
+        "publisher": "python scripts/publish_brain_mri_models.py",
+        "run_id": "brain_mri_glioma_segresnet-20261105T182742Z",
+        "real_data_training_executed": true,
+        "manifest_dataset_version": "d3b2c312fdb061078d241b43627a187111d78864e660cad57ba12b11e8ab548a"
+      },
+      "artifact_bundle": {
+        "dataset_version": "d3b2c312fdb061078d241b43627a187111d78864e660cad57ba12b11e8ab548a",
+        "dataset_license": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task01, BraTS 2016/2017)",
+        "split_manifest_path": "_derived/datasets/msd-brain-tumour/manifest.json",
+        "task_definition": "Patient-split segmentation of glioma sub-regions (oedema, necrotic/non-enhancing core, enhancing tumour) on co-registered FLAIR, T1, T1c and T2.",
+        "label_definition": {
+          "source": "Medical Segmentation Decathlon Task01 labels (BraTS expert annotations)",
+          "classes": {
+            "0": "background",
+            "1": "peritumoural_oedema",
+            "2": "necrotic_or_non_enhancing_tumour_core",
+            "3": "enhancing_tumour"
+          }
+        },
+        "preprocessing_version": "nifti-foreground-crop-channel-zscore-resample-v2",
+        "checkpoint_path": "artifacts/training/brain_mri_glioma_segresnet-20261105T182742Z/best.pt",
+        "checkpoint_sha256": "2f2836466ff27cdb06f0807dcd2dc97cb6b8498bcf25692ff23cf8e0481c7c42",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/brain_mri_glioma_segresnet-20261105T182742Z/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/brain_mri_glioma_segresnet.json",
+        "model_card_path": "docs/models/brain_mri_glioma_segresnet.md",
+        "input_envelope_path": "docs/validation/models/brain_mri_glioma_segresnet_input_envelope.json"
+      },
+      "source_display_name": "Brain MRI glioma sub-region segmenter, FLAIR/T1/T1c/T2, 3-D (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "skin_padufes_image_classifier",
+      "display_name": "Clinical skin-image classifier (research)",
+      "domain": "dermatology",
+      "task": "image_classification",
+      "anatomy": "skin",
+      "framework": "torchvision resnet18 frozen + regularized linear head",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training/skin_fusion.py",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/skin_padufes_image_classifier-20261109/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "DERMATOLOGY"
+      ],
+      "supported_classes": [
+        "actinic_keratosis",
+        "basal_cell_carcinoma",
+        "melanoma",
+        "nevus",
+        "seborrheic_keratosis",
+        "squamous_cell_carcinoma"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "requires_clinical_features": false,
+      "clinical_metadata_contract": null,
+      "input_quality": {
+        "min_dimension": 64,
+        "min_intensity_std": 2.0,
+        "min_chroma": 5.358334350585937,
+        "colour_gate_version": "pad-training-chroma-quantile-v1"
+      },
+      "limitations": [
+        "Internal patient-separated holdout from PAD-UFES-20, not independent external or clinical validation.",
+        "Six clinical skin-lesion categories; not all skin diseases, dermoscopy, histopathology or whole-slide interpretation.",
+        "Training source has variable diagnostic confirmation; a predicted class is not a confirmed diagnosis.",
+        "Only five melanoma images are present in the frozen test split; rare-class estimates are unstable.",
+        "Frozen ImageNet ResNet18 features; regularization and temperature selected on validation only.",
+        "Source age/gender/region can encode cohort bias; no clinical fairness or safety claim.",
+        "Research-only; no treatment, exclusion of malignancy or clinical activation."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "3e5e8b61d2fc84599fcb28f6c3173ba29c1d28eb7bea47e6aa896296fdd82014",
+        "dataset_license": "CC BY 4.0 (PAD-UFES-20); pretrained encoder terms require separate review",
+        "split_manifest_path": "_derived/datasets/pad-clinical-image/samples.csv",
+        "task_definition": "Six labelled clinical skin-lesion categories",
+        "label_definition": {
+          "classes": [
+            "actinic_keratosis",
+            "basal_cell_carcinoma",
+            "melanoma",
+            "nevus",
+            "seborrheic_keratosis",
+            "squamous_cell_carcinoma"
+          ],
+          "source": "publisher diagnostic column; confirmation varies"
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/skin_padufes_image_classifier-20261109/model.pt",
+        "checkpoint_sha256": "550aa164889daf8645742cad13c6ae865c179dfc0c6581279beb516a022f7b3c",
+        "calibration": {
+          "method": "temperature_scaling",
+          "fitted_on": "validation",
+          "temperature": 1.1103278398513794
+        },
+        "decision_thresholds": {
+          "rule": "argmax after temperature scaling"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/skin_padufes_image_classifier-20261109/test_predictions.csv",
+        "evaluation_report_path": "docs/validation/models/skin_padufes_image_classifier.json",
+        "model_card_path": "docs/models/skin_padufes_image_classifier.md",
+        "ood_reference_path": "artifacts/training/skin_padufes_image_classifier-20261109/ood_reference.npz",
+        "ood_reference_sha256": "e9f97289b9591ffdd87cadc5676e2539f41f7fa26021b593475388471ce2a52b"
+      }
+    },
+    {
+      "model_id": "skin_padufes_image_tabular_classifier",
+      "display_name": "Clinical skin image + documented attributes (research)",
+      "domain": "dermatology",
+      "task": "image_classification",
+      "anatomy": "skin",
+      "framework": "torchvision resnet18 frozen + regularized linear head",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training/skin_fusion.py",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/skin_padufes_image_tabular_classifier-20261109/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "DERMATOLOGY"
+      ],
+      "supported_classes": [
+        "actinic_keratosis",
+        "basal_cell_carcinoma",
+        "melanoma",
+        "nevus",
+        "seborrheic_keratosis",
+        "squamous_cell_carcinoma"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "requires_clinical_features": true,
+      "clinical_metadata_contract": {
+        "version": "pad-age-gender-region-train-only-v1",
+        "fitted_on": "train",
+        "age_mean": 60.36224801466096,
+        "age_std": 16.277416830466642,
+        "age_median": 62.0,
+        "age_range": [
+          6.0,
+          94.0
+        ],
+        "categories": {
+          "gender": [
+            "FEMALE",
+            "MALE"
+          ],
+          "region": [
+            "ABDOMEN",
+            "ARM",
+            "BACK",
+            "CHEST",
+            "EAR",
+            "FACE",
+            "FOOT",
+            "FOREARM",
+            "HAND",
+            "LIP",
+            "NECK",
+            "NOSE",
+            "SCALP",
+            "THIGH"
+          ]
+        },
+        "dimension": 22
+      },
+      "input_quality": {
+        "min_dimension": 64,
+        "min_intensity_std": 2.0,
+        "min_chroma": 5.358334350585937,
+        "colour_gate_version": "pad-training-chroma-quantile-v1"
+      },
+      "limitations": [
+        "Internal patient-separated holdout from PAD-UFES-20, not independent external or clinical validation.",
+        "Six clinical skin-lesion categories; not all skin diseases, dermoscopy, histopathology or whole-slide interpretation.",
+        "Training source has variable diagnostic confirmation; a predicted class is not a confirmed diagnosis.",
+        "Only five melanoma images are present in the frozen test split; rare-class estimates are unstable.",
+        "Frozen ImageNet ResNet18 features; regularization and temperature selected on validation only.",
+        "Source age/gender/region can encode cohort bias; no clinical fairness or safety claim.",
+        "Research-only; no treatment, exclusion of malignancy or clinical activation."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "3e5e8b61d2fc84599fcb28f6c3173ba29c1d28eb7bea47e6aa896296fdd82014",
+        "dataset_license": "CC BY 4.0 (PAD-UFES-20); pretrained encoder terms require separate review",
+        "split_manifest_path": "_derived/datasets/pad-clinical-image/samples.csv",
+        "task_definition": "Six labelled clinical skin-lesion categories",
+        "label_definition": {
+          "classes": [
+            "actinic_keratosis",
+            "basal_cell_carcinoma",
+            "melanoma",
+            "nevus",
+            "seborrheic_keratosis",
+            "squamous_cell_carcinoma"
+          ],
+          "source": "publisher diagnostic column; confirmation varies"
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1+pad-age-gender-region-train-only-v1",
+        "checkpoint_path": "artifacts/training/skin_padufes_image_tabular_classifier-20261109/model.pt",
+        "checkpoint_sha256": "429070bdee8e65daa4bd34b273f9389209b0b524a0fbef3d0b98e2a87bd68396",
+        "calibration": {
+          "method": "temperature_scaling",
+          "fitted_on": "validation",
+          "temperature": 1.6379376649856567
+        },
+        "decision_thresholds": {
+          "rule": "argmax after temperature scaling"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/skin_padufes_image_tabular_classifier-20261109/test_predictions.csv",
+        "evaluation_report_path": "docs/validation/models/skin_padufes_image_tabular_classifier.json",
+        "model_card_path": "docs/models/skin_padufes_image_tabular_classifier.md",
+        "ood_reference_path": "artifacts/training/skin_padufes_image_tabular_classifier-20261109/ood_reference.npz",
+        "ood_reference_sha256": "f1dc9674f6878e21a55ab03ef04ef7ee3920d04e7be3da63778d34146685699d"
+      }
+    },
+    {
+      "model_id": "ct_kidney_tumour_segresnet",
+      "display_name": "CT kidney and renal-tumour segmenter, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "kidneys",
+      "framework": "MONAI SegResNet (PyTorch), 3-D",
+      "adapter": "ml_training.volumetric_multichannel",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ct_kidney_tumour_segresnet-20261109/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "CT_ABDOMEN_VOLUME"
+      ],
+      "supported_classes": [
+        "background",
+        "kidney",
+        "renal_tumour"
+      ],
+      "status": "FAILED",
+      "validated": false,
+      "research_inference": true,
+      "research_quality_assessment": {
+        "status": "FAILED_DECLARED_TARGET",
+        "failed_targets": [
+          "renal_tumour"
+        ],
+        "rule": "A declared target with zero mean Dice despite positive held-out references blocks upload use. This is not a clinical acceptance threshold."
+      },
+      "limitations": [
+        "Internal held-out patients only; no independent external or clinical validation.",
+        "Renal-surgery cohort; healthy kidneys and incidental lesions in general populations are not established use cases.",
+        "Tumour masks do not determine histology, malignancy, stage or treatment.",
+        "One contrast abdominal CT volume in Hounsfield units within the recorded development geometry and intensity envelope.",
+        "Initial bounded training experiment; measured results must be assessed before proposing further research use.",
+        "FAILED TARGET: zero held-out Dice for renal_tumour. Upload inference is blocked; a zero mask must not imply absence of disease.",
+        "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+        "Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly."
+      ],
+      "pipeline": {
+        "dataset_preparation": "python scripts/prepare_kits19_dataset.py",
+        "manifest_builder": "python -m ml_training.volumetric_manifest pairs",
+        "trainer": "python -m ml_training.volumetric_multichannel train",
+        "synthetic_smoke": "python -m ml_training.volumetric_multichannel smoke",
+        "publisher": "python scripts/publish_brain_mri_models.py",
+        "run_id": "ct_kidney_tumour_segresnet-20261109",
+        "real_data_training_executed": true,
+        "manifest_dataset_version": "455cfd7c06b0a16e608b510704e19226da325a82729425b8c1a696c05ff575dd"
+      },
+      "artifact_bundle": {
+        "dataset_version": "455cfd7c06b0a16e608b510704e19226da325a82729425b8c1a696c05ff575dd",
+        "dataset_license": "CC BY-NC-SA 4.0 (KiTS19 data); local non-commercial research only",
+        "split_manifest_path": "_derived/datasets/kits19-segmentation/manifest.json",
+        "task_definition": "Patient-separated kidney and renal-tumour segmentation on the 210 labelled KiTS19 contrast CT volumes.",
+        "label_definition": {
+          "source": "KiTS19 original kidney/tumour masks paired with checksum-verified publisher CT volumes",
+          "classes": {
+            "0": "background",
+            "1": "kidney",
+            "2": "renal_tumour"
+          }
+        },
+        "preprocessing_version": "nifti-foreground-crop-channel-zscore-resample-v2",
+        "checkpoint_path": "artifacts/training/ct_kidney_tumour_segresnet-20261109/best.pt",
+        "checkpoint_sha256": "9acfa4f810ff7eb7be0e35c9ff465f1dee9385f7dc4ce9141ee54ae6e58651a2",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ct_kidney_tumour_segresnet-20261109/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/ct_kidney_tumour_segresnet.json",
+        "model_card_path": "docs/models/ct_kidney_tumour_segresnet.md",
+        "input_envelope_path": "docs/validation/models/ct_kidney_tumour_segresnet_input_envelope.json"
+      },
+      "source_display_name": "CT kidney and renal-tumour segmenter, 3-D (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "FAILED_DECLARED_TARGET",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "bone_fracture_detector",
+      "display_name": "Upper-limb radiograph fracture detector (Roboflow v4, research)",
+      "domain": "medical_imaging",
+      "task": "object_detection",
+      "anatomy": "skeletal",
+      "framework": "torchvision fasterrcnn_resnet50_fpn_v2",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/bone_fracture_detector-20261110T020213Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "XRAY"
+      ],
+      "supported_classes": [
+        "fracture"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Detection scores are not probabilities and are not calibrated.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "7ea36477f94704c930bb256fd327adf3ee2bb01af916a176bd7e37a6bcc6f028",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/bone-fracture-detection/samples.csv",
+        "task_definition": "fracture boxes: the six region-specific fracture classes merged into one 'fracture' class; the non-fracture 'humerus' class (index 4) excluded (owner decision, 2026-11-06)",
+        "label_definition": {
+          "source": "YOLO",
+          "category": "all",
+          "yolo_classes_kept": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "merged_into": "fracture",
+          "yolo_polygons": "converted to their bounding boxes"
+        },
+        "preprocessing_version": "rgb-to-tensor-model-resize-v1",
+        "checkpoint_path": "artifacts/training/bone_fracture_detector-20261110T020213Z/model.pt",
+        "checkpoint_sha256": "902e43ba2d7f0cf38dc2f56def3c2fa4dfef85bb5dccc8e4d61c01b20c213ff1",
+        "calibration": null,
+        "decision_thresholds": {
+          "display_score_threshold": 0.55,
+          "chosen_on": "validation max F1 at IoU 0.5"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/bone_fracture_detector-20261110T020213Z/predictions_test.json",
+        "evaluation_report_path": "docs/validation/models/bone_fracture_detector.json",
+        "model_card_path": "docs/models/bone_fracture_detector.md",
+        "ood_reference_path": "artifacts/training/bone_fracture_detector-20261110T020213Z/ood_reference.npz",
+        "ood_reference_sha256": "45b3fc427dd33febac590859c4c11035c75b06c68259c0bb71cb2e690e8414e8"
+      }
+    },
+    {
+      "model_id": "tabular_breast_fna_uci",
+      "display_name": "Malignant breast mass from aspirate image features (UCI Wisconsin Diagnostic, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "breast",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_breast_fna_uci-20261114T071339Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: mean_radius, mean_texture, mean_perimeter, mean_area, mean_smoothness, mean_compactness, mean_concavity, mean_concave_points, mean_symmetry, mean_fractal_dimension, se_radius, se_texture, se_perimeter, se_area, se_smoothness, se_compactness, se_concavity, se_concave_points, se_symmetry, se_fractal_dimension, worst_radius, worst_texture, worst_perimeter, worst_area, worst_smoothness, worst_compactness, worst_concavity, worst_concave_points, worst_symmetry, worst_fractal_dimension"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "malignant (vs benign) breast mass from fine-needle aspirate image features"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 569 breast masses sampled by fine-needle aspiration at the University of Wisconsin (1990s). Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "auroc": 0.9856209150326797,
+          "brier_skill": 0.7586052446054009
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "698f9064cb3927973dd96ee9f3950e3103f64ff87b0e84898a09b567e792fd02",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_breast_fna_uci.json",
+        "task_definition": "malignant (vs benign) breast mass from fine-needle aspirate image features",
+        "label_definition": {
+          "positive": "malignant (vs benign) breast mass from fine-needle aspirate image features"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_breast_fna_uci-20261114T071339Z/model.joblib",
+        "checkpoint_sha256": "49fdb2adbfa5b076e176b8d6ea4a4ff298d4ad37584b9263121002964d6edd3a",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.9803591068907878
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_breast_fna_uci-20261114T071339Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_breast_fna_uci.json",
+        "model_card_path": "docs/models/tabular_breast_fna_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_breast_fna_uci_input_envelope.json",
+        "input_envelope_sha256": "ef9c3939f56c191e08c105ee8281886290b1f7695232770113a9f6fdfac04b73"
+      }
+    },
+    {
+      "model_id": "tabular_ckd_uci",
+      "display_name": "Chronic kidney disease from routine tests (UCI CKD, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "kidneys",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_ckd_uci-20261114T071348Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: age, bp, sg, al, su, rbc, pc, pcc, ba, bgr, bu, sc, sod, pot, hemo, pcv, wbcc, rbcc, htn, dm, cad, appet, pe, ane"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "chronic kidney disease (the source's 'ckd' class)"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 400 hospital patients in India (2015), small and with a high disease share. Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "auroc": 0.9973544973544973,
+          "brier_skill": 0.8583140204724224
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "95470017b260f54a913e752f200220ddd5796ddaa74c16fa8e96a0a82b0f39a9",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_ckd_uci.json",
+        "task_definition": "chronic kidney disease (the source's 'ckd' class)",
+        "label_definition": {
+          "positive": "chronic kidney disease (the source's 'ckd' class)"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_ckd_uci-20261114T071348Z/model.joblib",
+        "checkpoint_sha256": "d9b81584c5cddb88a6ba006a9a8fbd33eeb26a11d756dabbf92e4c4d249be760",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.9920429741803832
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_ckd_uci-20261114T071348Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_ckd_uci.json",
+        "model_card_path": "docs/models/tabular_ckd_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_ckd_uci_input_envelope.json",
+        "input_envelope_sha256": "c4bcc55e99d15439ea913c2a20e11eed1a22169c16c7de671d88a2932cae56ec"
+      }
+    },
+    {
+      "model_id": "tabular_diabetes_readmission_uci",
+      "display_name": "30-day readmission of diabetic inpatients (UCI Diabetes 130-US hospitals, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "endocrine",
+      "framework": "scikit-learn (gradient)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_diabetes_readmission_uci-20261114T071443Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: race, gender, age, admission_type_id, discharge_disposition_id, admission_source_id, time_in_hospital, num_lab_procedures, num_procedures, num_medications, number_outpatient, number_emergency, number_inpatient, number_diagnoses, max_glu_serum, A1Cresult, insulin, metformin, change, diabetesMed"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "readmission within 30 days of discharge (diabetic inpatient encounters, 130 US hospitals)"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: Diabetic inpatient encounters in 130 US hospitals, 1999-2008. Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Single public cohort; no external test set.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "auroc": 0.6680119284294235,
+          "brier_skill": 0.04942740863380135
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "5f71909d6917b28e1fd993cdc52e7c791d68f243f4f1db16af6d8afc19bdaae3",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
+        "task_definition": "readmission within 30 days of discharge (diabetic inpatient encounters, 130 US hospitals)",
+        "label_definition": {
+          "positive": "readmission within 30 days of discharge (diabetic inpatient encounters, 130 US hospitals)"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_diabetes_readmission_uci-20261114T071443Z/model.joblib",
+        "checkpoint_sha256": "19bd081a0bbb6dd963d9e3fd423a3e54d56e8c255d0507ff73090bde5f94cdbb",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.11436254628228255
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_diabetes_readmission_uci-20261114T071443Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
+        "model_card_path": "docs/models/tabular_diabetes_readmission_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_diabetes_readmission_uci_input_envelope.json",
+        "input_envelope_sha256": "5013cf87e7c714764978a11a00f7a584b52db97d9b0125d16a7b1c967ffc35e4"
+      }
+    },
+    {
+      "model_id": "tabular_heart_disease_uci",
+      "display_name": "Coronary disease from clinical tests (UCI Heart Disease, 4 sites, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "heart",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_heart_disease_uci-20261114T071519Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "angiographic coronary disease (>50% narrowing; 'num' > 0)"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: Patients referred for coronary angiography at Cleveland, Budapest, Zurich/Basel and Long Beach VA (1980s). Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "auroc": 0.8994659856048294,
+          "brier_skill": 0.4975444349473862
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "1c1dfde5e192b797bb6e721f13036b3ec502f3abf0028696341c923b48ff6626",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_heart_disease_uci.json",
+        "task_definition": "angiographic coronary disease (>50% narrowing; 'num' > 0)",
+        "label_definition": {
+          "positive": "angiographic coronary disease (>50% narrowing; 'num' > 0)"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_heart_disease_uci-20261114T071519Z/model.joblib",
+        "checkpoint_sha256": "0bd7617a0da40ff1671b9b821b77b4238d301085706a49f89982051290ee5f52",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.49741319590157823
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_heart_disease_uci-20261114T071519Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_heart_disease_uci.json",
+        "model_card_path": "docs/models/tabular_heart_disease_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_heart_disease_uci_input_envelope.json",
+        "input_envelope_sha256": "7659a0c30f0a9569c820c997b96cad6e3a408fd12a40a668e7f464b178fc2c79"
+      }
+    },
+    {
+      "model_id": "tabular_hepatitis_mortality_uci",
+      "display_name": "Death among hepatitis patients (UCI Hepatitis, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "liver",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_hepatitis_mortality_uci-20261114T071528Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: age, sex, steroid, antivirals, fatigue, malaise, anorexia, liver_big, liver_firm, spleen_palpable, spiders, ascites, varices, bilirubin, alk_phosphate, sgot, albumin, protime, histology"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "death (vs survival) of patients with hepatitis"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 155 hepatitis patients (1980s); very small, so estimates are uncertain. Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "auroc": 0.9411764705882353,
+          "brier_skill": 0.490058424261828
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "aa0373c15a0c2297ee2bae9c564cda24441c1c65cac54f971de9a5d505b02f79",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_hepatitis_mortality_uci.json",
+        "task_definition": "death (vs survival) of patients with hepatitis",
+        "label_definition": {
+          "positive": "death (vs survival) of patients with hepatitis"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_hepatitis_mortality_uci-20261114T071528Z/model.joblib",
+        "checkpoint_sha256": "f1afcc4368592a005b6ca45d37838d9c77639ae9c66ad3318f53a1d7a7c8317e",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.19146062628917943
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_hepatitis_mortality_uci-20261114T071528Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_hepatitis_mortality_uci.json",
+        "model_card_path": "docs/models/tabular_hepatitis_mortality_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_hepatitis_mortality_uci_input_envelope.json",
+        "input_envelope_sha256": "3d9ba6c6b6a1ddf8b10097958fc379dfcf3f3882bd47632b609a4238cbaefaa4"
+      }
+    },
+    {
+      "model_id": "tabular_hypothyroid_uci",
+      "display_name": "Hypothyroidism from thyroid tests (UCI Thyroid, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "endocrine",
+      "framework": "scikit-learn (gradient)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_hypothyroid_uci-20261114T071535Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: age, sex, on_thyroxine, query_on_thyroxine, on_antithyroid_medication, thyroid_surgery, query_hypothyroid, query_hyperthyroid, pregnant, sick, tumor, lithium, goitre, TSH, T3, TT4, T4U, FTI, TBG"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "hypothyroidism (Garvan Institute referrals; the source's 'hypothyroid' class)"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: Thyroid referrals to the Garvan Institute, Sydney (1980s). Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Single public cohort; no external test set.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH",
+        "evidence": {
+          "auroc": 0.9966173361522199,
+          "brier_skill": 0.8570158549687839
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "f040f2ae73b4515ba31378d0539a814ed0da9aec4f5cc4d6af69605448905b1d",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_hypothyroid_uci.json",
+        "task_definition": "hypothyroidism (Garvan Institute referrals; the source's 'hypothyroid' class)",
+        "label_definition": {
+          "positive": "hypothyroidism (Garvan Institute referrals; the source's 'hypothyroid' class)"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_hypothyroid_uci-20261114T071535Z/model.joblib",
+        "checkpoint_sha256": "3307517d37747acafc8cbcb40071b501f1ad4cdde98dbf9bcda9eb8f390bdf54",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.4094511863012621
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_hypothyroid_uci-20261114T071535Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_hypothyroid_uci.json",
+        "model_card_path": "docs/models/tabular_hypothyroid_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_hypothyroid_uci_input_envelope.json",
+        "input_envelope_sha256": "5f9945ad548f680e9112e8859d90fd4d75dcad91be5cb205555d00b3b7135d19"
+      }
+    },
+    {
+      "model_id": "blood_smear_malaria_cell_classifier",
+      "display_name": "Malaria parasite in a thin-smear red blood cell (NIH/NLM, research)",
+      "domain": "medical_imaging",
+      "task": "image_classification",
+      "anatomy": "blood",
+      "framework": "torchvision efficientnet_b0",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/blood_smear_malaria_cell_classifier-20261114T071802Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "supported_modalities": [
+        "MICROSCOPY"
+      ],
+      "supported_classes": [
+        "parasitized",
+        "uninfected"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "validation_readiness": {
+        "validation_ready": true,
+        "readiness": "READY_FOR_TRAINING",
+        "run_scope": "STANDARD_INTERNAL_EVALUATION",
+        "minimum_samples_per_class": 50,
+        "classes_below_minimum": [],
+        "source_flags": [
+          "TASK_SUPPORTED_BY_LABELS"
+        ],
+        "effective_flags": [
+          "TASK_SUPPORTED_BY_LABELS"
+        ]
+      },
+      "class_distribution": {
+        "per_split": {
+          "train": {
+            "parasitized": 9772,
+            "uninfected": 9384
+          },
+          "val": {
+            "parasitized": 1959,
+            "uninfected": 2053
+          },
+          "test": {
+            "parasitized": 2048,
+            "uninfected": 2342
+          }
+        },
+        "total": {
+          "parasitized": 13779,
+          "uninfected": 13779
+        }
+      },
+      "class_imbalance": {
+        "strategy": "inverse_frequency",
+        "enabled": true,
+        "formula": "w_c = N_train / (K * n_train,c)",
+        "computed_from": "training split only",
+        "training_counts": {
+          "parasitized": 9772,
+          "uninfected": 9384
+        },
+        "weights_by_class": {
+          "parasitized": 0.9801473598035203,
+          "uninfected": 1.0206734867860188
+        },
+        "normalization": "equal aggregate training-loss contribution per observed class"
+      },
+      "limitations": [
+        "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.",
+        "Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.",
+        "Internal held-out test from the same source distribution; no external validation.",
+        "Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "d217c6dceca42d7dd49b5b4de9ee9dae7f2fcbe6c081de3e656cd82f71173353",
+        "dataset_license": "NLM public research release (free public use; cite the dataset paper)",
+        "split_manifest_path": "_derived/datasets/nih-malaria-cell-classification/samples.csv",
+        "task_definition": "parasitized vs uninfected red blood cell",
+        "label_definition": {
+          "source": "publisher class folders",
+          "classes": [
+            "parasitized",
+            "uninfected"
+          ]
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/blood_smear_malaria_cell_classifier-20261114T071802Z/model.pt",
+        "checkpoint_sha256": "aa6216e57bc92be33ad3702e06487906c624099e98567937cc02f2f6b874b085",
+        "calibration": {
+          "method": "temperature_scaling",
+          "parameters": {
+            "temperature": 1.4176756143569946
+          }
+        },
+        "decision_thresholds": {
+          "rule": "argmax over temperature-scaled softmax"
+        },
+        "abstention_thresholds": null,
+        "validation_readiness": {
+          "validation_ready": true,
+          "readiness": "READY_FOR_TRAINING",
+          "run_scope": "STANDARD_INTERNAL_EVALUATION",
+          "minimum_samples_per_class": 50,
+          "classes_below_minimum": [],
+          "source_flags": [
+            "TASK_SUPPORTED_BY_LABELS"
+          ],
+          "effective_flags": [
+            "TASK_SUPPORTED_BY_LABELS"
+          ]
+        },
+        "class_distribution": {
+          "per_split": {
+            "train": {
+              "parasitized": 9772,
+              "uninfected": 9384
+            },
+            "val": {
+              "parasitized": 1959,
+              "uninfected": 2053
+            },
+            "test": {
+              "parasitized": 2048,
+              "uninfected": 2342
+            }
+          },
+          "total": {
+            "parasitized": 13779,
+            "uninfected": 13779
+          }
+        },
+        "class_imbalance": {
+          "strategy": "inverse_frequency",
+          "enabled": true,
+          "formula": "w_c = N_train / (K * n_train,c)",
+          "computed_from": "training split only",
+          "training_counts": {
+            "parasitized": 9772,
+            "uninfected": 9384
+          },
+          "weights_by_class": {
+            "parasitized": 0.9801473598035203,
+            "uninfected": 1.0206734867860188
+          },
+          "normalization": "equal aggregate training-loss contribution per observed class"
+        },
+        "held_out_predictions_path": "artifacts/training/blood_smear_malaria_cell_classifier-20261114T071802Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/blood_smear_malaria_cell_classifier.json",
+        "model_card_path": "docs/models/blood_smear_malaria_cell_classifier.md",
+        "ood_reference_path": "artifacts/training/blood_smear_malaria_cell_classifier-20261114T071802Z/ood_reference.npz",
+        "ood_reference_sha256": "b4fef6fcdf4daa72c7304af2cb201c5953605f62c34a299ff5b95dad044503c7"
+      },
+      "evaluation_device": "cpu"
+    },
+    {
+      "model_id": "tabular_liver_patient_uci",
+      "display_name": "Liver patient from liver function tests (UCI ILPD, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "liver",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_liver_patient_uci-20261114T091238Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: age, gender, total_bilirubin, direct_bilirubin, alkaline_phosphatase, alt, ast, total_protein, albumin, ag_ratio"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "liver patient (the source's selector = 1) from liver function tests"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 583 patients from north-east Andhra Pradesh, India. Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.",
+        "Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "NO_HELD_OUT_BRIER_SKILL_OVER_PREVALENCE",
+        "run_scope": "EXPLORATORY_ONLY",
+        "evidence": {
+          "auroc": 0.7478813559322034,
+          "brier_skill": 0.15803260708360578
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "4be6a726d443a4e35bedab0f309947962a47aeffd199022d7b604ab1bc0fd446",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_liver_patient_uci.json",
+        "task_definition": "liver patient (the source's selector = 1) from liver function tests",
+        "label_definition": {
+          "positive": "liver patient (the source's selector = 1) from liver function tests"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_liver_patient_uci-20261114T091238Z/model.joblib",
+        "checkpoint_sha256": "a00edd71be141945dcf07d6232155952b98f6bd9e89bf43db040d99b4f49b7b6",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.780610915914379
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_liver_patient_uci-20261114T091238Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_liver_patient_uci.json",
+        "model_card_path": "docs/models/tabular_liver_patient_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_liver_patient_uci_input_envelope.json",
+        "input_envelope_sha256": "800c1c84f4c6f55321d38bf32490b5b61159307d6cdd5a4955ef21da49c0fbe1"
+      }
+    },
+    {
+      "model_id": "tabular_cervical_biopsy_uci",
+      "display_name": "Positive cervical biopsy from risk factors (UCI Cervical Cancer, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "reproductive",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_cervical_biopsy_uci-20261114T091254Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: Age, Number of sexual partners, First sexual intercourse, Num of pregnancies, Smokes, Smokes (years), Smokes (packs/year), Hormonal Contraceptives, Hormonal Contraceptives (years), IUD, IUD (years), STDs, STDs (number), STDs:condylomatosis, STDs:cervical condylomatosis, STDs:vaginal condylomatosis, STDs:vulvo-perineal condylomatosis, STDs:syphilis, STDs:pelvic inflammatory disease, STDs:genital herpes, STDs:molluscum contagiosum, STDs:AIDS, STDs:HIV, STDs:Hepatitis B, STDs:HPV, STDs: Number of diagnosis, STDs: Time since first diagnosis, STDs: Time since last diagnosis"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "positive cervical biopsy from questionnaire risk factors"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 858 patients at Hospital Universitario de Caracas, Venezuela; few positive biopsies. Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.",
+        "Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "NO_HELD_OUT_BRIER_SKILL_OVER_PREVALENCE",
+        "run_scope": "EXPLORATORY_ONLY",
+        "evidence": {
+          "auroc": 0.6869565217391304,
+          "brier_skill": -0.0028070416859060643
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "ff46cce0121de03eddae755349e2af38c4bd126db29ca03daa3194e57cf35781",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_cervical_biopsy_uci.json",
+        "task_definition": "positive cervical biopsy from questionnaire risk factors",
+        "label_definition": {
+          "positive": "positive cervical biopsy from questionnaire risk factors"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_cervical_biopsy_uci-20261114T091254Z/model.joblib",
+        "checkpoint_sha256": "6f0cb2f124c97bbe2571540282ebf49b187342d88c39b8100661f7fb079e1b7a",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.06697660604247203
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_cervical_biopsy_uci-20261114T091254Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_cervical_biopsy_uci.json",
+        "model_card_path": "docs/models/tabular_cervical_biopsy_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_cervical_biopsy_uci_input_envelope.json",
+        "input_envelope_sha256": "723d0ea2c8be0bc4457d1a01d2117e330673ae519e0fd7f1c839eb376a2971dc"
+      }
+    },
+    {
+      "model_id": "tabular_parkinsons_voice_uci",
+      "display_name": "Parkinson's disease from voice measurements (UCI Parkinsons, research)",
+      "domain": "clinical_tabular",
+      "task": "tabular_classification",
+      "anatomy": "brain",
+      "framework": "scikit-learn (logistic)",
+      "adapter": "ml_training.tabular",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/tabular_parkinsons_voice_uci-20261114T091312Z/model.joblib",
+      "device": "cpu",
+      "supported_inputs": [
+        "tabular features: MDVP:Fo(Hz), MDVP:Fhi(Hz), MDVP:Flo(Hz), MDVP:Jitter(%), MDVP:Jitter(Abs), MDVP:RAP, MDVP:PPQ, Jitter:DDP, MDVP:Shimmer, MDVP:Shimmer(dB), Shimmer:APQ3, Shimmer:APQ5, MDVP:APQ, Shimmer:DDA, NHR, HNR, RPDE, DFA, spread1, spread2, D2, PPE"
+      ],
+      "supported_modalities": [
+        "CLINICAL_TABULAR"
+      ],
+      "inference_input": "tabular_classification",
+      "supported_classes": [
+        "Parkinson's disease (vs healthy) from sustained-vowel voice measurements"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Population: 31 people (23 with Parkinson's disease), several recordings each; very few people in the test part. Results do not transfer to other populations without external evaluation.",
+        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+        "Small public cohort: confidence intervals are wide.",
+        "Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.",
+        "Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "NO_HELD_OUT_BRIER_SKILL_OVER_PREVALENCE",
+        "run_scope": "EXPLORATORY_ONLY",
+        "evidence": {
+          "auroc": 0.8771929824561404,
+          "brier_skill": -0.0362242321532984
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "f32af9fed7d8eca702d4a5495592638f788cca04683a36bcd8320f5c610b4c2c",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "docs/validation/models/tabular_parkinsons_voice_uci.json",
+        "task_definition": "Parkinson's disease (vs healthy) from sustained-vowel voice measurements",
+        "label_definition": {
+          "positive": "Parkinson's disease (vs healthy) from sustained-vowel voice measurements"
+        },
+        "preprocessing_version": "tabular-impute-scale-onehot-v1",
+        "checkpoint_path": "artifacts/training/tabular_parkinsons_voice_uci-20261114T091312Z/model.joblib",
+        "checkpoint_sha256": "35b30eae472ff5cf38d71c62098537881cf1f55fa5770d1aa69bf98ae450667e",
+        "calibration": {
+          "method": "Platt scaling on validation"
+        },
+        "decision_thresholds": {
+          "positive": 0.635218604099783
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/tabular_parkinsons_voice_uci-20261114T091312Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/tabular_parkinsons_voice_uci.json",
+        "model_card_path": "docs/models/tabular_parkinsons_voice_uci.md",
+        "input_envelope_path": "docs/validation/models/tabular_parkinsons_voice_uci_input_envelope.json",
+        "input_envelope_sha256": "7bcc302b5e1cbd43c2c4094d1b2ab35ac59aef2c98941ff2adc89f65a4fff141"
+      }
+    },
+    {
+      "model_id": "ecg_mitbih_beat_classifier",
+      "display_name": "Heartbeat class on single-lead ECG (MIT-BIH, inter-patient, research)",
+      "domain": "physiological_signals",
+      "task": "ecg_beat_classification",
+      "anatomy": "heart",
+      "framework": "PyTorch 1-D CNN + RR features",
+      "adapter": "ml_training.mitbih",
+      "source_repository": "medtwin",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ecg_mitbih_beat_classifier-20261114T091730Z/model.pt",
+      "device": "cpu",
+      "supported_inputs": [
+        "WFDB format 212, lead MLII, 360 Hz, with reference beat positions"
+      ],
+      "supported_modalities": [
+        "ECG_HOLTER"
+      ],
+      "inference_input": "ecg_beat_annotated",
+      "supported_classes": [
+        "N",
+        "S",
+        "V",
+        "F"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "processor_only": false,
+      "research_inference": true,
+      "limitations": [
+        "Beat positions are the reference annotations; a deployed system needs its own beat detector, whose errors are not part of this evaluation.",
+        "MIT-BIH holds 48 half-hour two-lead Holter records from 47 people (Boston, 1975-1979); the test part is 22 people.",
+        "Single lead (MLII), 360 Hz only; other leads, sampling rates and devices are outside this model's evidence.",
+        "Inter-patient supraventricular (S) beat detection is known to be hard; see the per-class sensitivity and its interval.",
+        "Research-only output; not validated for clinical use.",
+        "Historical DS1/DS2 evaluation placed records 201 and 202 in opposite partitions although PhysioNet identifies them as the same person. These historical metrics are not strictly patient-independent. Replacement preparation excludes record 201 from development; original weights and results are preserved."
+      ],
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "CLASS_NOT_DETECTED_ON_UNSEEN_PATIENTS",
+        "run_scope": "EXPLORATORY_ONLY",
+        "evidence": {
+          "macro_f1": 0.4230350894138346,
+          "s_sensitivity": 0.01252723311546841,
+          "v_sensitivity": 0.7297297297297297,
+          "patient_split_concern": "RECORDS_201_AND_202_SHARE_PERSON_ACROSS_HISTORICAL_DS1_DS2"
+        }
+      },
+      "artifact_bundle": {
+        "dataset_version": "47b26926927c11bd9174154d367c811afc1b186f650f8a205931ca8c520f0a87",
+        "dataset_license": "Open Data Commons Attribution License v1.0",
+        "split_manifest_path": "docs/validation/models/ecg_mitbih_beat_classifier.json",
+        "task_definition": "AAMI EC57 beat class (N, S, V, F) at each reference beat",
+        "label_definition": {
+          "classes": [
+            "N",
+            "S",
+            "V",
+            "F"
+          ],
+          "source": "MIT-BIH reference annotations"
+        },
+        "preprocessing_version": "mitbih-mlii-360hz-256win-rr3-v1",
+        "checkpoint_path": "artifacts/training/ecg_mitbih_beat_classifier-20261114T091730Z/model.pt",
+        "checkpoint_sha256": "767badf89063eb685346cb80c48f8fbb0b3e4d08b847516d8ff30f3ef743a195",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ecg_mitbih_beat_classifier-20261114T091730Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/ecg_mitbih_beat_classifier.json",
+        "model_card_path": "docs/models/ecg_mitbih_beat_classifier.md"
+      }
+    },
+    {
+      "model_id": "ultrasound_fetal_plane_classifier",
+      "display_name": "Maternal-fetal ultrasound plane, 6 classes (FETAL_PLANES_DB, research)",
+      "domain": "medical_imaging",
+      "task": "image_classification",
+      "anatomy": "pregnancy",
+      "framework": "torchvision efficientnet_b0",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ultrasound_fetal_plane_classifier-20261114T085532Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "supported_modalities": [
+        "OBSTETRIC_ULTRASOUND"
+      ],
+      "supported_classes": [
+        "fetal_abdomen",
+        "fetal_brain",
+        "fetal_femur",
+        "fetal_thorax",
+        "maternal_cervix",
+        "other"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "validation_readiness": {
+        "validation_ready": true,
+        "readiness": "READY_FOR_TRAINING",
+        "run_scope": "STANDARD_INTERNAL_EVALUATION",
+        "minimum_samples_per_class": 50,
+        "classes_below_minimum": [],
+        "source_flags": [
+          "TASK_SUPPORTED_BY_LABELS"
+        ],
+        "effective_flags": [
+          "TASK_SUPPORTED_BY_LABELS"
+        ]
+      },
+      "class_distribution": {
+        "per_split": {
+          "train": {
+            "fetal_abdomen": 295,
+            "fetal_brain": 1384,
+            "fetal_femur": 448,
+            "fetal_thorax": 888,
+            "maternal_cervix": 811,
+            "other": 2147
+          },
+          "val": {
+            "fetal_abdomen": 58,
+            "fetal_brain": 236,
+            "fetal_femur": 68,
+            "fetal_thorax": 170,
+            "maternal_cervix": 170,
+            "other": 454
+          },
+          "test": {
+            "fetal_abdomen": 358,
+            "fetal_brain": 1472,
+            "fetal_femur": 524,
+            "fetal_thorax": 660,
+            "maternal_cervix": 645,
+            "other": 1612
+          }
+        },
+        "total": {
+          "fetal_abdomen": 711,
+          "fetal_brain": 3092,
+          "fetal_femur": 1040,
+          "fetal_thorax": 1718,
+          "maternal_cervix": 1626,
+          "other": 4213
+        }
+      },
+      "class_imbalance": {
+        "strategy": "inverse_frequency",
+        "enabled": true,
+        "formula": "w_c = N_train / (K * n_train,c)",
+        "computed_from": "training split only",
+        "training_counts": {
+          "fetal_abdomen": 295,
+          "fetal_brain": 1384,
+          "fetal_femur": 448,
+          "fetal_thorax": 888,
+          "maternal_cervix": 811,
+          "other": 2147
+        },
+        "weights_by_class": {
+          "fetal_abdomen": 3.3745762711864407,
+          "fetal_brain": 0.7192919075144508,
+          "fetal_femur": 2.2220982142857144,
+          "fetal_thorax": 1.1210585585585586,
+          "maternal_cervix": 1.2274969173859434,
+          "other": 0.46367023754075454
+        },
+        "normalization": "equal aggregate training-loss contribution per observed class"
+      },
+      "limitations": [
+        "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.",
+        "Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.",
+        "Internal held-out test from the same source distribution; no external validation.",
+        "Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "a533cf8ea9436f096b94affa3d7cd22776f4f53688fe9366bd43f45c4d49047b",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/fetal-planes-classification/samples.csv",
+        "task_definition": "standard maternal-fetal ultrasound plane (6 classes)",
+        "label_definition": {
+          "source": "publisher class folders",
+          "classes": [
+            "fetal_abdomen",
+            "fetal_brain",
+            "fetal_femur",
+            "fetal_thorax",
+            "maternal_cervix",
+            "other"
+          ]
+        },
+        "preprocessing_version": "rgb-resize114-centercrop-imagenetnorm-v1",
+        "checkpoint_path": "artifacts/training/ultrasound_fetal_plane_classifier-20261114T085532Z/model.pt",
+        "checkpoint_sha256": "0f1e7ef110927c0dadd26319b74bc4d76f1aa844f44c16250a4e79fa482244f7",
+        "calibration": {
+          "method": "temperature_scaling",
+          "parameters": {
+            "temperature": 1.2758618593215942
+          }
+        },
+        "decision_thresholds": {
+          "rule": "argmax over temperature-scaled softmax"
+        },
+        "abstention_thresholds": null,
+        "validation_readiness": {
+          "validation_ready": true,
+          "readiness": "READY_FOR_TRAINING",
+          "run_scope": "STANDARD_INTERNAL_EVALUATION",
+          "minimum_samples_per_class": 50,
+          "classes_below_minimum": [],
+          "source_flags": [
+            "TASK_SUPPORTED_BY_LABELS"
+          ],
+          "effective_flags": [
+            "TASK_SUPPORTED_BY_LABELS"
+          ]
+        },
+        "class_distribution": {
+          "per_split": {
+            "train": {
+              "fetal_abdomen": 295,
+              "fetal_brain": 1384,
+              "fetal_femur": 448,
+              "fetal_thorax": 888,
+              "maternal_cervix": 811,
+              "other": 2147
+            },
+            "val": {
+              "fetal_abdomen": 58,
+              "fetal_brain": 236,
+              "fetal_femur": 68,
+              "fetal_thorax": 170,
+              "maternal_cervix": 170,
+              "other": 454
+            },
+            "test": {
+              "fetal_abdomen": 358,
+              "fetal_brain": 1472,
+              "fetal_femur": 524,
+              "fetal_thorax": 660,
+              "maternal_cervix": 645,
+              "other": 1612
+            }
+          },
+          "total": {
+            "fetal_abdomen": 711,
+            "fetal_brain": 3092,
+            "fetal_femur": 1040,
+            "fetal_thorax": 1718,
+            "maternal_cervix": 1626,
+            "other": 4213
+          }
+        },
+        "class_imbalance": {
+          "strategy": "inverse_frequency",
+          "enabled": true,
+          "formula": "w_c = N_train / (K * n_train,c)",
+          "computed_from": "training split only",
+          "training_counts": {
+            "fetal_abdomen": 295,
+            "fetal_brain": 1384,
+            "fetal_femur": 448,
+            "fetal_thorax": 888,
+            "maternal_cervix": 811,
+            "other": 2147
+          },
+          "weights_by_class": {
+            "fetal_abdomen": 3.3745762711864407,
+            "fetal_brain": 0.7192919075144508,
+            "fetal_femur": 2.2220982142857144,
+            "fetal_thorax": 1.1210585585585586,
+            "maternal_cervix": 1.2274969173859434,
+            "other": 0.46367023754075454
+          },
+          "normalization": "equal aggregate training-loss contribution per observed class"
+        },
+        "held_out_predictions_path": "artifacts/training/ultrasound_fetal_plane_classifier-20261114T085532Z/predictions_test.csv",
+        "evaluation_report_path": "docs/validation/models/ultrasound_fetal_plane_classifier.json",
+        "model_card_path": "docs/models/ultrasound_fetal_plane_classifier.md",
+        "ood_reference_path": "artifacts/training/ultrasound_fetal_plane_classifier-20261114T085532Z/ood_reference.npz",
+        "ood_reference_sha256": "405317307748804a8258f910a2c41e53d7f361b257f17945f354208adcb6ea78"
+      },
+      "evaluation_device": "cpu"
+    },
+    {
+      "model_id": "mri_hippocampus_segresnet",
+      "display_name": "MRI hippocampus head and body segmenter, 3-D (research)",
+      "domain": "medical_imaging",
+      "task": "volumetric_semantic_segmentation",
+      "anatomy": "brain",
+      "framework": "MONAI SegResNet (PyTorch), 3-D",
+      "adapter": "ml_training.volumetric_multichannel",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/mri_hippocampus_segresnet-run/best.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "application/x-nifti",
+        "application/gzip"
+      ],
+      "supported_modalities": [
+        "BRAIN_MRI_HIPPOCAMPUS_CROP"
+      ],
+      "supported_classes": [
+        "background",
+        "anterior",
+        "posterior"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "research_quality_assessment": {
+        "status": "METRICS_RECORDED_NOT_CLINICALLY_VALIDATED",
+        "failed_targets": [],
+        "rule": "A declared target with zero mean Dice despite positive held-out references blocks upload use. This is not a clinical acceptance threshold."
+      },
+      "limitations": [
+        "Input is a small T1 MRI crop around one hippocampus as in the Decathlon release; whole-brain scans are outside its envelope.",
+        "Cohort of healthy adults and adults with a psychotic disorder; hippocampal volume here is a research measurement, not a dementia or epilepsy diagnosis.",
+        "Internal held-out test only; no external or clinical validation.",
+        "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+        "Trained and evaluated on CPU in float32 (GPU training on hold); serving on a CUDA device uses float16 autocast and can differ slightly."
+      ],
+      "pipeline": {
+        "dataset_preparation": "python scripts/prepare_brain_mri_datasets.py",
+        "manifest_builder": "python -m ml_training.volumetric_manifest pairs",
+        "trainer": "python -m ml_training.volumetric_multichannel train",
+        "synthetic_smoke": "python -m ml_training.volumetric_multichannel smoke",
+        "publisher": "python scripts/publish_brain_mri_models.py",
+        "run_id": "mri_hippocampus_segresnet-run",
+        "real_data_training_executed": true,
+        "manifest_dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f"
+      },
+      "artifact_bundle": {
+        "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+        "dataset_license": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task04 Hippocampus)",
+        "split_manifest_path": "_derived/datasets/msd-hippocampus/manifest.json",
+        "task_definition": "Patient-split segmentation of the anterior (head) and posterior (body and tail) hippocampus on cropped T1 MRI.",
+        "label_definition": {
+          "source": "Medical Segmentation Decathlon Task04 labels (Vanderbilt University Medical Center)",
+          "classes": {
+            "0": "background",
+            "1": "anterior",
+            "2": "posterior"
+          }
+        },
+        "preprocessing_version": "nifti-foreground-crop-channel-zscore-resample-v2",
+        "checkpoint_path": "artifacts/training/mri_hippocampus_segresnet-run/best.pt",
+        "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per voxel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/mri_hippocampus_segresnet-run/held_out_predictions",
+        "evaluation_report_path": "docs/validation/models/mri_hippocampus_segresnet.json",
+        "model_card_path": "docs/models/mri_hippocampus_segresnet.md",
+        "input_envelope_path": "docs/validation/models/mri_hippocampus_segresnet_input_envelope.json"
+      },
+      "source_display_name": "MRI hippocampus head and body segmenter, 3-D (research)",
+      "inference_input": "volume_nifti",
+      "validation_readiness": {
+        "validation_ready": false,
+        "readiness": "INTERNAL_HELD_OUT_ONLY",
+        "run_scope": "RESEARCH"
+      }
+    },
+    {
+      "model_id": "ultrasound_fetal_head_segmenter",
+      "display_name": "Fetal head segmenter and circumference, 2-D ultrasound (HC18, research)",
+      "domain": "medical_imaging",
+      "task": "semantic_segmentation",
+      "anatomy": "pregnancy",
+      "framework": "MONAI UNet 2D",
+      "adapter": "app.services.model_inference",
+      "source_repository": "medtwin/ml_training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "supported_modalities": [
+        "OBSTETRIC_ULTRASOUND"
+      ],
+      "supported_classes": [
+        "fetal_head"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "limitations": [
+        "Evaluated at the model's 256x256 working resolution; distances are in those pixels, not millimetres.",
+        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
+        "Internal test split from the same source; no external validation.",
+        "Research-only output; not validated for clinical use."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "72af20128b506949329d6cb91204420b2ed4a85f17fcc7fd63a0c1eba53e60bc",
+        "dataset_license": "CC BY 4.0",
+        "split_manifest_path": "_derived/datasets/hc18-fetal-head-segmentation/samples.csv",
+        "task_definition": "fetal head (filled sonographer ellipse)",
+        "label_definition": {
+          "source": "publisher binary masks thresholded at 127",
+          "classes": [
+            "fetal_head"
+          ]
+        },
+        "preprocessing_version": "gray-resize256-standardise-v1",
+        "checkpoint_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/model.pt",
+        "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060",
+        "calibration": null,
+        "decision_thresholds": {
+          "rule": "argmax over softmax per pixel"
+        },
+        "abstention_thresholds": null,
+        "held_out_predictions_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/test_masks",
+        "evaluation_report_path": "docs/validation/models/ultrasound_fetal_head_segmenter.json",
+        "model_card_path": "docs/models/ultrasound_fetal_head_segmenter.md",
+        "ood_reference_path": "artifacts/training/ultrasound_fetal_head_segmenter-20261115T153811Z/ood_reference.npz",
+        "ood_reference_sha256": "274363adb082abb29644c23145e2dd313b75810c53f3ff9ad5ea420127cfe554"
+      },
+      "evaluation_device": "cpu"
+    },
+    {
+      "model_id": "echonet_ef_r2plus1d",
+      "display_name": "Ejection fraction from apical-4-chamber echo video (exploratory research)",
+      "domain": "cardiology",
+      "task": "video_regression",
+      "anatomy": "heart",
+      "framework": "torchvision r2plus1d_18",
+      "adapter": "app.services.echo_inference",
+      "source_repository": "medtwin/training",
+      "dependency_environment": ".venv",
+      "weights_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/model.pt",
+      "device": "cuda_or_cpu",
+      "supported_inputs": [
+        "video/mp4",
+        "video/x-msvideo"
+      ],
+      "supported_modalities": [
+        "ECHO"
+      ],
+      "supported_classes": [
+        "ejection_fraction_percent"
+      ],
+      "status": "READY_UNVALIDATED",
+      "validated": false,
+      "research_inference": true,
+      "inference_input": "echo_video",
+      "limitations": [
+        "Internal test on the publisher's EchoNet-Dynamic split (one centre); no external or clinical validation.",
+        "EchoNet-format input only: 112 x 112 apical-4-chamber videos with the sector cropped and masked; other formats are refused, never resized.",
+        "One estimate per video from averaged clips; no beat-by-beat segmentation and no end-systolic/end-diastolic frame selection.",
+        "Trained from random initialisation (no pretrained video weights); evaluated under float16 autocast on CUDA.",
+        "Research-only output; not for diagnosis or treatment decisions.",
+        "One-epoch, 16-video development control; negative test R2. Not a reliable EF measurement or clinical model."
+      ],
+      "artifact_bundle": {
+        "dataset_version": "726716534d4811656b6798c796cb821636481d63ce3de94e583070a6ede5b009",
+        "dataset_license": "Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually",
+        "split_manifest_path": "_derived/datasets/echonet-ef-regression/samples.csv",
+        "task_definition": "left-ventricular ejection fraction (%) from an apical-4-chamber video",
+        "label_definition": {
+          "source": "FileList.csv EF",
+          "unit": "percent"
+        },
+        "preprocessing_version": "echonet-112-clip32-period2-zscore-v1",
+        "checkpoint_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/model.pt",
+        "checkpoint_sha256": "3e1c66b3146fb65d7bf7d59459a9f3271c5c7821bd12e719bc10c86170180f83",
+        "calibration": null,
+        "decision_thresholds": null,
+        "abstention_thresholds": null,
+        "input_envelope": {
+          "size": [
+            112,
+            112
+          ],
+          "fps_range": [
+            38.0,
+            64.0
+          ],
+          "min_frames": 63,
+          "max_coloured_pixel_fraction": 0.05,
+          "development_split": "train"
+        },
+        "held_out_predictions_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/predictions_test.json",
+        "evaluation_report_path": "docs/validation/models/echonet_ef_r2plus1d.json",
+        "model_card_path": "docs/models/echonet_ef_r2plus1d.md",
+        "ood_reference_path": "artifacts/training/echonet_ef_r2plus1d-20261106T110751Z/ood_reference.npz",
+        "ood_reference_sha256": "af3b678800d43e733d8739310eee346d616f756537ce4e18c690e5a7497f4820"
+      }
+    }
+  ]
+}

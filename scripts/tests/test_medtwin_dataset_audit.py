@@ -17,6 +17,21 @@ spec.loader.exec_module(module)
 
 
 class DatasetAuditTests(unittest.TestCase):
+    def test_explicit_manifest_selection_and_unknown_path_refusal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "dataset_registry").mkdir()
+            (root / "dataset_registry/tasks.json").write_text('{"datasets": []}')
+            for name in ("one", "two"):
+                prepared = root / "_derived/datasets" / name
+                prepared.mkdir(parents=True)
+                (prepared / "samples.csv").write_text("path,split,group_id\nmissing.png,train,g1\n")
+            selected = "_derived/datasets/one/samples.csv"
+            result = module.audit(root, selected_manifests=[selected], sample_per_split=0)
+            self.assertEqual([row["manifest"] for row in result["manifests"]], [selected])
+            with self.assertRaises(ValueError):
+                module.audit(root, selected_manifests=["../unregistered.csv"])
+
     def test_zero_group_and_patient_overlap_are_not_silently_ignored(self):
         result = module.grouping_summary([{"group_id": 0, "split": "train"}, {"group_id": "0", "split": "test"}])
         self.assertEqual(result["groups_crossing_splits"], 1)
@@ -135,87 +150,17 @@ class DevelopmentTrainerTests(unittest.TestCase):
                 return path
         return FakeRun
 
-    def test_classifier_development_main_never_evaluates_or_publishes_test(self):
-        trainer, torch = self.classify, self.torch
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            rows = self.fixture(root)
-            model = torch.nn.Linear(1, 2)
-            def candidate(*args):
-                return model.state_dict(), 0.5, 1
-            def logits(model, loader, dev):
-                self.assertTrue(all(row["split"] == "val" for row in loader.dataset.rows))
-                return trainer.np.array([[1., 0.], [0., 1.]], dtype="float32"), trainer.np.array([0, 1])
-            with patch.multiple(trainer, ROOT=root, Run=self.fake_run(root), read_samples=lambda _: rows,
-                                enforce_training_license=lambda *args: {"scope": "SYNTHETIC_TEST_ONLY"},
-                                device=lambda: torch.device("cpu"), set_seed=lambda _: None,
-                                build=lambda *args: model, train_candidate=candidate, logits_for=logits,
-                                fit_temperature=lambda *args: 1.0,
-                                checkpoint_ref=str, register_model=lambda *args: self.fail("Registry publication occurred"),
-                                write_model_card=lambda *args: self.fail("Model card publication occurred")):
-                status = trainer.main(["--task-id", "fixture", "--model-id", "synthetic", "--display-name", "Synthetic",
-                                       "--modality", "SYNTHETIC", "--anatomy", "fixture", "--development-only", "--epochs", "1",
-                                       "--archs", "resnet18", "--batch-size", "2", "--workers", "0"])
-            self.assertEqual(status, 0)
-            result = json.loads((root / "run/development.json").read_text())
-            self.assertNotIn("TEST_ONLY_LABEL", result["classes"])
-            self.assertEqual(result["held_out_test"]["status"], "NOT_EVALUATED")
-            self.assertFalse(result["model_registry_mutation"])
-            self.assertFalse((root / "run/predictions_test.csv").exists())
+    def test_classifier_requires_isolated_output_and_development_opt_in(self):
+        # Full fitting and byte-audit controls live in test_classifier_isolated_development.
+        with self.assertRaises(SystemExit):
+            self.classify.main(["--task-id", "fixture", "--model-id", "synthetic", "--display-name", "Synthetic",
+                                "--modality", "SYNTHETIC", "--anatomy", "fixture", "--development-only"])
 
-    def test_detector_development_main_never_loads_or_publishes_test(self):
-        from types import SimpleNamespace
-        trainer, torch = self.detect, self.torch
-        class TinyDetector(torch.nn.Module):
-            def __init__(self):
-                super().__init__()
-                self.weight = torch.nn.Parameter(torch.tensor(1.0))
-                self.roi_heads = SimpleNamespace(box_predictor=SimpleNamespace(cls_score=SimpleNamespace(in_features=1)))
-            def forward(self, images, targets):
-                return {"loss": self.weight.square()}
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            rows = self.fixture(root)
-            def targets(members, *args):
-                self.assertTrue(all(row["split"] in {"train", "val"} for row in members))
-                return [dict(row, width=10, height=10, boxes=[[1, 1, 4, 4]]) for row in members]
-            def predict(model, items, dev):
-                self.assertTrue(all(row["split"] == "val" for row in items))
-                return [[] for _ in items]
-            class TinySet:
-                def __init__(self, items, **kwargs):
-                    self.items = items
-                def __len__(self):
-                    return len(self.items)
-                def __getitem__(self, index):
-                    return torch.zeros((3, 10, 10)), {"boxes": torch.zeros((0, 4)), "labels": torch.zeros(0, dtype=torch.long)}
-            with patch.multiple(trainer, ROOT=root, Run=self.fake_run(root), read_samples=lambda _: rows,
-                                enforce_training_license=lambda *args: {"scope": "SYNTHETIC_TEST_ONLY"},
-                                device=lambda: torch.device("cpu"), set_seed=lambda _: None,
-                                load_targets=targets, fasterrcnn_resnet50_fpn_v2=lambda **kwargs: TinyDetector(),
-                                FastRCNNPredictor=lambda *args: torch.nn.Linear(1, 2), DetectionSet=TinySet,
-                                predict=predict, score=lambda *args: {"metrics": {"ap_50": 0., "map_50_95": 0.}},
-                                checkpoint_ref=str, register_model=lambda *args: self.fail("Registry publication occurred")):
-                status = trainer.main(["--task-id", "fixture", "--model-id", "synthetic", "--display-name", "Synthetic",
-                                       "--modality", "SYNTHETIC", "--anatomy", "fixture", "--development-only", "--epochs", "1",
-                                       "--batch-size", "2", "--workers", "0"])
-            self.assertEqual(status, 0)
-            result = json.loads((root / "run/development.json").read_text())
-            self.assertEqual(result["held_out_test"]["status"], "NOT_EVALUATED")
-            self.assertFalse((root / "run/predictions_test.json").exists())
-
-    def test_real_permission_denial_precedes_manifest_and_images(self):
-        for trainer in (self.classify, self.detect):
-            with tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                self.fixture(root)
-                def refused(*args):
-                    raise PermissionError("Synthetic denial fixture")
-                with patch.multiple(trainer, ROOT=root, enforce_training_license=refused,
-                                    read_samples=lambda *args: self.fail("Data loaded before permission gate")):
-                    with self.assertRaisesRegex(PermissionError, "denial"):
-                        trainer.main(["--task-id", "fixture", "--model-id", "synthetic", "--display-name", "Synthetic",
-                                      "--modality", "SYNTHETIC", "--anatomy", "fixture", "--development-only"])
+    def test_detector_requires_fresh_output_and_development_opt_in(self):
+        # Real gradient/resume, reference and source controls live in test_detector_isolated_development.
+        with self.assertRaises(SystemExit):
+            self.detect.main(["--task-id", "fixture", "--model-id", "synthetic", "--display-name", "Synthetic",
+                              "--modality", "SYNTHETIC", "--anatomy", "fixture", "--development-only"])
 
 
 if __name__ == "__main__":

@@ -31,8 +31,8 @@ function ResearchJobList() {
       <StatusBadge status={job.status} label={humanize(job.status)} />
       {job.expected != null && <p className="mt-2 text-xs text-ink-2">{job.completed ?? 0} / {job.expected} verified{job.failed ? ` · ${job.failed} need review` : ""}</p>}
       {job.transfer && <p className="mt-2 text-xs text-ink-2">{formatBytes(job.transfer.received_bytes)} / {formatBytes(job.transfer.expected_bytes)} received; verification pending</p>}
-      {job.last_event_at && <p className="mt-1 text-[11px] text-ink-3">Last event: {new Date(job.last_event_at).toLocaleString()}</p>}
+      {job.last_event_at && <p className="mt-1 text-2xs text-ink-3">Last event: {new Date(job.last_event_at).toLocaleString()}</p>}
     </div>)}</div>
-    <p className="mt-3 text-[11px] text-ink-3">{data.notice}</p>
+    <p className="mt-3 text-2xs text-ink-3">{data.notice}</p>
   </Card>;
 }

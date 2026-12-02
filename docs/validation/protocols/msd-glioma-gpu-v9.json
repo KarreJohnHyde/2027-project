@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "msd-glioma-gpu-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "brain_mri_glioma_segresnet",
+  "task_id": "msd-brain-tumour",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~8.0 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "msd-brain-tumour",
+    "licence": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task01, BraTS 2016/2017)",
+    "manifest_path": "_derived/datasets/msd-brain-tumour/manifest.json",
+    "manifest_sha256": "dea01f0e20df7dd3f733f39d4eb324cf71665bf592290103eaabd28c34f3571d",
+    "train_val_diagnostics": "338 train patients / 73 val patients, 0 patient overlap; 4-channel MRI (FLAIR, T1w, T1gd, T2w) at 1.0 mm spacing; necrotic/non-enhancing core is hardest sub-region.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "73 test patients previously scored (macro Dice 0.7516, necrotic/non-enhancing core Dice 0.6436). Multi-region hierarchical supervision needed."
+  },
+  "baseline": {
+    "checkpoint_sha256": "2f2836466ff27cdb06f0807dcd2dc97cb6b8498bcf25692ff23cf8e0481c7c42",
+    "mean_case_macro_dice": 0.7516,
+    "dice_necrotic_or_non_enhancing_tumour_core": 0.6436,
+    "gap_to_strict_0_98": -0.3364
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["segresnet_region_hierarchy_brats", "swin_unetr_4ch_128", "nnunet_3d_fullres"],
+    "input_resolution_mm": [1.0, 1.0, 1.0],
+    "regularization": "region-based nested ET/TC/WT supervision + modality-dropout + larger 128x128x128 GPU patches via channels_last_3d",
+    "estimated_gpu_hours": 8.0
+  },
+  "targets": {
+    "intermediate_research_gate": "mean_case_macro_dice >= 0.85 and necrotic/non-enhancing core Dice >= 0.78",
+    "v9_strict_objective": "all BraTS tumour compartment Dice > 0.98 (documenting inter-rater tumour-margin ceiling if capped)",
+    "external_validation_required": true
+  }
+}

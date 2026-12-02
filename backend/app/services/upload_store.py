@@ -37,6 +37,37 @@ class ManagedStorageDeletionError(ValueError):
     """Raised when a database path is not a deletable managed upload object."""
 
 
+class ManagedStorageReadError(HTTPException):
+    """A recorded upload path that is not a stored object inside UPLOAD_DIR (a corrupted or tampered row).
+
+    The detail is a fixed code; the path itself never enters an error message.
+    """
+
+    def __init__(self, code: str):
+        super().__init__(status_code=status.HTTP_409_CONFLICT, detail=code)
+        self.code = code
+
+
+def require_managed_object(path: Path) -> Path:
+    """Refuse a read outside UPLOAD_DIR before any byte is opened (NEXT_INTEGRATION item 3).
+
+    Size and hash checks authenticate expected bytes, not permission to read an arbitrary local path. The path is
+    resolved first, so a symbolic link or Windows junction anywhere in it cannot redirect the read outside the root;
+    a final symbolic link is refused outright, as for deletion.
+    """
+    recorded = Path(path)
+    try:
+        root = config.UPLOAD_DIR.resolve(strict=False)
+        resolved = recorded.resolve(strict=False)
+    except (OSError, RuntimeError):
+        raise ManagedStorageReadError("UPLOAD_PATH_UNRESOLVABLE") from None
+    if resolved == root or not resolved.is_relative_to(root):
+        raise ManagedStorageReadError("UPLOAD_OUTSIDE_MANAGED_STORAGE")
+    if recorded.is_symlink():
+        raise ManagedStorageReadError("UPLOAD_SYMLINK_REFUSED")
+    return resolved
+
+
 def work_dir() -> Path:
     return config.UPLOAD_DIR / ".work"
 
@@ -84,7 +115,9 @@ def store(plain_temporary: Path, target: Path) -> None:
 
 def available(path: Path) -> bool:
     """Whether the stored object exists here, first fetching its durable copy when this
-    instance lacks it. Only content-addressed objects directly in UPLOAD_DIR are fetched."""
+    instance lacks it. Only content-addressed objects directly in UPLOAD_DIR are fetched.
+    Every stored-object read (materialize, stream) passes through here and is confined to UPLOAD_DIR."""
+    require_managed_object(path)
     if path.exists():
         return True
     if not object_store.configured() or path.parent.resolve(strict=False) != config.UPLOAD_DIR.resolve(strict=False):
@@ -106,9 +139,9 @@ def materialize(path: Path) -> Iterator[Path]:
                             detail=f"Stored file could not be decrypted: {exc}") from exc
 
 
-def stream(path: Path) -> Iterator[bytes]:
+def stream(path: Path, *, max_plaintext_bytes: int | None = None) -> Iterator[bytes]:
     available(path)
-    return iter_plaintext(path, keyring())
+    return iter_plaintext(path, keyring(), max_plaintext_bytes=max_plaintext_bytes)
 
 
 def startup_cleanup() -> int:

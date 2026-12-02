@@ -1,9 +1,9 @@
-"""2D semantic segmentation (MONAI U-Net) of COCO-polygon datasets with publisher splits.
+"""Isolated 2D segmentation development (MONAI U-Net) from recorded train/validation splits.
 
 Protocol: masks are rasterised from the publisher's COCO polygons; the model is
 trained on the train split and the epoch with the best validation mean
-foreground Dice is kept; the frozen checkpoint is evaluated once on the test
-split (and on the test images without a confirmed cross-split near-duplicate).
+foreground Dice is kept. Test images are not opened or predicted. All new files
+stay in a fresh development directory; registry promotion is a separate review.
 Dice/IoU follow the validation kit's empty-mask convention.
 
     python -m ml_training.segment --task-id arcade-syntax-segmentation --model-id angiography_syntax_segmenter ...
@@ -11,9 +11,17 @@ Dice/IoU follow the validation kit's empty-mask convention.
 
 from __future__ import annotations
 
+# CLI-only process isolation; library imports keep the caller's device policy.
+if __name__ == "__main__":
+    from ml_training.cpu_launch import configure_cpu_environment
+    configure_cpu_environment()
+
+
 import argparse
 import copy
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -23,11 +31,18 @@ from monai.losses import DiceCELoss
 from monai.networks.nets import UNet
 from PIL import Image
 from pycocotools import mask as coco_mask
+from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as TF
 
-from ml_training.common import MODEL_CARDS, REPORTS, ROOT, Run, bootstrap_ci, checkpoint_ref, cross_split_component_summary, device, read_samples, register_model, relative, seed_worker, set_seed
+from ml_training.common import ROOT, bootstrap_ci, load_resume, read_samples, save_resume, seed_worker, set_seed, sha256_file
+from ml_training import segment_imbalance as imbalance
+from ml_training.training_resume import RESUME_FILE, mark_test_started, restore_rng, rng_state, training_run_lock
+from ml_training.authorization import require_training_authorization
+from ml_training.cuda_memory import epoch_memory
+from ml_training.development_run import DevelopmentRun
+from ml_training.pretrained_unet import ARCH_NAME as RESNET_UNET_ARCH, ResNetUNet
 
 sys.path.insert(0, str(ROOT / "backend"))
 from app.services.evaluation_metrics import _surface_distances  # noqa: E402  (same distances as the Validation Center)
@@ -137,15 +152,38 @@ def per_image_scores(prediction: np.ndarray, reference: np.ndarray, classes: int
     return {"dice": dice, "vessel_dice": float(vessel_dice), "vessel_iou": float(vessel_iou)}
 
 
+TEST_TIME_AUGMENTATIONS = (None, "hflip")
+
+
+def tta_logits(model, images: torch.Tensor, tta: str | None) -> torch.Tensor:
+    """Logits, optionally averaged with the horizontally flipped prediction (the serving adapter does the same)."""
+    logits = model(images).float()
+    if tta == "hflip":
+        logits = (logits + torch.flip(model(torch.flip(images, dims=[3])).float(), dims=[3])) / 2
+    elif tta is not None:
+        raise ValueError("UNSUPPORTED_TEST_TIME_AUGMENTATION")
+    return logits
+
+
 @torch.no_grad()
-def predict_masks(model, loader, dev) -> list[np.ndarray]:
+def predict_masks(model, loader, dev, tta: str | None = None) -> list[np.ndarray]:
     model.eval()
     outputs = []
     for images, _masks in loader:
         with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
-            logits = model(images.to(dev))
+            logits = tta_logits(model, images.to(dev), tta)
         outputs.extend(logits.float().argmax(1).cpu().numpy().astype(np.uint8))
     return outputs
+
+
+def single_thread_batches(loader) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """Every batch of an in-process loader, built with one intra-op thread as a DataLoader worker builds it."""
+    threads = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        return [(images, masks) for images, masks in loader]
+    finally:
+        torch.set_num_threads(threads)
 
 
 def references(items: list[dict], size: int) -> list[np.ndarray]:
@@ -180,8 +218,63 @@ def summarise(predictions, refs, classes: int, names: list[str], groups: np.ndar
     return result
 
 
-def main() -> int:
+def development_rows(rows: list[dict]) -> list[dict]:
+    """Check all recorded splits before excluding test rows from development."""
+    groups, paths, content, keys = {}, {}, {}, set()
+    for row in rows:
+        split, group = row.get("split"), row.get("group_id")
+        if split not in {"train", "val", "test"} or group is None or not str(group).strip():
+            raise ValueError("COMPLETE_SPLIT_AND_GROUP_IDENTITIES_REQUIRED")
+        if groups.setdefault(str(group), split) != split:
+            raise ValueError("CROSS_SPLIT_GROUP_LEAKAGE")
+        path = str(Path(row["path"]).resolve()).casefold()
+        if paths.setdefault(path, split) != split:
+            raise ValueError("CROSS_SPLIT_IMAGE_PATH_LEAKAGE")
+        recorded = row.get("image_sha256")
+        if recorded and content.setdefault(recorded, split) != split:
+            raise ValueError("CROSS_SPLIT_RECORDED_CONTENT_LEAKAGE")
+        image_id = str(row.get("image_id", ""))
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", image_id) or (split, image_id) in keys:
+            raise ValueError("UNIQUE_SAFE_SPLIT_IMAGE_IDS_REQUIRED")
+        keys.add((split, image_id))
+    return [row for row in rows if row["split"] in {"train", "val"}]
+
+
+def bound_protocol(path: Path, model_id: str, task_id: str) -> tuple[dict, str]:
+    """A final test runs only under a protocol declared beforehand for exactly this model and task."""
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if (record.get("status") != "DECLARED_BEFORE_RUN" or record.get("model_id") != model_id or record.get("task_id") != task_id
+            or not record.get("primary_metric")):
+        raise ValueError("PROTOCOL_DECLARED_FOR_THIS_MODEL_AND_TASK_REQUIRED")
+    return record, sha256_file(path)
+
+
+def development_summary(predictions, refs, classes, names, groups, rounds):
+    result = summarise(predictions, refs, classes, names, None)
+    result["reference_empty_images"] = sum(not reference.any() for reference in refs)
+    result["prediction_empty_images"] = sum(not prediction.any() for prediction in predictions)
+    result["surface_distance_defined_images"] = int(sum(reference.any() and prediction.any() for reference, prediction in zip(refs, predictions)))
+    if len(set(groups)) < 20:
+        intervals = {"status": "NOT_COMPUTED_TOO_FEW_RECORDED_GROUPS", "minimum_groups": 20}
+    else:
+        values = np.array([np.mean(list(per_image_scores(p, r, classes)["dice"].values()))
+                           if per_image_scores(p, r, classes)["dice"] else 1.0 for p, r in zip(predictions, refs)])
+        interval = bootstrap_ci(lambda index: float(values[index].mean()), len(values), groups, rounds=rounds,
+                                unit="recorded source group")
+        if interval.get("status") == "COMPUTED" and interval["low"] == interval["high"]:
+            interval = {"status": "NOT_COMPUTED_DEGENERATE_CLUSTER_INTERVAL"}
+        intervals = {"mean_foreground_dice_per_image": interval}
+    result["confidence_intervals_95"] = intervals
+    result["interval_scope"] = "CONDITIONAL_REUSED_DEVELOPMENT_VALIDATION_NOT_INDEPENDENT_FINAL_EVIDENCE"
+    result["foreground_dice"] = result["vessel_dice"]
+    result["foreground_iou"] = result["vessel_iou"]
+    return result
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--development-only", required=True, action="store_true")
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--task-id", required=True)
     parser.add_argument("--model-id", required=True)
     parser.add_argument("--display-name", required=True)
@@ -189,153 +282,354 @@ def main() -> int:
     parser.add_argument("--anatomy", required=True)
     parser.add_argument("--size", type=int, default=512)
     parser.add_argument("--epochs", type=int, default=40)
-    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--workers", type=int, default=0)
+    parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--seed", type=int, default=20261024)
-    parser.add_argument("--rgb", action="store_true", help="Three-channel input (colour carries signal, e.g. endoscopy).")
-    parser.add_argument("--foreground-label", default="vessel", help="Name of the union of all classes in reports (e.g. polyp).")
-    args = parser.parse_args()
+    parser.add_argument("--rgb", action="store_true")
+    parser.add_argument("--foreground-label")
+    parser.add_argument("--bootstrap", type=int, default=200)
+    parser.add_argument("--exploratory", action="store_true")
+    parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--arch", choices=("monai_unet", "resnet18_unet"), default="monai_unet",
+                        help="resnet18_unet: U-Net decoder over the ImageNet ResNet-18 from the local torch cache")
+    parser.add_argument("--protocol", type=Path, help="Protocol JSON declared before training; required by --final-test")
+    parser.add_argument("--final-test", action="store_true",
+                        help="After validation-only selection, predict and score the protected test split exactly once")
+    parser.add_argument("--tta", choices=("none", "hflip"), default="none",
+                        help="Prediction-time augmentation used for validation, test and serving (recorded in the checkpoint)")
+    parser.add_argument("--resume", action="store_true",
+                        help="Continue an interrupted run in --output from its resume.pt (identical settings, test split never opened)")
+    parser.add_argument("--imbalance-protocol", type=Path, default=None,
+                        help="Opt-in registered class-imbalance protocol JSON (requires --imbalance-arm)")
+    parser.add_argument("--imbalance-arm", default=None,
+                        help="Opt-in protocol arm (A0..A3 or full arm name; requires --imbalance-protocol)")
+    return parser
 
-    tasks = json.loads((ROOT / "dataset_registry" / "tasks.json").read_text(encoding="utf-8"))
+
+def run_config(args) -> dict:
+    return {
+        key: value
+        for key, value in vars(args).items()
+        if key != "resume" and not (key in ("imbalance_protocol", "imbalance_arm") and value is None)
+    }
+
+
+def run_identity(config: dict, *, protocol_sha: str | None, manifest_sha: str, imbalance_sha: str | None = None) -> dict:
+    identity = {
+        "config": json.loads(json.dumps(config, default=str)),
+        "protocol_sha256": protocol_sha,
+        "split_manifest_sha256": manifest_sha,
+        "trainer_sha256": sha256_file(Path(__file__)),
+    }
+    if imbalance_sha is not None:
+        identity["imbalance_protocol_sha256"] = imbalance_sha
+    return identity
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if (not 32 <= args.size <= 1024 or args.size % 16 or not 1 <= args.epochs <= 200
+            or not 1 <= args.batch_size <= 16 or not 0 <= args.workers <= 4 or not 1 <= args.threads <= 4
+            or not 100 <= args.bootstrap <= 1000 or not math.isfinite(args.lr) or not 0 < args.lr <= 0.01):
+        parser.error("Use bounded size divisible by 16, epochs, batch, workers, threads, bootstrap and learning rate")
+    if args.arch == "resnet18_unet" and args.size % 32:
+        parser.error("resnet18_unet needs an input size divisible by 32")
+    if args.final_test and args.protocol is None:
+        parser.error("--final-test requires --protocol")
+    if (args.imbalance_protocol is None) != (args.imbalance_arm is None):
+        parser.error("--imbalance-protocol and --imbalance-arm must be provided together")
+    if args.imbalance_protocol is not None:
+        if args.final_test or args.protocol is not None:
+            parser.error("--imbalance-protocol cannot be combined with --final-test or --protocol")
+        try:
+            imbalance.resolve_arm(args.imbalance_arm)
+        except ValueError as exc:
+            parser.error(str(exc))
+    require_training_authorization(args.model_id, args.task_id)
+    if args.imbalance_protocol is not None and not args.prepare_only:
+        imb_protocol, _imb_sha = imbalance.load_protocol(args.imbalance_protocol)
+        imbalance.require_runs_approved(imb_protocol)
+    with training_run_lock(DevelopmentRun.output_location(args.output)):
+        return run_development(args)
+
+
+def run_development(args) -> int:
+    tta = None if args.tta == "none" else args.tta
+    protocol, protocol_sha = bound_protocol(args.protocol, args.model_id, args.task_id) if args.protocol else (None, None)
+    imb_protocol, imb_sha, imb_arm = (None, None, None)
+    if args.imbalance_protocol is not None:
+        imb_protocol, imb_sha = imbalance.load_protocol(args.imbalance_protocol)
+        imb_arm = imbalance.resolve_arm(args.imbalance_arm)
+        if not args.prepare_only:
+            imbalance.require_runs_approved(imb_protocol)
+    tasks_path = ROOT / "dataset_registry/tasks.json"
+    registry_path = ROOT / "model_registry/models.json"
+    tasks = json.loads(tasks_path.read_text(encoding="utf-8"))
     dataset, task = next((d, t) for d in tasks["datasets"] for t in d["tasks"] if t["task_id"] == args.task_id)
+    require_training_authorization(args.model_id, dataset["id"])
+    if task.get("type") not in {"SEGMENTATION", "SEGMENTATION_MASK_FOLDERS"}:
+        raise ValueError("SUPPORTED_2D_SEGMENTATION_TASK_REQUIRED")
     if not task["training_eligible"]:
-        raise SystemExit(f"{args.task_id} is not training-eligible: {task['flags']}")
-    # The shared evidence-bound rights gate, as in the other trainers (added 2026-11-14; this trainer lacked it).
+        raise PermissionError("DATASET_NOT_TRAINING_ELIGIBLE")
+    if task.get("validation_ready") is not True and not args.exploratory:
+        raise PermissionError("EXPLORATORY_OPT_IN_REQUIRED")
     from ml_training.volumetric_manifest import enforce_training_license
-    enforce_training_license({"dataset_id": dataset["id"]}, ROOT / "dataset_registry" / "tasks.json")
+    rights = enforce_training_license({"dataset_id": dataset["id"]}, tasks_path)
     prep = task["preparation"]
-    rows = read_samples(Path(prep["sample_manifest"]))
-    cache = ROOT / "_derived" / "datasets" / args.task_id / "masks"
+    manifest_path = Path(prep["sample_manifest"])
+    all_rows = read_samples(manifest_path)
+    train_rows_excluded = 0
+    if imb_protocol is not None:  # protocol-declared exclusion; the leakage check below still covers every remaining row
+        checked_rows, train_rows_excluded = imbalance.exclude_flagged_train_rows(all_rows, imb_protocol)
+    else:
+        checked_rows = all_rows
+    rows = development_rows(checked_rows)
+    val_partition: dict[str, str] | None = None
+    val_partition_counts: dict[str, int] | None = None
+    if imb_protocol is not None:
+        val_partition = imbalance.validation_partition(rows, imb_protocol)
+        val_partition_counts = {half: sum(value == half for value in val_partition.values()) for half in imbalance.HALVES}
+        rows = [row for row in rows if row["split"] == "train" or val_partition[str(row["image_id"])] == "select"]
+    partitions = {split: [row for row in rows if row["split"] == split] for split in ("train", "val")}
+    if len(partitions["train"]) < args.batch_size or not partitions["val"]:
+        raise ValueError("COMPLETE_TRAINING_BATCH_AND_VALIDATION_REQUIRED")
+    originals = {str(path): sha256_file(path) for path in (tasks_path, registry_path, manifest_path)}
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    existing = next((row for row in registry.get("models", []) if row.get("model_id") == args.model_id), None)
+    if existing:
+        for key in ("checkpoint_path", "evaluation_report_path", "model_card_path"):
+            name = existing.get("artifact_bundle", {}).get(key)
+            if name and (ROOT / name).is_file(): originals[str(ROOT / name)] = sha256_file(ROOT / name)
+    config = run_config(args)
+    # Everything that defines this run; a resume must present the identical identity (ml_training/training_resume.py).
+    identity = run_identity(config, protocol_sha=protocol_sha, manifest_sha=sha256_file(manifest_path), imbalance_sha=imb_sha)
+    resuming = args.resume and args.output.exists()
+    if resuming:
+        run = DevelopmentRun.reopen(args.model_id, args.task_id, config, args.output)
+        if sha256_file(run.child("split-manifest.csv")) != identity["split_manifest_sha256"]:
+            raise ValueError("RESUME_SPLIT_MANIFEST_CHANGED")
+    else:
+        run = DevelopmentRun(args.model_id, args.task_id, config, args.output)
+        snapshot = {
+            "originals": originals, "rights": rights,
+            "source_code_sha256": sha256_file(Path(__file__)), "manifest_roles": {split: len(value) for split, value in partitions.items()},
+            "protected_test_rows": sum(row["split"] == "test" for row in all_rows),
+            "protocol": {"path": str(args.protocol), "sha256": protocol_sha, "final_test": args.final_test} if protocol else None,
+            "scope": "RECORDED_GROUP_PATH_AND_CONTENT_FIELDS_NOT_NEW_CLINICAL_OR_FULL_BYTE_AUDIT",
+        }
+        if imb_protocol is not None:
+            snapshot["imbalance"] = {
+                "protocol_id": imb_protocol["protocol_id"],
+                "protocol_sha256": imb_sha,
+                "arm": imb_arm,
+                "partition": val_partition_counts,
+                "train_rows_excluded_as_cross_split_duplicates": train_rows_excluded,
+                "confirm_half": "NOT_OPENED",
+            }
+        run.write_json("source-snapshot.json", snapshot)
+        run.copy_file("split-manifest.csv", manifest_path)
+    if args.prepare_only:
+        run.write_json("preparation.json", {"status": "PREPARED_NOT_TRAINED", "model_constructed": False,
+            "source_images_opened": 0, "test_images_fitted_or_predicted": 0, "registry_promoted": False})
+        return 0
+    cache = run.child("mask-cache")
     binary = "mask_file" in rows[0]
-    names, items = build_binary_masks(rows, cache, task.get("class_name", args.foreground_label)) if binary else build_masks(rows, cache)
+    names, items = build_binary_masks(rows, cache, task.get("class_name", args.foreground_label or "foreground")) if binary else build_masks(rows, cache)
     classes = len(names)
-    channels = 3 if args.rgb else 1
-    splits = {split: [item for item in items if item["split"] == split] for split in ("train", "val", "test")}
+    if not classes or len(set(names)) != classes: raise ValueError("NONEMPTY_UNIQUE_FOREGROUND_CLASSES_REQUIRED")
+    foreground = names[0] if classes == 1 else args.foreground_label or "foreground"
+    splits = {split: [item for item in items if item["split"] == split] for split in ("train", "val")}
+    torch.set_num_threads(args.threads)
     set_seed(args.seed)
-    dev = device()
-    run = Run(args.model_id, args.task_id, {**vars(args), "classes": names, "dataset_version": prep["dataset_version"]})
-    model = UNet(spatial_dims=2, in_channels=channels, out_channels=classes + 1, channels=(32, 64, 128, 256, 512), strides=(2, 2, 2, 2), num_res_units=2, norm="batch").to(dev)
-    loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size, shuffle=True, num_workers=args.workers,
-                        worker_init_fn=seed_worker, generator=torch.Generator().manual_seed(args.seed), persistent_workers=args.workers > 0, drop_last=True)
-    val_loader = DataLoader(SegmentationSet(splits["val"], args.size, train=False, rgb=args.rgb), batch_size=args.batch_size, num_workers=args.workers)
+    if args.device == "cuda" and (not torch.cuda.is_available() or torch.cuda.device_count() == 0):
+        raise RuntimeError("EXPLICIT_CUDA_DEVICE_UNAVAILABLE")
+    dev = torch.device(args.device)
+    channels = 3 if args.rgb else 1
+    if args.arch == "resnet18_unet":
+        network = ResNetUNet(channels, classes + 1, pretrained=True)
+        architecture = {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1, "encoder": "resnet18",
+                        "encoder_source": network.encoder_source}
+        model = network.to(dev)
+    else:
+        architecture = {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1,
+                        "channels": [32, 64, 128, 256, 512], "strides": [2, 2, 2, 2], "num_res_units": 2, "norm": "batch"}
+        model = UNet(**{**architecture, "channels": tuple(architecture["channels"]), "strides": tuple(architecture["strides"])}).to(dev)
+    imb_arm_opts = imbalance.ARM_OPTIONS[imb_arm] if imb_arm is not None else None
+    ce_weights = None
+    sampling_report = None
+    if imb_protocol is not None and imb_arm_opts is not None:
+        ce_weights = imbalance.class_weight_vector(imb_protocol, names) if imb_arm_opts["weighted_ce"] else None
+        criterion = imbalance.build_criterion(ce_weights)
+        if imb_arm_opts["class_aware_sampling"]:
+            sample_weights, sampling_report = imbalance.image_sampling_weights(splits["train"], names, imb_protocol)
+            sampler = imbalance.class_aware_sampler(sample_weights, args.seed)
+            loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size,
+                sampler=sampler, shuffle=False, num_workers=args.workers, worker_init_fn=seed_worker,
+                generator=torch.Generator().manual_seed(args.seed), persistent_workers=args.workers > 0, drop_last=False)
+        else:
+            loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size,
+                shuffle=True, num_workers=args.workers, worker_init_fn=seed_worker,
+                generator=torch.Generator().manual_seed(args.seed), persistent_workers=args.workers > 0, drop_last=False)
+    else:
+        loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size,
+            shuffle=True, num_workers=args.workers, worker_init_fn=seed_worker, generator=torch.Generator().manual_seed(args.seed),
+            persistent_workers=args.workers > 0, drop_last=False)
+        criterion = DiceCELoss(to_onehot_y=True, softmax=True)
+    # Protocol runs load the select half once, in-process, and reuse those batches every epoch. The loader is not persistent,
+    # so on Windows every epoch started a fresh worker pool that re-imports torch and MONAI: about 85 s of idle GPU per epoch
+    # under the guard, for under 1 s of loading. Validation has no augmentation, but standardise() rounds differently with
+    # more than one intra-op thread (DataLoader workers use one), so the batches are built with one thread: that reproduces
+    # the worker batches bit for bit. The default path is unchanged.
+    val_workers = 0 if imb_protocol is not None else args.workers
+    val_loader = DataLoader(SegmentationSet(splits["val"], args.size, train=False, rgb=args.rgb), batch_size=args.batch_size, num_workers=val_workers)
+    if imb_protocol is not None:
+        val_loader = single_thread_batches(val_loader)
     val_refs = references(splits["val"], args.size)
-    loss_function = DiceCELoss(to_onehot_y=True, softmax=True)
+    imb_targets = imbalance.target_segments(imb_protocol) if imb_protocol is not None else []
+    val_ids = [str(item["image_id"]) for item in splits["val"]]
+    val_ref_map = dict(zip(val_ids, val_refs)) if imb_protocol is not None else {}
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
-    scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=args.lr, total_steps=args.epochs * len(loader), pct_start=0.1)
-    best_state, best_dice, best_epoch = None, -1.0, -1
-    for epoch in range(1, args.epochs + 1):
-        model.train()
-        running = 0.0
+    steps = args.epochs * len(loader)
+    scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=args.lr, total_steps=steps, pct_start=0.1) if steps > 10 else None
+    # Protocol runs keep a (target-segment primary, foreground Dice) key: the protocol's tie rule.
+    best_state, best_dice, best_epoch = None, ((-1.0, -1.0) if imb_protocol is not None else -1.0), -1
+    patience = imbalance.stopping_patience(imb_protocol) if imb_protocol is not None else None
+    resolution = imbalance.selection_resolution(imb_protocol) if imb_protocol is not None else None
+    stopped_after = None
+    history = []
+    resume_path, start = run.child(RESUME_FILE), 1
+    state = load_resume(resume_path, identity) if resuming else None
+    if resuming and state is None:
+        raise ValueError("RESUME_STATE_MISSING: the run directory has no resume.pt")
+    if state is not None:
+        model.load_state_dict(state["model"]); optimizer.load_state_dict(state["optimizer"])
+        if scheduler is not None: scheduler.load_state_dict(state["scheduler"])
+        best_state, best_dice, best_epoch, history = state["best_state"], state["best_dice"], state["best_epoch"], state["history"]
+        restore_rng(state["rng"])
+        start = state["epoch"] + 1
+        run.log(event="resumed", resumed_after_epoch=state["epoch"], resume_saved_at=state.get("saved_at"),
+                note="optimiser and schedule continue; the data order differs from an uninterrupted run")
+    for epoch in range(start, args.epochs + 1):
+        if patience is not None and best_epoch > 0 and (epoch - 1) - best_epoch >= patience:
+            stopped_after = epoch - 1  # checked before training, so a resumed run applies the same rule
+            run.log(event="early_stop", stopped_after_epoch=stopped_after, best_epoch=best_epoch, patience_epochs=patience)
+            break
+        model.train(); total, seen = 0.0, 0
         for images, masks in loader:
-            images, masks = images.to(dev, non_blocking=True), masks.to(dev, non_blocking=True)
+            images, masks = images.to(dev), masks.to(dev)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
-                loss = loss_function(model(images).float(), masks)
-            loss.backward()
-            optimizer.step()
-            scheduler.step()
-            running += loss.item()
-        if epoch % 2 == 0 or epoch == args.epochs:
-            summary = summarise(predict_masks(model, val_loader, dev), val_refs, classes, names, None)
-            dice = summary["mean_foreground_dice_per_image"]
-            run.log(epoch=epoch, train_loss=round(running / len(loader), 4), val_mean_dice=round(dice, 4), val_vessel_dice=round(summary["vessel_dice"], 4),
-                    gpu_peak_mib=int(torch.cuda.max_memory_allocated() / 2**20) if dev.type == "cuda" else None)
+                loss = criterion(model(images).float(), masks)
+            if not torch.isfinite(loss): raise ValueError("NONFINITE_SEGMENTATION_TRAINING_LOSS")
+            loss.backward(); nn.utils.clip_grad_norm_(model.parameters(), 5, error_if_nonfinite=True); optimizer.step()
+            if scheduler is not None: scheduler.step()
+            total += float(loss.detach()) * len(images); seen += len(images)
+        val_preds = predict_masks(model, val_loader, dev, tta)
+        summary = summarise(val_preds, val_refs, classes, names, None)
+        dice = summary["mean_foreground_dice_per_image"]
+        if imb_protocol is not None:
+            select_metrics = imbalance.evaluate_half(dict(zip(val_ids, val_preds)), val_ref_map, names, imb_targets)
+            selection_score = imbalance.selection_primary(select_metrics)
+            key = imbalance.selection_key(select_metrics, resolution)
+            if key > tuple(best_dice):
+                best_state, best_dice, best_epoch = copy.deepcopy({name: value.cpu() for name, value in model.state_dict().items()}), key, epoch
+            record = {"epoch": epoch, "training_images": seen, "train_loss": total / seen, "validation_mean_dice": dice,
+                      "selection_primary": selection_score, **epoch_memory(dev)}
+        else:
             if dice > best_dice:
-                best_state, best_dice, best_epoch = copy.deepcopy({k: v.cpu() for k, v in model.state_dict().items()}), dice, epoch
+                best_state, best_dice, best_epoch = copy.deepcopy({name: value.cpu() for name, value in model.state_dict().items()}), dice, epoch
+            record = {"epoch": epoch, "training_images": seen, "train_loss": total / seen, "validation_mean_dice": dice,
+                      **epoch_memory(dev)}
+        history.append(record); run.log(**record)
+        save_resume(resume_path, identity, {"epoch": epoch, "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                    "scheduler": scheduler.state_dict() if scheduler is not None else None, "best_state": best_state,
+                    "best_dice": best_dice, "best_epoch": best_epoch, "history": history, "rng": rng_state()})
     model.load_state_dict(best_state)
-
-    # Test split, evaluated once with the frozen checkpoint.
-    test_loader = DataLoader(SegmentationSet(splits["test"], args.size, train=False, rgb=args.rgb), batch_size=args.batch_size, num_workers=args.workers)
-    predictions = predict_masks(model, test_loader, dev)
-    refs = references(splits["test"], args.size)
-    groups = np.array([item["group_id"] for item in splits["test"]])
-    full = summarise(predictions, refs, classes, names, groups)
-    component_leakage = cross_split_component_summary(items)
-    crossing_groups = component_leakage.pop("group_ids")
-    keep = [i for i, item in enumerate(splits["test"]) if str(item.get("group_id", "")).strip() not in crossing_groups]
-    filtered = summarise([predictions[i] for i in keep], [refs[i] for i in keep], classes, names, None)
-    checkpoint_path, checkpoint_sha = run.save_checkpoint({
-        "kind": "semantic_segmenter", "arch": "monai.networks.nets.UNet",
-        "arch_params": {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1, "channels": [32, 64, 128, 256, 512], "strides": [2, 2, 2, 2], "num_res_units": 2, "norm": "batch"},
-        "state_dict": best_state, "classes": names, "input_size": args.size, "task_id": args.task_id, "dataset_version": prep["dataset_version"],
-        "color": "rgb" if args.rgb else "gray", "foreground_label": args.foreground_label,
-        "preprocessing": ("RGB; per-channel" if args.rgb else "grayscale; per-image") + " standardisation after bilinear resize to input_size; masks resized back to source size with nearest neighbour",
-    })
-    prediction_dir = run.directory / "test_masks"
-    prediction_dir.mkdir(exist_ok=True)
-    for item, mask in zip(splits["test"], predictions):
-        Image.fromarray(mask).save(prediction_dir / f"{item['image_id']}.png")
-    absent_test_segments = [item["segment"] for item in full["per_segment"] if item["images"] == 0]
-    rare_test_segments = [item["segment"] for item in full["per_segment"] if 0 < item["images"] < 20]
-    limitations = [
-        f"Evaluated at the model's {args.size}x{args.size} working resolution; distances are in those pixels, not millimetres.",
-        "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.",
-        "Internal test split from the same source; no external validation.",
-        "Research-only output; not validated for clinical use.",
-    ]
-    if absent_test_segments:
-        limitations.append(f"No held-out reference mask exists for segment(s) {', '.join(absent_test_segments)}; their per-segment Dice is undefined.")
-    if rare_test_segments:
-        limitations.append(f"Held-out support is below 20 images for segment(s) {', '.join(rare_test_segments)}; their per-segment estimates are unstable.")
-    report = {
-        "model_id": args.model_id, "run_id": run.run_id, "task_id": args.task_id, "dataset": dataset["title"], "dataset_id": dataset["id"],
-        "dataset_version": prep["dataset_version"], "dataset_license": dataset["license"], "split_method": prep["split_method"], "split_counts": prep["per_split"],
-        "leakage_check": {
-            **{key: prep.get(key) for key in ("near_duplicate_groups_crossing_splits", "images_in_crossing_groups", "test_images_with_cross_split_duplicate", "confirmation")},
-            **component_leakage,
-        },
-        "classes": names, "foreground_label": args.foreground_label, "input_color": "rgb" if args.rgb else "gray",
-        "selection": {"criterion": "validation mean foreground Dice per image", "best_epoch": best_epoch, "val_mean_dice": best_dice},
-        "test": full, "test_without_cross_split_duplicates": filtered, "evaluated_at_resolution": f"{args.size}x{args.size}",
-        "empty_mask_convention": f"A segment absent from both prediction and reference is not scored for that image; whole-{args.foreground_label} Dice uses Dice = 1 when both are empty.",
-        "checkpoint": {"path": checkpoint_ref(checkpoint_path), "sha256": checkpoint_sha}, "held_out_predictions": checkpoint_ref(prediction_dir),
-        "training_seconds": run.elapsed_seconds, "config": vars(args),
-        "reporting_context": {"dataset": dataset["title"], "dataset_version": prep["dataset_version"][:16], "split": "test", "checkpoint": f"sha256:{checkpoint_sha}"},
-        "limitations": limitations,
-    }
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    report_path = REPORTS / f"{args.model_id}.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-
-    def ci(block: dict, name: str) -> str:
-        interval = block.get("confidence_intervals_95", {}).get(name, {})
-        return f"{interval['low']:.3f}-{interval['high']:.3f}" if interval.get("status") == "COMPUTED" else "not computed"
-
-    card = [
-        f"# Model card: {args.display_name}", "",
-        f"- **Model id:** `{args.model_id}` (registry status `READY_UNVALIDATED`; research-only)",
-        f"- **Task:** {task['target']} ({classes} segment classes + background)",
-        f"- **Data:** {dataset['title']} ({dataset['license']['name']}; {dataset['license']['source']}); dataset version `{prep['dataset_version'][:16]}`; {prep['split_method']}.",
-        f"- **Architecture:** MONAI 2D U-Net (32-512 channels, residual units), trained from scratch; best validation epoch {best_epoch}.",
-        f"- **Checkpoint:** `{checkpoint_ref(checkpoint_path)}`, SHA-256 `{checkpoint_sha}`.",
-        "", "## Held-out test results (internal, evaluated once)", "",
-        f"- Mean foreground Dice per image {full['mean_foreground_dice_per_image']:.3f} (95% CI {ci(full, 'mean_foreground_dice_per_image')}); macro segment Dice {full['macro_segment_dice'] or 0:.3f}.",
-        f"- Whole-{args.foreground_label} Dice {full['vessel_dice']:.3f} (95% CI {ci(full, 'vessel_dice')}), IoU {full['vessel_iou']:.3f}, HD95 {full['vessel_hd95_px_at_model_resolution'] or 0:.1f} px at {args.size} px.",
-        f"- Without test images that have a near-duplicate in another split (n = {filtered['n_images']}): mean Dice {filtered['mean_foreground_dice_per_image']:.3f}.",
-        "", "## Limitations", "", *[f"- {item}" for item in report["limitations"]], "", f"Full report: `{relative(report_path)}`.",
-    ]
-    MODEL_CARDS.mkdir(parents=True, exist_ok=True)
-    (MODEL_CARDS / f"{args.model_id}.md").write_text("\n".join(card) + "\n", encoding="utf-8")
-    register_model({
-        "model_id": args.model_id, "display_name": args.display_name, "domain": "medical_imaging", "task": "semantic_segmentation",
-        "anatomy": args.anatomy, "framework": "MONAI UNet 2D", "adapter": "app.services.model_inference", "source_repository": "medtwin/ml_training",
-        "dependency_environment": ".venv", "weights_path": checkpoint_ref(checkpoint_path), "device": "cuda_or_cpu",
-        "supported_inputs": ["image/png", "image/jpeg"], "supported_modalities": [args.modality], "supported_classes": names,
-        "status": "READY_UNVALIDATED", "validated": False, "research_inference": True, "limitations": report["limitations"],
-        "artifact_bundle": {
-            "dataset_version": prep["dataset_version"], "dataset_license": dataset["license"]["name"], "split_manifest_path": relative(Path(prep["sample_manifest"])),
-            "task_definition": task["target"],
-            "label_definition": {"source": f"publisher binary masks thresholded at {BINARY_MASK_THRESHOLD}" if binary else "COCO polygons rasterised to class indices", "classes": names},
-            "preprocessing_version": f"{'rgb' if args.rgb else 'gray'}-resize{args.size}-standardise-v1", "checkpoint_path": checkpoint_ref(checkpoint_path), "checkpoint_sha256": checkpoint_sha,
-            "calibration": None, "decision_thresholds": {"rule": "argmax over softmax per pixel"}, "abstention_thresholds": None,
-            "held_out_predictions_path": checkpoint_ref(prediction_dir), "evaluation_report_path": relative(report_path),
-            "model_card_path": relative(MODEL_CARDS / f"{args.model_id}.md"),
-        },
-    })
-    run.log(event="done", test_mean_dice=full["mean_foreground_dice_per_image"], test_vessel_dice=full["vessel_dice"], checkpoint_sha256=checkpoint_sha)
+    predictions = predict_masks(model, val_loader, dev, tta)
+    groups = np.array([item["group_id"] for item in splits["val"]])
+    validation = development_summary(predictions, val_refs, classes, names, groups, args.bootstrap)
+    held_out = {"status": "NOT_EVALUATED"}
+    if args.final_test:
+        # Protected test rows are opened only now, after validation-only selection, exactly once. The marker makes an
+        # interruption from here on unresumable without the owner's decision (a second pass would be a second look).
+        mark_test_started(run.directory, {"best_epoch": best_epoch, "protocol_sha256": protocol_sha})
+        test_rows = [row for row in all_rows if row["split"] == "test"]
+        _names, test_items = (build_binary_masks(test_rows, cache, task.get("class_name", args.foreground_label or "foreground")) if binary
+                              else build_masks(test_rows, cache))
+        test_loader = DataLoader(SegmentationSet(test_items, args.size, train=False, rgb=args.rgb), batch_size=args.batch_size, num_workers=args.workers)
+        test_predictions = predict_masks(model, test_loader, dev, tta)
+        test_refs = references(test_items, args.size)
+        held_out = development_summary(test_predictions, test_refs, classes, names, np.array([item["group_id"] for item in test_items]), args.bootstrap)
+        held_out["interval_scope"] = "FINAL_HELD_OUT_TEST_EVALUATED_ONCE_UNDER_DECLARED_PROTOCOL"
+        held_out["status"] = "EVALUATED_ONCE"
+        test_dir = run.child("test-masks"); test_dir.mkdir(exist_ok=False)
+        for item, mask in zip(test_items, test_predictions):
+            Image.fromarray(mask).save(test_dir / (item["image_id"] + ".png"))
+        if sha256_file(args.protocol) != protocol_sha:
+            raise ValueError("PROTOCOL_CHANGED_DURING_RUN")
+    checkpoint, checkpoint_sha = run.save_checkpoint({"kind": "semantic_segmenter", "arch": RESNET_UNET_ARCH if args.arch == "resnet18_unet" else "monai.networks.nets.UNet",
+        "arch_params": architecture, "state_dict": best_state, "classes": names, "input_size": args.size, "task_id": args.task_id,
+        "dataset_version": prep["dataset_version"], "color": "rgb" if args.rgb else "gray", "foreground_label": foreground,
+        "development_only": True, "evaluation_device": dev.type, "dataset_id": dataset["id"], "test_time_augmentation": tta})
+    prediction_dir = run.child("validation-masks"); prediction_dir.mkdir(exist_ok=False)
+    for item, mask in zip(splits["val"], predictions):
+        Image.fromarray(mask).save(prediction_dir / (item["image_id"] + ".png"))
+    report_payload = {"model_id": args.model_id, "run_id": run.run_id, "task_id": args.task_id,
+        "dataset_id": dataset["id"], "dataset_version": prep["dataset_version"], "dataset_license": dataset["license"],
+        "task_type": "segmentation", "classes": names, "foreground_label": foreground, "validation": validation,
+        "selection": {"criterion": "select-half protocol primary (mean target-segment Dice)" if imb_protocol is not None else "reused validation mean foreground Dice",
+                      "best_epoch": best_epoch}, "history": history,
+        "checkpoint_sha256": checkpoint_sha, "held_out_test": held_out,
+        "test_images_fitted_or_predicted": held_out.get("n_images", 0), "test_images_fitted": 0, "clinical_validation": False,
+        "registry_promoted": False, "scheduler": "one_cycle" if scheduler else "constant_for_at_most_ten_steps",
+        "source_content_audit": "NOT_COMPUTED_BY_THIS_COMMAND", "scope": "EXPLORATORY_DEVELOPMENT_NOT_INDEPENDENT_FINAL_EVIDENCE"}
+    if imb_protocol is not None:
+        final_select_metrics = imbalance.evaluate_half(dict(zip(val_ids, predictions)), val_ref_map, names, imb_targets)
+        report_payload["imbalance"] = {
+            "protocol_id": imb_protocol["protocol_id"],
+            "protocol_sha256": imb_sha,
+            "arm": imb_arm,
+            "arm_options": imb_arm_opts,
+            "partition": val_partition_counts,
+            "confirm_half": "NOT_OPENED",
+            "ce_class_weights": ce_weights,
+            "sampling": sampling_report,
+            "select_half_selection_primary": imbalance.selection_primary(final_select_metrics),
+            "selection_key_at_best_epoch": list(best_dice),
+            "early_stopping": {"patience_epochs": patience, "stopped_after_epoch": stopped_after, "best_epoch": best_epoch},
+            "validation_loader_workers": val_workers,
+            "validation_batches": "BUILT_ONCE_IN_PROCESS_WITH_ONE_INTRA_OP_THREAD",
+            "select_half_targets": {
+                label: {key: value for key, value in target.items() if key != "dice_on_reference_images"}
+                for label, target in final_select_metrics["targets"].items()
+            },
+        }
+    report_path = run.write_json("report.json", report_payload)
+    card = run.write_text("model-card.md", f"# Development candidate: {args.display_name}\n\n"
+        f"Model `{args.model_id}`; task `{args.task_id}`. Selected epoch {best_epoch} using reused development validation.\n\n"
+        f"Validation mean foreground Dice: {validation['mean_foreground_dice_per_image']:.6f}. Model-grid distances use {args.size} by {args.size} pixels.\n\n"
+        + (f"Final held-out test, scored once under the declared protocol: mean foreground Dice {held_out['mean_foreground_dice_per_image']:.6f} "
+           f"on {held_out['n_images']} images.\n\n" if args.final_test else "No test prediction. ")
+        + "No independent clinical qualification or automatic registry promotion. Dataset, annotation, patient identity and applicable rights require separate review.\n")
+    preprocessing = run.write_json("preprocessing.json", {"input_size": args.size, "color": "rgb" if args.rgb else "gray",
+        "resize": "bilinear", "normalization": "per-channel standardisation" if args.rgb else "per-image standardisation",
+        "mask_restoration": "nearest neighbour to native image"})
+    labels = run.write_json("labels.json", {"classes": names, "foreground_label": foreground, "task_target": task["target"],
+        "mask_preparation": "source binary raster thresholded at 127" if binary else "source COCO polygons rasterised to class indices"})
+    thresholds = run.write_json("thresholds.json", {"rule": "pixel argmax"})
+    calibration = run.write_json("calibration.json", {"method": "NONE", "probabilities_clinically_calibrated": False})
+    if any(sha256_file(Path(path)) != expected for path, expected in originals.items()):
+        raise ValueError("ORIGINAL_SOURCE_OR_REGISTRY_CHANGED")
+    run.candidate({"weights": checkpoint, "preprocessing": preprocessing, "labels": labels, "thresholds": thresholds,
+        "calibration": calibration, "evaluation": report_path, "split_manifest": run.child("split-manifest.csv"), "model_card": card})
+    run.log(event="development_complete", validation_mean_dice=validation["mean_foreground_dice_per_image"], registry_promoted=False)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from ml_training.process_exit import run
+    run(main)  # an unhandled error ends the process at once (the 2026-11-20 malaria run failed and then hung)

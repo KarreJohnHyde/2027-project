@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import get_db, is_unique_violation
 from app.models.entities import AuditEvent, ReviewedDemographics, UploadedFile, User
 from app.request_context import get_request_id
 from app.services.auth import get_current_user, verify_case_access
@@ -115,6 +115,21 @@ def record_demographics(
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise HTTPException(409, "Demographic context changed concurrently. Reload before saving.") from exc
+        matched = is_unique_violation(
+            exc,
+            constraint_names={"uq_demographics_case_revision"},
+            sqlite_columns=("reviewed_demographics.case_id", "reviewed_demographics.revision"),
+        )
+        if matched is False:
+            raise
+        if (
+            matched is True
+            or db.query(ReviewedDemographics.id)
+            .filter_by(case_id=case_id, revision=revision + 1)
+            .first()
+            is not None
+        ):
+            raise HTTPException(409, "Demographic context changed concurrently. Reload before saving.") from exc
+        raise
     db.refresh(row)
     return serialize(row, db)

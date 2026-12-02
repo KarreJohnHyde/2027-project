@@ -2,13 +2,13 @@
 input check and the endpoint's refusals. Images are synthetic; no radiograph is stored here."""
 
 from io import BytesIO
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from PIL import Image
 
 from app.services import cxr_research
+from app.services.report_alignment import align, native_claims
 from tests.conftest import get_auth_headers
 
 
@@ -17,8 +17,12 @@ def _finding(name, score):
 
 
 def _statement(statement_id, entity, negation="AFFIRMED", experiencer="PATIENT", system="lungs", certainty="CERTAIN"):
-    return SimpleNamespace(id=statement_id, entity=entity, negation=negation, experiencer=experiencer, anatomy_system=system,
-                           certainty=certainty, source_span=f"Fixture {entity}.")
+    return {"id": f"statement:{statement_id}", "kind": "statement", "label": entity,
+            "assertion": negation, "source_file_id": 2, "examination_id": 1, "source_span": f"Fixture {entity}.",
+            "details": {"active_evidence": True, "source_modality": "REPORT", "source_file_sha256": "report",
+                        "category": "FINDING", "experiencer": experiencer, "anatomy_system": system,
+                        "certainty": certainty, "temporality": "CURRENT"}}
+
 
 
 def test_scores_are_compared_with_what_the_reports_state():
@@ -28,12 +32,18 @@ def test_scores_are_compared_with_what_the_reports_state():
                   _statement(4, "Pneumothorax", "NEGATED"), _statement(5, "Pleural effusion", experiencer="FAMILY"),
                   _statement(6, "Lesion", system=None),  # a thyroid lesion is not a lung lesion
                   _statement(7, "Hiatal hernia", system="intestines", certainty="HYPOTHETICAL")]  # "to rule out" states nothing
-    rows = {row["finding"]: row for row in cxr_research.report_comparison(findings, statements)}
-    assert "Lung Lesion" not in rows and "Hernia" not in rows
-    assert rows["Fibrosis"]["status"] == "AGREES" and rows["Fibrosis"]["report_entities"] == ["Honeycombing"]
-    assert rows["Effusion"]["status"] == "DIFFERS" and rows["Effusion"]["report_statement_ids"] == [2]  # family history ignored
-    assert rows["Cardiomegaly"]["status"] == "MODEL_INDETERMINATE"  # within the weak band
-    assert rows["Pneumothorax"]["status"] == "AGREES"  # both say absent
+    node = {"id": "finding:1", "kind": "finding", "finding_id": 1, "source_file_id": 1, "examination_id": 1,
+            "details": {"active_evidence": True, "category": "research", "run_id": 1, "source_file_sha256": "image",
+                        "model_provenance": {"model_id": cxr_research.MODEL_ID},
+                        "comparable_model_outputs": native_claims(cxr_research.MODEL_ID, {"type": "chest_radiograph_findings", "findings": findings})}}
+    nodes = {item["id"]: item for item in [node, *statements]}
+    items, truncated = align(nodes, 12)
+    rows = {row["model_label"]: row for row in items}
+    assert not truncated
+    assert set(rows) == {"Fibrosis", "Effusion", "Pneumothorax"}
+    assert rows["Fibrosis"]["review_flag"] == "CONCORDANT" and rows["Fibrosis"]["report_entity"] == "Honeycombing"
+    assert rows["Effusion"]["review_flag"] == "REVIEW_DISCORDANCE" and rows["Effusion"]["report_statement_id"] == 2
+    assert rows["Pneumothorax"]["review_flag"] == "CONCORDANT"
 
 
 def test_the_summary_never_calls_a_weak_score_a_finding():

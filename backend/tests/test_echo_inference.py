@@ -120,3 +120,56 @@ def test_a_wrong_size_video_is_refused_on_its_first_frame(tmp_path):
     _write_video(path, 224, frames=5)
     with pytest.raises(echo.EchoInputError, match="112 x 112"):
         echo.read_video(path)
+
+
+@pytest.mark.parametrize('declared,actual,limit,message',[(5,5,3,'VIDEO_TOO_LONG'),(0,4,3,'VIDEO_TOO_LONG'),(5,3,8,'VIDEO_TRUNCATED')])
+def test_video_reader_never_accepts_a_partial_stream(monkeypatch,declared,actual,limit,message):
+    import cv2
+    class Capture:
+        index=0
+        released=False
+        def isOpened(self):return True
+        def get(self,key):return 50. if key==cv2.CAP_PROP_FPS else float(declared)
+        def read(self):
+            self.index+=1
+            return (True,np.zeros((112,112,3),np.uint8)) if self.index<=actual else (False,None)
+        def release(self):self.released=True
+    capture=Capture();monkeypatch.setattr(cv2,'VideoCapture',lambda *a,**kw:capture)
+    with pytest.raises(echo.EchoInputError,match=message):echo.read_video(Path('generated.mp4'),max_frames=limit)
+    assert capture.released
+    if declared>limit:assert capture.index==0
+
+
+@pytest.mark.parametrize('fps',[0.,-1.,float('nan'),float('inf')])
+def test_video_reader_refuses_unknown_or_invalid_rates(monkeypatch,fps):
+    import cv2
+    class Capture:
+        released=False
+        def isOpened(self):return True
+        def get(self,key):return fps if key==cv2.CAP_PROP_FPS else 10.
+        def read(self):pytest.fail('Rate must be checked before frames')
+        def release(self):self.released=True
+    capture=Capture();monkeypatch.setattr(cv2,'VideoCapture',lambda *a,**kw:capture)
+    with pytest.raises(echo.EchoInputError,match='VIDEO_RATE_INVALID'):echo.read_video(Path('generated.mp4'))
+    assert capture.released
+
+
+def test_video_reader_checks_every_frame_shape(monkeypatch):
+    import cv2
+    class Capture:
+        index=0
+        def isOpened(self):return True
+        def get(self,key):return 50. if key==cv2.CAP_PROP_FPS else 2.
+        def read(self):
+            self.index+=1
+            return True,np.zeros((112 if self.index==1 else 224,112,3),np.uint8)
+        def release(self):pass
+    monkeypatch.setattr(cv2,'VideoCapture',lambda *a,**kw:Capture())
+    with pytest.raises(echo.EchoInputError,match='VIDEO_FRAME_SHAPE_CHANGED'):echo.read_video(Path('generated.mp4'))
+
+
+def test_colour_fraction_matches_exact_channel_spread_definition():
+    frames=np.random.default_rng(13).integers(0,256,(63,112,112,3),dtype=np.uint8)
+    expected=float(np.mean(frames.max(3).astype(np.int16)-frames.min(3)>24))
+    facts=echo.check_video(echo.EchoVideo(frames,50.,63),{'fps_range':[18.,138.],'max_coloured_pixel_fraction':1.})
+    assert facts['coloured_pixel_fraction']==round(expected,5)

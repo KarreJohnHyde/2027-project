@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.entities import InferenceRun, UploadedFile, User
 from app.routers.jobs import serialize_analysis_job
+from app.routers.job_responses import admission_deferred
 from app.schemas.entities import AnalysisJobResponse
 from app.services import job_handlers  # noqa: F401 - registers the analysis handler
 from app.services import job_queue
@@ -54,18 +55,25 @@ def trigger_file_analysis(
         db, "UPLOAD_ANALYSIS", payload={"file_id": file_record.id}, requested_by=current_user,
         case_id=file_record.case_id, file_id=file_record.id, idempotency_key=key,
     )
+    reference=job_queue.job_reference(job)
     if job_queue.execution_mode() == "worker" and job.status not in job_queue.TERMINAL:
         return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content={"queued_job": job_queue.serialize(job)})
 
     if job.status == "QUEUED":
-        claimed = job_queue.claim(db, f"api-inline:{job_queue.default_worker_id()}", job_id=job.id)
+        claimed = job_queue.claim_execution(db, f"api-inline:{job_queue.default_worker_id()}",job_id=reference.job_id,expected_job=reference)
         if claimed is not None:
-            job = job_queue.run_claimed(db, claimed, claimed.lease_owner)
+            job = job_queue.run_claimed(db,claimed.job,claimed.identity.lease_owner,execution_claim=claimed.identity)
+        else:
+            job=job_queue.refresh_job(db,reference)
+            if job.status == "QUEUED":
+                return admission_deferred(job)
     if job.status == "SUCCEEDED" and job.result_ref:
         run = db.get(InferenceRun, job.result_ref["inference_run_id"])
         return serialize_analysis_job(run)
     if job.status == "RUNNING":
         return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content={"queued_job": job_queue.serialize(job)})
+    if job.status == "CANCELLED":
+        raise HTTPException(409, detail="Analysis was cancelled. Submit a new analysis request to start another job.")
     raise HTTPException(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         detail="Analysis failed; the error state was recorded in provenance.",

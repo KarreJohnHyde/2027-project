@@ -129,7 +129,7 @@ export function OrdersCard({ caseId }: { caseId: number }) {
         <Table headers={["Item", "Status", "Ordered", "Notes", ""]} dense>
           {orders.data.map((order) => (
             <tr key={order.id}>
-              <td><span className="font-medium text-ink">{order.package_name}</span><span className="block text-[11px] text-ink-3">{order.category} · {order.package_id}</span></td>
+              <td><span className="font-medium text-ink">{order.package_name}</span><span className="block text-2xs text-ink-3">{order.category} · {order.package_id}</span></td>
               <td><StatusBadge status={order.status} /></td>
               <td className="whitespace-nowrap text-xs text-ink-2">{formatDate(order.created_at)}</td>
               <td className="max-w-[14rem] text-xs text-ink-2">{order.clinical_notes || "—"}</td>
@@ -338,7 +338,7 @@ function RecordResultsDialog({ caseId, uploads, onClose, onRecorded }: { caseId:
               })}
             </Table>
           )}
-          <p className="text-[11px] leading-4 text-ink-3">Leave the interval blank when the report prints none. The position is then recorded as indeterminate; a catalog default is shown for orientation only and is never used in place of the laboratory's interval.</p>
+          <p className="text-2xs leading-4 text-ink-3">Leave the interval blank when the report prints none. The position is then recorded as indeterminate; a catalog default is shown for orientation only and is never used in place of the laboratory's interval.</p>
           <Field label="Comment" hint="Optional. No names or direct identifiers." htmlFor={`${formId}-summary`}>
             <TextArea id={`${formId}-summary`} rows={2} maxLength={4000} value={meta.summary} onChange={(event) => setMeta({ ...meta, summary: event.target.value })} />
           </Field>
@@ -356,10 +356,10 @@ function ReportBlock({ report, uploads }: { report: LabReportRecord; uploads: Up
       <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-ink">{report.report_title}</p>
-          <p className="text-[11px] leading-4 text-ink-3">
+          <p className="text-2xs leading-4 text-ink-3">
             {documented(report.lab_name)} · specimen {documented(report.sample_type).toLowerCase()} · method {documented(report.laboratory_method).toLowerCase()} · collected {report.collection_date ? formatDate(report.collection_date) : "date not documented"}
           </p>
-          <p className="text-[11px] leading-4 text-ink-3">{source ? `Transcribed from ${source.filename}` : "No source document linked: transcription cannot be checked against a source"} · recorded {formatDate(report.created_at)}</p>
+          <p className="text-2xs leading-4 text-ink-3">{source ? `Transcribed from ${source.filename}` : "No source document linked: transcription cannot be checked against a source"} · recorded {formatDate(report.created_at)}</p>
         </div>
         <div className="flex flex-wrap gap-1"><Badge tone="warning">{humanize(report.entry_method ?? "MANUAL_TRANSCRIPTION")}</Badge><StatusBadge status={report.review_status} /></div>
       </div>
@@ -371,7 +371,7 @@ function ReportBlock({ report, uploads }: { report: LabReportRecord; uploads: Up
             <td className="whitespace-nowrap text-xs text-ink-2">{result.bio_ref_interval || "—"}</td>
             <td className="text-xs text-ink-2">
               {INTERVAL_SOURCE_LABEL[result.reference_source ?? ""] ?? "Not recorded"}
-              {result.catalog_interval && <span className="block text-[11px] text-ink-3">For orientation only: {result.catalog_interval} ({CATALOG_DEFAULT_LABEL[result.catalog_interval_source ?? ""] ?? "catalog default"})</span>}
+              {result.catalog_interval && <span className="block text-2xs text-ink-3">For orientation only: {result.catalog_interval} ({CATALOG_DEFAULT_LABEL[result.catalog_interval_source ?? ""] ?? "catalog default"})</span>}
             </td>
             <td><StatusBadge status={result.status} label={FLAG_LABEL[result.status] ?? humanize(result.status)} /></td>
           </tr>
@@ -395,7 +395,7 @@ export function LabReportsCard({ caseId, uploads, onChanged }: { caseId: number;
       {reports.loading && !reports.data && <LoadingBlock label="Loading laboratory reports" />}
       {reports.data && reports.data.length === 0 && <p className="p-4 text-sm text-ink-2">No results transcribed. Values extracted from uploaded reports appear in the series above without manual entry.</p>}
       {(reports.data ?? []).map((report) => <ReportBlock key={report.id} report={report} uploads={uploads} />)}
-      <p className="border-t border-line px-4 py-2.5 text-[11px] leading-4 text-ink-3">Positions compare a value with the interval the laboratory printed and are indeterminate without one; they are not diagnoses. Dated quantitative results join the matching series; a transcription that repeats an extracted value on the same date is excluded as a duplicate.</p>
+      <p className="border-t border-line px-4 py-2.5 text-2xs leading-4 text-ink-3">Positions compare a value with the interval the laboratory printed and are indeterminate without one; they are not diagnoses. Dated quantitative results join the matching series; a transcription that repeats an extracted value on the same date is excluded as a duplicate.</p>
       {recording && <RecordResultsDialog caseId={caseId} uploads={uploads} onClose={() => setRecording(false)} onRecorded={() => { reports.reload(); onChanged?.(); }} />}
     </Card>
   );

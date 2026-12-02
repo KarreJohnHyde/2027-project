@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.research-release.v1",
+  "version": "2.0.0-research",
+  "notice": "Local audit input only. Explicit small artifact selection, not a complete distribution. Rights requirements must be supplied after review; this specification grants no permissions.",
+  "files": [
+    {
+      "path": "NOTICE",
+      "category": "documentation",
+      "sha256": "76dcb334ecf8102adc8081e86ea818038a57302c37ff3426bb5c11086218f37d",
+      "rights_requirements": []
+    },
+    {
+      "path": "CITATION.cff",
+      "category": "documentation",
+      "sha256": "3468a0a288ed81289f4967a2ddf9976c22a3cebf1d229e34ce4c8e5933228ee5",
+      "rights_requirements": []
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "category": "documentation",
+      "sha256": "cd1bfca093965aa540e5a1c12f9a8f8138bbc167c11b3971a10a861643950fe7",
+      "rights_requirements": []
+    },
+    {
+      "path": "backend/app/services/patient_mesh.py",
+      "category": "source",
+      "sha256": "163ab06fcd45ab3baa0f6e7e8a1b58c7b0e1da7b8c90030ddcfa2b75ed602445",
+      "rights_requirements": []
+    },
+    {
+      "path": "backend/app/services/paired_evaluation.py",
+      "category": "source",
+      "sha256": "f02284b423bbb68b5521859f733d93efa3f371f537cced79dbadf8ce506514aa",
+      "rights_requirements": []
+    },
+    {
+      "path": "docs/fixtures/paired-benchmark-v1.json",
+      "category": "synthetic_fixture",
+      "sha256": "fe10e72187bfbb285f74047a7c4f9f7c4e6854a93caf197f0815c17daf5b19f1",
+      "rights_requirements": []
+    }
+  ]
+}

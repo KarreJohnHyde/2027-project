@@ -26,7 +26,7 @@ def main():
     from app.services.ocr import render_pdf_page
     directory = ROOT / ".cache" / "independent-report-actual-ocr" / uuid.uuid4().hex
     # Dated per run (UTC); the 2026-11-13 finalization proof is historical evidence and is never overwritten.
-    proof_path = ROOT / f"artifacts/finalization-{datetime.now(timezone.utc):%Y-%m-%d}/independent-report-tools/proof.json"
+    proof_path = ROOT / f"artifacts/finalization-{datetime.now(timezone.utc):%Y-%m-%d}/independent-report-tools/{directory.name}/proof.json"
     for target in (directory / "aggregate.json", proof_path):
         assert subprocess.run(["git", "check-ignore", "--quiet", "--", target.relative_to(ROOT).as_posix()], cwd=ROOT).returncode == 0, "Control outputs must remain ignored"
     directory.mkdir(parents=True)
@@ -90,7 +90,7 @@ def main():
         assert completed.returncode == 0, "Canonical evaluator child refused the synthetic smoke"
         result = json.loads(aggregate_path.read_text(encoding="utf-8"))
         checks = {
-            "canonical_local_processor_used": result["provenance"]["processor_execution"] == "LOCAL_CANONICAL_OCR_AND_RULES",
+            "canonical_local_processor_used": result["provenance"]["processor_execution"] == "PRODUCTION_FULL_DOCUMENT_PIPELINE",
             "synthetic_status_preserved": result["status"] == "SYNTHETIC_SOFTWARE_CONTROL",
             "independent_real_counts_remain_zero": result["counts"]["independent_real_documents"] == result["counts"]["independent_real_pages"] == 0,
             "full_page_bindings_verified": result["provenance"]["verified_source_bindings"] and result["references"]["full_report_page_coverage_verified"],

@@ -23,19 +23,19 @@ INSTANCE = textwrap.dedent(
     from fastapi.testclient import TestClient
     from app.main import app
 
-    step, username, password = sys.argv[1], sys.argv[2], sys.argv[3]
+    step, username, password, pseudonym = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
     with TestClient(app) as client:
         token = client.post("/api/v1/auth/login", data={"username": username, "password": password}).json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
         if step == "write":
-            case_id = client.post("/api/v1/cases", json={"pseudonymous_id": "CASE-POSTGRES-SMOKE"}, headers=headers).json()["id"]
+            case_id = client.post("/api/v1/cases", json={"pseudonymous_id": pseudonym}, headers=headers).json()["id"]
             report = b"Synthetic test report. Creatinine 1.1 mg/dL (0.7 - 1.3). No pleural effusion."
             upload = client.post(f"/api/v1/cases/{case_id}/uploads", files={"file": ("pg.txt", report, "text/plain")},
                                  data={"deidentified": "true"}, headers=headers).json()
             job = client.post(f"/api/v1/uploads/{upload['id']}/analysis-jobs", headers=headers)
             assert job.status_code == 201, job.text
         cases = client.get("/api/v1/cases", headers=headers).json()
-        case_id = next(case["id"] for case in cases if case["pseudonymous_id"] == "CASE-POSTGRES-SMOKE")
+        case_id = next(case["id"] for case in cases if case["pseudonymous_id"] == pseudonym)
         measurements = client.get(f"/api/v1/cases/{case_id}/measurements", headers=headers).json()
         ready = client.get("/api/v1/system/readiness").json()["checks"]
         print(json.dumps({"measurements": [(m["name"], m["value"]) for m in measurements],
@@ -80,6 +80,8 @@ def test_preprocessing_version_migration_widens_an_existing_postgres_column():
 
 def test_two_instances_share_one_postgres_database(tmp_path):
     username, password = f"pg_smoke_{secrets.token_hex(3)}", secrets.token_urlsafe(18)
+    # Case IDs are unique across the database: a fixed name made a second run on the same disposable database fail.
+    pseudonym = f"CASE-POSTGRES-SMOKE-{secrets.token_hex(3)}"
     env = {
         **os.environ,
         "ENVIRONMENT": "test",
@@ -94,7 +96,7 @@ def test_two_instances_share_one_postgres_database(tmp_path):
     results = []
     for number, step in enumerate(("write", "read"), start=1):
         # Each instance has its own upload directory, like a serverless temp directory.
-        completed = subprocess.run([sys.executable, "-c", INSTANCE, step, username, password], cwd=BACKEND_DIR,
+        completed = subprocess.run([sys.executable, "-c", INSTANCE, step, username, password, pseudonym], cwd=BACKEND_DIR,
                                    env={**env, "UPLOAD_DIR": str(tmp_path / f"instance-{number}")},
                                    capture_output=True, text=True, timeout=300)
         assert completed.returncode == 0, completed.stderr[-3000:]

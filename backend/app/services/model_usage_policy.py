@@ -16,10 +16,23 @@ from app.config import PROJECT_ROOT, ENVIRONMENT
 def usage_gate(model):
     profile = os.getenv("MEDTWIN_USAGE_PROFILE", "commercial" if ENVIRONMENT == "production" else "research").strip().lower()
     result = {"profile": profile, "allowed": False, "blockers": []}
-    if profile == "research":
-        return {**result, "allowed": True, "notice": "Research profile; source-specific restrictions still apply. No clinical approval implied."}
-    if profile != "commercial":
+    if profile not in {"research", "commercial"}:
         return {**result, "blockers": ["USAGE_PROFILE_INVALID"]}
+    if "rights_resources" in model:
+        resources = model["rights_resources"]
+        if not isinstance(resources, list) or not resources or not all(isinstance(item, dict) for item in resources):
+            return {**result, "blockers": ["RIGHTS_RESOURCE_BINDINGS_INVALID"]}
+        from app.services.resource_rights import gate_file
+        inventory = Path(os.getenv("MEDTWIN_RIGHTS_INVENTORY", str(PROJECT_ROOT / "rights_registry/resources.json")))
+        bound = gate_file(inventory, model["rights_resources"], profile, Path(PROJECT_ROOT), required_types=("code", "dataset", "annotations", "weights"))
+        if not any(r.get("sha256") == model.get("artifact_bundle", {}).get("checkpoint_sha256") for r in model["rights_resources"] if isinstance(r, dict)):
+            bound["allowed"] = False; bound["blockers"].append("WEIGHTS_RIGHTS_UNVERIFIED")
+        if not bound["allowed"]:
+            return {**result, "blockers": bound["blockers"]}
+    if profile == "research":
+        return {**result, "allowed": True,
+                "rights_binding_status": "HASH_BOUND_REVIEW" if "rights_resources" in model else "LEGACY_RESEARCH_RIGHTS_NOT_BOUND",
+                "notice": "Research profile; source-specific restrictions still apply. No clinical approval implied."}
     configured = os.getenv("MEDTWIN_COMMERCIAL_REVIEW_PATH", "").strip()
     from app.services.model_registry import REGISTRY_PATH
     path = Path(configured) if configured else REGISTRY_PATH.parent / "commercial_review.json"

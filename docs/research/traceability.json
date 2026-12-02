@@ -220,7 +220,7 @@
       "module": "backend/app/services/concordance_service.py; backend/app/services/fusion_service.py; src/pages/MultimodalPage.tsx",
       "status": "PARTIALLY_IMPLEMENTED",
       "evidence": [
-        "backend/tests/test_evidence_and_fusion.py::test_report_concordance_flags_discordance_without_overwriting",
+        "backend/tests/test_report_model_alignment.py::test_source_link_review_and_withdrawal",
         "backend/tests/test_evidence_and_fusion.py::test_unassociated_files_excluded_from_case_fusion"
       ],
       "gap": "Concordance and the fusion gate run; fusion itself needs a trained model and paired data."
@@ -492,7 +492,7 @@
       "module": "backend/app/services/concordance_service.py; backend/app/routers/concordance.py",
       "status": "IMPLEMENTED_NOT_VALIDATED",
       "evidence": [
-        "backend/tests/test_evidence_and_fusion.py::test_report_concordance_flags_discordance_without_overwriting"
+        "backend/tests/test_report_model_alignment.py::test_source_link_review_and_withdrawal"
       ],
       "gap": "Not evaluated on independently annotated paired reports (the MIMIC-CXR experiment)."
     },
@@ -597,9 +597,9 @@
       "module": "backend/app/services/concordance_service.py",
       "status": "PARTIALLY_IMPLEMENTED",
       "evidence": [
-        "backend/tests/test_evidence_and_fusion.py::test_report_concordance_flags_discordance_without_overwriting"
+        "backend/tests/test_report_model_alignment.py::test_source_link_review_and_withdrawal"
       ],
-      "gap": "Experiment NOT RUN: credentialed data access and an image model are required."
+      "gap": "Independent evaluation requires a rights-cleared paired cohort and adjudicated report and image references."
     },
     {
       "id": "X-DETECTION-SEGMENTATION",

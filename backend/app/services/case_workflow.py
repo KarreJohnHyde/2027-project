@@ -70,8 +70,8 @@ def snapshot(case: Case, db: Session) -> dict:
           f"{len(regions)} affirmed reported atlas regions. Schematic reference anatomy does not supply patient lesion boundaries or validated registration.", "/anatomy-studio?system=brain" if any(r.startswith("nervous.") for r in regions) else "/anatomy-studio", list(ids))
     stage("comparison", "Historical comparison", "REVIEW_REQUIRED" if len(linked_exam_ids) >= 2 else "INSUFFICIENT_EVIDENCE",
           f"{len(linked_exam_ids)} examinations have active sources. Select a chronological pair and confirm same-patient identity before comparing evidence.", "/history", list(ids))
-    stage("forecast", "Conditional forecasting and history", "RESEARCH_PROTOTYPE" if estimates else "NOT_ELIGIBLE" if history else "NOT_RUN",
-          f"{len(history)} recent saved evaluations (up to 100); {len(estimates)} historical research estimates. New forecasts require reviewed dated measurements, compatible contexts and chronological backtests. Saved evaluations are historical snapshots.", "/prognosis-studio?organ=brain" if any(r.startswith("nervous.") for r in regions) else "/prognosis-studio", list(ids))
+    stage("forecast", "Historical backtesting and forecast readiness", "NOT_ELIGIBLE" if history else "NOT_RUN",
+          f"{len(history)} recent saved evaluations (up to 100); {len(estimates)} unvalidated historical estimates retained. Future predictions remain unavailable pending independent validation. Chronological backtests describe historical performance only.", "/prognosis-studio?organ=brain" if any(r.startswith("nervous.") for r in regions) else "/prognosis-studio", list(ids))
     stage("report", "Source-linked research report", "AVAILABLE" if uploads else "NO_EVIDENCE",
           "Export the workflow, source evidence, synthesis and retained forecast evaluations together; no overall disease confidence is invented.", "/reports", list(ids))
     return {"version": VERSION, "case_id": case.id, "generated_at": datetime.now(timezone.utc).isoformat(),

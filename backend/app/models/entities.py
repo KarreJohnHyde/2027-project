@@ -5,11 +5,13 @@ Implements the entity-relationship schema defined in Section IX (Fig. 5) of the 
 
 from datetime import datetime, timezone
 import enum
+from uuid import uuid4
 from sqlalchemy import (
     Column, Integer, String, Float, Boolean, Date, DateTime,
-    ForeignKey, Text, Enum as SQLEnum, JSON, Index, UniqueConstraint
+    ForeignKey, Text, Enum as SQLEnum, JSON, Index, UniqueConstraint, DDL, event
 )
-from sqlalchemy.orm import relationship
+from typing import Optional
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 
@@ -99,14 +101,31 @@ class BrowserSession(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     token_hash = Column(String(64), unique=True, index=True, nullable=False)
     kind = Column(String(16), nullable=False)  # VISITOR, GUEST or ACCOUNT
-    # SHA-256 of the client's Idempotency-Key for the request that created the account, so a retried entry
-    # reuses the same visitor instead of creating a second one.
+    # SHA-256 of the Idempotency-Key of the entry or demo request that opened this session. A record only: which
+    # account a key opens is decided by entry_keys (EntryKey), whose unique constraint holds under concurrency.
     entry_key_hash = Column(String(64), nullable=True, index=True)
     created_at = Column(DateTime, default=utc_now, nullable=False)
     last_used_at = Column(DateTime, default=utc_now, nullable=False)
     expires_at = Column(DateTime, nullable=False)
     revoked_at = Column(DateTime, nullable=True)
     replaced_by_id = Column(Integer, nullable=True)
+
+
+class EntryKey(Base):
+    """The one account an Idempotency-Key created for the entry page (VISITOR) or the demo (GUEST).
+
+    The unique (kind, key_hash) constraint makes concurrent first requests with one key create one account even
+    across backend workers: the request whose insert wins creates the account; the others reopen it. user_id is NULL
+    while the winner is still creating it. Only the key's SHA-256 is stored."""
+    __tablename__ = "entry_keys"
+    __table_args__ = (UniqueConstraint("kind", "key_hash", name="uq_entry_keys_kind_key"),)
+
+    # Typed (Mapped) columns, unlike the older models, so code reading this table is type-checked.
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)  # VISITOR or GUEST
+    key_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    user_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False)
 
 
 class Case(Base):
@@ -403,7 +422,7 @@ class AnatomicalMapping(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     finding_id = Column(Integer, ForeignKey("findings.id", ondelete="CASCADE"), nullable=False, unique=True)
-    coordinate_frame = Column(String(64), nullable=False)
+    coordinate_frame = Column(String(128), nullable=False)
     projection_metadata_valid = Column(Boolean, nullable=False)
     transform_matrix = Column(JSON, nullable=True) # 4x4 rigid registration matrix
     held_out_landmarks_count = Column(Integer, nullable=False)
@@ -415,6 +434,20 @@ class AnatomicalMapping(Base):
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
     finding = relationship("Finding", back_populates="anatomical_mapping")
+
+
+class AnatomicalMappingEvaluation(Base):
+    """Append-only registration attempts; clinical geometry is case-scoped, not in global audit payloads."""
+    __tablename__ = "anatomical_mapping_evaluations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    finding_id = Column(Integer, ForeignKey("findings.id", ondelete="CASCADE"), nullable=False, index=True)
+    mapping_id = Column(Integer, nullable=False, index=True)
+    source_manifest_id = Column(Integer, ForeignKey("landmark_manifests.id", ondelete="SET NULL"), nullable=True)
+    action = Column(String(32), nullable=False)
+    payload = Column(JSON, nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
 
 
 class ForecastRecord(Base):
@@ -564,7 +597,8 @@ class CaseMembership(Base):
 class LandmarkManifest(Base):
     """Landmark correspondences for one finding's registration, proposed by one verified clinician
     and approved or rejected by another. Held-out landmarks are declared up front, never chosen
-    after fitting; only an approved manifest can promote a finding beyond L1."""
+    after fitting. Approval records coordinate review only; real independent
+    source/atlas validation is unavailable, so it cannot promote beyond L1."""
 
     __tablename__ = "landmark_manifests"
 
@@ -637,17 +671,39 @@ class EvaluationRun(Base):
     created_at = Column(DateTime, default=utc_now, nullable=False)
 
 
+class WorkerInstance(Base):
+    """One process generation's availability, never proof of physical shutdown."""
+
+    __tablename__ = "worker_instances"
+
+    id = Column(String(36), primary_key=True)
+    token_sha256 = Column(String(64), nullable=False)
+    kinds_sha256 = Column(String(64), nullable=False)
+    supported_kinds = Column(JSON, nullable=False)
+    execution_policy = Column(String(16), nullable=False, default="DIRECT")
+    state = Column(String(16), nullable=False)
+    started_at = Column(DateTime, nullable=False)
+    heartbeat_at = Column(DateTime, nullable=False)
+    stopped_at = Column(DateTime, nullable=True)
+
+
+Index("idx_worker_instances_available", WorkerInstance.state, WorkerInstance.heartbeat_at)
+
+
 class QueuedJob(Base):
     """A durable unit of background work (app/services/job_queue.py, app/worker.py).
 
     Status moves QUEUED -> RUNNING -> SUCCEEDED | FAILED | CANCELLED. A running job
-    holds a time-limited lease; a job whose worker dies is reclaimed when the lease
-    expires, up to max_attempts. All state is in the database, so it survives
+    holds a time-limited lease. Legacy claims may be reclaimed on expiry, up to
+    max_attempts; registered generations need shutdown evidence before recovery.
+    All state is in the database, so it survives
     restarts of both the API and the worker."""
 
     __tablename__ = "queued_jobs"
 
     id = Column(Integer, primary_key=True, index=True)
+    # Logical job identity survives attempts; numeric primary keys may be reused.
+    job_identity = Column(String(36), nullable=False, default=lambda: str(uuid4()))
     kind = Column(String(48), nullable=False, index=True)
     status = Column(String(16), nullable=False, default="QUEUED", index=True)
     resource = Column(String(8), nullable=False, default="CPU")  # CPU or GPU, for concurrency quotas
@@ -655,10 +711,21 @@ class QueuedJob(Base):
     file_id = Column(Integer, ForeignKey("uploaded_files.id", ondelete="CASCADE"), nullable=True, index=True)
     payload = Column(JSON, nullable=False, default=dict)
     idempotency_key = Column(String(128), nullable=True, unique=True)
+    # kind, file and payload digest (job_queue.active_key); unique among QUEUED and RUNNING jobs only.
+    active_key = Column(String(160), nullable=True)
     requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     attempts = Column(Integer, nullable=False, default=0)
     max_attempts = Column(Integer, nullable=False, default=3)
     lease_owner = Column(String(96), nullable=True)
+    # Retained after terminal completion so post-handler writes cannot target a
+    # different execution after numeric job-ID/attempt/worker-alias reuse.
+    execution_token = Column(String(36), nullable=True)
+    # TRUE is written only by new registered direct claims. Handler entry
+    # durably clears it. NULL means the entry history is unavailable.
+    handler_entry_pending = Column(Boolean, nullable=True)
+    # Generation survives missing/corrupt lease metadata. Entered or unknown
+    # registered claims retain capacity until shutdown is independently proven.
+    worker_instance_id = Column(String(36), ForeignKey("worker_instances.id"), nullable=True)
     lease_expires_at = Column(DateTime, nullable=True)
     not_before = Column(DateTime, nullable=True)
     cancel_requested = Column(Boolean, nullable=False, default=False)
@@ -666,10 +733,37 @@ class QueuedJob(Base):
     message = Column(String(256), nullable=True)
     last_error = Column(Text, nullable=True)
     result_ref = Column(JSON, nullable=True)
+    diagnostics = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=utc_now, nullable=False)
     started_at = Column(DateTime, nullable=True)
     finished_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class WorkerCapacityReservation(Base):
+    """An attempt's physical hold, independent of job status and deletion.
+
+    No TTL, heartbeat or job outcome releases this row. A future supervisor
+    clearance protocol must bind verified native AND external-runtime exit.
+    """
+
+    __tablename__ = "worker_capacity_reservations"
+    __table_args__ = (UniqueConstraint("job_id", "attempt_number", name="uq_worker_capacity_attempt"),)
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    worker_instance_id = Column(String(36), ForeignKey("worker_instances.id"), nullable=False)
+    job_id = Column(Integer, ForeignKey("queued_jobs.id", ondelete="SET NULL"), nullable=True)
+    # Immutable audit reference only: IDs may be reused after deletion. The
+    # reservation UUID + generation identify clearance authority, never this ID.
+    original_job_id = Column(Integer, nullable=False)
+    attempt_number = Column(Integer, nullable=False)
+    execution_owner = Column(String(96), nullable=False)
+    resource = Column(String(8), nullable=False)
+    state = Column(String(16), nullable=False, default="HELD")
+    acquired_at = Column(DateTime, nullable=False)
+
+
+Index("idx_worker_capacity_state_resource", WorkerCapacityReservation.state, WorkerCapacityReservation.resource)
 
 
 class ReferenceAnnotation(Base):
@@ -707,8 +801,28 @@ class ReferenceAnnotation(Base):
 
 # Ensure indexes for performance
 Index("idx_queued_jobs_claim", QueuedJob.status, QueuedJob.id)
+Index("uq_queued_jobs_identity", QueuedJob.job_identity, unique=True)
+# One queued or running job per (kind, file, payload), enforced by the database for concurrent requests; finished jobs
+# leave the index, so a deliberate re-run is possible. Created for existing databases by migration 2026_11_16_001.
+QUEUED_JOB_ACTIVE_WHERE = "status IN ('QUEUED', 'RUNNING')"
+Index("uq_queued_jobs_active_key", QueuedJob.active_key, unique=True,
+      sqlite_where=QueuedJob.status.in_(["QUEUED", "RUNNING"]), postgresql_where=QueuedJob.status.in_(["QUEUED", "RUNNING"]))
 Index("idx_audit_timestamp", AuditEvent.timestamp)
+Index("idx_audit_resource", AuditEvent.resource_type, AuditEvent.resource_id, AuditEvent.timestamp)
+event.listen(
+    AuditEvent.__table__,
+    "after_create",
+    DDL("CREATE INDEX IF NOT EXISTS idx_audit_details_case_id ON audit_events ((details ->> 'case_id'))").execute_if(dialect="postgresql"),
+)
+event.listen(
+    AuditEvent.__table__,
+    "after_create",
+    DDL("CREATE INDEX IF NOT EXISTS idx_audit_details_case_id ON audit_events (CAST(json_extract(details, '$.case_id') AS VARCHAR))").execute_if(dialect="sqlite"),
+)
 Index("uq_case_membership", CaseMembership.case_id, CaseMembership.user_id, unique=True)
 Index("idx_findings_case_modality", Finding.case_id, Finding.modality)
 Index("idx_files_case_hash", UploadedFile.case_id, UploadedFile.file_hash)
 Index("idx_measurements_case_name_exam", MedicalMeasurement.case_id, MedicalMeasurement.name, MedicalMeasurement.examination_id)
+
+# Register the additive execution tables wherever the canonical models load.
+from app.models.worker_execution import WorkerExecutionBinding,WorkerNativeExitObservation  # noqa: E402,F401

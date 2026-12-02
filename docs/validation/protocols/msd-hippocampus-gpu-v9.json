@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "msd-hippocampus-gpu-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "mri_hippocampus_segresnet",
+  "task_id": "msd-hippocampus",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "msd-hippocampus",
+    "licence": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task04 Hippocampus)",
+    "manifest_path": "_derived/datasets/msd-hippocampus/manifest.json",
+    "manifest_sha256": "697c4063dedb885cfc3984be679b216ed62fa7c1ba2b20fb04adbb2d9a0e754f",
+    "train_val_diagnostics": "182 train patients / 39 val patients, 0 patient overlap; cropped T1w MRI patches at 1.0 mm spacing; anterior + posterior subfields.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "39 test patients previously scored (macro Dice 0.8753, posterior Dice 0.8671)."
+  },
+  "baseline": {
+    "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+    "mean_case_macro_dice": 0.8753,
+    "dice_posterior": 0.8671,
+    "gap_to_strict_0_98": -0.1129
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["nnunet_3d_fullres_hippocampus", "uxnet_or_segresnet_ds"],
+    "input_resolution_mm": [1.0, 1.0, 1.0],
+    "regularization": "deep supervision + boundary/clDice loss on anterior-posterior boundary interface + mirror-free TTA on val",
+    "estimated_gpu_hours": 2.5
+  },
+  "targets": {
+    "intermediate_research_gate": "mean_case_macro_dice >= 0.905 and posterior Dice >= 0.895",
+    "v9_strict_objective": "anterior & posterior hippocampus Dice > 0.98 (documenting T1w boundary manual-tracing ceiling if capped)",
+    "external_validation_required": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "medtwin.annotation-adjudication-decisions.v1",
+  "worksheet_sha256": "REPLACE_WITH_THE_worksheet_sha256_PRINTED_BY_compare",
+  "adjudicator_id": "REPLACE: pseudonymous adjudicator identifier (not annotator A or B)",
+  "decisions": [
+    {"item_id": "REPLACE", "choice": "A", "rationale": "Page image shows the value annotator A recorded."},
+    {"item_id": "REPLACE", "choice": "EDIT", "edit": "1.10", "rationale": "Both readings misplace the decimal; the image prints 1.10."},
+    {"item_id": "REPLACE", "choice": "KEEP", "rationale": "Printed result row that annotator B skipped."},
+    {"item_id": "REPLACE", "choice": "FOLLOW_TEXT", "rationale": "Entities follow the chosen transcription."}
+  ]
+}

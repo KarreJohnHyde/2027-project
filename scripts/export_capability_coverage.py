@@ -5,6 +5,7 @@ No model is activated and class names are never promoted to clinical diagnoses.
 from __future__ import annotations
 
 import csv
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -43,6 +44,17 @@ def build_rows(models):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--organ-profiles", type=Path, help="Export the complete organ and atlas coverage matrix to a new JSON file.")
+    args = parser.parse_args()
+    if args.organ_profiles is not None:
+        from app.services.organ_coverage import coverage
+        result = coverage()
+        args.organ_profiles.parent.mkdir(parents=True, exist_ok=True)
+        with args.organ_profiles.open("x", encoding="utf-8") as output:
+            json.dump(result, output, indent=2, allow_nan=False)
+        print(json.dumps(result["summary"]))
+        return
     from app.services.model_registry import list_models
     from datetime import datetime, timezone
 

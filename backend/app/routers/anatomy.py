@@ -2,22 +2,25 @@
 3D Anatomical Assets and Registration Gate Router for MedTwin.
 Enforces the L1/L2/L3 representation taxonomy:
 - L1 (Generic Reference Mesh): Default state.
-- L2 (Finding-Associated): Gated by held-out Target Registration Error (TRE <= tau_TRE).
+- L2 (Finding-Associated): Requires real independent source/atlas references beyond TRE mathematics.
 - L3 (Patient-Specific): Strictly prohibited unless full 3D volumetric reconstruction is validated.
 """
 
 from datetime import datetime, timezone
+from copy import deepcopy
 from pathlib import Path
 from typing import List, Literal, Optional
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.models.entities import Finding, AnatomicalAsset, AnatomicalMapping, LandmarkManifest, RepresentationLevel, User
-from app.schemas.entities import AnatomicalAssetResponse, RegistrationGateCheck, RegistrationResponse
+from app.database import get_db, is_unique_violation
+from app.models.entities import Finding, AnatomicalAsset, AnatomicalMapping, AnatomicalMappingEvaluation, LandmarkManifest, RepresentationLevel, User
+from app.schemas.entities import AnatomicalAssetResponse, RegistrationCoordinate, RegistrationGateCheck, RegistrationResponse, RegistrationHistoryResponse
 from app.services.auth import get_current_user, verify_case_access
 from app.services.registration_service import evaluate_registration_gate
 from app.services.audit_service import log_audit_event
@@ -25,6 +28,39 @@ from app.services.anatomy_evidence import account_standing
 from app.services.anatomy_registry import REFERENCE_ASSETS
 
 router = APIRouter(tags=["3D Anatomy & Registration"])
+
+
+@router.get("/anatomy/registration-capability")
+def registration_capability(current_user: User = Depends(get_current_user)):
+    from app.services.registration_authority import capability
+    return capability()
+
+
+def _mapping_snapshot(mapping, finding):
+    values={column.name:deepcopy(getattr(mapping,column.name)) for column in AnatomicalMapping.__table__.columns} if mapping is not None else None
+    if values is not None and values.get("created_at") is not None:
+        values["created_at"]=values["created_at"].isoformat()
+    return {"schema_version":"medtwin.registration-evaluation.v1","mapping":values,
+            "recorded_finding_level":finding.representation_level.value,
+            "recorded_finding_region":finding.anatomical_region,
+            "recorded_finding_mapping_status":finding.mapping_status,
+            "recorded_finding_tre_score":finding.tre_score,
+            "recorded_finding_tre_threshold":finding.tre_threshold,
+            "independent_reference_status":"UNVALIDATED","clinical_mapping_enabled":False}
+
+
+@router.get("/findings/{finding_id}/registration-history", response_model=RegistrationHistoryResponse)
+def registration_history(finding_id: int, before_id: Optional[int] = Query(None,gt=0), limit: int = Query(20,ge=1,le=200),
+                         db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    finding=db.get(Finding,finding_id)
+    if finding is None: raise HTTPException(404,detail="Finding not found.")
+    verify_case_access(finding.case_id,current_user,db,access="read")
+    query=db.query(AnatomicalMappingEvaluation).filter(AnatomicalMappingEvaluation.finding_id==finding_id)
+    if before_id is not None: query=query.filter(AnatomicalMappingEvaluation.id<before_id)
+    rows=query.order_by(AnatomicalMappingEvaluation.id.desc()).limit(limit+1).all()
+    return {"finding_id":finding_id,"evaluations":rows[:limit],
+            "next_before_id":rows[limit-1].id if len(rows)>limit else None,
+            "notice":"Historical gate claims are retained for review, not clinical registration. Legacy claims are snapshotted on first reevaluation; until then they remain in the finding/current mapping. Details deleted before this repair cannot be reconstructed."}
 
 
 @router.get("/assets/anatomy", response_model=List[AnatomicalAssetResponse])
@@ -50,7 +86,19 @@ def list_anatomical_assets(db: Session = Depends(get_db)):
         )
         changed = True
     if changed:
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            matched = is_unique_violation(
+                exc,
+                constraint_names={"anatomical_assets_name_key", "ix_anatomical_assets_name"},
+                sqlite_columns=("anatomical_assets.name",),
+            )
+            if matched is False:
+                raise
+            if matched is None and db.query(AnatomicalAsset.id).first() is None:
+                raise
     return db.query(AnatomicalAsset).order_by(AnatomicalAsset.id.asc()).all()
 
 
@@ -63,14 +111,14 @@ def execute_registration_gate(
 ):
     """
     Applies the Arun least-squares rigid registration algorithm and tests held-out TRE against tau_TRE.
-    If valid and TRE <= threshold -> Grants L2 level and anatomical region label.
-    Otherwise -> Reverts to L1 Generic, region is set to NULL, and logs an explicit explanatory status.
+    Reports coordinate-fit mathematics; real independent source/atlas references
+    are unavailable, so clinical mapping remains L1. Every evaluation is retained.
     """
     finding = db.query(Finding).filter(Finding.id == finding_id).first()
     if not finding:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Finding not found.")
 
-    verify_case_access(finding.case_id, current_user, db)
+    verify_case_access(finding.case_id, current_user, db, access="write")
     if gate_req.finding_id != finding_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -103,8 +151,8 @@ def execute_registration_gate(
     threshold = gate_req.threshold_mm if gate_req.threshold_mm is not None else 5.0
     # The public request does not accept a self-asserted evidence-verification flag: raw
     # coordinates exercise TRE mathematics but never promote a finding beyond L1. Only an
-    # approved landmark manifest (proposed and approved by two different accounts with case edit
-    # access; the manifest records whether each was a verified clinician) can.
+    # approved manifest records coordinate review. It is not independent real
+    # source/atlas validation and cannot promote a finding by itself.
     if manifest is not None:
         gate_result = evaluate_registration_gate(
             source_pts, target_pts, tau_tre=threshold, requested_region=manifest.requested_region,
@@ -114,7 +162,21 @@ def execute_registration_gate(
     else:
         gate_result = evaluate_registration_gate(source_pts, target_pts, tau_tre=threshold)
 
-    # Update finding
+    # Serialize evaluations of the same finding before reading/snapshotting the
+    # current mapping. The no-op UPDATE obtains a row lock on PostgreSQL and a
+    # write lock on SQLite, including the first evaluation with no mapping yet.
+    db.execute(update(Finding).where(Finding.id == finding.id).values(id=Finding.id),
+               execution_options={"synchronize_session": False})
+    db.refresh(finding)
+    existing_mapping = db.query(AnatomicalMapping).filter(AnatomicalMapping.finding_id == finding.id).populate_existing().first()
+    first_evaluation = not db.query(AnatomicalMappingEvaluation.id).filter(
+        AnatomicalMappingEvaluation.finding_id == finding.id).first()
+    has_legacy_values = (existing_mapping is not None or finding.representation_level != RepresentationLevel.L1_GENERIC
+        or finding.anatomical_region is not None or finding.tre_score is not None
+        or finding.tre_threshold is not None or finding.mapping_status != "L1")
+    legacy_payload = _mapping_snapshot(existing_mapping, finding) if first_evaluation and has_legacy_values else None
+
+    # Update the current derived state; retain every prior evaluation separately.
     if gate_result["passed_gate"]:
         finding.representation_level = RepresentationLevel.L2_FINDING_ASSOCIATED
         finding.anatomical_region = gate_result["assigned_region"]
@@ -127,16 +189,9 @@ def execute_registration_gate(
     finding.tre_score = gate_result["tre_error"]
     finding.tre_threshold = gate_result["tre_threshold"]
 
-    # Store or update AnatomicalMapping record
-    existing_mapping = db.query(AnatomicalMapping).filter(AnatomicalMapping.finding_id == finding.id).first()
-    if existing_mapping:
-        db.delete(existing_mapping)
-        db.flush()  # the replacement has the same unique finding_id; delete first
-
-    mapping_record = AnatomicalMapping(
-        finding_id=finding.id,
+    values=dict(
         coordinate_frame=gate_req.coordinate_frame,
-        projection_metadata_valid=True,
+        projection_metadata_valid=False,
         transform_matrix=gate_result["transform_matrix"],
         held_out_landmarks_count=gate_result["held_out_count"],
         tre_error=gate_result["tre_error"],
@@ -145,9 +200,21 @@ def execute_registration_gate(
         assigned_region=gate_result["assigned_region"],
         mapping_status=gate_result["mapping_status"]
     )
+    mapping_record = existing_mapping or AnatomicalMapping(finding_id=finding.id)
+    for key,value in values.items(): setattr(mapping_record,key,value)
     db.add(mapping_record)
+    db.flush()
+    if legacy_payload is not None:
+        db.add(AnatomicalMappingEvaluation(finding_id=finding.id, mapping_id=mapping_record.id,
+            action="LEGACY_SNAPSHOT", payload=legacy_payload, created_by_id=None))
+    payload=_mapping_snapshot(mapping_record,finding)
+    payload["mathematics"]={key:gate_result.get(key) for key in ("registration_quality_passed","tre_median","tre_p95","outlier_fraction","numerical_round_trip_error","tre_unit_status")}
+    evaluation=AnatomicalMappingEvaluation(finding_id=finding.id,mapping_id=mapping_record.id,
+        source_manifest_id=manifest.id if manifest else None,action="EVALUATED",payload=payload,created_by_id=current_user.id)
+    db.add(evaluation)
     db.commit()
     db.refresh(finding)
+    db.refresh(evaluation)
 
     log_audit_event(
         db=db,
@@ -160,7 +227,8 @@ def execute_registration_gate(
             "passed": gate_result["passed_gate"],
             "tre_error": gate_result["tre_error"],
             "threshold": threshold,
-            "level": finding.representation_level.value
+            "level": finding.representation_level.value,
+            "evaluation_id":evaluation.id
         }
     )
 
@@ -175,13 +243,16 @@ def execute_registration_gate(
         "representation_level": finding.representation_level,
         "assigned_region": finding.anatomical_region,
         "mapping_status": finding.mapping_status,
-        "explanatory_reason": gate_result["explanatory_reason"]
+        "explanatory_reason": gate_result["explanatory_reason"],
+        "evaluation_id":evaluation.id,
+        "registration_quality_passed":bool(gate_result.get("registration_quality_passed",False)),
+        **{key:gate_result.get(key) for key in ("tre_median","tre_p95","outlier_fraction","numerical_round_trip_error")},
     }
 
 
 class LandmarkPair(BaseModel):
-    source: List[float] = Field(..., min_length=3, max_length=3)
-    target: List[float] = Field(..., min_length=3, max_length=3)
+    source: List[RegistrationCoordinate] = Field(..., min_length=3, max_length=3)
+    target: List[RegistrationCoordinate] = Field(..., min_length=3, max_length=3)
 
 
 class LandmarkManifestCreate(BaseModel):
@@ -239,9 +310,11 @@ def propose_landmark_manifest(
     for points, side in ((fit_source, "source"), (fit_target, "target")):
         if np.linalg.matrix_rank(points - points.mean(axis=0), tol=1e-6) < 2:
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"The fitting {side} landmarks are collinear; a rigid transform is undetermined.")
-    fitted = {(tuple(pair.source), tuple(pair.target)) for pair in payload.fit_pairs}
-    if any((tuple(pair.source), tuple(pair.target)) in fitted for pair in payload.held_out_pairs):
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Held-out landmarks must not repeat fitting landmarks.")
+    from app.services.landmark_integrity import validate_partitions
+    try:
+        validate_partitions(fit_source, fit_target, [pair.source for pair in payload.held_out_pairs], [pair.target for pair in payload.held_out_pairs])
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"Held-out landmarks must not repeat fitting landmarks; {exc}") from exc
     manifest = LandmarkManifest(
         case_id=finding.case_id, finding_id=finding.id, coordinate_frame=payload.coordinate_frame, requested_region=payload.requested_region,
         fit_landmarks=[pair.model_dump() for pair in payload.fit_pairs], held_out_landmarks=[pair.model_dump() for pair in payload.held_out_pairs],
@@ -295,7 +368,7 @@ def decide_landmark_manifest(
 class EvaluateRegistrationRequest(BaseModel):
     case_id: Optional[int] = None
     finding_category: Optional[str] = "FRACTURE"
-    tau_tre_threshold: Optional[float] = 5.0
+    tau_tre_threshold: Optional[FiniteFloat] = Field(default=5.0, gt=0, le=50)
     simulate_high_error: Optional[bool] = False
 
 
@@ -309,8 +382,8 @@ def evaluate_registration_for_case(
     Exercises registration-gate mathematics on an explicit synthetic fixture.
 
     This endpoint never updates a case or finding and cannot establish L2 patient
-    mapping. Real mapping requires /findings/{id}/registration-gate with supplied
-    provenance-backed landmarks.
+    mapping. The finding-specific endpoint records reviewed coordinates but
+    also remains unvalidated without real independent registration references.
     """
     # A caller-provided case ID is allowed only as an audit association after
     # the same ownership check used by all case-scoped resources. This prevents

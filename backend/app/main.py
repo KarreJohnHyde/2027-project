@@ -1,12 +1,19 @@
 """Canonical FastAPI entrypoint for the MedTwin research application."""
 
+from app.services.native_runtime import configure_native_threads
+
+configure_native_threads()  # before routers import NumPy, BLAS or optional ML
+
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import logging
+import time
 
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import Session
 
 from app.config import (
@@ -26,7 +33,7 @@ from app.config import (
     VERSION,
 )
 from app.database import Base, SessionLocal, engine, get_db, schema_lock
-from app.migrations import run_migrations
+from app.migrations import require_approved_migrations, run_migrations
 from app.models.entities import (
     AnatomicalAsset,
     Case,
@@ -78,9 +85,13 @@ from app.routers import (
     universal_structures,
     research_readiness,
     tabular_models,
+    telemetry,
+    research_lab,
+    biomedbert_experimental,
 )
 from app.request_context import REQUEST_ID_HEADER, get_request_id
 from app.security import RequestIdMiddleware, SecurityHeadersMiddleware
+from app.services.performance import PerformanceMiddleware
 from app.services import upload_store
 from app.services.auth import get_password_hash
 from app.services.anatomy_registry import REFERENCE_ASSETS
@@ -170,6 +181,7 @@ def seed_development_data(db: Session) -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     with schema_lock(engine):
+        require_approved_migrations(engine)  # before create_all, so a refused start changes nothing
         Base.metadata.create_all(bind=engine)
         run_migrations(engine)
     upload_store.startup_cleanup()
@@ -198,6 +210,37 @@ app.add_middleware(
 )
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestIdMiddleware)
+app.add_middleware(PerformanceMiddleware)
+
+
+class PoolMetricsMiddleware:
+    """Plain ASGI middleware (keeps the context variable visible to threadpool handlers): request latency, active
+    requests and pool timeouts per route template, for app/services/db_pool_monitor.py. No request content is read."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.inner(scope, receive, send)
+            return
+        from sqlalchemy.exc import TimeoutError as PoolTimeout
+        from app.services import db_pool_monitor
+        route = f"{scope['method']} {db_pool_monitor.route_template(scope['path'])}"
+        token = db_pool_monitor.current_route.set(route)
+        db_pool_monitor.request_started()
+        started, pool_timeout = time.perf_counter(), False
+        try:
+            await self.inner(scope, receive, send)
+        except PoolTimeout:
+            pool_timeout = True
+            raise
+        finally:
+            db_pool_monitor.request_finished(route, time.perf_counter() - started, pool_timeout)
+            db_pool_monitor.current_route.reset(token)
+
+
+app.add_middleware(PoolMetricsMiddleware)
 
 for router in (
     auth.router,
@@ -242,6 +285,9 @@ for router in (
     universal_structures.router,
     research_readiness.router,
     tabular_models.router,
+    telemetry.router,
+    research_lab.router,
+    biomedbert_experimental.router,
 ):
     app.include_router(router, prefix=API_PREFIX)
 
@@ -269,21 +315,12 @@ def root():
     }
 
 
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    request_id = get_request_id(request)
-    logger.exception(
-        "Unhandled request failure on %s [request_id=%s]",
-        request.url.path,
-        request_id,
-    )
-    return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        headers={REQUEST_ID_HEADER: request_id} if request_id else None,
-        content={
-            "error": "InternalServerError",
-            "message": str(exc) if DEBUG else "The request could not be completed.",
-            "path": request.url.path,
-            "request_id": request_id,
-        },
-    )
+from app.error_contract import http_error, internal_error, validation_error, database_error, job_execution_revoked
+from app.services.job_queue import JobLeaseLost
+from sqlalchemy.exc import SQLAlchemyError
+
+app.add_exception_handler(StarletteHTTPException, http_error)
+app.add_exception_handler(RequestValidationError, validation_error)
+app.add_exception_handler(Exception, internal_error)
+app.add_exception_handler(SQLAlchemyError, database_error)
+app.add_exception_handler(JobLeaseLost, job_execution_revoked)

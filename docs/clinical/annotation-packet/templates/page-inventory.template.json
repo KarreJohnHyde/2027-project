@@ -1,0 +1,16 @@
+{
+  "schema_version": "medtwin.review-page-inventory.v1",
+  "pages": [
+    {
+      "document_id": "DOC-0001",
+      "page": 1,
+      "source_image_path": "pages/DOC-0001-p1.png",
+      "source_image_sha256": "REPLACE_WITH_SHA256_OF_THE_RENDERED_PAGE",
+      "width": 2480,
+      "height": 3508,
+      "deidentified": true,
+      "permission_scope": "REPLACE: the exact permission record scope for this source",
+      "evidence_type": "REAL_PERMITTED"
+    }
+  ]
+}

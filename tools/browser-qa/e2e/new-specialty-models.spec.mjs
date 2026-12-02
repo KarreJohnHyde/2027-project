@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { researchRun } from "./jobs.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const CASES = [
@@ -35,7 +36,7 @@ for (const item of CASES) {
     const upload = await uploaded.json();
     const run = await page.request.post(`/api/v1/uploads/${upload.id}/research-inference`, { headers, data: { model_id: item.model, declared_input_type: item.type } });
     expect(run.ok(), await run.text()).toBeTruthy();
-    const result = await run.json();
+    const result = await researchRun(page.request, token, run, { label: item.model });
     expect(result.status).toBe("COMPLETED");
     expect(result.research_output.type).toBe("classification");
     expect(result.research_output.numeric_precision).toContain("as in the held-out evaluation");

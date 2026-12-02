@@ -1,0 +1,14 @@
+{
+  "schema_version": "medtwin.review-record.v1",
+  "review_id": "volumetric-resume-fix-2026-11-26",
+  "kind": "SOFTWARE_REVIEW",
+  "subject": "Volumetric trainer: restore the saved patch-stream seed and next index on a schema-2 resume, fixing a wrong stream after a second interruption of a migrated run. 46 tests passed across the six volumetric suites.",
+  "author": {"agent": "codex", "session": null},
+  "reviewer": {"agent": "claude-code", "session": "480f2f70-391a-48d3-934a-3da9e1a5362f"},
+  "reviewed_artifacts": [
+    {"path": "ml_training/volumetric_multichannel.py", "sha256": "2c706a225b4d8f4953feedfc34a98a491bcf948b1eb4e3a43d7c9ed0b6f1cd7a"},
+    {"path": "scripts/tests/test_volumetric_resume_reproducibility.py", "sha256": "c8f03c63f5b40f612d2a25e9d8ea1cd73cf95b8960c3a3cd02a395dfd3759559"}
+  ],
+  "verdict": "PASS",
+  "recorded_at": "2026-11-26T14:00:00Z"
+}

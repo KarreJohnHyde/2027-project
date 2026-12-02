@@ -1,0 +1,15 @@
+{
+  "schema_version": "medtwin.medcat-pack.v1",
+  "status": "NOT_VERIFIED",
+  "pack_path": null,
+  "publisher": null,
+  "download_url": null,
+  "version": null,
+  "sha256": null,
+  "terminology_provenance": [],
+  "license": {"status": "NOT_VERIFIED", "permitted_scopes": [], "scope_decisions": {"research": "NOT_VERIFIED", "commercial": "NOT_VERIFIED", "redistribution": "NOT_VERIFIED", "deployment": "NOT_VERIFIED"}},
+  "load_verification": {"status": "NOT_RUN"},
+  "representative_evaluation": {"status": "NOT_EVALUATED"},
+  "instruction_date": "2026-11-17",
+  "notice": "General clinical concept linking is disabled. The bundled two-concept example does not qualify. No eligible pack path or licence has been supplied."
+}

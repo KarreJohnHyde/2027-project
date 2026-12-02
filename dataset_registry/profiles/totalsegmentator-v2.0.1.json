@@ -1,0 +1,24 @@
+{
+  "schema_version": "medtwin.dataset-profile.v1",
+  "dataset_id": "totalsegmentator-ct-v2.0.1",
+  "publisher_record": "10047292",
+  "dataset_version": "2.0.1",
+  "upstream_url": "https://zenodo.org/records/10047292",
+  "archive_name": "Totalsegmentator_dataset_v201.zip",
+  "publisher_md5": "fe250e5718e0a3b5df4c4ea9d58a62fe",
+  "license_claim": "CC-BY-4.0; independently review the publisher record and local acquisition evidence before training",
+  "authorization_status": "UNVERIFIED",
+  "clinical_activation": false,
+  "input": "3D CT NIfTI with coded affine and declared millimetre units",
+  "identity_contract": "Explicit metadata CSV with case_id, patient_id, split; identity_evidence JSON binds its SHA-256 to an authoritative mapping reference. Filenames never establish patient identity.",
+  "tasks": {
+    "liver": { "source_label_id": 5, "mask": "segmentations/liver.nii.gz", "parent_organ": "liver", "body_system": "digestive", "laterality": "not_applicable" },
+    "spleen": { "source_label_id": 1, "mask": "segmentations/spleen.nii.gz", "parent_organ": "spleen", "body_system": "lymphatic", "laterality": "left" },
+    "kidney_right": { "source_label_id": 2, "mask": "segmentations/kidney_right.nii.gz", "parent_organ": "kidney", "body_system": "urinary", "laterality": "right" },
+    "kidney_left": { "source_label_id": 3, "mask": "segmentations/kidney_left.nii.gz", "parent_organ": "kidney", "body_system": "urinary", "laterality": "left" },
+    "pancreas": { "source_label_id": 7, "mask": "segmentations/pancreas.nii.gz", "parent_organ": "pancreas", "body_system": "digestive", "laterality": "not_applicable" }
+  },
+  "baseline": { "architecture": "MONAI 3D U-Net", "preprocessing": "ct-window-resample-v1", "ct_window_hu": [-1000, 1000], "target_spacing_mm": [2, 2, 2], "seed": 20261116, "patch_size": [64, 64, 64], "epochs": 20 },
+  "mapping_review_status": "SOURCE_LABEL_NAMES_ONLY_ATLAS_MAPPING_NOT_REVIEWED",
+  "citation": "Wasserthal et al., TotalSegmentator, Radiology: Artificial Intelligence (2023); dataset DOI 10.5281/zenodo.10047292"
+}

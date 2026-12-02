@@ -78,6 +78,7 @@ type WorkspaceState = {
   capabilities: CapabilityRecord[];
   datasets: DatasetRegistryResponse | null;
   datasetTaskAudit: DatasetTaskAuditResponse | null;
+  loadingDatasetTaskAudit: boolean;
   notice: Notice;
   bootstrap: () => Promise<void>;
   signedIn: (user: User) => Promise<void>;
@@ -89,6 +90,8 @@ type WorkspaceState = {
   upsertCase: (record: Case) => void;
   setNotice: (notice: Notice) => void;
 };
+
+let shellRevision = 0;
 
 export const useWorkspace = create<WorkspaceState>((set, get) => ({
   booting: true,
@@ -105,6 +108,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   capabilities: [],
   datasets: null,
   datasetTaskAudit: null,
+  loadingDatasetTaskAudit: true,
   notice: null,
 
   // A returning browser goes straight to its workspace: the HttpOnly session cookie (or, once, a sign-in key an
@@ -133,8 +137,10 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
 
   logout: async () => {
     const confirmed = await api.logout();
+    shellRevision++;
     set({
-      user: null, cases: [], caseId: null, evidence: EMPTY_EVIDENCE, datasetTaskAudit: null, notice: null,
+      user: null, cases: [], caseId: null, evidence: EMPTY_EVIDENCE, datasets: null, datasetTaskAudit: null,
+      loadingDatasetTaskAudit: true, models: [], capabilities: [], health: null, notice: null,
       sessionCheck: confirmed ? null : {
         unavailable: true,
         message: "Signed out on this screen, but the server could not be reached to end the session. Sign out again once it is back.",
@@ -143,30 +149,33 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   },
 
   loadShell: async () => {
+    const revision = ++shellRevision;
+    const sessionUserId = get().user?.id;
+    const current = () => revision === shellRevision && get().user?.id === sessionUserId;
+    const publish = (data: Partial<WorkspaceState>) => { if (current()) set(data); };
+    publish({ loadingDatasetTaskAudit: true });
     try {
-      const sessionUserId = get().user?.id;
       const [cases, health] = await Promise.all([api.getCases(), api.getSystemHealth()]);
-      if (get().user?.id !== sessionUserId) return;
+      if (!current()) return;
       const remembered = get().caseId ?? recalledCase();
       const caseId = remembered && cases.some((item) => item.id === remembered) ? remembered : cases[0]?.id ?? null;
       // Case access must not wait for optional registries, which can hash large
       // research checkpoints. Publish the authorised case context immediately.
       set({ cases, health, caseId });
       rememberCase(caseId);
-      const loadMetadata = async () => {
-        const [models, capabilities, datasets, datasetTaskAudit] = await Promise.allSettled([
-          api.getModels(), api.getCapabilities(), api.getDatasets(), api.getDatasetTaskAudit(),
-        ]);
-        if (get().user?.id !== sessionUserId) return;
-        set({
-          models: models.status === "fulfilled" ? models.value.models : [],
-          capabilities: capabilities.status === "fulfilled" ? capabilities.value.capabilities : [],
-          datasets: datasets.status === "fulfilled" ? datasets.value : null,
-          datasetTaskAudit: datasetTaskAudit.status === "fulfilled" ? datasetTaskAudit.value : null,
-        });
-      };
-      await Promise.all([get().loadEvidence(), loadMetadata()]);
+      await Promise.all([
+        get().loadEvidence(),
+        api.getModels().then(result => publish({ models: result.models }), () => publish({ models: [] })),
+        api.getCapabilities().then(result => publish({ capabilities: result.capabilities }), () => publish({ capabilities: [] })),
+        api.getDatasets().then(datasets => publish({ datasets }), () => publish({ datasets: null })),
+        api.getDatasetTaskAudit().then(
+          datasetTaskAudit => publish({ datasetTaskAudit, loadingDatasetTaskAudit: false }),
+          () => publish({ datasetTaskAudit: null, loadingDatasetTaskAudit: false }),
+        ),
+      ]);
     } catch (error) {
+      if (!current()) return;
+      publish({ loadingDatasetTaskAudit: false });
       if (error instanceof ApiError && error.status === 401) void get().logout();
       else set({ notice: { tone: "error", text: errorMessage(error) } });
     }

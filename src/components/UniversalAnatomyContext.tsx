@@ -22,7 +22,7 @@ export default function UniversalAnatomyContext({ systemId }: { systemId: string
     </div>
     <label className="flex items-center gap-2 text-xs">Reference transparency<input type="range" aria-label="Reference anatomy opacity" min={.15} max={1} step={.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} /></label>
     {target && <p className="text-xs text-ink-2">Selected reference structure: {target.label}</p>}
-    <p className="text-[11px] text-ink-3">{variant.label} · {variant.license.id}. Generic independent asset frame, not patient geometry or lesion localization.</p>
-    {variant.source.author && <p className="text-[11px] text-ink-3">Source: {variant.source.author}{variant.source.source_url && <> · <a href={variant.source.source_url} target="_blank" rel="noreferrer" className="text-accent-text underline">Attribution</a></>}</p>}
+    <p className="text-2xs text-ink-3">{variant.label} · {variant.license.id}. Generic independent asset frame, not patient geometry or lesion localization.</p>
+    {variant.source.author && <p className="text-2xs text-ink-3">Source: {variant.source.author}{variant.source.source_url && <> · <a href={variant.source.source_url} target="_blank" rel="noreferrer" className="text-accent-text underline">Attribution</a></>}</p>}
   </div>;
 }

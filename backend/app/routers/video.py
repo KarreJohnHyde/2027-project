@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.entities import InferenceRun, UploadedFile, User
+from app.routers.job_responses import admission_deferred
 from app.routers.research_models import serialize_research_run
 from app.services import job_handlers  # noqa: F401 - registers the job handlers
 from app.services import job_queue, model_inference, upload_store, video_frames
@@ -88,20 +89,31 @@ def run_video_frame_analysis(
         with upload_store.materialize(Path(record.file_path)) as plain:
             video_frames.probe(plain)
     except model_inference.InferenceNotPermitted as exc:
+        if model_inference.is_input_abstention(str(exc)):
+            model_inference.record_abstention(db, record, request.model_id, str(exc), current_user)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     except video_frames.VideoError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        reason = f"MODEL_INPUT_INCOMPATIBLE: {exc}"
+        model_inference.record_abstention(db, record, request.model_id, reason, current_user)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=reason)
     key = f"video:{current_user.id}:{idempotency_key}" if idempotency_key else None
     job, _created = job_queue.enqueue(db, "VIDEO_FRAME_ANALYSIS", payload={"model_id": request.model_id, "interval_s": request.interval_s,
                                                                          "max_frames": request.max_frames},
                                       requested_by=current_user, case_id=record.case_id, file_id=record.id, resource="GPU", idempotency_key=key)
+    reference=job_queue.job_reference(job)
     if job_queue.execution_mode() == "worker" and job.status not in job_queue.TERMINAL:
         return JSONResponse(status_code=status.HTTP_202_ACCEPTED, content={"queued_job": job_queue.serialize(job)})
     if job.status == "QUEUED":
-        claimed = job_queue.claim(db, f"api-inline:{job_queue.default_worker_id()}", job_id=job.id)
+        claimed = job_queue.claim_execution(db, f"api-inline:{job_queue.default_worker_id()}",job_id=reference.job_id,expected_job=reference)
         if claimed is None:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The model runtime is busy; retry shortly.")
-        job = job_queue.run_claimed(db, claimed, claimed.lease_owner)
+            # A refused claim keeps the job queued: the reason, Retry-After and the queued job, as the analysis route answers.
+            job = job_queue.refresh_job(db, reference)
+            if job.status == "QUEUED":
+                return admission_deferred(job)
+            if job.status == "CANCELLED":
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The job was cancelled. Submit a new request to start another job.")
+        else:
+            job = job_queue.run_claimed(db,claimed.job,claimed.identity.lease_owner,execution_claim=claimed.identity)
     if job.status == "SUCCEEDED" and job.result_ref:
         return serialize_research_run(db.get(InferenceRun, job.result_ref["inference_run_id"]))
     if job.status == "RUNNING":

@@ -8,6 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import secrets
@@ -15,7 +16,7 @@ import secrets
 from app.config import (ACCESS_TOKEN_EXPIRE_MINUTES, RATE_LIMIT_ENTRY_PER_MINUTE, RATE_LIMIT_GUEST_PER_MINUTE, RATE_LIMIT_LOGIN_PER_MINUTE,
                         RATE_LIMIT_SESSION_PER_MINUTE, VISITOR_SESSION_DAYS)
 from app import config as app_config
-from app.database import get_db
+from app.database import get_db, is_unique_violation
 from app.security import rate_limit
 from app.models.entities import Case, User, UserRole, VerificationStatus
 from app.schemas.entities import GuestSession, SignInLinkRedeem, Token, UserCreate, UserResponse, VisitorEntry, VisitorSession
@@ -63,7 +64,23 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
         is_active=True
     )
     db.add(new_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        matched = is_unique_violation(
+            exc,
+            constraint_names={"ix_users_username", "users_username_key"},
+            sqlite_columns=("users.username",),
+        )
+        if matched is False:
+            raise
+        if matched is True or db.query(User.id).filter(User.username == user_in.username).first() is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username already registered.",
+            ) from exc
+        raise
     db.refresh(new_user)
 
     log_audit_event(
@@ -197,6 +214,30 @@ def _bearer(user: User, lifetime: timedelta) -> str:
     )
 
 
+STILL_CREATING = "The first request with this key is still being processed. Retry in a moment."
+
+
+def _retried_account(db: Session, earlier: browser_sessions.EntryClaim) -> User:
+    """The account an earlier request with this Idempotency-Key created. A retry never reopens an account that has since
+    been removed or deactivated (it would otherwise crash or issue a new session for a closed account)."""
+    if earlier.user_id is None:  # the first request with this key is still creating the account
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=STILL_CREATING)
+    user = db.get(User, earlier.user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail="This entry request was already used and its workspace is closed. Start again without reusing the request key.")
+    return user
+
+
+def _release(db: Session, claim: browser_sessions.EntryClaim | None, error: Exception) -> None:
+    """A creation that failed: roll it back and free its key. One whose key a retry took over meanwhile answers 409, so
+    the client retries and reopens the account that retry creates."""
+    if claim is not None:
+        browser_sessions.release_entry_key(db, claim)
+    if isinstance(error, browser_sessions.EntryKeyTakenOver):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=STILL_CREATING) from error
+
+
 def _browser_reply(request: Request, response: Response, user: User, raw: str, session) -> dict:
     """The web client's answer: the session goes into the HttpOnly cookie; the body carries the profile only."""
     browser_sessions.set_cookie(response, request, raw, session)
@@ -213,28 +254,34 @@ def enter(entry: VisitorEntry, request: Request, response: Response, db: Session
     matches people by name: two people with the same name are two visitors."""
     key = _idempotency_key(idempotency_key)
     lifetime = timedelta(days=VISITOR_SESSION_DAYS)
-    earlier = browser_sessions.find_by_entry_key(db, key, "VISITOR") if key else None
-    if earlier is not None:
-        user = db.get(User, earlier.user_id)
+    # The unique entry_keys row decides concurrent first requests: only the claim owner creates the visitor.
+    owns, claim = browser_sessions.claim_entry_key(db, key, "VISITOR") if key else (True, None)
+    if claim is not None and not owns:
+        user = _retried_account(db, claim)
         log_audit_event(db=db, action="VISITOR_ENTRY_RETRIED", resource_type="USER", resource_id=str(user.id), user=user, details={})
     else:
         suffix = secrets.token_hex(5)
-        user = User(
-            username=f"{VISITOR_PREFIX}{suffix}", email=f"{VISITOR_PREFIX}{suffix}@visitor.invalid",
-            hashed_password=get_password_hash(secrets.token_urlsafe(32)),  # never shown: there is no password sign-in
-            full_name=entry.name, role=UserRole.PUBLIC, verification_status=VerificationStatus.UNVERIFIED,
-            is_active=True, is_visitor=True, age=entry.age, gender=entry.gender, stated_role=entry.role,
-        )
-        db.add(user)
-        db.commit()
+        try:
+            user = User(
+                username=f"{VISITOR_PREFIX}{suffix}", email=f"{VISITOR_PREFIX}{suffix}@visitor.invalid",
+                hashed_password=get_password_hash(secrets.token_urlsafe(32)),  # never shown: there is no password sign-in
+                full_name=entry.name, role=UserRole.PUBLIC, verification_status=VerificationStatus.UNVERIFIED,
+                is_active=True, is_visitor=True, age=entry.age, gender=entry.gender, stated_role=entry.role,
+            )
+            db.add(user)
+            db.flush()
+            if claim is not None:
+                browser_sessions.bind_entry_key(db, claim, user)  # committed together with the visitor
+            db.commit()
+        except Exception as error:
+            _release(db, claim, error)
+            raise
         db.refresh(user)
         log_audit_event(db=db, action="VISITOR_ENTERED", resource_type="USER", resource_id=str(user.id), user=user,
                         details={"stated_role": entry.role})
     if browser_sessions.is_web_client(request):
         raw, session = browser_sessions.create(db, user, "VISITOR", lifetime, entry_key=key)
         return _browser_reply(request, response, user, raw, session)
-    if key and earlier is None:
-        browser_sessions.create(db, user, "VISITOR", lifetime, entry_key=key)  # records the key; the token is not used
     return {"access_token": _bearer(user, lifetime), "token_type": "bearer", "user_id": user.id, "username": user.username, "role": user.role,
             "verification_status": user.verification_status, "expires_at": datetime.now(timezone.utc) + lifetime}
 
@@ -249,21 +296,26 @@ async def start_guest_demo(request: Request, response: Response, background: Bac
     the response (or on the worker), so a slow analysis never holds up, or times out, the sign-in."""
     key = _idempotency_key(idempotency_key)
     lifetime = timedelta(hours=GUEST_SESSION_HOURS)
-    earlier = browser_sessions.find_by_entry_key(db, key, "GUEST") if key else None
-    if earlier is not None:
-        user = db.get(User, earlier.user_id)
+    owns, claim = browser_sessions.claim_entry_key(db, key, "GUEST") if key else (True, None)
+    if claim is not None and not owns:
+        user = _retried_account(db, claim)
         case = db.query(Case).filter(Case.created_by_id == user.id).order_by(Case.id.asc()).first()
-        expires_at = earlier.expires_at
+        if case is None:  # the demo's synthetic case was removed: there is nothing to reopen
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail="This demo request was already used and its demo case no longer exists. Start a new demo.")
+        expires_at = claim.created_at + lifetime  # the reopened demo keeps the end time of the original
     else:
-        user, case, _, job_ids = await create_guest_demo(db, defer_analysis=True)
+        try:
+            user, case, _, job_references = await create_guest_demo(db, defer_analysis=True, entry_claim=claim)
+        except Exception as error:
+            _release(db, claim, error)
+            raise
         expires_at = None
         if job_queue.execution_mode() == "inline":
-            background.add_task(run_demo_analyses, db.get_bind(), job_ids)
+            background.add_task(run_demo_analyses, db.get_bind(), job_references)
     if browser_sessions.is_web_client(request):
         raw, session = browser_sessions.create(db, user, "GUEST", lifetime, entry_key=key, expires_at=expires_at)
         return {**_browser_reply(request, response, user, raw, session), "case_id": case.id}
-    if key and earlier is None:
-        browser_sessions.create(db, user, "GUEST", lifetime, entry_key=key)
     return {"access_token": _bearer(user, lifetime), "token_type": "bearer", "user_id": user.id, "username": user.username, "role": user.role,
             "verification_status": user.verification_status, "case_id": case.id, "expires_at": datetime.now(timezone.utc) + lifetime}
 
@@ -296,7 +348,8 @@ def restore_session(request: Request, response: Response, db: Session = Depends(
     browser deliberately signed in to another registered account keeps it."""
     raw = request.cookies.get(browser_sessions.COOKIE_NAME)
     user, session = browser_sessions.resolve(db, raw)
-    if app_config.OPEN_WORKSPACE and (user is None or session.kind != "ACCOUNT"):
+    # resolve() returns both or neither; testing session too states that contract instead of relying on it silently.
+    if app_config.OPEN_WORKSPACE and (user is None or session is None or session.kind != "ACCOUNT"):
         account = _open_workspace_account(db)
         if session is not None:
             browser_sessions.revoke(db, session)
@@ -306,7 +359,7 @@ def restore_session(request: Request, response: Response, db: Session = Depends(
                         user=account, details={})
         return {"user": UserResponse.model_validate(account).model_dump(mode="json"), "open_workspace": True,
                 "session": {"kind": session.kind, "expires_at": session.expires_at.replace(tzinfo=timezone.utc).isoformat(), "rotated": False}}
-    if user is None:
+    if user is None or session is None:
         if raw:
             browser_sessions.clear_cookie(response, request)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="NO_SESSION: enter your details to begin.",

@@ -1,0 +1,102 @@
+{
+  "protocol": {
+    "path": "docs\\validation\\protocols\\kits19-tumour-replacement-cpu-v1.json",
+    "sha256": "d86d5b35fe3648fc3957e4b6a14770738b27ec7398ede2c62426d0455bc41118"
+  },
+  "selection": {
+    "criterion": "minimum over foreground structures of the validation mean case Dice (serving inference path)",
+    "best_epoch": 45,
+    "best_score": 0.6032700597927212
+  },
+  "checkpoint": {
+    "path": "D:\\project\\artifacts\\training\\ct_kidney_tumour_segresnet_cpu_r2\\best.pt",
+    "sha256": "bd67539d40566e5cb62e4d9c77b201200ddbc24f33b72aff179582bb3cb94a52"
+  },
+  "checkpoint_sha256_now": "bd67539d40566e5cb62e4d9c77b201200ddbc24f33b72aff179582bb3cb94a52",
+  "test": {
+    "cases": 32,
+    "patients": 32,
+    "seconds": 602.1
+  },
+  "kidney": {
+    "mean_case_dice": 0.9231429612090749,
+    "ci95": {
+      "status": "COMPUTED",
+      "low": 0.9090669421950217,
+      "high": 0.9349955162841966,
+      "resamples": 2000,
+      "unit": "patient"
+    },
+    "mean_iou": 0.859375141978916,
+    "scored_cases": 32
+  },
+  "renal_tumour_over_tumour_positive_patients": {
+    "n": 32,
+    "mean_case_dice": 0.573761334686872,
+    "ci95": {
+      "status": "COMPUTED",
+      "low": 0.4571119416572728,
+      "high": 0.6848565425083781,
+      "resamples": 2000,
+      "unit": "patient"
+    },
+    "zero_predicted_patients": 2
+  },
+  "renal_tumour_trainer_summary": {
+    "mean_dice": 0.573761334686872,
+    "mean_dice_95ci": {
+      "status": "COMPUTED",
+      "low": 0.4571119416572728,
+      "high": 0.6848565425083781,
+      "resamples": 2000,
+      "unit": "patient"
+    },
+    "mean_iou": 0.4704073605628063,
+    "scored_cases": 32,
+    "reference_positive_cases": 32,
+    "both_empty_cases_excluded": 0
+  },
+  "regions": null,
+  "mean_case_macro_dice": 0.7484521479479735,
+  "mean_case_macro_dice_ci95": {
+    "status": "COMPUTED",
+    "low": 0.6872704876951409,
+    "high": 0.805275589463221,
+    "resamples": 2000,
+    "unit": "patient"
+  },
+  "volume_agreement_ml": {
+    "kidney_volume_ml": {
+      "n_patients": 32,
+      "bias": 15.741,
+      "limits_of_agreement": [
+        -51.213,
+        82.696
+      ],
+      "mean_absolute_error": 28.171,
+      "reference_mean": 406.762
+    },
+    "renal_tumour_volume_ml": {
+      "n_patients": 32,
+      "bias": 34.282,
+      "limits_of_agreement": [
+        -329.581,
+        398.145
+      ],
+      "mean_absolute_error": 43.492,
+      "reference_mean": 144.773
+    }
+  },
+  "lesion_detection": null,
+  "dice_by_reference_volume": null,
+  "gate": {
+    "primary_met": true,
+    "guards": {
+      "kidney mean case Dice >= 0.8": true,
+      "tumour-positive patients with zero predicted tumour voxels <= 3": true,
+      "absolute mean renal_tumour volume bias <= 50 ml": true
+    },
+    "verdict": "MET_DECLARED_RESEARCH_GATE"
+  },
+  "promotion": "NONE (not approved; this protocol does not register the candidate)"
+}

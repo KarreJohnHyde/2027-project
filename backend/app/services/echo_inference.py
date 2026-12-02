@@ -44,16 +44,30 @@ def read_video(path: Path, max_frames: int = 2000, require_size: bool = True) ->
     frame, before anything else is buffered."""
     import cv2
 
-    capture = cv2.VideoCapture(str(path))
+    if not isinstance(max_frames, int) or max_frames < 1:
+        raise ValueError('POSITIVE_VIDEO_FRAME_LIMIT_REQUIRED')
+    capture = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG, [cv2.CAP_PROP_N_THREADS, 1])
     if not capture.isOpened():
+        capture.release()
         raise EchoInputError("VIDEO_UNREADABLE: the file could not be decoded as a video.")
     fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
+    declared = float(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0)
     frames = []
     try:
-        while len(frames) < max_frames:
+        if not np.isfinite(fps) or fps <= 0:
+            raise EchoInputError('VIDEO_RATE_INVALID: a finite positive frame rate is required.')
+        if np.isfinite(declared) and declared > max_frames:
+            raise EchoInputError('VIDEO_TOO_LONG: the video exceeds the frame limit; no partial video was accepted.')
+        while True:
             ok, frame = capture.read()
             if not ok:
                 break
+            if len(frames) >= max_frames:
+                raise EchoInputError('VIDEO_TOO_LONG: the video exceeds the frame limit; no partial video was accepted.')
+            if frame is None or frame.ndim != 3 or frame.shape[2] != 3 or frame.dtype != np.uint8:
+                raise EchoInputError('VIDEO_FRAME_INVALID: three-channel uint8 frames are required.')
+            if frames and frame.shape != frames[0].shape:
+                raise EchoInputError('VIDEO_FRAME_SHAPE_CHANGED: frame dimensions must stay constant.')
             if not frames and require_size and frame.shape[:2] != (SIZE, SIZE):
                 height, width = frame.shape[:2]
                 raise EchoInputError(f"MODEL_INPUT_INCOMPATIBLE: frames are {width} x {height} pixels; the model was developed on "
@@ -61,6 +75,8 @@ def read_video(path: Path, max_frames: int = 2000, require_size: bool = True) ->
             if (len(frames) + 1) * frame.nbytes > MAX_DECODED_BYTES:
                 raise EchoInputError("VIDEO_TOO_LARGE: the decoded video exceeds the reading limit.")
             frames.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        if np.isfinite(declared) and declared > 0 and (not declared.is_integer() or len(frames) != int(declared)):
+            raise EchoInputError('VIDEO_TRUNCATED: decoded frames differ from the declared count; no partial video was accepted.')
     finally:
         capture.release()
     if not frames:
@@ -107,7 +123,10 @@ def check_video(video: EchoVideo, envelope: dict[str, Any]) -> dict[str, Any]:
     if low is not None and not (low <= video.fps <= high):
         raise EchoInputError(f"MODEL_INPUT_INCOMPATIBLE: {video.fps:.1f} frames per second is outside the development range "
                              f"{low:g}-{high:g}; clips would cover a different part of the heart cycle.")
-    spread = video.frames.max(axis=3).astype(np.int16) - video.frames.min(axis=3)
+    channels = [video.frames[..., index] for index in range(3)]
+    high = np.maximum(np.maximum(channels[0], channels[1]), channels[2])
+    low = np.minimum(np.minimum(channels[0], channels[1]), channels[2])
+    spread = high.astype(np.int16) - low
     coloured = float(np.mean(spread > 24))
     limit = envelope.get("max_coloured_pixel_fraction")
     if limit is not None and coloured > limit:

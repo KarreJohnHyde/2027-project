@@ -39,7 +39,7 @@ export default function EchoEfPanel({ upload }: { upload: UploadedFile }) {
         <Unavailable compact code="NO_RUNNABLE_ECHO_MODEL" reason="No echocardiography research model passes the gate (verified licence, held-out report, checkpoint hash, applicability reference)." />
       ) : (
         <div className="space-y-3">
-          <p className="text-[11px] leading-4 text-ink-2">
+          <p className="text-2xs leading-4 text-ink-2">
             Only EchoNet-format videos are accepted: apical 4-chamber view, 112 × 112 pixels with the ultrasound sector cropped and everything outside it masked.
             Full-screen scanner exports, other views and Doppler are refused, never resized.
             {mae !== null ? ` Held-out test: mean absolute error ${formatNumber(mae, 2)} EF points${interval && interval[0] !== null ? ` (95% CI ${formatNumber(interval[0] as number, 2)}-${formatNumber(interval[1] as number, 2)})` : ""} on ${String(evaluation.test_n ?? "?")} videos from the same centre.` : ""}

@@ -1,7 +1,6 @@
-"""MedTwin training pipelines (classification, detection, segmentation).
+"""MedTwin research training and source-validation pipelines.
 
-Every run reads a sample manifest written by scripts/dataset_task_audit.py, keeps
-the test split untouched until the final evaluation, and writes its checkpoint
-and predictions under artifacts/training/<run_id>/ (git-ignored) with an
-evaluation report and model card under docs/ (versioned).
+Migrated development CLIs use fresh private artifacts and preserve original
+models and test roles. Some legacy publishers still require migration; see
+the dated implementation reports and write-site inventories.
 """

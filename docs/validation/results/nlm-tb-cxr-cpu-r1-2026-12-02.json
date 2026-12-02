@@ -1,0 +1,59 @@
+{
+  "schema_version": "medtwin.validation-result.v1",
+  "recorded_on": "2026-12-02",
+  "candidate_id": "cxr_tb_resnet18_cpu_r1",
+  "protocol_id": "nlm-tb-cxr-cpu-v1",
+  "protocol_path": "docs/validation/protocols/nlm-tb-cxr-cpu-v1.json",
+  "protocol_sha256": "7e692bf3aa5eacfd4ecf16418c35414118c0e38ce7d9fcff8a84a683a4842a8b",
+  "dataset_id": "nlm-tb-cxr",
+  "initialization": "ImageNet ResNet-18 from local cache (sha256 f37072fd47e89c5e)",
+  "checkpoint_sha256": "157e261ce1d5b94f242e1f6997d2708bee1597b43c494204bf27e9bb5c9836e0",
+  "split_counts": {
+    "train": 559,
+    "val": 118,
+    "test": 123
+  },
+  "selection": {
+    "selected_epoch": 13,
+    "val_macro_f1": 0.9321253954558527
+  },
+  "test": {
+    "images": 123,
+    "groups": 123,
+    "auroc": 0.946853516657853,
+    "auroc_95ci": {
+      "low": 0.8949119875222816,
+      "high": 0.9885707615970774,
+      "resamples": 1000
+    },
+    "balanced_accuracy": 0.9101004759386568,
+    "balanced_accuracy_95ci": {
+      "low": 0.8556529609229246,
+      "high": 0.958347602739726,
+      "resamples": 1000
+    },
+    "macro_f1": 0.9101891802190508,
+    "macro_f1_95ci": {
+      "low": 0.8535714285714284,
+      "high": 0.9589619628278221,
+      "resamples": 1000
+    },
+    "accuracy_evaluable": 0.9105691056910569,
+    "per_class": {
+      "normal": {
+        "support": 62,
+        "sensitivity": 0.967741935483871,
+        "ppv": 0.8695652173913043,
+        "f1": 0.9160305343511451
+      },
+      "tuberculosis": {
+        "support": 61,
+        "sensitivity": 0.8524590163934426,
+        "ppv": 0.9629629629629629,
+        "f1": 0.9043478260869565
+      }
+    }
+  },
+  "gate_verdict": "MET_DECLARED_RESEARCH_GATE",
+  "scope": "RESEARCH_CANDIDATE_ONLY_NOT_CLINICAL_VALIDATION"
+}

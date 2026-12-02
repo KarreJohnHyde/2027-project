@@ -108,10 +108,10 @@ def _upload(db, owner, path, case=None, **overrides):
     return record
 
 
-def test_authenticated_native_metadata_and_all_three_rendered_index_mappings(spatial_client, db_session, test_users, tmp_path):
+def test_authenticated_native_metadata_and_all_three_rendered_index_mappings(spatial_client, db_session, test_users, managed_upload_dir):
     # Label each voxel with its coordinate: display flips cannot pass accidentally on a constant image.
     x, y, z = np.indices((7, 9, 5)); values = (x + 10*y + 100*z).astype(np.float32)
-    path = tmp_path / "proof.nii.gz"
+    path = managed_upload_dir / "proof.nii.gz"
     image = nib.Nifti1Image(values, np.diag([1., 2., 3., 1.])); image.header.set_xyzt_units("mm"); nib.save(image, path)
     record = _upload(db_session, test_users["clinician_a"], path)
     headers = get_auth_headers(test_users["clinician_a"])
@@ -138,7 +138,7 @@ def test_spatial_metadata_denies_cross_case_user(spatial_client, db_session, tes
     assert result.status_code in (403, 404)
 
 
-def test_dicom_series_spatial_route_uses_canonical_order_and_current_upload_boundary(spatial_client, db_session, test_users, tmp_path):
+def test_dicom_series_spatial_route_uses_canonical_order_and_current_upload_boundary(spatial_client, db_session, test_users, managed_upload_dir):
     from pydicom.uid import generate_uid
     from tests.test_dicom_series import _slice
     owner = test_users["clinician_a"]
@@ -146,7 +146,7 @@ def test_dicom_series_spatial_route_uses_canonical_order_and_current_upload_boun
     db_session.add(case); db_session.commit()
     series = generate_uid(); records = []
     for number, position in enumerate([5., 0., 2.5]):
-        path = tmp_path / f"source-{number}.dcm"
+        path = managed_upload_dir / f"source-{number}.dcm"
         _slice(series, position, number, value=1000 + number*100, patient_name="Synthetic^NotReturned").save_as(path, enforce_file_format=True)
         records.append(_upload(db_session, owner, path, case=case))
     headers = get_auth_headers(owner)

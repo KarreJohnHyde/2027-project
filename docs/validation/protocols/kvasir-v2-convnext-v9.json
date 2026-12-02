@@ -1,0 +1,45 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "kvasir-v2-convnext-v9",
+  "prepared_on": "2026-11-24",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "gi_kvasir_v2_classifier",
+  "task_id": "kvasir-v2-8class",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §6 (nearest-to-0.98 program) on 2026-11-24.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~1.5-3.0 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "kvasir-v2",
+    "licence": "Kvasir terms of use (research and educational purposes only)",
+    "manifest_path": "_derived/datasets/kvasir-v2-8class/samples.csv",
+    "manifest_sha256": "fbbeacd0b46d0b11a16cbbf26e639090318302f1d9ec558660c620781d45f44d",
+    "train_val_diagnostics": "5,599 train (5,580 groups) / 1,199 val (1,197 groups), 0 group overlap; balanced 699-700 train and 149-150 val per class across 8 classes.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "1,202 test images previously scored (Acc 0.926, AUROC 0.995). All tuning on val only; external multi-centre GI classification validation required."
+  },
+  "baseline": {
+    "checkpoint_sha256": "6d7494d19e529d18b4fb7a2df571e4621d202ccfd9137882faeb7fe3a8847949",
+    "accuracy": 0.926,
+    "balanced_accuracy": 0.926,
+    "macro_f1": 0.926,
+    "macro_auroc": 0.995,
+    "gap_to_strict_0_98": -0.054001
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["convnext_tiny", "efficientnet_b2", "swin_tiny_patch4_window7_224"],
+    "input_resolution_px": [288, 384],
+    "regularization": "label smoothing 0.05, cosine schedule, RandAugment, MixUp ablation on val",
+    "estimated_gpu_hours": 2.5
+  },
+  "targets": {
+    "intermediate_research_gate": "accuracy >= 0.955 and macro_f1 >= 0.955 with ECE <= 0.02 and esophagitis/z-line confusion reduction",
+    "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 (documenting irreducible inter-rater z-line vs grade-A esophagitis boundary ceiling if capped)",
+    "external_validation_required": true
+  }
+}

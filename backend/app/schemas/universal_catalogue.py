@@ -27,13 +27,30 @@ class CodeMapping(BaseModel):
 class AnatomyLink(BaseModel):
     model_config = ConfigDict(extra="forbid")
     structure_id: str = Field(min_length=1, max_length=256)
-    relation: Literal["SCHEMATIC_ASSOCIATION", "REFERENCE_ATLAS_TERM"]
+    relation: Literal["SCHEMATIC_ASSOCIATION", "REFERENCE_ATLAS_TERM", "REFERENCE_ASSET"]
 
 
 class TargetLink(BaseModel):
     model_config = ConfigDict(extra="forbid")
     model_id: str = Field(min_length=1, max_length=128)
     target: str = Field(min_length=1, max_length=128)
+
+
+class OrganResearchScope(BaseModel):
+    """Curated research requests and stable audit keys; execution gates live in the model registry."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    research_tasks: list[str] = Field(default_factory=list)
+    modalities: list[str] = Field(default_factory=list)
+    dataset_task_ids: list[str] = Field(default_factory=list)
+    prognosis_id: str | None = None
+    task_model_ids: dict[str, list[str]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def declared_tasks_only(self):
+        if not self.task_model_ids.keys() <= set(self.research_tasks):
+            raise ValueError("Task-model bindings must name declared research tasks")
+        return self
 
 
 class CatalogueEntry(BaseModel):
@@ -48,7 +65,8 @@ class CatalogueEntry(BaseModel):
     code_mappings: list[CodeMapping] = Field(default_factory=list, max_length=20)
     evidence_types: list[str] = Field(default_factory=list, max_length=20)
     anatomy_links: list[AnatomyLink] = Field(default_factory=list, max_length=30)
-    model_targets: list[TargetLink] = Field(default_factory=list, max_length=20)
+    model_targets: list[TargetLink] = Field(default_factory=list, max_length=256)
+    research_scope: OrganResearchScope | None = None
     source: str = Field(min_length=1, max_length=512)
     source_version: str = Field(min_length=1, max_length=128)
     licence: str = Field(min_length=1, max_length=256)

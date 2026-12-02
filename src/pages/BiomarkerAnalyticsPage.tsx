@@ -2,15 +2,17 @@ import { useState } from "react";
 import { BiomarkerTrendChart, ChartFrame } from "../components/charts";
 import { Card, EmptyState, ErrorBlock, KeyValue, LoadingBlock, Metric, PageHeader, SelectInput, StatusBadge, Table, Unavailable } from "../components/ui";
 import { LabReportsCard } from "../components/LabEntry";
+import ForecastSupervisionPanel from "../components/ForecastSupervisionPanel";
 import { api, type BiomarkerSeries, type TrendPoint, type TrendStatistic } from "../services/api";
 import { formatDate, formatNumber, humanize } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import { useSelectedCase, useWorkspace } from "../state/workspace";
+import { Link } from "../lib/router";
 
 function Statistic({ label, value }: { label: string; value: TrendStatistic | undefined }) {
   if (!value) return null;
   if (value.status !== "COMPUTED") {
-    return <tr><td className="text-ink-2">{label}</td><td colSpan={2}><StatusBadge status={value.status} />{value.required && <span className="ml-2 text-[11px] text-ink-3">needs n ≥ {value.required}</span>}</td></tr>;
+    return <tr><td className="text-ink-2">{label}</td><td colSpan={2}><StatusBadge status={value.status} />{value.required && <span className="ml-2 text-2xs text-ink-3">needs n ≥ {value.required}</span>}</td></tr>;
   }
   const interval = value.slope_95ci_per_year;
   return (
@@ -19,9 +21,9 @@ function Statistic({ label, value }: { label: string; value: TrendStatistic | un
       <td className="tabular text-ink">
         {value.slope_per_year !== undefined && <>{formatNumber(value.slope_per_year, 3)} / yr{interval && <span className="text-ink-3"> (95% CI {formatNumber(interval[0], 3)} to {formatNumber(interval[1], 3)})</span>}</>}
         {value.kendall_tau !== undefined && <>τ {formatNumber(value.kendall_tau, 3)}, p {formatNumber(value.p_value_two_sided, 3)}</>}
-        {value.r_squared !== undefined && <span className="block text-[11px] text-ink-3">R² {formatNumber(value.r_squared, 3)} · p(slope=0) {formatNumber(value.p_value_slope_zero, 3)}</span>}
+        {value.r_squared !== undefined && <span className="block text-2xs text-ink-3">R² {formatNumber(value.r_squared, 3)} · p(slope=0) {formatNumber(value.p_value_slope_zero, 3)}</span>}
       </td>
-      <td className="max-w-xs text-[11px] leading-4 text-ink-3">{value.assumptions}</td>
+      <td className="max-w-xs text-2xs leading-4 text-ink-3">{value.assumptions}</td>
     </tr>
   );
 }
@@ -62,6 +64,7 @@ function SeriesCard({ series }: { series: BiomarkerSeries }) {
       >
         <BiomarkerTrendChart series={series} height={220} />
       </ChartFrame>
+      <details><summary className="cursor-pointer text-xs">Inspect source measurements</summary><ul className="space-y-1 text-xs">{series.points.filter((point) => point.measurement_id && point.source_file_id).map((point) => <li key={point.observation_id}><Link className="text-accent-text underline" to={`/documents/verify?upload=${point.source_file_id}&item=m${point.measurement_id}`}>{formatDate(point.date)} · inspect measurement #{point.measurement_id}</Link></li>)}</ul></details>
       <Card title="Change statistics" eyebrow={humanize(analysis.status)}>
         {analysis.status !== "COMPUTED" ? (
           <Unavailable compact code={analysis.status} reason={analysis.reason} />
@@ -84,7 +87,7 @@ function SeriesCard({ series }: { series: BiomarkerSeries }) {
             </div>
           </>
         )}
-        {series.excluded.length > 0 && <p className="mt-2 text-[11px] text-ink-3">Excluded: {series.excluded.map((item) => `${item.measurement_id !== null ? `measurement #${item.measurement_id}` : `lab report #${item.lab_report_id}`} ${humanize(item.reason)}`).join("; ")}</p>}
+        {series.excluded.length > 0 && <p className="mt-2 text-2xs text-ink-3">Excluded: {series.excluded.map((item) => `${item.measurement_id !== null ? `measurement #${item.measurement_id}` : `lab report #${item.lab_report_id}`} ${humanize(item.reason)}`).join("; ")}</p>}
       </Card>
     </div>
   );
@@ -123,6 +126,7 @@ export default function BiomarkerAnalyticsPage() {
           {trends.data && shown.length === 0 && <EmptyState title="No measurements" detail="Process reports linked to dated examinations, or transcribe dated laboratory results, to build series." />}
           {shown.map((item) => <SeriesCard key={item.name} series={item} />)}
           <LabReportsCard caseId={selected.id} uploads={uploads} onChanged={trends.reload} />
+          <ForecastSupervisionPanel key={`${selected.id}:${evidenceVersion}`} caseId={selected.id} />
         </div>
         <div className="min-w-0 space-y-4">
           <Card title="eGFR (CKD-EPI 2021)" eyebrow="Calculated from documented inputs">
@@ -137,10 +141,10 @@ export default function BiomarkerAnalyticsPage() {
                     ) : (
                       <div className="mt-1.5"><Unavailable compact code={result.status} reason={(result.missing_or_invalid_inputs ?? []).map(humanize).join("; ")} /></div>
                     )}
-                    {result.inputs && <p className="mt-1 text-[11px] text-ink-3">Age {result.inputs.age_years} ({result.inputs.age_source.same_source_as_creatinine ? "same report" : "another case report"}), sex {result.inputs.sex}</p>}
+                    {result.inputs && <p className="mt-1 text-2xs text-ink-3">Age {result.inputs.age_years} ({result.inputs.age_source.same_source_as_creatinine ? "same report" : "another case report"}), sex {result.inputs.sex}</p>}
                   </div>
                 ))}
-                <ul className="list-disc space-y-0.5 pl-4 text-[11px] leading-4 text-ink-3">{egfr.data.equation.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
+                <ul className="list-disc space-y-0.5 pl-4 text-2xs leading-4 text-ink-3">{egfr.data.equation.caveats.map((caveat) => <li key={caveat}>{caveat}</li>)}</ul>
               </div>
             ) : <p className="text-sm text-ink-2">{egfr.error ?? "Loading…"}</p>}
           </Card>

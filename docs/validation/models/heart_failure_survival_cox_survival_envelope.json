@@ -1,0 +1,120 @@
+{
+  "schema_version": "medtwin.survival-envelope.v1",
+  "model_id": "heart_failure_survival_cox",
+  "dataset_version": "9c73cea7468ff5d517801ec050fe9993da5912fce4b56f296f8df3b38dd75912",
+  "checkpoint_sha256": "0073a7eba793269e70640a4b52f469ad3e61235b21b1c2a895a81b5b26b162ed",
+  "population": "299 heart-failure patients with LVEF <= 45% (NYHA III-IV), Faisalabad Institute of Cardiology and Allied Hospital, Pakistan, April-December 2015 (Ahmad et al., PLoS ONE 2017).",
+  "horizons_days": [
+    90,
+    180
+  ],
+  "fields": [
+    {
+      "name": "age",
+      "checkpoint_feature": "age",
+      "transform": "identity",
+      "minimum": 40.0,
+      "maximum": 95.0,
+      "allowed_values": null
+    },
+    {
+      "name": "anaemia",
+      "checkpoint_feature": "anaemia",
+      "transform": "identity",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "creatinine_phosphokinase",
+      "checkpoint_feature": "log_creatinine_phosphokinase",
+      "transform": "natural_log",
+      "minimum": 23.0,
+      "maximum": 7861.000000000006,
+      "allowed_values": null
+    },
+    {
+      "name": "diabetes",
+      "checkpoint_feature": "diabetes",
+      "transform": "identity",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ejection_fraction",
+      "checkpoint_feature": "ejection_fraction",
+      "transform": "identity",
+      "minimum": 14.0,
+      "maximum": 80.0,
+      "allowed_values": null
+    },
+    {
+      "name": "high_blood_pressure",
+      "checkpoint_feature": "high_blood_pressure",
+      "transform": "identity",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "platelets",
+      "checkpoint_feature": "log_platelets",
+      "transform": "natural_log",
+      "minimum": 25100.0,
+      "maximum": 849999.9999999994,
+      "allowed_values": null
+    },
+    {
+      "name": "serum_creatinine",
+      "checkpoint_feature": "log_serum_creatinine",
+      "transform": "natural_log",
+      "minimum": 0.5,
+      "maximum": 9.400000000000002,
+      "allowed_values": null
+    },
+    {
+      "name": "serum_sodium",
+      "checkpoint_feature": "serum_sodium",
+      "transform": "identity",
+      "minimum": 113.0,
+      "maximum": 146.0,
+      "allowed_values": null
+    },
+    {
+      "name": "sex",
+      "checkpoint_feature": "sex",
+      "transform": "identity",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "smoking",
+      "checkpoint_feature": "smoking",
+      "transform": "identity",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "allowed_values": [
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "source_units": "Exact units/codes of the linked source cohort; no unit conversion is inferred.",
+  "source": "https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records",
+  "fit_partition": "train",
+  "test_used_for_envelope": false
+}

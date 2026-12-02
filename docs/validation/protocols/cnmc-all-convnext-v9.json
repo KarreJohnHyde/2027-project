@@ -1,0 +1,47 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "cnmc-all-convnext-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "hematology_cnmc_all_classifier",
+  "task_id": "cnmc-all-vs-normal",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "cnmc-all-vs-normal",
+    "licence": "CC BY 3.0 (TCIA Data Usage Policy; citation required)",
+    "manifest_path": "_derived/datasets/cnmc-all-vs-normal/samples.csv",
+    "manifest_sha256": "a4ae650728406d6bccb86ab842c5fa76930bdd3a7e3da063754ac978666af878",
+    "train_val_diagnostics": "8,157 train (42 groups, 52 subjects) / 1,430 val (17 groups, 18 subjects), 0 group overlap, 0 subject overlap, 0 cross_split_duplicate flags.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "1,867 test images previously scored (Acc 0.8072, Bal. Acc 0.7938, Macro-F1 0.7899, AUROC 0.8668). Tuning restricted to subject-disjoint train/val; external smear morphology cohort required."
+  },
+  "baseline": {
+    "checkpoint_sha256": "f5ea1fafc826ae524c8d335a5e32019243c58dcd0bda19ef0e9722823ca82736",
+    "accuracy": 0.8072,
+    "balanced_accuracy": 0.7938,
+    "macro_f1": 0.7899,
+    "macro_auroc": 0.8668,
+    "brier_multiclass": 0.2818,
+    "ece_temperature_scaled": 0.02,
+    "gap_to_strict_0_98": -0.1901
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["convnext_tiny", "efficientnet_b2", "swin_tiny_patch4_window7_224"],
+    "input_resolution_px": [256, 320],
+    "regularization": "subject-level stain/color normalization + stain-jitter augmentation, MixUp, cosine LR, subject-grouped val early stopping",
+    "estimated_gpu_hours": 2.5
+  },
+  "targets": {
+    "intermediate_research_gate": "accuracy >= 0.90, balanced_accuracy >= 0.89, macro_f1 >= 0.89, AUROC >= 0.95",
+    "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 on unseen subjects across independent hematology slide cohorts",
+    "external_validation_required": true
+  }
+}

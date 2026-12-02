@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app import config
 from app.config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
-from app.database import get_db
+from app.database import get_db, release_connection  # noqa: F401 - release_connection is part of this module's interface
 from app.models.entities import Case, CaseMembership, User, UserRole, VerificationStatus
 from app.schemas.entities import TokenData
 
@@ -55,6 +55,13 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 
 def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+    """The signed-in account, after which the authentication transaction is ended (see release_connection)."""
+    user = _resolve_current_user(request, token, db)
+    release_connection(db)
+    return user
+
+
+def _resolve_current_user(request: Request, token: Optional[str], db: Session) -> User:
     """The signed-in account: a bearer token (API clients, existing integrations) or else the browser session cookie."""
     if token:
         return user_from_bearer(token, db)

@@ -1,0 +1,198 @@
+{
+  "schema_version": "medtwin.reconciliation-execution.v1",
+  "recorded_at": "2026-11-17T08:56:28.509292+00:00",
+  "prepared_by": "Claude Code session at the owner's chat request",
+  "baseline_source_snapshot_sha256": "d8efbf28a94b476be709dff8b3e3cfdc7e2501f041bac6f17bd0ad34fe9d0aa7",
+  "baseline_matches_latest_receipts": true,
+  "final_source_snapshot_sha256": "3ee6a4fa27affe9137ae398e83775f3edc78c2686e615c8e4d0607431096aa8c",
+  "final_source_files": 785,
+  "session_source_changes": {
+    "added": [
+      "scripts/adjudicate_document_annotations.py",
+      "scripts/document_extraction_stress.py",
+      "scripts/kits_replacement_preflight.py",
+      "scripts/reconcile_receipts.py",
+      "scripts/recovery_demonstration.py",
+      "scripts/tests/test_adjudicate_document_annotations.py",
+      "scripts/tests/test_volumetric_selection.py"
+    ],
+    "changed": [
+      "ml_training/volumetric_multichannel.py"
+    ],
+    "removed": []
+  },
+  "artifacts": [
+    {
+      "path": "artifacts/reconciliation-2026-11-17/receipts.json",
+      "sha256": "3a389bd1b963143ac5b2790481af8e584d30dfe242c823c4dfc00423a348d5a1"
+    },
+    {
+      "path": "artifacts/reconciliation-2026-11-17/receipts-final.json",
+      "sha256": "f50e00eb9d048276064e816c07adc4604e5ce079f6499f146b44375b8e901165"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/run-3/truth.json",
+      "sha256": "f1ad3627b0bcc7223a7ff2a03462a69cecd9ae46146ce5efd9370d250df63ae9"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/run-3/predictions.json",
+      "sha256": "6d8ff82981f38b4d5adfdfe8899433e140ef70c9ead671f7da6977ea5b7cc9df"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/run-3/field_outcomes.csv",
+      "sha256": "9754cb3ac69fa8c3eed1d608b66b3815f0a5e5e69ef0af89748e654b249848b2"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/run-3/report.json",
+      "sha256": "a90d364a09ed2da60b0210e3ae024af818767a63cb66423dabfb6b3a71d248ff"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/run-2/report.json",
+      "sha256": "a98a925ad5f11c356a4d312bb04e30dde2e1e33794c03cdfeba25e4092bfc011"
+    },
+    {
+      "path": "artifacts/kits-replacement-preflight-2026-11-17/preflight.json",
+      "sha256": "e41ef8b3524797021d970cdea6539a4da9b77d4bc05956fdd2a1535154a0e654"
+    },
+    {
+      "path": "artifacts/kits-replacement-preflight-2026-11-17/trainer-smoke.log",
+      "sha256": "0d7cfdb7c3ae2c6af29a55c13b7e813e0d0b29adc65d57fc292917a5532e4263"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-2/proof.json",
+      "sha256": "baa67005351f9bc66d5a13fb0606f0eb08333932e50b9d2a5db20dfb62afd88b"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-2/export-before-backup.json",
+      "sha256": "c3506d2d78a5d8d9d6cf9495c45c1214a5315c322ea61841abed84ffce5e6bd8"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-2/export-after-restore.json",
+      "sha256": "c3506d2d78a5d8d9d6cf9495c45c1214a5315c322ea61841abed84ffce5e6bd8"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-3/proof.json",
+      "sha256": "0501dfc9f490c0290a885bde2801ca37b43037c3ebc4f8b3914b10f02fefcfb7"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-4/proof.json",
+      "sha256": "bc4147d0ede804353278480e81e5bc111a4f476231463f44b30babe4ce669420"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-4/export-before-backup.json",
+      "sha256": "0914250f842699c1a6b249fd4c1c055d65cbf2a8d4307ec9231df5ccf4f535e3"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-4/export-after-restore.json",
+      "sha256": "0914250f842699c1a6b249fd4c1c055d65cbf2a8d4307ec9231df5ccf4f535e3"
+    },
+    {
+      "path": "artifacts/session-2026-11-17-verification/full-python-junit.xml",
+      "sha256": "10a78bd10340b5634a8b18002fa541deecfda297576a9c5b6a2b73b26ee28db0"
+    },
+    {
+      "path": "artifacts/session-2026-11-17-verification/full-python.log",
+      "sha256": "4d1a36578bd6e86bbd9653e502fa2c7adad20c4ce1e6e49ce2bcb643fb5d2eac"
+    },
+    {
+      "path": "artifacts/session-2026-11-17-verification/full-python-final-junit.xml",
+      "sha256": "e3a2511423f86241be088c3cf8103150cc1bf57da378b56d234bd00898c2bc2f"
+    },
+    {
+      "path": "artifacts/session-2026-11-17-verification/full-python-final.log",
+      "sha256": "b7d20c38c6db2fca5d2837e800bf27d5dccd6a4e40e0690cd68c7f83a99090c2"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/smoke-txt/field_outcomes.csv",
+      "sha256": "0c7baa8d46e48d0b0fa0148b7575ca8572941a2091bd01dd0b605f03f7401bbf"
+    },
+    {
+      "path": "artifacts/document-extraction-stress-2026-11-17/run-1/truth.json",
+      "sha256": "f1ad3627b0bcc7223a7ff2a03462a69cecd9ae46146ce5efd9370d250df63ae9"
+    },
+    {
+      "path": "artifacts/recovery-demonstration-2026-11-17/run-1/proof.json",
+      "sha256": "2de0c3373fb1f4e5a08f3063471fabc894732a4d4be023c539c77697556b0bc8"
+    },
+    {
+      "path": "docs/validation/protocols/kits19-tumour-replacement-v1.json",
+      "sha256": "1280022d771ee4b181e3462872bdff48cccbb43623cf674fc693c4eec5df117b"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/clinical/annotation-packet/ADJUDICATION_PROTOCOL.md",
+      "sha256": "72240878be714cb9ba0853296cf1be784f7ce270c2573232122e4d7d96810a0f"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/ANNOTATION_GUIDE.md",
+      "sha256": "4c71778923dbbdb3f804cd43e05cdc6d3d2e316bfec8f6a072ed88af06d6ed99"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/EVALUATOR_AUDIT.md",
+      "sha256": "3221d78e448253ff75650c0556ec1a192d90d4eeb98f3a8a1be20c4264f3b2fb"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/README.md",
+      "sha256": "aaf708d4cc57610cfb453a0f0a01553606ed8d4011b138756c651002df50bce5"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/SAMPLING_PLAN.md",
+      "sha256": "86cbdcdddcb6318d2c55f330362b81676f8ea89fe0ddd119ffa85c2cdea027af"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/templates/adjudication-decisions.template.json",
+      "sha256": "34672e48ca5731e0b6952fa9ea31da6d0e14f7014fe24668576741ce7a4011d4"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/templates/exposure-log.template.csv",
+      "sha256": "9329fea14077e121fce4f6a28620e62356d272ae9fb9c13569b45b7d0c03d6e1"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/templates/full-report-inventory.template.json",
+      "sha256": "2c974ca20e087088ce2c935fb8284e39e5a8edfac1b146d1dc30a99bf7de1930"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/templates/page-inventory.template.json",
+      "sha256": "8f4be79ad4687b834b629d3ee27fada530e0e99ce2b15f7dd7d177d41168e4e3"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/templates/permission-record.template.json",
+      "sha256": "31788162d849ed3157904d8c63085db0d7586386dc3d7cac0f627a1d81151fb1"
+    },
+    {
+      "path": "docs/clinical/annotation-packet/templates/role-attestation.md",
+      "sha256": "1eadabe4a2908dc45eadcb48312d78284d603426f87ead5e016be94cb8dd180b"
+    },
+    {
+      "path": "docs/implementation/2026-11-17/RECONCILIATION_AND_RESULTS.md",
+      "sha256": "5ea64598796397aeb6ff0e3cdf8c1b4fe3e4844029a7f87bbaba2e35910e2c28"
+    }
+  ],
+  "missing_artifacts": [],
+  "full_python_suite_first": {
+    "passed": 1457,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 5
+  },
+  "full_python_suite_first_failure": "test_release_privacy: HARDCODED_SECRET pattern in the new scripts/recovery_demonstration.py (username literal after 'password ='); line restructured, allowlist unchanged",
+  "full_python_suite_final": {
+    "passed": 1458,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "retained_unsuccessful_attempts": [
+    "document-extraction-stress smoke-txt: harness scored the unitless {ratio} placeholder and paired repeated analytes by order only (harness fixed)",
+    "document-extraction-stress run-1: interrupted when the console pipe closed; no report written",
+    "recovery-demonstration run-1: harness did not create the state directory; API could not start",
+    "2026-11-16 verify.ps1 run: interrupted at its first step (previous session)"
+  ],
+  "committed": false,
+  "pushed": false,
+  "published": false,
+  "models_promoted": false,
+  "registry_modified": false,
+  "clinical_validation": false
+}

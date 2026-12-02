@@ -57,8 +57,10 @@ hyperintense hypointense ischaemic ischemic diastolic systolic regurgitation veg
 invagination echocardiography laryngoscopy endoscopy colonoscopy anastomotic ileostomy cryptitis
 haemogram hemogram neutrophils lymphocytes eosinophils basophils monocytes platelet corpuscular
 hemorrhagic haemorrhagic contusion contusions perilesional edema oedema vasogenic suprasellar sylvian ganglia
-hemispheres cerebellar cranium midline leucocyte leukocyte leucocytes leukocytes
+hemispheres cerebellar cranium midline leucocyte leukocyte leucocytes leukocytes wbc rbc
 """.split()
+# A literal stem with a suffix group in a terminology pattern ("embol(?:ism|us|i)"): every complete word it names.
+SUFFIX_GROUP = re.compile(r"(?<![\\a-z])([a-z]{2,})\(\?:([a-z]+(?:\|[a-z]+)*)\)")
 # A long glued run (a whole sentence read without spaces) may contain one short OCR slip ("parietalobe" for
 # "parietal lobe"). Such runs may then be split with one unknown piece of at most four letters; shorter runs
 # keep the strict rule, so ordinary unknown words (drug names, abbreviations) are never broken up.
@@ -85,6 +87,10 @@ def _vocabulary() -> tuple[dict[str, float], frozenset[str], float, float]:
         lower = source.lower()
         for variant in (re.sub(r"([a-z])\?", "", lower), re.sub(r"([a-z])\?", r"\1", lower)):
             domain.update(re.findall(r"(?<!\\)[a-z]{4,}", variant))
+            # Without this a stem alone ("embol") is a domain word and the full term is not, so
+            # "pulmonaryembolism" was left glued and "...embolism" split as "embol ism".
+            for stem, suffixes in SUFFIX_GROUP.findall(variant):
+                domain.update(word for word in (stem + suffix for suffix in suffixes.split("|")) if len(word) >= 4)
     return wordcost, frozenset(domain), common_cost, whole_cost
 
 
@@ -132,6 +138,25 @@ def _segment(token: str) -> Optional[list[str]]:
         if pieces is not None and sum(math.isinf(cost(piece.lower())) for piece in pieces) > 1:
             pieces = None
     return pieces if pieces is not None and len(pieces) > 1 else None
+
+
+# A run this long that is neither a known word nor splittable into known words is unreadable OCR.
+UNREADABLE_MIN_RUN = 15
+UNREADABLE_RUN = re.compile(r"[A-Za-z]{%d,}" % UNREADABLE_MIN_RUN)
+
+
+def unreadable_runs(text: str) -> list[tuple[int, int]]:
+    """Offsets of alphabetic runs that OCR garbled: at least 15 letters, not a known word, and not splittable into
+    known words. Words lost inside such a run (a "no" before a finding) cannot be read back."""
+    wordcost, domain, _common_cost, whole_cost = _vocabulary()
+    found = []
+    for match in UNREADABLE_RUN.finditer(text):
+        lower = match.group(0).lower()
+        if lower in domain or wordcost.get(lower, math.inf) <= whole_cost:
+            continue
+        if _segment(match.group(0)) is None:
+            found.append((match.start(), match.end()))
+    return found
 
 
 # Clinical shorthand glued to its neighbours ("tor/oright" = "to r/o right").

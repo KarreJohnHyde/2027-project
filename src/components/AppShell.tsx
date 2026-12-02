@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Activity, AlertTriangle, CheckCircle2, Info, LoaderCircle, LogOut, Menu, Monitor, Moon, Plus, RefreshCw, Sun, Upload, X, XCircle } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Info, LoaderCircle, LogOut, Menu, Monitor, Moon, Plus, RefreshCw, Search, Sun, Upload, X, XCircle } from "lucide-react";
 import { api } from "../services/api";
 import { entryRoleLabel } from "../data/entryRoles";
 import { Link, navigate, useLocation } from "../lib/router";
@@ -8,8 +8,12 @@ import { NAV_SECTIONS } from "../navigation";
 import { useWorkspace } from "../state/workspace";
 import { Button, Dialog, IconButton, SelectInput } from "./ui";
 import { CreateCaseDialog } from "./CaseDialogs";
+import CommandPalette from "./CommandPalette";
 
 const THEME_ORDER: ThemePreference[] = ["system", "light", "dark"];
+// Header controls are 32 px on desktop and 40 px touch targets below the lg breakpoint.
+const TOUCH_HEIGHT = "max-lg:h-10";
+const TOUCH_ICON = "max-lg:h-10 max-lg:w-10";
 const THEME_ICON = { system: Monitor, light: Sun, dark: Moon };
 
 function Sidebar({ onNavigate }: { onNavigate: () => void }) {
@@ -27,17 +31,19 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   };
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-4 py-4">
+      {/* Same 56 px as the page header, with its divider, so both borders form one line. */}
+      <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line px-4">
         <div className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-accent-fg"><Activity size={17} aria-hidden /></div>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold leading-4 text-ink">MedTwin 2.0</p>
-          <p className="text-[11px] text-ink-3">Clinical research workspace</p>
+          <p className="text-2xs leading-4 text-ink-3">Clinical research workspace</p>
         </div>
       </div>
-      <nav aria-label="Primary" className="flex-1 overflow-y-auto px-2 pb-4">
+      {/* min-h-0 lets the list shrink and scroll; scroll-shadow-y shows when more links sit above or below. */}
+      <nav aria-label="Primary" className="scroll-shadow-y min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4">
         {NAV_SECTIONS.map((section) => (
           <div key={section.label} className="mt-3 first:mt-1">
-            <p className="px-2.5 pb-1 text-[11px] font-medium text-ink-3">{section.label}</p>
+            <p className="px-2.5 pb-1 text-2xs font-medium text-ink-3">{section.label}</p>
             {section.items.map((item) => {
               // A sub-path with its own entry ("/documents/verify") is not also its parent's page.
               const active = item.path === "/" ? path === "/" : path === item.path
@@ -60,18 +66,18 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         ))}
       </nav>
       <div className="border-t border-line p-3">
-        <p className="rounded-lg bg-surface-2 p-2.5 text-[11px] leading-4 text-ink-2">Research software. Not a medical device; no diagnostic or treatment claim. Every output needs clinician review.</p>
+        <p className="rounded-lg bg-surface-2 p-2.5 text-2xs leading-4 text-ink-2">Research software. Not a medical device; no diagnostic or treatment claim. Every output needs clinician review.</p>
         {openWorkspace && (
-          <p className="mt-2 rounded-lg border border-[color-mix(in_srgb,var(--mt-warning)_45%,transparent)] p-2.5 text-[11px] leading-4 text-ink-2">
+          <p className="mt-2 rounded-lg border border-[color-mix(in_srgb,var(--mt-warning)_45%,transparent)] p-2.5 text-2xs leading-4 text-ink-2">
             Open workspace: this installation has no sign-in. Everyone who opens it sees and can change every case.
           </p>
         )}
         {user && (
           <div className="mt-3 flex items-center gap-2.5">
-            <div className="grid h-8 w-8 place-items-center rounded-full bg-surface-3 text-[11px] font-semibold text-ink-2">{(user.full_name || user.username).slice(0, 2).toUpperCase()}</div>
+            <div className="grid h-8 w-8 place-items-center rounded-full bg-surface-3 text-2xs font-semibold text-ink-2">{(user.full_name || user.username).slice(0, 2).toUpperCase()}</div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-medium text-ink">{user.full_name || user.username}</p>
-              <p className="text-[11px] text-ink-3">
+              <p className="text-2xs text-ink-3">
                 {user.stated_role
                   ? <>{entryRoleLabel(user.stated_role)}{user.age != null ? ` · ${user.age}` : ""} · self-described</>
                   : <><span className="capitalize">{user.role}</span> · {user.verification_status.toLowerCase()}</>}
@@ -195,6 +201,16 @@ function NoticeBar() {
 }
 
 export function AppShell({ children, fullBleed = false }: { children: ReactNode; fullBleed?: boolean }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault(); setSearchOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   const [mobileNav, setMobileNav] = useState(false);
   const [smallScreen, setSmallScreen] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
   useEffect(() => {
@@ -227,29 +243,32 @@ export function AppShell({ children, fullBleed = false }: { children: ReactNode;
 
       <div className="lg:pl-60 print:pl-0">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-[color-mix(in_srgb,var(--mt-page)_88%,transparent)] px-3 backdrop-blur-md print:hidden sm:px-5">
-          <IconButton label="Open navigation" icon={Menu} className="lg:hidden" aria-controls="primary-navigation-shell" aria-expanded={mobileNav} onClick={() => setMobileNav(true)} />
+          <IconButton label="Open navigation" icon={Menu} className={`lg:hidden ${TOUCH_ICON}`} aria-controls="primary-navigation-shell" aria-expanded={mobileNav} onClick={() => setMobileNav(true)} />
           {!workspace && <span className="text-sm font-medium text-ink-2">Private reference library</span>}
           {workspace && (
             <>
-              <div className="w-48 min-w-0 sm:w-64">
-                <SelectInput aria-label="Selected case" value={caseId ?? ""} onChange={(event) => selectCase(event.target.value ? Number(event.target.value) : null)}>
+              <div className="min-w-0 flex-1 max-w-64">
+                <SelectInput compact className={TOUCH_HEIGHT} aria-label="Selected case" title={cases.find((record) => record.id === caseId)?.pseudonymous_id} value={caseId ?? ""} onChange={(event) => selectCase(event.target.value ? Number(event.target.value) : null)}>
                   {cases.length === 0 && <option value="">No cases yet</option>}
                   {cases.map((record) => <option key={record.id} value={record.id}>{record.pseudonymous_id}</option>)}
                 </SelectInput>
               </div>
-              <Button size="sm" icon={Plus} onClick={() => setCreateOpen(true)} className="hidden sm:inline-flex">New case</Button>
+              {/* max-sm:hidden, not "hidden sm:inline-flex": Button's own inline-flex would override a plain "hidden". */}
+              <Button size="toolbar" icon={Plus} onClick={() => setCreateOpen(true)} className="max-sm:hidden">New case</Button>
             </>
           )}
           <div className="ml-auto flex items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 rounded-md border border-line px-2 py-1 text-[11px] text-ink-2 md:inline-flex" title={health?.health_scope}>
+            <IconButton label="Search workspace (Ctrl+K)" icon={Search} className={TOUCH_ICON} onClick={() => setSearchOpen(true)} />
+            <span className="hidden h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-2xs text-ink-2 md:inline-flex" title={health?.health_scope}>
               <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${health?.status === "HEALTHY" ? "bg-good" : "bg-ink-3"}`} />
               API {health?.status?.toLowerCase() ?? "checking"}
             </span>
-            {workspace && <IconButton label="Refresh evidence" icon={RefreshCw} className={loadingEvidence ? "[&_svg]:animate-spin" : ""} onClick={() => void loadShell()} />}
-            <IconButton label={`Theme: ${theme} (click to change)`} icon={ThemeIcon} onClick={() => setTheme(THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length])} />
+            {workspace && <IconButton label="Refresh evidence" icon={RefreshCw} className={`${TOUCH_ICON} ${loadingEvidence ? "[&_svg]:animate-spin" : ""}`} onClick={() => void loadShell()} />}
+            {/* On phone widths the theme moves to Settings (same three choices), leaving room for a readable case picker. */}
+            <IconButton label={`Theme: ${theme} (click to change)`} icon={ThemeIcon} className={`${TOUCH_ICON} max-sm:hidden`} onClick={() => setTheme(THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length])} />
             {workspace && (
-              <Button size="sm" variant="primary" icon={Upload} aria-label="Add evidence" disabled={!caseId} onClick={() => navigate("/upload")}>
-                <span className="hidden sm:inline">Add evidence</span>
+              <Button size="toolbar" variant="primary" icon={Upload} aria-label="Add evidence" className={TOUCH_HEIGHT} disabled={!caseId} onClick={() => navigate("/upload")}>
+                <span className="max-sm:hidden">Add evidence</span>
               </Button>
             )}
           </div>
@@ -262,6 +281,7 @@ export function AppShell({ children, fullBleed = false }: { children: ReactNode;
         </main>
       </div>
       {createOpen && <CreateCaseDialog onClose={() => setCreateOpen(false)} />}
+      {searchOpen && <CommandPalette onClose={() => setSearchOpen(false)} />}
     </div>
   );
 }

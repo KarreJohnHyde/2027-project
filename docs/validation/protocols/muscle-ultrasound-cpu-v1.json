@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "muscle-ultrasound-cpu-v1",
+  "prepared_on": "2026-11-19",
+  "state": "PREDECLARED_BEFORE_TRAINING",
+  "authority": "Owner chat instructions 2026-11-19 ('try to download which are not present and train and test them'; 'should all be present'; CPU only, one job at a time). Local research only.",
+  "candidate_id": "muscle_us_unet_cpu_r1",
+  "purpose": "The first skeletal-muscle model in MedTwin: segmentation of the muscle cross-section in transverse ultrasound.",
+  "data": {
+    "archive": "D:/MedTwin_Archives/MuscleUltrasound/DATASET_10.1016j.compbiomed.2021.104623.zip",
+    "archive_sha256": "81dbec46e9f3035831f97aa828735cd6ba04171a72902a9416e7847e75148a11",
+    "source": "Mendeley Data DOI 10.17632/3jykz7wz8d.1 (Radboud University Medical Center / Politecnico di Torino)",
+    "licence": "CC BY 4.0; cite Marzola F, van Alfen N, Doorduin J, Meiburger KM. Comput Biol Med 2021;104623, doi:10.1016/j.compbiomed.2021.104623",
+    "preparation": "python ml_training/prepare_muscle_ultrasound.py (originals only; bundled code, weights and preprocessed copies not extracted)",
+    "manifest": "_derived/datasets/muscle-ultrasound/samples.csv and preparation.json",
+    "content": "8,169 image/mask pairs (504 x 480 px, masks 0/255, none empty) from 1,363 anonymised subjects; biceps brachii, gastrocnemius medialis, tibialis anterior; healthy and pathological (neuromuscular disease) muscles",
+    "split": "subject-disjoint across all muscles and conditions, stratified by whether a subject has any pathological image: 5,676 / 1,225 / 1,268 images; 953 / 205 / 205 subjects; seed 20261119"
+  },
+  "findings_before_training": [
+    "The publisher's own split (Segmentation_models/data/MuscleCNN) separates muscle+subject, not subject: 76 subject ids occur in both its train and test folders with different muscles. It is not used.",
+    "14 images carry an identical 102-pixel colour marker unrelated to the muscle outline (no coloured pixel lies within 3 px of the mask edge); images are read as greyscale.",
+    "325 subject ids have both healthy and pathological images; they are kept whole in one partition."
+  ],
+  "training": {
+    "trainer": "python -m ml_training.research_2d segment (tested in scripts/tests/test_research_2d.py)",
+    "model": "MONAI 2-D UNet, channels 16-32-64-128-256, random initialisation, DiceCE loss, horizontal-flip augmentation",
+    "image_size": 256, "batch_size": 16, "epochs": 20, "learning_rate": 0.0003, "device": "cpu", "threads": 8, "seed": 20261119,
+    "selection": "epoch with the best validation mean Dice; test evaluated once with the selected weights",
+    "measured_cost": "about 0.95 s per batch of 16 at 2 threads (scratch benchmark 2026-11-19); about 1-2 h for 20 epochs at 8 threads"
+  },
+  "evaluation": {
+    "metric_resolution": "Dice and IoU are computed on the 256 x 256 resampled grid (nearest-neighbour masks), not at the native 504 x 480 resolution; this is a stated limitation.",
+    "intervals": "subject-level bootstrap, 1,000 resamples",
+    "strata": "six muscle x condition strata (stratum column), each reported with images, subjects, mean Dice and interval; per-image scores in test_dice.csv"
+  },
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "primary": {"metric": "test mean Dice over all images", "threshold": 0.80, "subject_bootstrap_95ci_lower_at_least": 0.75},
+    "guards": [{"metric": "test mean Dice in every muscle x condition stratum with at least 30 test images", "threshold": 0.70}],
+    "rationale": "Muscle cross-sections are large single structures, so a useful research segmenter must exceed 0.80 Dice overall and must not fail on pathological muscles, whose echo texture differs most. Not a clinical threshold; no muscle-thickness or echogenicity measurement is claimed."
+  },
+  "after_training": "Research candidate only; no registry entry, product exposure or clinical claim without sealing, independent review and an owner decision."
+}

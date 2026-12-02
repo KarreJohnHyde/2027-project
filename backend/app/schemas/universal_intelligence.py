@@ -74,6 +74,7 @@ class EvidenceGraph(BaseModel):
     nodes: list[EvidenceNode]
     edges: list[EvidenceEdge]
     conflicts: list[dict[str, Any]]
+    report_model_comparisons: list[dict[str, Any]]
     missing_modalities: list[str]
     limits: dict[str, int]
     truncated: bool

@@ -99,6 +99,47 @@ def test_a_raising_capability_is_reported_and_does_not_stop_the_others(monkeypat
     assert results["dicom_pixel_to_3d_reference"] == {"status": "PASS", "detail": "PASS"}
 
 
+def _biomedclip_failure(message):
+    def check(state):
+        raise AttributeError(message)
+    return check
+
+
+def _versions(monkeypatch, transformers, open_clip):
+    monkeypatch.setattr(stack, "current_version", lambda name: {"transformers": transformers, "open-clip-torch": open_clip}.get(name))
+
+
+BIOMEDCLIP_ROOTS = {stack.normalize(name): dist(name, "1") for name in ("open-clip-torch", "transformers", "torch", "pillow")}
+
+
+def test_the_declared_biomedclip_incompatibility_is_unavailable_not_failed(monkeypatch, environment):
+    monkeypatch.setattr(stack, "CHECKS", {"biomedclip_encoders": _biomedclip_failure("BertTokenizer has no attribute batch_encode_plus")})
+    _versions(monkeypatch, "5.22.2", "3.2.0")
+    results = stack.run_capabilities("cpu", False, BIOMEDCLIP_ROOTS)
+    assert results["biomedclip_encoders"]["status"] == "UNAVAILABLE"
+    assert results["biomedclip_encoders"]["reason"] == "KNOWN_INCOMPATIBILITY_DECLARED_UNAVAILABLE"
+    installed, declared, closures = environment
+    reconciliation = {"entries": []}
+    assert stack.overall_status(results, declared, reconciliation)[0] == "PASSED_WITH_UNAVAILABLE_CAPABILITY"
+
+
+def test_the_same_error_under_other_versions_still_fails(monkeypatch):
+    monkeypatch.setattr(stack, "CHECKS", {"biomedclip_encoders": _biomedclip_failure("BertTokenizer has no attribute batch_encode_plus")})
+    _versions(monkeypatch, "4.57.6", "3.2.0")
+    assert stack.run_capabilities("cpu", False, BIOMEDCLIP_ROOTS)["biomedclip_encoders"]["status"] == "FAIL"
+    _versions(monkeypatch, "5.22.2", "3.3.0")
+    assert stack.run_capabilities("cpu", False, BIOMEDCLIP_ROOTS)["biomedclip_encoders"]["status"] == "FAIL"
+
+
+def test_a_different_biomedclip_error_still_fails(monkeypatch, environment):
+    monkeypatch.setattr(stack, "CHECKS", {"biomedclip_encoders": _biomedclip_failure("checkpoint shape mismatch")})
+    _versions(monkeypatch, "5.22.2", "3.2.0")
+    results = stack.run_capabilities("cpu", False, BIOMEDCLIP_ROOTS)
+    assert results["biomedclip_encoders"]["status"] == "FAIL"
+    installed, declared, closures = environment
+    assert stack.overall_status(results, declared, {"entries": []})[0] == "FAILED"
+
+
 def test_the_historical_result_is_never_overwritten():
     with pytest.raises(SystemExit):
         stack.main(["--output", str(stack.HISTORICAL_RESULT)])

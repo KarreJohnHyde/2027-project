@@ -9,10 +9,28 @@ Or directly through Blender:
 
 import sys
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
 BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+
+
+def resolve_blender_exe() -> str:
+    env_exe = os.environ.get("BLENDER_EXE")
+    if env_exe and os.path.exists(env_exe):
+        return env_exe
+    if os.path.exists(BLENDER_EXE):
+        return BLENDER_EXE
+    which_exe = shutil.which("blender")
+    if which_exe:
+        return which_exe
+    root = Path(r"C:\Program Files\Blender Foundation")
+    if root.is_dir():
+        candidates = sorted(root.glob("Blender */blender.exe"), reverse=True)
+        if candidates:
+            return str(candidates[0])
+    return BLENDER_EXE
 
 def run_inside_blender():
     import bpy
@@ -38,9 +56,13 @@ def run_from_python(blend_file: Path):
     if not blend_file.exists():
         print(f"Error: File not found: {blend_file}")
         return
+    blender_exe = resolve_blender_exe()
+    if not os.path.exists(blender_exe):
+        print(f"Error: Blender executable not found at: {blender_exe}")
+        return
 
     cmd = [
-        BLENDER_EXE,
+        blender_exe,
         "-b",
         str(blend_file.resolve()),
         "--python",

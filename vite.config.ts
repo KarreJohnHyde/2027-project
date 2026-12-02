@@ -70,6 +70,7 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: backendUrl,
           changeOrigin: true,
+          ws: true,
           configure: explainUnreachableBackend(backendUrl),
         },
         '/ws': {
@@ -87,6 +88,7 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: backendUrl,
           changeOrigin: true,
+          ws: true,
           configure: explainUnreachableBackend(backendUrl),
         },
         '/ws': {
@@ -107,8 +109,9 @@ export default defineConfig(({ mode }) => {
 function explainUnreachableBackend(target: string) {
   return (proxy: { on: (event: 'error', listener: (error: Error, req: unknown, res: unknown) => void) => void }) => {
     proxy.on('error', (error, _req, res) => {
-      const response = res as { headersSent?: boolean; writableEnded?: boolean; writeHead?: (status: number, headers: Record<string, string>) => { end: (body: string) => void } }
-      if (!response?.writeHead || response.headersSent || response.writableEnded) return
+      const response = res as { headersSent?: boolean; writableEnded?: boolean; destroy?: () => void; writeHead?: (status: number, headers: Record<string, string>) => { end: (body: string) => void } }
+      if (!response?.writeHead) { response?.destroy?.(); return }
+      if (response.headersSent || response.writableEnded) return
       response.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({
         code: 'BACKEND_UNREACHABLE',
         detail: `The MedTwin server is not reachable (${(error as Error & { code?: string }).code ?? error.name} at ${target}). Start the full stack with "npm run dev:full", or start the backend, then try again.`,
@@ -134,9 +137,30 @@ function checkPreviewPublicAssets(): Plugin {
           const info = await stat(file)
           if (!info.isFile()) return next()
           res.setHeader('Content-Type', mime[path.extname(file).toLowerCase()] ?? 'application/octet-stream')
+          res.setHeader('Accept-Ranges', 'bytes')
           res.setHeader('Content-Length', info.size)
-          if (req.method === 'HEAD') return res.end()
-          createReadStream(file).on('error', () => res.destroy()).pipe(res)
+          if (req.method === 'HEAD' || info.size === 0) return res.end()
+          let start = 0
+          let end = info.size - 1
+          if (req.headers.range) {
+            const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range)
+            if (range && (range[1] || range[2])) {
+              start = range[1] ? Number(range[1]) : Math.max(0, info.size - Number(range[2]))
+              end = range[1] && range[2] ? Math.min(Number(range[2]), end) : end
+            } else start = -1
+            if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start > end || start >= info.size) {
+              res.statusCode = 416
+              res.setHeader('Content-Range', `bytes */${info.size}`)
+              res.setHeader('Content-Length', 0)
+              return res.end()
+            }
+            res.statusCode = 206
+            res.setHeader('Content-Range', `bytes ${start}-${end}/${info.size}`)
+            res.setHeader('Content-Length', end - start + 1)
+          }
+          const stream = createReadStream(file, { start, end })
+          res.on('close', () => stream.destroy())
+          stream.on('error', () => res.destroy()).pipe(res)
         } catch { next() }
       })
     },

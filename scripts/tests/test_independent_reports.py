@@ -94,6 +94,21 @@ def test_software_control_requires_explicit_flag_and_no_real_counts(bundle):
         runner.evaluate(*bundle, predictor=controlled_prediction)
 
 
+def test_explicit_noncommercial_permission_obeys_runtime_usage_profile(bundle,monkeypatch):
+    from app.services import model_usage_policy
+    permissions=runner.read_json(bundle[2]);record=permissions['records'][0]
+    record.update(commercial_evaluation_allowed=False,research_evaluation_allowed=True,scope='LOCAL_NONCOMMERCIAL_RESEARCH_EVALUATION')
+    record['review']['reviewed_content_sha256']=runner.digest(runner.canonical({k:v for k,v in record.items() if k!='review'}))
+    write(bundle[2],permissions)
+    monkeypatch.setenv('MEDTWIN_USAGE_PROFILE','commercial')
+    with pytest.raises(runner.Refused,match='SCOPE_NOT_GRANTED'): evaluate(bundle)
+    monkeypatch.delenv('MEDTWIN_USAGE_PROFILE')
+    monkeypatch.setattr(model_usage_policy,'ENVIRONMENT','production')
+    with pytest.raises(runner.Refused,match='SCOPE_NOT_GRANTED'): evaluate(bundle)
+    monkeypatch.setenv('MEDTWIN_USAGE_PROFILE','research')
+    assert evaluate(bundle)['status']=='SYNTHETIC_SOFTWARE_CONTROL'
+
+
 @pytest.mark.parametrize("mutation,code", [
     (lambda p: p["records"][0].update(commercial_evaluation_allowed=False), "COMMERCIAL_EVALUATION_SCOPE_NOT_GRANTED"),
     (lambda p: p["records"][0].update(annotations_sha256="0" * 64), "PERMISSION_REFERENCE_HASH_BINDING_REQUIRED"),
@@ -154,7 +169,8 @@ def test_readable_page_without_transcription_is_precisely_unsupported(bundle):
 
 def test_cli_refusal_is_sanitized_and_does_not_overwrite_source_or_output(bundle, tmp_path, monkeypatch, capsys):
     args = ["--inventory", str(bundle[0]), "--annotations", str(bundle[1]), "--permissions", str(bundle[2]), "--out", str(tmp_path / "aggregate.json"), "--synthetic-software-control"]
-    monkeypatch.setattr(runner, "predict_page", controlled_prediction)
+    from scripts import production_report_adapter
+    monkeypatch.setattr(production_report_adapter,"predict_full_report",lambda path,sha,pages: {n:controlled_prediction(None) for n in pages})
     assert runner.main(args) == 0
     first = (tmp_path / "aggregate.json").read_bytes()
     assert runner.main(args) == 2

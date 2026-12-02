@@ -14,6 +14,7 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import median
 from typing import Any, Iterator, Optional
 
 import numpy as np
@@ -200,6 +201,95 @@ def class_runs(frames: list[dict[str, Any]]) -> dict[str, Any]:
             "semantics": "Each frame is classified on its own; runs only show how stable the per-frame top class is. No smoothing is applied."}
 
 
+TEMPORAL_SMOOTHING_SEMANTICS = (
+    "Post-hoc centered-window smoothing computed across scored sampled frames for display summary only; "
+    "original per-frame outputs are unchanged, refused frames are never interpolated, and no model was trained or evaluated on video."
+)
+
+
+def _segmentation_fraction(result: dict[str, Any]) -> float:
+    if "area_fraction" in result:
+        return float(result["area_fraction"])
+    width, height = result.get("image_size", [1, 1])
+    area = sum(int(seg.get("area_px", 0)) for seg in result.get("segments", []))
+    return area / float(max(1, width * height))
+
+
+def temporal_smoothing(frames: list[dict[str, Any]], window: int = 3) -> dict[str, Any]:
+    """Compute centered-window post-hoc temporal smoothing across scored frames without altering raw frame outputs."""
+    if not isinstance(window, int) or isinstance(window, bool) or window < 1 or window % 2 == 0:
+        raise ValueError("TEMPORAL_SMOOTHING_WINDOW_INVALID")
+    scored = [frame for frame in frames if frame.get("status") == "SCORED" and frame.get("result")]
+    method = f"centered {window}-frame moving average and median over scored frames"
+    if not scored:
+        return {"method": method, "window": window, "metric": None, "status": "NOT_EVALUATED_ON_VIDEO",
+                "semantics": TEMPORAL_SMOOTHING_SEMANTICS, "points": [], "summary": {}}
+    kind = scored[0]["result"]["kind"]
+    half = window // 2
+    points: list[dict[str, Any]] = []
+    if kind == "segmentation":
+        metric = "area_fraction"
+        raw_vals = [_segmentation_fraction(frame["result"]) for frame in scored]
+        for idx, frame in enumerate(scored):
+            win = raw_vals[max(0, idx - half):min(len(scored), idx + half + 1)]
+            points.append({
+                "frame_index": frame["frame_index"], "time_s": frame["time_s"],
+                "raw": round(raw_vals[idx], 5),
+                "smoothed_mean": round(sum(win) / len(win), 5),
+                "smoothed_median": round(float(median(win)), 5),
+            })
+        summary = {
+            "peak_raw": round(max(raw_vals), 5),
+            "peak_smoothed_median": round(max(p["smoothed_median"] for p in points), 5),
+            "mean_smoothed": round(sum(p["smoothed_mean"] for p in points) / len(points), 5),
+        }
+    elif kind == "classification":
+        metric = "top_probability"
+        for idx, frame in enumerate(scored):
+            win = scored[max(0, idx - half):min(len(scored), idx + half + 1)]
+            win_probs = [float(item["result"].get("top_probability", 0.0)) for item in win]
+            class_totals: dict[str, float] = {}
+            for item in win:
+                res = item["result"]
+                entries = res.get("top_classes") or [{"class": res["top_class"], "probability": res.get("top_probability", 1.0)}]
+                for entry in entries:
+                    cls = entry["class"]
+                    class_totals[cls] = class_totals.get(cls, 0.0) + float(entry["probability"])
+            avg_probs = {cls: total / len(win) for cls, total in class_totals.items()}
+            raw_class = frame["result"]["top_class"]
+            smoothed_class = max(avg_probs, key=lambda cls: (avg_probs[cls], cls == raw_class, cls))
+            points.append({
+                "frame_index": frame["frame_index"], "time_s": frame["time_s"],
+                "raw": round(float(frame["result"].get("top_probability", 0.0)), 4),
+                "raw_class": raw_class,
+                "smoothed_mean": round(sum(win_probs) / len(win_probs), 4),
+                "smoothed_median": round(float(median(win_probs)), 4),
+                "smoothed_top_class": smoothed_class,
+                "smoothed_top_probability": round(avg_probs[smoothed_class], 4),
+            })
+        summary = {
+            "raw_top_class_changes": sum(1 for a, b in zip(points, points[1:]) if a["raw_class"] != b["raw_class"]),
+            "smoothed_top_class_changes": sum(1 for a, b in zip(points, points[1:]) if a["smoothed_top_class"] != b["smoothed_top_class"]),
+        }
+    else:
+        metric = "boxes_above_threshold"
+        raw_vals = [float(frame["result"].get("boxes_above_threshold", 0)) for frame in scored]
+        for idx, frame in enumerate(scored):
+            win = raw_vals[max(0, idx - half):min(len(scored), idx + half + 1)]
+            points.append({
+                "frame_index": frame["frame_index"], "time_s": frame["time_s"],
+                "raw": round(raw_vals[idx], 3),
+                "smoothed_mean": round(sum(win) / len(win), 3),
+                "smoothed_median": round(float(median(win)), 3),
+            })
+        summary = {
+            "peak_raw": round(max(raw_vals), 3),
+            "peak_smoothed_median": round(max(p["smoothed_median"] for p in points), 3),
+        }
+    return {"method": method, "window": window, "metric": metric, "status": "NOT_EVALUATED_ON_VIDEO",
+            "semantics": TEMPORAL_SMOOTHING_SEMANTICS, "points": points, "summary": summary}
+
+
 @contextmanager
 def _frame_file(rgb: np.ndarray) -> Iterator[Path]:
     with tempfile.TemporaryDirectory(prefix="medtwin-frame-") as folder:
@@ -268,6 +358,8 @@ def execute(db: Session, file_record: UploadedFile, model_id: str, interval_s: f
         output["class_runs"] = class_runs(frames)
     if scored and scored[0]["result"]["kind"] in ("segmentation", "detection"):
         output["tracking"] = track_regions(frames)
+    if scored:
+        output["temporal_smoothing"] = temporal_smoothing(frames)
     exec_ms = round((time.perf_counter() - start) * 1000, 2)
     run = InferenceRun(case_id=file_record.case_id, file_id=file_record.id, modality=file_record.modality, model_name=model_id,
                        model_version=bundle["checkpoint_sha256"][:16], preprocessing_version=f"video-frames-v1+{bundle['preprocessing_version']}",

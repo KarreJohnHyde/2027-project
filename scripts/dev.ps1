@@ -11,7 +11,8 @@
   screenshots.
 
   -Mode dev starts the backend on 8000 against backend/medtwin.db and Vite on 8443
-  (inline job execution), reusing verified MedTwin services already listening.
+  with the existing durable background worker, reusing verified MedTwin services
+  already listening. -NoWorker selects inline/manual-resume mode explicitly.
   Reused services are not stopped by -Stop.
 
   State (PIDs, URLs, credentials path) is written to <StateDir>/stack.json; run with
@@ -183,8 +184,8 @@ if ($Mode -eq "qa") {
     if (-not $BackendPort) { $BackendPort = 8000 }
     if (-not $WebPort) { $WebPort = 8443 }
     $credentialFile = $null
-    $environment = @{ ENVIRONMENT = "development"; MEDTWIN_PROJECT_ROOT = $Root; MEDTWIN_JOB_EXECUTION = "inline" }
-    $NoWorker = $true
+    $jobMode = if ($NoWorker) { "inline" } else { "worker" }
+    $environment = @{ ENVIRONMENT = "development"; MEDTWIN_PROJECT_ROOT = $Root; MEDTWIN_JOB_EXECUTION = $jobMode }
     # Optional, untracked local settings for this workstation (.cache is ignored by git), for example
     # {"open_workspace_account": "10"}: no sign-in, every browser opens the workspace as that registered account.
     $localSettings = Join-Path $StateDir "settings.json"
@@ -211,6 +212,10 @@ foreach ($port in $BackendPort, $WebPort) {
                 throw "Not a healthy MedTwin backend."
             }
         } catch { throw "Port $port is occupied and could not be verified as the MedTwin backend. Choose another backend port." }
+        $actualReadiness = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/v1/system/readiness" -TimeoutSec 30
+        if ($actualReadiness.checks.job_queue.execution_mode -ne $environment.MEDTWIN_JOB_EXECUTION) {
+            throw "The existing backend uses a different job execution mode. Restart the owned stack, or explicitly select -NoWorker for inline mode. No existing service was stopped."
+        }
         $reuseBackend = $true
         Write-Host "Reusing MedTwin backend on $port."
     } else {
@@ -224,17 +229,21 @@ foreach ($port in $BackendPort, $WebPort) {
 
 $logs = Join-Path $StateDir "logs"
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
+$backendModulePath = Join-Path $Root "backend"
+$environment.PYTHONPATH = if ($env:PYTHONPATH) { "$backendModulePath;$env:PYTHONPATH" } else { $backendModulePath }
 $saved = @{}
 foreach ($key in $environment.Keys) { $saved[$key] = [Environment]::GetEnvironmentVariable($key); [Environment]::SetEnvironmentVariable($key, $environment[$key]) }
 $pids = @{}
 try {
     if (-not $reuseBackend) {
-        $pids.backend = Start-Logged $Root "`"$Python`" -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port $BackendPort" (Join-Path $logs "backend.log")
+        $pids.backend = Start-Logged $Root "`"$Python`" -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port $BackendPort --ws-max-size 65536 --ws-max-queue 2" (Join-Path $logs "backend.log")
     }
     if (-not (Wait-Http "http://127.0.0.1:$BackendPort/health")) { throw "Backend did not become healthy; see $logs\backend.log." }
 
     if (-not $NoWorker) {
-        $pids.worker = Start-Logged (Join-Path $Root "backend") "`"$Python`" -m app.worker --poll-seconds 1" (Join-Path $logs "worker.log")
+        # Match the API's working directory so an explicitly relative database
+        # or storage URL cannot silently point the worker at a different store.
+        $pids.worker = Start-Logged $Root "`"$Python`" -m app.worker --poll-seconds 1" (Join-Path $logs "worker.log")
     }
 
     foreach ($key in "PORT", "FIGMA_DEV_SERVER_HOST", "MEDTWIN_BACKEND_URL") {

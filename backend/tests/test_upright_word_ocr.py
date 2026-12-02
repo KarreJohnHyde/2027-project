@@ -79,8 +79,8 @@ def api(db_session):
 
 
 @pytest.fixture
-def source(db_session, test_users, tmp_path, image, monkeypatch, evaluated_runtime):
-    path = tmp_path / "source.pdf"; image.save(path, format="PDF", resolution=110)
+def source(db_session, test_users, managed_upload_dir, image, monkeypatch, evaluated_runtime):
+    path = managed_upload_dir / "source.pdf"; image.save(path, format="PDF", resolution=110)
     case = Case(pseudonymous_id="word-" + uuid4().hex, created_by_id=test_users["clinician_a"].id)
     db_session.add(case); db_session.flush()
     record = UploadedFile(case_id=case.id, filename="source.pdf", stored_filename="source.pdf", file_path=str(path),

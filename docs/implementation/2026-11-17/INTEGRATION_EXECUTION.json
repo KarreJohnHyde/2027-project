@@ -1,0 +1,880 @@
+{
+  "schema_version": "medtwin.integration-execution.v1",
+  "client_date": "2026-11-17",
+  "state": "LOCAL_SOFTWARE_VERIFIED_MODEL_AND_RELEASE_GATES_OPEN",
+  "source_snapshot_sha256": "d8efbf28a94b476be709dff8b3e3cfdc7e2501f041bac6f17bd0ad34fe9d0aa7",
+  "source_file_count": 778,
+  "phase_source_changes_sha256": {
+    ".github/PULL_REQUEST_TEMPLATE.md": "310dfeb53371105f72e0a2dbbebdcebce71766ba2560af5b8c9e5e76647b0353",
+    ".github/dependabot.yml": "5a9af8bcb2fff1d988b8e60e659dd0edd3933a9443fb6ada965abbbc71b9594f",
+    ".github/workflows/ci.yml": "2529897af4cb494b4576523de1ca9f4f701b338457460ab95673e1d2352e7175",
+    "backend/app/services/model_registry.py": "eb334495e8475d8b8272f9a5fa221beeb6e47876edd20b206f6f16b226c78164",
+    "backend/tests/test_registry_live_reload.py": "17d46360b21c2e5770e38277bc6d9e55df5eb07af1b617da554fcb30c50f4598",
+    "model_registry/models.json": "f28910f23753b59a0e092697b14c14e038723e7dafedc8c556ca7fd657cbfce0",
+    "scripts/audit_model_operations.py": "6f8405cba59e85622025aa54fb77b727a5bcfe8c68d41298a2240823f786dd4f",
+    "scripts/reverify_echo_model.py": "de89b18722c51dfe8808de0d1a2403d01afd4900677bfb3fec1ae81b741371db",
+    "scripts/tests/test_required_integrations.py": "e943c2af49451a050f637685926b9e9b275383bffa7d8b560b7ca5af9e19612f",
+    "scripts/verify_all_integrations.py": "2370ebf44337ba992f785a33056f06ba897f5592bf9143ab35e21395890480f7",
+    "src/components/AppShell.tsx": "c9742e340e863d29241695fd90d17f17b91f363d8b0a580502d85edc84eb17ec",
+    "src/components/CommandPalette.tsx": "aec37ec1bcebd33e8b53979d3358f2d71d0d7946b73166409ce7077141a10fdb",
+    "src/components/ui.tsx": "8513c11d4bcec69e77ad44e551a6a1692f049c4aa24b4c180a0991ba80ad2c9d",
+    "src/lib/displayNames.ts": "a445e5245bebb0b0d07c13148ed6ad216c1f6a1fa6c2f62328d872cb88252bdf",
+    "src/lib/runtime.test.ts": "96b3cf7d646f3cd9fc5101dce97b66a8d4b7ebfa2dd083464d412996fb4b7a4d",
+    "src/lib/useAsync.ts": "aa47679211575637bccd759d700a29c13d561c0ab6a38b6a91c1b53e243d5c52",
+    "src/pages/ModelRegistryPage.tsx": "55e01cf627e8c95e85e83f304897a9b6df8e4ce0ad940e7ecae5361e08595001",
+    "src/services/api.ts": "f10392919ca833c72b62f198ecc26d90ee3496507d5fae26980974dc43700c12",
+    "tools/browser-qa/e2e/learning-routing.spec.mjs": "9e767a59ad4ad8ffd3d1d15e623a356e1c73afc4092aba68e988b0ffa32e394a",
+    "tools/browser-qa/e2e/workspace-usability.spec.mjs": "678f6110a60f9ed4302344a16e1e057840266d27501e197223be201d782efcef",
+    "tools/compose-qa/verify-profiles.mjs": "b1de2e315e2dc91c62a732edf3d71c7812b8027abcb30b078c38cf7bce9f62b1"
+  },
+  "additional_files_sha256": {
+    "docker-compose.yml": "800d20e1878a2b6b65e3696ad6b44baeffbfa3d263a28ecefda0bb563246ecf0",
+    "CONTRIBUTING.md": "9d1e3baac1efe1f42e39766d3e0bc43e02642cdc3b3e146501db49b0f172ab6e",
+    "README.md": "eecb768cd1d575a20a17391817837ad421272cda490a9f1620d6a62fc6b97f94",
+    "docs/implementation/2026-11-17/OWNERSHIP_AND_REVIEW.md": "6dd1b57f1dd079c4e68666945db09e071f0bafb8e1e2f48cbe6adb4a1bd0881f"
+  },
+  "full_python": {
+    "record": "artifacts/integration-upgrade-2026-11-17/required-full-python/record.json",
+    "accepted": true,
+    "counts": {
+      "passed": 1457,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "seconds": 469.765999999996,
+    "source_unchanged_during_run": true,
+    "all_python_sources_still_match": true,
+    "subsequent_nonpython_source_changes": [
+      ".github/workflows/ci.yml",
+      "src/lib/displayNames.ts",
+      "src/lib/runtime.test.ts",
+      "src/pages/ModelRegistryPage.tsx",
+      "tools/browser-qa/e2e/learning-routing.spec.mjs",
+      "tools/browser-qa/e2e/workspace-usability.spec.mjs",
+      "tools/compose-qa/verify-profiles.mjs"
+    ]
+  },
+  "current_acceptance": {
+    "record": "artifacts/integration-upgrade-2026-11-17/acceptance-final/record.json",
+    "counts": {
+      "passed": 102,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "source_snapshot_matches_final": true
+  },
+  "browser": {
+    "counts": {
+      "passed": 53,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "seconds": 280.125,
+    "record": "artifacts/integration-upgrade-2026-11-17/full-browser-final/record.json",
+    "source_snapshot_matches_final": true
+  },
+  "frontend": {
+    "check_exit": 0,
+    "lint_warning_lines": 24,
+    "runtime_tests_passed": 9,
+    "asset_tests_passed": 3,
+    "initial_new_usability_tests_passed": 3
+  },
+  "model_checkpoint_audit": {
+    "schema_version": "medtwin.model-operations-audit.v1",
+    "models": [
+      {
+        "model_id": "clinical_rules_v1",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "PROCESSOR_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "monai_runtime",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "PROCESSOR_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "medcat_adapter",
+        "registry_state": "CHECKPOINT_MISSING",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "GENERAL_CLINICAL_MODEL_PACK_REQUIRED",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "scispacy_adapter",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "PROCESSOR_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "medspacy_context_adapter",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "PROCESSOR_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "radgraph_adapter",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "PROCESSOR_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "brain_imaging_adapter",
+        "registry_state": "CHECKPOINT_MISSING",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "NO_MODEL_EXECUTION_ROUTE",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "lung_imaging_adapter",
+        "registry_state": "CHECKPOINT_MISSING",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "NO_MODEL_EXECUTION_ROUTE",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "gi_endoscopy_adapter",
+        "registry_state": "CHECKPOINT_MISSING",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "NO_MODEL_EXECUTION_ROUTE",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "deepsa_angiography_adapter",
+        "registry_state": "UNSUPPORTED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": false,
+        "execution": "NO_MODEL_EXECUTION_ROUTE",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "gi_kvasir_v2_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 4168.795000005048
+      },
+      {
+        "model_id": "angiography_stenosis_detector",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 523.4445000023698
+      },
+      {
+        "model_id": "kidney_stone_detector",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 566.5223000032711
+      },
+      {
+        "model_id": "angiography_syntax_segmenter",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 10751.96539999888
+      },
+      {
+        "model_id": "gi_gastrovision_27class_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 97.77179999946384
+      },
+      {
+        "model_id": "ptbxl_ecg_baseline",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 20.530599998892285
+      },
+      {
+        "model_id": "heart_failure_survival_cox",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "pbc_mayo_survival_cox",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "gi_kvasir_seg_polyp_segmenter",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 89.63750000111759
+      },
+      {
+        "model_id": "hematology_cnmc_all_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 116.41010000312235
+      },
+      {
+        "model_id": "acdc_cardiac_mri_3d_unet",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 65.95469999592751
+      },
+      {
+        "model_id": "cxr_torchxrayvision_densenet121",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "DEDICATED_ROUTE_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "ct_totalsegmentator_v2",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "DEDICATED_ROUTE_REQUIRES_OWN_WORKFLOW_TEST",
+        "inference_accuracy_verified": false
+      },
+      {
+        "model_id": "mura_study_baseline",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 145.68290000170236
+      },
+      {
+        "model_id": "brain_ct_rsna_ich_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 125.90800000180025
+      },
+      {
+        "model_id": "ptbxl_ecg_demographic_fusion",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 20.34039999853121
+      },
+      {
+        "model_id": "brain_mri_stroke_lesion_segresnet",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 66.48149999818997
+      },
+      {
+        "model_id": "brain_mri_glioma_segresnet",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 79.66860000306042
+      },
+      {
+        "model_id": "skin_padufes_image_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 176.1897999967914
+      },
+      {
+        "model_id": "skin_padufes_image_tabular_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 171.3272999986657
+      },
+      {
+        "model_id": "ct_kidney_tumour_segresnet",
+        "registry_state": "FAILED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "BLOCKED_BY_DECLARED_GATES",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": false,
+          "blockers": [
+            "STATUS_FAILED",
+            "DECLARED_TARGET_FAILED_EVALUATION"
+          ]
+        }
+      },
+      {
+        "model_id": "bone_fracture_detector",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 637.1996000016225
+      },
+      {
+        "model_id": "tabular_breast_fna_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_ckd_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_diabetes_readmission_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_heart_disease_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_hepatitis_mortality_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_hypothyroid_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "blood_smear_malaria_cell_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 121.72599999757949
+      },
+      {
+        "model_id": "tabular_liver_patient_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_cervical_biopsy_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "tabular_parkinsons_voice_uci",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "ecg_mitbih_beat_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "GATE_ALLOWED_REQUIRES_TASK_SPECIFIC_EXECUTION",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        }
+      },
+      {
+        "model_id": "ultrasound_fetal_plane_classifier",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 121.90600000030827
+      },
+      {
+        "model_id": "mri_hippocampus_segresnet",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 59.58169999939855
+      },
+      {
+        "model_id": "ultrasound_fetal_head_segmenter",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 72.15780000115046
+      },
+      {
+        "model_id": "echonet_ef_r2plus1d",
+        "registry_state": "READY_UNVALIDATED",
+        "clinical_activation": false,
+        "checkpoint_hash_matches": true,
+        "execution": "CHECKPOINT_LOAD_SUCCEEDED",
+        "inference_accuracy_verified": false,
+        "research_gate": {
+          "allowed": true,
+          "blockers": []
+        },
+        "device": "cuda",
+        "milliseconds": 445.1875000013388
+      }
+    ],
+    "catalogue_count": 47,
+    "checkpoint_load_succeeded": 22,
+    "blocked_or_failed_entries": [
+      "medcat_adapter",
+      "brain_imaging_adapter",
+      "lung_imaging_adapter",
+      "gi_endoscopy_adapter",
+      "deepsa_angiography_adapter",
+      "ct_kidney_tumour_segresnet"
+    ],
+    "all_declared_models_working": false,
+    "clinical_validation": false,
+    "registry_modified": false,
+    "scope": "Actual checkpoint construction where the upload adapter supports it; other workflows and scientific validity require separate checks."
+  },
+  "echo_reverification": {
+    "schema_version": "medtwin.echo-reverification.v1",
+    "status": "SERVING_PATH_EXECUTED",
+    "checkpoint_sha256": "3e1c66b3146fb65d7bf7d59459a9f3271c5c7821bd12e719bc10c86170180f83",
+    "split_manifest_sha256": "43a002279869e70f44e1f52d621e24c5e3e96d5db8d355714f771810c9591299",
+    "evaluation_report_sha256": "0dfdc6791e7bab31a7c57009595c77a8b3730eb71a50f4dc5df8272038a6562e",
+    "ood_reference_sha256": "af3b678800d43e733d8739310eee346d616f756537ce4e18c690e5a7497f4820",
+    "test_videos_attempted": 16,
+    "accepted_by_both_gates": 16,
+    "refusals": {},
+    "metrics": {
+      "mae": 6.451007764754275,
+      "rmse": 7.842569828113272,
+      "r2": -0.0697118199120137
+    },
+    "seconds": 26.692521800003306,
+    "trained": false,
+    "independent_validation": false,
+    "clinical_activation": false,
+    "registered_by_this_tool": false,
+    "scope": "Repeated development subset; serving reproducibility only. Negative R2 is retained."
+  },
+  "container": {
+    "project": "medtwin-verified-13606a02",
+    "stages": {
+      "configuration": {
+        "exit": 0,
+        "seconds": 0.14100000000325963
+      },
+      "build": {
+        "exit": 0,
+        "seconds": 88.35899999999674
+      },
+      "startup": {
+        "exit": 0,
+        "seconds": 19.484000000004016
+      },
+      "proxy_worker_websocket": {
+        "exit": 0,
+        "seconds": 2.061999999998079
+      }
+    },
+    "synthetic_only": true,
+    "existing_application_data_used": false,
+    "source_snapshot_sha256": "d8efbf28a94b476be709dff8b3e3cfdc7e2501f041bac6f17bd0ad34fe9d0aa7",
+    "docker_compose_sha256": "800d20e1878a2b6b65e3696ad6b44baeffbfa3d263a28ecefda0bb563246ecf0",
+    "running_services": [
+      "backend",
+      "frontend",
+      "worker"
+    ],
+    "smoke": {
+      "status": "SYNTHETIC_PROXY_HTTP_AND_WEBSOCKET_PASSED",
+      "durable_worker_exercised": true,
+      "credentials_logged": false,
+      "clinical_validation": false
+    },
+    "status": "PASSED_ISOLATED_CONTAINER_SMOKE",
+    "cleanup_exit": 0,
+    "source_unchanged_during_run": true
+  },
+  "compose_profiles": {
+    "configurations": 3,
+    "exit": 0,
+    "default_services": [
+      "backend",
+      "frontend"
+    ],
+    "worker_services": [
+      "backend",
+      "frontend",
+      "worker"
+    ],
+    "split_services": [
+      "backend",
+      "frontend",
+      "document-worker",
+      "inference-worker"
+    ]
+  },
+  "github": {
+    "repository": "KarreJohnHyde/2027-project",
+    "local_head": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+    "remote_main": "388cdedde33b24da01e9b2a2285a4023b8e69ebe",
+    "project_identity_verified": true,
+    "identical_committed_identity_files": [
+      "package.json",
+      "src/App.tsx",
+      "dataset_registry/tasks.json",
+      "src/index.css",
+      "backend/requirements.txt",
+      "README.md"
+    ],
+    "common_ancestor": null,
+    "history_compatible_for_merge_or_push": false,
+    "origin_configured": true,
+    "working_tree_merged": false,
+    "committed": false,
+    "pushed": false,
+    "requirement": "Review unrelated histories in an isolated checkout before any separately approved synchronization; do not use force push.",
+    "remote_statuses_at_inspection": {
+      "Vercel ? backend": "success",
+      "Vercel ? medtwin": "success"
+    },
+    "hosted_validation_of_current_uncommitted_changes": false
+  },
+  "privacy_tree": {
+    "generated_at": "2026-11-16T21:40:23+00:00",
+    "values_redacted": true,
+    "scanned": {
+      "tree_files": 1337
+    },
+    "allowlisted_by_category": {
+      "EMAIL": 2,
+      "HARDCODED_SECRET": 11,
+      "PATIENT_NAME_FIELD": 3,
+      "RECORD_NUMBER": 1
+    },
+    "distinct_values_by_category": {},
+    "locations": [],
+    "notes": []
+  },
+  "engineering_owner": "Codex only",
+  "separate_critical_review_performed": true,
+  "clinical_validation": false,
+  "all_catalogue_models_verified_working": false,
+  "committed": false,
+  "pushed": false,
+  "remote_branch_mutated": false,
+  "scientific_gate_overridden": false,
+  "existing_personal_application_database_used_for_tests": false,
+  "remaining_model_blocks": [
+    "medcat_adapter",
+    "brain_imaging_adapter",
+    "lung_imaging_adapter",
+    "gi_endoscopy_adapter",
+    "deepsa_angiography_adapter",
+    "ct_kidney_tumour_segresnet"
+  ],
+  "scope": "Zero-skip real local software suite; full clinical validity and every proposed adapter are not inferred from passing tests.",
+  "playbook": {
+    "local_software_verified": 22,
+    "total_orders": 23,
+    "programme_complete": false,
+    "verifier_exit": 2,
+    "path": "artifacts/integration-upgrade-2026-11-17/playbook-final.json"
+  },
+  "documentation_audit": {
+    "markdown_files": 217,
+    "missing_local_links": 0,
+    "unresolved_source_references": 0,
+    "gap_markers_for_review": 226
+  },
+  "disposable_cleanup": {
+    "postgres_container_removed": true,
+    "own_application_containers_and_volumes_removed": true,
+    "ephemeral_stack_keys_removed": true,
+    "existing_application_database_touched": false
+  },
+  "diff_check_exit": 0,
+  "preservation": {
+    "preexisting_model_entries_unchanged": true,
+    "only_registered_addition": "echonet_ef_r2plus1d",
+    "clinical_activation": false,
+    "protected_dataset_and_anatomy_files_unchanged": [
+      "dataset_registry/tasks.json",
+      "dataset_registry/release_context.json",
+      "public/anatomy/manifest.json",
+      "public/anatomy/atlas-index.json"
+    ],
+    "failed_kidney_quality_gate_retained": true
+  },
+  "documentation_sha256": {
+    "docs/implementation/2026-11-17/INTEGRATION_UPGRADE.md": "9270055f2a95fc89c4f548dd24ff9d4bb8a72311eb7a3d593f5daa5147cbbc10",
+    "docs/implementation/2026-11-17/OWNERSHIP_AND_REVIEW.md": "ff947dd030643769a3be4ff52d4c57a4e97ae530459d27a6167d2ca7557df04a",
+    "CONTRIBUTING.md": "9d1e3baac1efe1f42e39766d3e0bc43e02642cdc3b3e146501db49b0f172ab6e",
+    "README.md": "eecb768cd1d575a20a17391817837ad421272cda490a9f1620d6a62fc6b97f94"
+  },
+  "artifact_receipts": {
+    "model-operations-final.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/model-operations-final.json",
+      "sha256": "82c3ab2e1a3afb75c4371179c2aabd2de50d1da33fa4318d06c6693dd3ba599f"
+    },
+    "container-final.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/container-final.json",
+      "sha256": "d7cee79c7986ff152301faff4de7de62846fa7aea9763b90a19cbfcaea7440c1"
+    },
+    "echo-reverified/verification.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/echo-reverified/verification.json",
+      "sha256": "6b246b6fd29a44120618b9f8887455d89f6eb7a0baad9e77aff4266f11042702"
+    },
+    "repository-compatibility.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/repository-compatibility.json",
+      "sha256": "acea7604c4202dff78917ed6e46df04972083d042fc9505bd42427d7daff6f01"
+    },
+    "disposable-cleanup.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/disposable-cleanup.json",
+      "sha256": "6e00710a623c918aeb38186111e4e3e47a5a7cd3b9033f9b48a04bb651617b78"
+    },
+    "documentation-verified.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/documentation-verified.json",
+      "sha256": "6e3dbb40fdefbae71f78fee971312ceff6cbe2278ae25a9ad1e5fa4093d30dc7"
+    },
+    "privacy-tree-final.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/privacy-tree-final.json",
+      "sha256": "b5ca26eff7ce95d6c69365b3ac81af5a237027453433420a056e45fab83d7ecf"
+    },
+    "playbook-final.json": {
+      "path": "artifacts/integration-upgrade-2026-11-17/playbook-final.json",
+      "sha256": "15d55b5dff2c5d10032f3192692e3c3d049f77865fcaa4177e31c216cdb3abe4"
+    }
+  }
+}

@@ -58,12 +58,12 @@ def test_landmark_tre_and_runtime_refusals_are_typed(monkeypatch):
     assert exc.value.code == "REGISTRATION_RUNTIME_BUDGET"
 
 
-def test_authorized_candidate_api_is_source_bound_and_never_activates_registration(spatial_client, db_session, test_users, tmp_path):
+def test_authorized_candidate_api_is_source_bound_and_never_activates_registration(spatial_client, db_session, test_users, managed_upload_dir):
     owner = test_users["clinician_a"]
     fixed, moving, contract, landmarks, _ = synthetic_case(.04, np.array([2., -1., 1.5]))
-    first = _upload(db_session, owner, _nifti(tmp_path / "fixed.nii.gz", fixed, np.asarray(contract["affine_voxel_to_world"])))
+    first = _upload(db_session, owner, _nifti(managed_upload_dir / "fixed.nii.gz", fixed, np.asarray(contract["affine_voxel_to_world"])))
     case = db_session.get(Case, first.case_id)
-    second = _upload(db_session, owner, _nifti(tmp_path / "moving.nii.gz", moving, np.asarray(contract["affine_voxel_to_world"])), case=case)
+    second = _upload(db_session, owner, _nifti(managed_upload_dir / "moving.nii.gz", moving, np.asarray(contract["affine_voxel_to_world"])), case=case)
     request = {"fixed": {"upload_id": first.id}, "moving": {"upload_id": second.id}, "same_subject_attested": True, "same_anatomical_region_attested": True, "metric": "mean_squares", "landmarks": landmarks, "landmark_source": "SYNTHETIC_KNOWN_TRANSFORM"}
     response = spatial_client.post(f"/api/v1/cases/{case.id}/spatial/registration", json=request, headers=get_auth_headers(owner))
     assert response.status_code == 200, response.text

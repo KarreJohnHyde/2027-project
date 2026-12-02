@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import ReportModelComparisons from "./ReportModelComparisons";
 import { Play } from "lucide-react";
 import { Badge, Button, Card, ErrorBlock, KeyValue, LoadingBlock, SelectInput, StatusBadge, Table, Unavailable } from "./ui";
 import { api, type ChestRadiographModelCard, type ChestRadiographOutput, type UploadedFile } from "../services/api";
@@ -59,14 +60,14 @@ function ResultView({ upload, output, localisation }: { upload: UploadedFile; ou
     <div className="grid gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div>
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <label className="text-[11px] text-ink-3">
+          <label className="text-2xs text-ink-3">
             Attention for
             <SelectInput className="mt-0.5 h-8 w-56 text-xs" value={attention?.finding ?? ""} onChange={(event) => setAttentionFinding(event.target.value)}>
               {output.attention.map((item) => <option key={item.finding} value={item.finding}>{humanize(item.finding)}</option>)}
             </SelectInput>
           </label>
-          <label className="mt-4 flex items-center gap-1.5 text-[11px] text-ink-2"><input type="checkbox" checked={outlines} onChange={(event) => setOutlines(event.target.checked)} /> Anatomy outlines</label>
-          {attention?.peak_xy && <label className="mt-4 flex items-center gap-1.5 text-[11px] text-ink-2"><input type="checkbox" checked={marks} onChange={(event) => setMarks(event.target.checked)} /> Attention peak and region</label>}
+          <label className="mt-4 flex items-center gap-1.5 text-2xs text-ink-2"><input type="checkbox" checked={outlines} onChange={(event) => setOutlines(event.target.checked)} /> Anatomy outlines</label>
+          {attention?.peak_xy && <label className="mt-4 flex items-center gap-1.5 text-2xs text-ink-2"><input type="checkbox" checked={marks} onChange={(event) => setMarks(event.target.checked)} /> Attention peak and region</label>}
         </div>
         <div className="relative overflow-hidden rounded-lg border border-line bg-black">
           {imageUrl.data ? <img src={imageUrl.data} alt="Chest radiograph analysed by the research model" className="block w-full" /> : <LoadingBlock label="Loading image" />}
@@ -93,14 +94,14 @@ function ResultView({ upload, output, localisation }: { upload: UploadedFile; ou
             })()}
           </svg>
         </div>
-        <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-ink-2">
+        <div className="mt-2 flex flex-wrap gap-3 text-2xs text-ink-2">
           {output.anatomy.map((structure) => <span key={structure.name} className="flex items-center gap-1"><span aria-hidden className="h-0.5 w-4" style={{ background: OUTLINE_COLORS[structure.name] ?? "white" }} />{structure.name === "Facies Diaphragmatica" ? "Diaphragm" : structure.name}</span>)}
           <span className="flex items-center gap-1"><span aria-hidden className="h-2.5 w-4 rounded-sm bg-gradient-to-r from-yellow-300 to-red-600" />Grad-CAM attention (not a lesion outline)</span>
           <span className="flex items-center gap-1"><span aria-hidden className="h-2.5 w-4 border border-dashed border-ink-3" />Square the models read</span>
           {attention?.peak_xy && <span className="flex items-center gap-1"><span aria-hidden className="h-2.5 w-4 border-2 border-dashed border-[var(--mt-overlay-model)]" />Attention peak (cross) and region (dashed): not a detection</span>}
         </div>
         {attention?.peak_xy && (
-          <p className="mt-1 text-[11px] leading-4 text-ink-3">
+          <p className="mt-1 text-2xs leading-4 text-ink-3">
             {measured
               ? `On ${formatNumber(measured.boxes, 0)} NIH radiologist boxes of ${humanize(attention.finding)}, the attention peak fell inside the box ${formatNumber(measured.pointing_hit_rate * 100, 0)}% of the time (a random point: ${formatNumber(measured.chance_hit_rate * 100, 0)}%); mean overlap (IoU) of the region with the box ${formatNumber(measured.mean_iou, 2)}.`
               : `No radiologist boxes exist for ${humanize(attention.finding)}, so where its attention points has not been measured.`}{" "}
@@ -109,15 +110,15 @@ function ResultView({ upload, output, localisation }: { upload: UploadedFile; ou
         )}
         {attention && (
           <div className="mt-3">
-            <p className="text-[11px] font-medium text-ink-3">Where the {humanize(attention.finding)} score depends on, by lung zone (patient's right and left; each lung's height in thirds)</p>
-            <div className="mt-1 grid grid-cols-3 gap-1 text-[11px]">
+            <p className="text-2xs font-medium text-ink-3">Where the {humanize(attention.finding)} score depends on, by lung zone (patient's right and left; each lung's height in thirds)</p>
+            <div className="mt-1 grid grid-cols-3 gap-1 text-2xs">
               {ZONE_ORDER.map((zone) => (
                 <span key={zone} className={`rounded-md border border-line px-2 py-1 tabular ${zone === attention.top_zone ? "bg-accent-soft text-ink" : "text-ink-2"}`}>
                   {humanize(zone)} {formatNumber((attention.zones[zone] ?? 0) * 100, 0)}%
                 </span>
               ))}
             </div>
-            <p className="mt-1 text-[11px] text-ink-3">Outside both lungs: {formatNumber(attention.outside_lungs * 100, 0)}%</p>
+            <p className="mt-1 text-2xs text-ink-3">Outside both lungs: {formatNumber(attention.outside_lungs * 100, 0)}%</p>
           </div>
         )}
       </div>
@@ -125,7 +126,7 @@ function ResultView({ upload, output, localisation }: { upload: UploadedFile; ou
       <div className="space-y-4">
         <div>
           <p className="text-sm font-medium text-ink">{output.summary}</p>
-          <p className="mt-1 text-[11px] leading-4 text-ink-3">Each score is scaled by the publisher so {output.operating_point} is that finding's operating point (black line); the grey band (±{output.weak_margin}) marks weak scores. Scores are not probabilities and are not calibrated locally.</p>
+          <p className="mt-1 text-2xs leading-4 text-ink-3">Each score is scaled by the publisher so {output.operating_point} is that finding's operating point (black line); the grey band (±{output.weak_margin}) marks weak scores. Scores are not probabilities and are not calibrated locally.</p>
         </div>
         <Table headers={["Finding", "Score", "", "Reading"]} dense>
           {output.findings.map((item) => (
@@ -133,7 +134,7 @@ function ResultView({ upload, output, localisation }: { upload: UploadedFile; ou
               <td className="text-xs text-ink">{humanize(item.finding)}</td>
               <td className="tabular text-xs text-ink">{item.score.toFixed(2)}</td>
               <td><ScoreBar score={item.score} operatingPoint={output.operating_point} margin={output.weak_margin} /></td>
-              <td className="text-[11px] text-ink-2">{item.weak ? "Weak (near the operating point)" : item.above_operating_point ? "Above the operating point" : "Below the operating point"}</td>
+              <td className="text-2xs text-ink-2">{item.weak ? "Weak (near the operating point)" : item.above_operating_point ? "Above the operating point" : "Below the operating point"}</td>
             </tr>
           ))}
         </Table>
@@ -145,22 +146,25 @@ function ResultView({ upload, output, localisation }: { upload: UploadedFile; ou
 export default function ChestRadiographPanel({ upload }: { upload: UploadedFile }) {
   const card = useAsync(() => api.getChestRadiographModel(), []);
   const findings = useWorkspace((state) => state.evidence.findings);
+  const jobs = useWorkspace((state) => state.evidence.jobs);
   const loadEvidence = useWorkspace((state) => state.loadEvidence);
   const [attested, setAttested] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fresh, setFresh] = useState<ChestRadiographOutput | null>(null);
+  const [fresh, setFresh] = useState<{ id: number; research_output: ChestRadiographOutput } | null>(null);
   const stored = useMemo(() => findings
+    .filter((finding) => jobs.some((job) => job.id === finding.inference_run_id && job.upload_id === upload.id))
     .filter((finding) => finding.evidence_provenance?.model_id === MODEL_ID && finding.evidence_provenance?.source_file_sha256 === upload.file_hash)
-    .sort((left, right) => right.created_at.localeCompare(left.created_at))[0], [findings, upload.file_hash]);
-  const output = fresh ?? (stored?.evidence_provenance?.output as ChestRadiographOutput | undefined) ?? null;
+    .sort((left, right) => right.created_at.localeCompare(left.created_at))[0], [findings, jobs, upload.id, upload.file_hash]);
+  const runId = fresh?.id ?? stored?.inference_run_id;
+  const output = fresh?.research_output ?? (stored?.evidence_provenance?.output as ChestRadiographOutput | undefined) ?? null;
 
   async function run() {
     setRunning(true);
     setError(null);
     try {
       const result = await api.runChestRadiographAnalysis(upload.id);
-      setFresh(result.research_output);
+      setFresh(result);
       void loadEvidence();
     } catch (failure) {
       setError(errorMessage(failure));
@@ -200,21 +204,8 @@ export default function ChestRadiographPanel({ upload }: { upload: UploadedFile 
           <ResultView upload={upload} output={output} localisation={card.data?.attention_localisation ?? null} />
           <div className="grid gap-4 xl:grid-cols-2">
             <div>
-              <p className="mb-1 text-xs font-medium text-ink">What the case's reports state, beside the model</p>
-              {output.report_comparison.length === 0 ? <p className="text-xs text-ink-2">No report statement names one of the model's 18 findings.</p> : (
-                <Table headers={["Finding", "Model", "Reports", "Quote", "Comparison"]} dense>
-                  {output.report_comparison.map((row) => (
-                    <tr key={row.finding}>
-                      <td className="text-xs text-ink">{humanize(row.finding)}</td>
-                      <td className="tabular text-xs">{row.score.toFixed(2)}</td>
-                      <td className="text-xs">{humanize(row.report_status)}<span className="block text-[11px] text-ink-3">{row.report_entities.join(", ")}</span></td>
-                      <td className="max-w-[16rem] text-[11px] text-ink-2">“{row.report_quote}”</td>
-                      <td><StatusBadge status={row.status === "AGREES" ? "CONSISTENT" : row.status === "DIFFERS" ? "IDENTITY_REVIEW_REQUIRED" : "INSUFFICIENT_EVIDENCE"} label={humanize(row.status)} /></td>
-                    </tr>
-                  ))}
-                </Table>
-              )}
-              <p className="mt-1 text-[11px] leading-4 text-ink-3">Agreement is not proof of correctness; a CT or ultrasound report describes a different examination from this radiograph.</p>
+              <p className="mb-2 text-xs font-medium text-ink">Reports from this examination</p>
+              {runId && <ReportModelComparisons caseId={upload.case_id} run={{ id: runId, modelId: MODEL_ID }} />}
             </div>
             <div>
               <p className="mb-1 text-xs font-medium text-ink">Input checks</p>
@@ -226,10 +217,10 @@ export default function ChestRadiographPanel({ upload }: { upload: UploadedFile 
                 { label: "Autoencoder reconstruction error", value: formatNumber(output.input_checks.autoencoder_reconstruction_error, 3) },
                 { label: "Printed text lines", value: output.input_checks.printed_document?.printed_text_lines ?? "Not checked" },
               ]} />
-              <p className="mt-1 text-[11px] leading-4 text-ink-3">{output.input_checks.rule} {output.input_checks.autoencoder_note}</p>
+              <p className="mt-1 text-2xs leading-4 text-ink-3">{output.input_checks.rule} {output.input_checks.autoencoder_note}</p>
             </div>
           </div>
-          <p className="text-[11px] leading-4 text-ink-3">{card.data?.publisher.citation} Anatomy: {card.data?.publisher.anatomy_model}. The result is stored as a finding pending human review; nothing is registered to 3-D anatomy.</p>
+          <p className="text-2xs leading-4 text-ink-3">{card.data?.publisher.citation} Anatomy: {card.data?.publisher.anatomy_model}. The result is stored as a finding pending human review; nothing is registered to 3-D anatomy.</p>
         </div>
       )}
     </Card>

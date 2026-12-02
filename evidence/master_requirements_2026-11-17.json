@@ -1,0 +1,2361 @@
+{
+  "schema_version": "medtwin.master-requirements.v1",
+  "source_sha256": "39f0b5521bb4541c2c359015454958b838d439096416f006be00cc3106d0bcec",
+  "source": "docs/directives/MASTER_DIRECTIVE_2026-11-17.md",
+  "goal_scope": "Complete Sections A-S and milestones M0-M10; includes the 25 innovation items",
+  "requirements": [
+    {
+      "id": "MD-L0009",
+      "source_line": 9,
+      "section": "MedTwin 2.0 — Comprehensive Engineering, AI, Anatomical Intelligence and Scientific Validation Master Directive",
+      "kind": "agent_directive",
+      "text": "> **Nonnegotiable scientific rule:** Do not assert 98–99% performance, zero failures, all-disease diagnosis, successful multimodal fusion, clinical registration, or individualized forecasts unless directly supported by legitimate, task-specific, independent evidence. Target ambitious outcomes; measure and report real results, including failures and uncertainty.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0017",
+      "source_line": 17,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "1. A documented input contract and compatible source-data schema.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0018",
+      "source_line": 18,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "2. An authorized dataset/model/checkpoint/terminology/asset-rights record, or an explicit restriction.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0019",
+      "source_line": 19,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "3. An executable, deterministic inference/test path and an immutable artifact identity.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0020",
+      "source_line": 20,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "4. Independent evaluation appropriate to its task; separate software correctness from clinical accuracy.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0021",
+      "source_line": 21,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "5. Operational capacity/error handling under its published envelope.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0022",
+      "source_line": 22,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "6. Auditable source traces and human review, including negative or unsupported outcomes.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0023",
+      "source_line": 23,
+      "section": "A. Executive mission and end-state definition",
+      "kind": "requirement",
+      "text": "7. Release, rollback, observability and privacy controls.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0031",
+      "source_line": 31,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- Never erase/reset user accounts, prior registered and newly registered users, records, uploads, annotations, reviews, histories, audit events, backups or source checkpoints. Migrations must be additive/reversible with verified backup and restore.",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json",
+        "docs/implementation/2026-11-18/CPU_MEMORY_ADMISSION.md",
+        "docs/performance/MIXED_CPU_WORKLOAD_2026-11-18.md",
+        "artifacts/master-directive-2026-11-18/phase-closeout.json",
+        "docs/implementation/2026-11-18/WORKER_SUPERVISION.md",
+        "artifacts/worker-supervision-2026-11-18/prepared-stage-verification.json",
+        "artifacts/worker-supervision-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/prepared-capacity-verification.json",
+        "docs/implementation/2026-11-18/WORKER_CAPACITY.md",
+        "docs/implementation/2026-11-18/WORKER_NATIVE_OWNERSHIP.md",
+        "artifacts/worker-execution-2026-11-18/HANDOFF.md",
+        "artifacts/worker-execution-2026-11-18/prepared-execution-verification.json",
+        "docs/implementation/2026-11-18/JOB_REFERENCE.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/HANDOFF.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+        "docs/implementation/2026-11-18/SUPERVISOR_BINDING.md",
+        "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+        "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+        "docs/implementation/2026-11-19/SOURCE_INTEGRITY.md"
+      ],
+      "evidence_scope": "Scoped CPU/GPU claim quotas, dispatch-time memory deferral, inline Resume, current combined software checks, local original-row preservation and bounded paced CPU text/image/review/export controls. Full workload separation/physical budgets/OCR/native3D/browser-memory/contention/SLO/scientific/release acceptance remains incomplete.",
+      "evidence_notes": [
+        {
+          "phase": "worker-supervision-preparation",
+          "source_snapshot_sha256": "f43e42ef321fe9d67bae873a6273c6ee30366308f1e711cd05ec7d6b9a6db1c5",
+          "scope": "Native Windows kernel controls, worker presence and conservative claim fencing, source-bound combined software regression and original-row preservation. NOT ACTIVATED. Independent capacity reservations, physical/external shutdown recovery, old-consumer exclusion, operating-envelope and scientific/release acceptance remain incomplete."
+        },
+        {
+          "phase": "worker-capacity-preparation",
+          "source_snapshot_sha256": "612dc8951e90c82e80676a139a9b533f814f2bf4283d5ee153f9e8ecfb5edb5c",
+          "scope": "Durable independent holds, native pre-resume root identity and cleanup, captured execution-token fencing, real PostgreSQL sensitivity and current-source combined software checks. NOT ACTIVATED. DIRECT claim-handoff hardening, actual supervisor, verified native/external clearance, restore reconciliation, old-consumer exclusion and workload/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "worker-execution-preparation",
+          "source_snapshot_sha256": "fa1b54829c0d5854edaf9d4437f615eeca5ceaee6b1b2e70d8e7a5860ee0a95d",
+          "scope": "Verified immutable claim handoff, stable logical references and handler inputs, independent sensitivity controls and current combined software suite. NOT ACTIVATED. Supervisor, native/external clearance, restore, old-consumer exclusion, operational/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "native-supervisor-binding-preparation",
+          "source_snapshot_sha256": "9b1213aa37fceabdd8707bd8b44fda36b3b49aeb026469bd9636dd0289e8eeed",
+          "scope": "Bound suspended root and canonical native CPU text child, source-at-use snapshot/bytes, integrity-only native observations, real-child sensitivity/fault controls and current combined software checks. NOT ACTIVATED. All profiles, trusted/external/restore clearance, operating envelope and scientific/release gates remain open."
+        },
+        {
+          "phase": "encrypted-source-streaming-currentness",
+          "source_snapshot_sha256": "724d09675c2850e4608014df0f666767e33ba93f35ff914d942866be95cfbd74",
+          "scope": "Actual encrypted native CPU text reads, typed storage refusal and independent post-stream metadata check; pinned SQLite/SQLCipher/PostgreSQL reader and weakening controls. Current combined software checks and Claude250 acceptance overlap. Not activated; all profiles, full worker, trusted/external/restore, operating and scientific/release requirements remain open."
+        }
+      ]
+    },
+    {
+      "id": "MD-L0032",
+      "source_line": 32,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- Preserve the isolated temporary `Try the demo` path with a synthetic sample case, never mixing it with real case records or granting it clinical rights.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0033",
+      "source_line": 33,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- No hardware acquisition, IoT, Raspberry Pi/Arduino, physical ECG sensors, MQTT or edge hardware pathways in the canonical product.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0034",
+      "source_line": 34,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- Do not modify or publish sensitive Git history, push to a remote, force-push, commit sensitive files, or deploy to production without explicit owner authorization. It is acceptable to implement locally on a separate branch, write tests and produce handoff artifacts.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0035",
+      "source_line": 35,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- Do not run new GPU training on the crash-prone workstation until the earlier three-crash hold is explicitly lifted through hardware diagnostics and rights approval. A previous proposed **4 GiB VRAM / 15-minute** first-run budget is a conservative proposal, not approved capacity and not a basis to silently enable training.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0036",
+      "source_line": 36,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- Do not treat KiTS19's research/noncommercial terms, a local MedCAT source tree, or an unverified paired/longitudinal cohort as authorization. Rights must bind **exact bytes, version, purpose, upstream annotations, pretrained weights and deployment context**.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0037",
+      "source_line": 37,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- Restrict unapproved research models to permitted research development where their exact terms allow; do not reactivate rejected checkpoints under a new display name.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0038",
+      "source_line": 38,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- No PHI/identifiable patient uploads in repo, CI logs, screenshots, issue trackers, external LLM tools or public telemetry. Use synthetic or licensed de-identified evidence for development.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0039",
+      "source_line": 39,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- No fabricated 94/98/99% confidence, synthetic medical diagnosis mislabeled as prediction, report-derived ground truth passed off as independent annotation, or guessed lesion geometry.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0040",
+      "source_line": 40,
+      "section": "B. Guardrails and preservation contract",
+      "kind": "requirement",
+      "text": "- All clinical outputs require coherent `NOT_AVAILABLE`, `OUT_OF_DISTRIBUTION`, `INSUFFICIENT_EVIDENCE`, `UNVALIDATED`, `RIGHTS_BLOCKED`, `REVIEW_REQUIRED`, `MODEL_FAILED` or similarly typed statuses when appropriate.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0046",
+      "source_line": 46,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "1. Identify current git root, HEAD, dirty files, local-only patches, installed dependencies, runtime services, actual database/storage schemas and production-versus-development environment. Locate the canonical frontend, backend, worker, jobs, model registry, dataset registry, anatomy assets, exports and QA commands.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0047",
+      "source_line": 47,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "2. Compare `README.md`, `docs/universal/COMPLETION_REPORT_2026-11-13.md`, `docs/universal/EXPANSION_REPORT_2026-11-13.md`, later worktree status and captured user evidence. Mark discrepancies explicitly. Never treat the historical `MedTwin` repository's September 2026 status as the November codebase.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0048",
+      "source_line": 48,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "3. Generate an *evidence-backed* system map: service owner, API endpoint, upstream dependency, queue path, GPU/CPU job isolation, data store, retention, observability and user-facing failure mode.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0049",
+      "source_line": 49,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "4. Enumerate every executable model and its exact state: model ID, organ, task, label ontology, modality, supported acquisition types, checkpoint hash, architecture, data provenance, current measured performance, runtime input contract, rights status and public/commercial eligibility.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0050",
+      "source_line": 50,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "5. Reproduce the reported current 64 browser and 1,559 Python check statements, without double-counting subsets; record pass/fail/skip counts, durations, CPU/GPU, software versions, exact commit and logs. Fix unstable/skipped tests rather than hiding failures.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0051",
+      "source_line": 51,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "6. Record available hardware (`nvidia-smi`, CPU/RAM, GPU free VRAM, temperatures, disk I/O and SMART/system stability where permitted). Never assume an advertised nominal 8-GB GPU has 8 GB available.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0052",
+      "source_line": 52,
+      "section": "C. Phase 0 — Reality audit and exact source of truth",
+      "kind": "requirement",
+      "text": "7. Produce `docs/audits/CAPABILITY_TRUTH_MATRIX.md` and machine-readable `evidence/capability_matrix.json` with states `VERIFIED_SOFTWARE`, `VALIDATED_RESEARCH`, `RESEARCH_ONLY`, `INCOMPLETE`, `UNVALIDATED`, `RIGHTS_BLOCKED`, `NOT_CONFIGURED`, `UNSUPPORTED`.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0064",
+      "source_line": 64,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Strong accessibility: screen-reader labels, keyboard navigation, focus management, tablet/mobile responsiveness, reduced-motion mode and non-colour-only indicators.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0065",
+      "source_line": 65,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Detect and validate input signatures, not file-extension guesses; show subtype, dimensions, modality, study, orientation, quality and model-eligibility reasons.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0066",
+      "source_line": 66,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Source-preserving original images; layers for predicted mask/contours/ROI/uncertainty/annotator edits with independent toggle and opacity. Never alter source bytes.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0067",
+      "source_line": 67,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Viewer control of window/level, slice/plane, 3D camera, clipped view, opacity, segmentation class, coordinate inspection, left/right and shared selection.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0068",
+      "source_line": 68,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Case-bound URL and state navigation; cancel stale requests on selection changes, purge cross-case caches, prevent stale results appearing after navigation.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0069",
+      "source_line": 69,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Display source ID, model ID, hash, confidence *calibration*, clinical-review state, limitations, wrong-organ/quality refusal and report links together.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0070",
+      "source_line": 70,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Clearly distinguish `Not run`, `No finding`, `Not supported`, `Input rejected`, `Low confidence` and `Technical failure`.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0071",
+      "source_line": 71,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Real progress/status events for queued jobs, with reliable polling fallback, cancellation, safe idempotent retries and recoverability after reload.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0072",
+      "source_line": 72,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Export provenance-rich PDF/structured JSON/CSV where appropriate. Downloads must obey authorization; synthetic exports are unmistakably labelled.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0073",
+      "source_line": 73,
+      "section": "D1. Frontend (React/TypeScript, Three.js, medical image viewing)",
+      "kind": "requirement",
+      "text": "- Preserve all original viewer functions and add visual regression tests for key views.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0079",
+      "source_line": 79,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Typed Pydantic/JSON Schema/OpenAPI request and response contracts; generate/check TypeScript clients and worker types.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0080",
+      "source_line": 80,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Explicit per-route authorization, organization/case/file/role scope, revocation, deny-by-default field handling and tenant isolation.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0081",
+      "source_line": 81,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Strict content signature, size/decompression ratio, file limit, malware- and unsafe-content scanning where supported, DICOM privacy inspection, safe archive extraction, quarantine and expiry.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0082",
+      "source_line": 82,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Streaming/chunked uploads, SHA-256 source identities and metadata validation; never load enormous studies in a single synchronous request.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0083",
+      "source_line": 83,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Durable, auditable jobs with states `QUEUED`, `VALIDATING`, `RUNNING`, `REVIEW_REQUIRED`, `COMPLETED`, `ABSTAINED`, `REJECTED`, `FAILED`, `CANCELLED`, `EXPIRED`.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0084",
+      "source_line": 84,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Short-lived DB connections; release connections before CPU/GPU-heavy compute. Apply bounded pools and worker reservations, not unlimited concurrency.",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-18/CPU_MEMORY_ADMISSION.md",
+        "docs/performance/MIXED_CPU_WORKLOAD_2026-11-18.md",
+        "artifacts/master-directive-2026-11-18/phase-closeout.json",
+        "docs/implementation/2026-11-18/WORKER_SUPERVISION.md",
+        "artifacts/worker-supervision-2026-11-18/prepared-stage-verification.json",
+        "artifacts/worker-supervision-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/prepared-capacity-verification.json",
+        "docs/implementation/2026-11-18/WORKER_CAPACITY.md",
+        "docs/implementation/2026-11-18/WORKER_NATIVE_OWNERSHIP.md",
+        "artifacts/worker-execution-2026-11-18/HANDOFF.md",
+        "artifacts/worker-execution-2026-11-18/prepared-execution-verification.json",
+        "docs/implementation/2026-11-18/JOB_REFERENCE.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/HANDOFF.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+        "docs/implementation/2026-11-18/SUPERVISOR_BINDING.md",
+        "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+        "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+        "docs/implementation/2026-11-19/SOURCE_INTEGRITY.md"
+      ],
+      "evidence_scope": "Scoped CPU/GPU claim quotas, dispatch-time memory deferral, inline Resume, current combined software checks, local original-row preservation and bounded paced CPU text/image/review/export controls. Full workload separation/physical budgets/OCR/native3D/browser-memory/contention/SLO/scientific/release acceptance remains incomplete.",
+      "evidence_notes": [
+        {
+          "phase": "worker-supervision-preparation",
+          "source_snapshot_sha256": "f43e42ef321fe9d67bae873a6273c6ee30366308f1e711cd05ec7d6b9a6db1c5",
+          "scope": "Native Windows kernel controls, worker presence and conservative claim fencing, source-bound combined software regression and original-row preservation. NOT ACTIVATED. Independent capacity reservations, physical/external shutdown recovery, old-consumer exclusion, operating-envelope and scientific/release acceptance remain incomplete."
+        },
+        {
+          "phase": "worker-capacity-preparation",
+          "source_snapshot_sha256": "612dc8951e90c82e80676a139a9b533f814f2bf4283d5ee153f9e8ecfb5edb5c",
+          "scope": "Durable independent holds, native pre-resume root identity and cleanup, captured execution-token fencing, real PostgreSQL sensitivity and current-source combined software checks. NOT ACTIVATED. DIRECT claim-handoff hardening, actual supervisor, verified native/external clearance, restore reconciliation, old-consumer exclusion and workload/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "worker-execution-preparation",
+          "source_snapshot_sha256": "fa1b54829c0d5854edaf9d4437f615eeca5ceaee6b1b2e70d8e7a5860ee0a95d",
+          "scope": "Verified immutable claim handoff, stable logical references and handler inputs, independent sensitivity controls and current combined software suite. NOT ACTIVATED. Supervisor, native/external clearance, restore, old-consumer exclusion, operational/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "native-supervisor-binding-preparation",
+          "source_snapshot_sha256": "9b1213aa37fceabdd8707bd8b44fda36b3b49aeb026469bd9636dd0289e8eeed",
+          "scope": "Bound suspended root and canonical native CPU text child, source-at-use snapshot/bytes, integrity-only native observations, real-child sensitivity/fault controls and current combined software checks. NOT ACTIVATED. All profiles, trusted/external/restore clearance, operating envelope and scientific/release gates remain open."
+        },
+        {
+          "phase": "encrypted-source-streaming-currentness",
+          "source_snapshot_sha256": "724d09675c2850e4608014df0f666767e33ba93f35ff914d942866be95cfbd74",
+          "scope": "Actual encrypted native CPU text reads, typed storage refusal and independent post-stream metadata check; pinned SQLite/SQLCipher/PostgreSQL reader and weakening controls. Current combined software checks and Claude250 acceptance overlap. Not activated; all profiles, full worker, trusted/external/restore, operating and scientific/release requirements remain open."
+        }
+      ]
+    },
+    {
+      "id": "MD-L0085",
+      "source_line": 85,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Idempotency keys, outbox/inbox events, no duplicate case creation, job retry ceilings, crash recovery, checkpoint-safe atomic output writing and one canonical result per immutable run.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0086",
+      "source_line": 86,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Separate CPU document/OCR, GPU 2D, GPU 3D, volume conversion, export and research-training queues; apply capacity tokens and backpressure.",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-18/CPU_MEMORY_ADMISSION.md",
+        "docs/performance/MIXED_CPU_WORKLOAD_2026-11-18.md",
+        "artifacts/master-directive-2026-11-18/phase-closeout.json",
+        "docs/implementation/2026-11-18/WORKER_SUPERVISION.md",
+        "artifacts/worker-supervision-2026-11-18/prepared-stage-verification.json",
+        "artifacts/worker-supervision-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/prepared-capacity-verification.json",
+        "docs/implementation/2026-11-18/WORKER_CAPACITY.md",
+        "docs/implementation/2026-11-18/WORKER_NATIVE_OWNERSHIP.md",
+        "artifacts/worker-execution-2026-11-18/HANDOFF.md",
+        "artifacts/worker-execution-2026-11-18/prepared-execution-verification.json",
+        "docs/implementation/2026-11-18/JOB_REFERENCE.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/HANDOFF.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+        "docs/implementation/2026-11-18/SUPERVISOR_BINDING.md",
+        "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+        "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+        "docs/implementation/2026-11-19/SOURCE_INTEGRITY.md"
+      ],
+      "evidence_scope": "Scoped CPU/GPU claim quotas, dispatch-time memory deferral, inline Resume, current combined software checks, local original-row preservation and bounded paced CPU text/image/review/export controls. Full workload separation/physical budgets/OCR/native3D/browser-memory/contention/SLO/scientific/release acceptance remains incomplete.",
+      "evidence_notes": [
+        {
+          "phase": "worker-supervision-preparation",
+          "source_snapshot_sha256": "f43e42ef321fe9d67bae873a6273c6ee30366308f1e711cd05ec7d6b9a6db1c5",
+          "scope": "Native Windows kernel controls, worker presence and conservative claim fencing, source-bound combined software regression and original-row preservation. NOT ACTIVATED. Independent capacity reservations, physical/external shutdown recovery, old-consumer exclusion, operating-envelope and scientific/release acceptance remain incomplete."
+        },
+        {
+          "phase": "worker-capacity-preparation",
+          "source_snapshot_sha256": "612dc8951e90c82e80676a139a9b533f814f2bf4283d5ee153f9e8ecfb5edb5c",
+          "scope": "Durable independent holds, native pre-resume root identity and cleanup, captured execution-token fencing, real PostgreSQL sensitivity and current-source combined software checks. NOT ACTIVATED. DIRECT claim-handoff hardening, actual supervisor, verified native/external clearance, restore reconciliation, old-consumer exclusion and workload/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "worker-execution-preparation",
+          "source_snapshot_sha256": "fa1b54829c0d5854edaf9d4437f615eeca5ceaee6b1b2e70d8e7a5860ee0a95d",
+          "scope": "Verified immutable claim handoff, stable logical references and handler inputs, independent sensitivity controls and current combined software suite. NOT ACTIVATED. Supervisor, native/external clearance, restore, old-consumer exclusion, operational/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "native-supervisor-binding-preparation",
+          "source_snapshot_sha256": "9b1213aa37fceabdd8707bd8b44fda36b3b49aeb026469bd9636dd0289e8eeed",
+          "scope": "Bound suspended root and canonical native CPU text child, source-at-use snapshot/bytes, integrity-only native observations, real-child sensitivity/fault controls and current combined software checks. NOT ACTIVATED. All profiles, trusted/external/restore clearance, operating envelope and scientific/release gates remain open."
+        },
+        {
+          "phase": "encrypted-source-streaming-currentness",
+          "source_snapshot_sha256": "724d09675c2850e4608014df0f666767e33ba93f35ff914d942866be95cfbd74",
+          "scope": "Actual encrypted native CPU text reads, typed storage refusal and independent post-stream metadata check; pinned SQLite/SQLCipher/PostgreSQL reader and weakening controls. Current combined software checks and Claude250 acceptance overlap. Not activated; all profiles, full worker, trusted/external/restore, operating and scientific/release requirements remain open."
+        }
+      ]
+    },
+    {
+      "id": "MD-L0087",
+      "source_line": 87,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Runtime health/readiness separate from medical model eligibility. A green health endpoint must not imply clinically accurate outputs.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0088",
+      "source_line": 88,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Structured logs with correlation/trace IDs and metadata-only PHI-safe telemetry, metrics, anomaly warnings, alerts and audit receipts.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0089",
+      "source_line": 89,
+      "section": "D2. API and core backend",
+      "kind": "requirement",
+      "text": "- Strong configuration validation; version-locked dependencies, image scanning and easy rollbacks.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0093",
+      "source_line": 93,
+      "section": "D3. Persistence and operational reliability",
+      "kind": "requirement",
+      "text": "- Preserve the existing database; any SQLite/SQLCipher-to-PostgreSQL proposal must include an additive migration contract, full data parity, transaction testing, secure backup and precise rollback.",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0094",
+      "source_line": 94,
+      "section": "D3. Persistence and operational reliability",
+      "kind": "requirement",
+      "text": "- Encrypted object storage with patient/case-bound paths, immutable source versions, safe soft deletion and audit trails.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0095",
+      "source_line": 95,
+      "section": "D3. Persistence and operational reliability",
+      "kind": "requirement",
+      "text": "- Exercise restore from corrupted/tampered archives, wrong keys, process restarts and network interruptions; add **off-host** recovery, not merely another partition on the same physical disk.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0096",
+      "source_line": 96,
+      "section": "D3. Persistence and operational reliability",
+      "kind": "requirement",
+      "text": "- Define SLOs with an honest applicability envelope: e.g. `>=99.5%` successful authorized *supported* workflow executions and p95 latency targets for named payload classes; final numerical targets should follow load profiling rather than guessing.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0097",
+      "source_line": 97,
+      "section": "D3. Persistence and operational reliability",
+      "kind": "requirement",
+      "text": "- Test 1, 4, 8, 16 and 32 concurrent users on a reproducible synthetic workload, separating uploads, OCR, 2D/3D inference, exports and failures. Record p50/p95/p99, error rates, queue wait, RAM/VRAM, CPU, DB connections and model cold-start.",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-18/CPU_MEMORY_ADMISSION.md",
+        "docs/performance/MIXED_CPU_WORKLOAD_2026-11-18.md",
+        "artifacts/master-directive-2026-11-18/phase-closeout.json"
+      ],
+      "evidence_scope": "Scoped CPU/GPU claim quotas, dispatch-time memory deferral, inline Resume, current combined software checks, local original-row preservation and bounded paced CPU text/image/review/export controls. Full workload separation/physical budgets/OCR/native3D/browser-memory/contention/SLO/scientific/release acceptance remains incomplete."
+    },
+    {
+      "id": "MD-L0098",
+      "source_line": 98,
+      "section": "D3. Persistence and operational reliability",
+      "kind": "requirement",
+      "text": "- Preserve full isolated regression suite under stress; timeouts are defects to diagnose, not reasons to increase every timeout indefinitely.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0127",
+      "source_line": 127,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Inventory MedTwin's existing CT/MRI, Kvasir/GastroVision/endoscopy, lung, neuro, ECG, microscopy, kidney, anatomy GLB and terminology sources first. Detect duplicate bytes, near-duplicate images, multi-view studies, derived slices and overlapping datasets.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0128",
+      "source_line": 128,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Freeze patient-group train/val/test splits *before* training; keep duplicate patients, subject-time series, hospital/site and near-identical derived files in one group.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0129",
+      "source_line": 129,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Use DICOM UID and vetted patient linkage only where legally and technically defensible; missing identity must yield `PATIENT_LINKAGE_UNVERIFIED`, not a fabricated longitudinal match.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0130",
+      "source_line": 130,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Preserve raw data and independently verified segmentation masks/box labels; require geometry, class mapping, annotation quality and de-identification checks.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0131",
+      "source_line": 131,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Record negative controls and annotation disagreement; store review/adjudication decisions, reviewer qualifications, and reference standard.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0132",
+      "source_line": 132,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Seal untouched external test cohorts, ideally from a different site/time/scanner, for one-time model lockbox evaluation. Do not repeatedly tune against these scores.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0133",
+      "source_line": 133,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- For the kidney model, retain the existing failed checkpoint and hold replacement training until **KiTS19 or replacement rights** and workstation stability are reviewed and approved. Do not conflate research-only rights with commercial-development authorization.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0134",
+      "source_line": 134,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- For MedCAT, no general-purpose concept model can be activated from a tiny two-concept example. Demand verified local model-pack files, hashes, licensing, terminology corpus rights and independent clinical concept-linking tests; otherwise retain rules/scispaCy-backed partial functions.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0135",
+      "source_line": 135,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- For longitudinal 3D/forecasting, require genuine repeat same-patient CT/MRI, ordered examination dates, stable patient linkage and independently reviewed anatomical landmarks/lesion masks. A candidate folder or train/test split alone is not enough.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0136",
+      "source_line": 136,
+      "section": "F. Data inventory, training provenance and legal rights gate",
+      "kind": "requirement",
+      "text": "- Make any new GPU training a separately approved action; never launch it automatically during audit or integration tests.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0166",
+      "source_line": 166,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Brain: CT hemorrhage and stroke, MRI stroke/tumour/lesion, respective slice/volume models and class ontologies.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0167",
+      "source_line": 167,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Heart: 12-lead digital ECG classification, cine MRI segmentation, selected angiography stenosis and verified source-linked anatomy.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0168",
+      "source_line": 168,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Lungs: chest radiograph findings, lung CT segmentation/nodules, source image applicability and lesion-level testing.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0169",
+      "source_line": 169,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Liver: CT/MRI organ/tumour segmentation, class-specific labels and volumetric measurements.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0170",
+      "source_line": 170,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Kidneys: stone detection vs renal tumour segmentation as distinct tasks; kidney volume/lesion identity and rights gate.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0171",
+      "source_line": 171,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Pancreas, bowel, upper GI and colon: use only modality-matched datasets, e.g. eligible CT masks or validated endoscopic labels; never equate polyp classification with general GI diagnosis.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0172",
+      "source_line": 172,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Musculoskeletal: radiograph fracture/bone injury tasks, with bounding-box reference integrity and anatomical laterality.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0173",
+      "source_line": 173,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Microscopy/skin: specific cell/skin label sets; explicitly distinguish pathology review from real histopathology ground truth.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0174",
+      "source_line": 174,
+      "section": "G4. Neuro, renal, cardiopulmonary, GI and other specialist routing",
+      "kind": "requirement",
+      "text": "- Anatomy workspaces without a validated specialty model remain functional as viewers/evidence organizers with a clear `NO_ELIGIBLE_MODEL` status.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0180",
+      "source_line": 180,
+      "section": "G5. Digital ECG and EEG",
+      "kind": "requirement",
+      "text": "- Verify WFDB/CSV/EDF parsing, sampling rate, lead/electrode mapping, units, channels, rhythm windows, missing leads and signal-quality flags.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0181",
+      "source_line": 181,
+      "section": "G5. Digital ECG and EEG",
+      "kind": "requirement",
+      "text": "- Apply signal filtering, artifact detection, deterministic resampling/windowing and patient-independent splits; preserve original waveforms for comparison.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0182",
+      "source_line": 182,
+      "section": "G5. Digital ECG and EEG",
+      "kind": "requirement",
+      "text": "- Compare robust 1-D CNN vs CNN-LSTM/transformer only where cohort size and runtime justify it.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0183",
+      "source_line": 183,
+      "section": "G5. Digital ECG and EEG",
+      "kind": "requirement",
+      "text": "- Evaluate macro-F1, each arrhythmia/abnormality sensitivity, false alert rate, coverage, AUROC/AUPRC and out-of-distribution behavior.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0184",
+      "source_line": 184,
+      "section": "G5. Digital ECG and EEG",
+      "kind": "requirement",
+      "text": "- EEG-specific seizure/event tasks require actual EEG labels and specialist validation; an EDF viewer is not a validated EEG diagnostic model.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0188",
+      "source_line": 188,
+      "section": "G6. Clinical NLP and laboratory intelligence",
+      "kind": "requirement",
+      "text": "- Harden OCR with reading-order, multi-column/table, decimal, unit, reference interval, specimen, test-method, date, row association and confidence provenance.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0189",
+      "source_line": 189,
+      "section": "G6. Clinical NLP and laboratory intelligence",
+      "kind": "requirement",
+      "text": "- Compare rules, medSpaCy/scispaCy, BiomedBERT/ClinicalBERT-class encoders if exact weights and terms permit, and MedCAT **only with a real verified model pack**.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0190",
+      "source_line": 190,
+      "section": "G6. Clinical NLP and laboratory intelligence",
+      "kind": "requirement",
+      "text": "- Keep named entities separate from asserted diagnoses: positive/negative, uncertain, hypothetical, historical, family, differential, ruled-out, copied-forward.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0191",
+      "source_line": 191,
+      "section": "G6. Clinical NLP and laboratory intelligence",
+      "kind": "requirement",
+      "text": "- Structured fields must point to exact page/line/character coordinates and original source. Human review adjusts derived fields without overwriting source.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0192",
+      "source_line": 192,
+      "section": "G6. Clinical NLP and laboratory intelligence",
+      "kind": "requirement",
+      "text": "- Freeze clinical annotation protocols and test entity linking, semantic matching, negation/temporality and lab normalization with exact vs acceptable match metrics and reviewer disagreement.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0193",
+      "source_line": 193,
+      "section": "G6. Clinical NLP and laboratory intelligence",
+      "kind": "requirement",
+      "text": "- Never claim diagnosis based on just an extracted term; preserve report attribution and assertion.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0205",
+      "source_line": 205,
+      "section": "H2. Native patient-space reconstruction",
+      "kind": "requirement",
+      "text": "- DICOM volume assembly with SOP series/instance checks, affine orientation, voxel spacing, series irregularities, units, acquisition dates and patient/group consistency.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0206",
+      "source_line": 206,
+      "section": "H2. Native patient-space reconstruction",
+      "kind": "requirement",
+      "text": "- NIfTI affine and 4D channel/time validation; decode segmentation mask into source-space surface only with supported geometry.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0207",
+      "source_line": 207,
+      "section": "H2. Native patient-space reconstruction",
+      "kind": "requirement",
+      "text": "- Show volume rendering, orthogonal slices, masked surfaces, source-plane crosshairs, lesion volume/diameter with units, contour uncertainty and editable reviewer marks.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0208",
+      "source_line": 208,
+      "section": "H2. Native patient-space reconstruction",
+      "kind": "requirement",
+      "text": "- Keep original native-coordinate segmentation at its true location even when no atlas transform exists.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0212",
+      "source_line": 212,
+      "section": "H3. L2 — Registration to atlas",
+      "kind": "requirement",
+      "text": "- Register patient anatomy with explicitly documented rigid, affine or deformable transforms appropriate for the organ/task, independent source and target frames, anatomical plausibility bounds and inverse consistency.",
+      "verification_state": "UNVALIDATED",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0213",
+      "source_line": 213,
+      "section": "H3. L2 — Registration to atlas",
+      "kind": "requirement",
+      "text": "- Demand same-subject/region proof where comparing two patient scans; for atlas-to-patient mapping demand expert-independent landmark/segmentation references.",
+      "verification_state": "UNVALIDATED",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0214",
+      "source_line": 214,
+      "section": "H3. L2 — Registration to atlas",
+      "kind": "requirement",
+      "text": "- Evaluate mean/median/95th-percentile TRE in millimeters, uncertainty, surface metrics, unacceptable outlier fraction, inverse consistency and failure rates on **real held-out labelled data**.",
+      "verification_state": "UNVALIDATED",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0215",
+      "source_line": 215,
+      "section": "H3. L2 — Registration to atlas",
+      "kind": "requirement",
+      "text": "- Reject unknown spacing, invalid orientation, insufficient landmark support, excessive deformation and nonphysical results.",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0216",
+      "source_line": 216,
+      "section": "H3. L2 — Registration to atlas",
+      "kind": "requirement",
+      "text": "- Never cite near-zero TRE on synthetic phantoms as evidence of clinical registration quality.",
+      "verification_state": "VERIFIED_SOFTWARE",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0248",
+      "source_line": 248,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "1. Define intended use, population, modality, target and exclusion criteria.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0249",
+      "source_line": 249,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "2. Audit rights, independent labels and patient/site/temporal splits.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0250",
+      "source_line": 250,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "3. Preregister primary metric, noninferiority/superiority claim, confidence intervals, subgroup review, sample-size/uncertainty plan and acceptable harm limits.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0251",
+      "source_line": 251,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "4. Freeze code/weights/thresholds from development and validation; hold out independent test data.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0252",
+      "source_line": 252,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "5. Execute independent blinded reference evaluation including abstentions and rejected/OOD inputs; record denominators.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0253",
+      "source_line": 253,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "6. Produce metrics per patient/study/frame/lesion **with grain explicit**, plus confidence intervals using patient-cluster bootstrap or a justified method.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0254",
+      "source_line": 254,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "7. Require transport parity: same output for authorized offline evaluation and actual upload worker within declared numeric tolerances.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0255",
+      "source_line": 255,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "8. Inspect failure clusters, OOD robustness, label/rater disagreement, calibration and subgroup performance.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0256",
+      "source_line": 256,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "9. Preserve original and candidate results. Never promote merely because a point estimate is high or an unadjusted comparison is positive.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0257",
+      "source_line": 257,
+      "section": "J2. Protocol",
+      "kind": "requirement",
+      "text": "10. Publish a versioned model card and dataset card including rights and external generalizability.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0261",
+      "source_line": 261,
+      "section": "J3. Reporting standards",
+      "kind": "requirement",
+      "text": "- Diagnostic accuracy: STARD-AI, doi `10.1038/s41591-025-03953-8`.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0262",
+      "source_line": 262,
+      "section": "J3. Reporting standards",
+      "kind": "requirement",
+      "text": "- Prediction/prognosis: TRIPOD+AI, BMJ 2024;385:e078378.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0263",
+      "source_line": 263,
+      "section": "J3. Reporting standards",
+      "kind": "requirement",
+      "text": "- Engineering and human-AI integration: IMDRF 2025 Good Machine Learning Practice principles.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0264",
+      "source_line": 264,
+      "section": "J3. Reporting standards",
+      "kind": "requirement",
+      "text": "- For usable technical details on spatial transforms and memory-bounded volume inference: MONAI Core and original framework documentation.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0272",
+      "source_line": 272,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- No **silent** corruption, cross-user leakage, fake clinical result or untraceable model invocation.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0273",
+      "source_line": 273,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Every failed/abstained request produces an explicit, actionable and logged outcome.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0274",
+      "source_line": 274,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Auto-recover after safe process restart without duplicate jobs or orphaned patient records.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0275",
+      "source_line": 275,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Maintain audited backups and verify point-in-time recovery and separate physical/off-host restore.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0276",
+      "source_line": 276,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Withhold claims for insufficient data, poor input quality, unavailable rights, model mismatch, OOD and invalid registration.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0277",
+      "source_line": 277,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Define SLOs on **supported, valid workloads** only. For example, >=99.5% successful completion for a named supported workload class after validation; no fabricated latency promise for arbitrary 4D volumes.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0278",
+      "source_line": 278,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Safety-critical invariants should pass 100% of mandatory negative and isolation tests; real-world clinical error rates remain separate and must be measured.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0279",
+      "source_line": 279,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Use circuit breakers, retries with idempotency, bounded worker pools, GPU watchdogs, cancellation and dead-letter queues. No infinite retry/training loops.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0280",
+      "source_line": 280,
+      "section": "K. Failure-free aspiration → fault-tolerant reality",
+      "kind": "requirement",
+      "text": "- Stress not just CPU but DB pool, archive decompression, model loading, GPU fragmentation, large GLB, 4D volumes, browser-memory lifecycle and reconnection.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0284",
+      "source_line": 284,
+      "section": "L. Security, rights and India release gates",
+      "kind": "requirement",
+      "text": "- The current repository's India release review explicitly says the project is not ready for clinical or commercial release. Never alter this verdict based solely on unit tests or UI improvements.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0285",
+      "source_line": 285,
+      "section": "L. Security, rights and India release gates",
+      "kind": "requirement",
+      "text": "- Address sensitive Git history, off-host recovery, image vulnerabilities, dependency scanning, SBOM, secrets, least privilege, key rotation, audit retention and incident response.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0286",
+      "source_line": 286,
+      "section": "L. Security, rights and India release gates",
+      "kind": "requirement",
+      "text": "- A licensed clinical release needs specific intended use, independent clinical evidence, local regulatory assessment (including current CDSCO medical device software guidance as applicable), privacy/data protection review, clinician review and a monitoring/change-control plan.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0287",
+      "source_line": 287,
+      "section": "L. Security, rights and India release gates",
+      "kind": "requirement",
+      "text": "- Maintain commercial-development rights blocks for KiTS19, Kvasir-SEG, RSNA, other conditional datasets and any unknown terminology/model assets. Check exact licences instead of guessing based on names.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0288",
+      "source_line": 288,
+      "section": "L. Security, rights and India release gates",
+      "kind": "requirement",
+      "text": "- Keep release artifacts evidence-bound: dataset rights version, checkpoint SHA-256, training code commit, preprocessing, model card, supported use, test cohort and performance report.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0289",
+      "source_line": 289,
+      "section": "L. Security, rights and India release gates",
+      "kind": "requirement",
+      "text": "- Separate clinician review from independent reference labels; clinician acceptance in a UI does not retroactively prove model accuracy.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0293",
+      "source_line": 293,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| Priority | Deliverable | Exit evidence | Blocker behavior |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0295",
+      "source_line": 295,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M0 | Exact-current-state truth map and baseline | Full exact-commit suite, test overlap reconciliation, model/dataset rights manifest, runtime graph | Unknown shown honestly |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0296",
+      "source_line": 296,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M1 | Concurrent-workload and durability repair | Four original hard browser loads pass consistently; bounded DB/worker/VRAM, restart/retry/isolation and 32-user stress with measured results | Slow jobs queued, not silently timed out |",
+      "verification_state": "PARTIAL_SOFTWARE_EVIDENCE",
+      "evidence": [
+        "docs/implementation/2026-11-18/CPU_MEMORY_ADMISSION.md",
+        "docs/performance/MIXED_CPU_WORKLOAD_2026-11-18.md",
+        "artifacts/master-directive-2026-11-18/phase-closeout.json",
+        "docs/implementation/2026-11-18/WORKER_SUPERVISION.md",
+        "artifacts/worker-supervision-2026-11-18/prepared-stage-verification.json",
+        "artifacts/worker-supervision-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/HANDOFF.md",
+        "artifacts/worker-capacity-2026-11-18/prepared-capacity-verification.json",
+        "docs/implementation/2026-11-18/WORKER_CAPACITY.md",
+        "docs/implementation/2026-11-18/WORKER_NATIVE_OWNERSHIP.md",
+        "artifacts/worker-execution-2026-11-18/HANDOFF.md",
+        "artifacts/worker-execution-2026-11-18/prepared-execution-verification.json",
+        "docs/implementation/2026-11-18/JOB_REFERENCE.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/HANDOFF.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+        "docs/implementation/2026-11-18/SUPERVISOR_BINDING.md",
+        "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+        "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+        "docs/implementation/2026-11-19/SOURCE_INTEGRITY.md"
+      ],
+      "evidence_scope": "Scoped CPU/GPU claim quotas, dispatch-time memory deferral, inline Resume, current combined software checks, local original-row preservation and bounded paced CPU text/image/review/export controls. Full workload separation/physical budgets/OCR/native3D/browser-memory/contention/SLO/scientific/release acceptance remains incomplete.",
+      "evidence_notes": [
+        {
+          "phase": "worker-supervision-preparation",
+          "source_snapshot_sha256": "f43e42ef321fe9d67bae873a6273c6ee30366308f1e711cd05ec7d6b9a6db1c5",
+          "scope": "Native Windows kernel controls, worker presence and conservative claim fencing, source-bound combined software regression and original-row preservation. NOT ACTIVATED. Independent capacity reservations, physical/external shutdown recovery, old-consumer exclusion, operating-envelope and scientific/release acceptance remain incomplete."
+        },
+        {
+          "phase": "worker-capacity-preparation",
+          "source_snapshot_sha256": "612dc8951e90c82e80676a139a9b533f814f2bf4283d5ee153f9e8ecfb5edb5c",
+          "scope": "Durable independent holds, native pre-resume root identity and cleanup, captured execution-token fencing, real PostgreSQL sensitivity and current-source combined software checks. NOT ACTIVATED. DIRECT claim-handoff hardening, actual supervisor, verified native/external clearance, restore reconciliation, old-consumer exclusion and workload/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "worker-execution-preparation",
+          "source_snapshot_sha256": "fa1b54829c0d5854edaf9d4437f615eeca5ceaee6b1b2e70d8e7a5860ee0a95d",
+          "scope": "Verified immutable claim handoff, stable logical references and handler inputs, independent sensitivity controls and current combined software suite. NOT ACTIVATED. Supervisor, native/external clearance, restore, old-consumer exclusion, operational/scientific/release acceptance remain open."
+        },
+        {
+          "phase": "native-supervisor-binding-preparation",
+          "source_snapshot_sha256": "9b1213aa37fceabdd8707bd8b44fda36b3b49aeb026469bd9636dd0289e8eeed",
+          "scope": "Bound suspended root and canonical native CPU text child, source-at-use snapshot/bytes, integrity-only native observations, real-child sensitivity/fault controls and current combined software checks. NOT ACTIVATED. All profiles, trusted/external/restore clearance, operating envelope and scientific/release gates remain open."
+        },
+        {
+          "phase": "encrypted-source-streaming-currentness",
+          "source_snapshot_sha256": "724d09675c2850e4608014df0f666767e33ba93f35ff914d942866be95cfbd74",
+          "scope": "Actual encrypted native CPU text reads, typed storage refusal and independent post-stream metadata check; pinned SQLite/SQLCipher/PostgreSQL reader and weakening controls. Current combined software checks and Claude250 acceptance overlap. Not activated; all profiles, full worker, trusted/external/restore, operating and scientific/release requirements remain open."
+        }
+      ]
+    },
+    {
+      "id": "MD-L0297",
+      "source_line": 297,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M2 | Dataset/weights/rights matrix | Hash-bound reviewed provenance; patient-level leakage audit; forbidden use rejected | Unreviewed models barred |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0298",
+      "source_line": 298,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M3 | Imaging pipeline correctness | DICOM/NIfTI series/affine tests; exact ROI/mask source parity and actual upload result | No fake masks or findings |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0299",
+      "source_line": 299,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M4 | Weak-model root-cause investigation | Kidney Dice-0 analysis, fracture/stenosis error taxonomy, fixed eval protocol | Original checkpoint retains failure state |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0300",
+      "source_line": 300,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M5 | Rights-cleared baseline improvements | Valid training budgets, candidate versions, frozen tests and external metrics where available | No training if rights or GPU hold unresolved |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0301",
+      "source_line": 301,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M6 | Clinical text and signals | Independent field/entity/negation and ECG/EEG task-specific evaluation | MedCAT and EEG claims gated |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0302",
+      "source_line": 302,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M7 | Native 3D and patient atlas | Source-space tests and **real** held-out landmark TRE | L1 only if registration unvalidated |",
+      "verification_state": "UNVALIDATED",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0303",
+      "source_line": 303,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M8 | Evidence graph and multimodal fusion | Same-patient pairing, ablations and paired external comparison | Evidence-only if no suitable cohort |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0304",
+      "source_line": 304,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M9 | Forecasting | True longitudinal cohort, chronological backtest, calibration and CI | Observed/descriptive only if insufficient data |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0305",
+      "source_line": 305,
+      "section": "M. Prioritized implementation milestones with measurable exit gates",
+      "kind": "table_item",
+      "text": "| M10 | Release hardening | Off-host restore, security gate, contract+E2E, staged load tests, signed release evidence | Research-only until approvals |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0311",
+      "source_line": 311,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "1. **Living Capability Passport**: every model, dataset, organ and API route exposes current eligibility, rights, test date, checkpoint hash, coverage and last failure.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0312",
+      "source_line": 312,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "2. **Trust & Refusal Center 2.0**: classify input mismatch vs missing rights vs poor confidence vs infrastructure fault; allow one-click replay on licensed test fixtures.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0313",
+      "source_line": 313,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "3. **Anatomy-to-source bidirectional microscope**: selecting a lesion in native 3D jumps to its exact source slice and saved mask; selecting a report phrase highlights only its evidence-backed structure.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0314",
+      "source_line": 314,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "4. **Modality Applicability Expert**: reject photos of CT films, wrong MRI sequence, wrong body part and absent metadata before costly inference.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0315",
+      "source_line": 315,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "5. **Lesion Review Queue**: clinician correction workflow with original prediction, adjudication history, time taken and inter-rater agreement.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0316",
+      "source_line": 316,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "6. **Cohort Integrity Radar**: patient-level data leakage, duplicates, near duplicates, split/site skew and hidden label shortcuts flagged before training.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0317",
+      "source_line": 317,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "7. **Model Tournament with Lockbox**: compare candidate models on same frozen cohort with CI, calibration, uncertainty and original retained baseline; disallow speculative winner declaration.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0318",
+      "source_line": 318,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "8. **Challenge Cases Suite**: verified tricky negations, tables, tiny tumours, empty masks, abnormal orientations, motion artifacts and rare arrhythmias as regression fixtures.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0319",
+      "source_line": 319,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "9. **Explainable Clinical Evidence Graph**: provenance-resolved image/report/lab/ECG node matching, contradiction and abstention rather than one mystical AI score.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0320",
+      "source_line": 320,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "10. **Digital Twin Replay**: source-backed historical 2D/3D examination snapshots, clearly separate from fabricated predictive animation.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0321",
+      "source_line": 321,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "11. **Automated DICOM QA Laboratory**: explain spacing irregularities, slice inversions, missing slices, tag inconsistencies and de-identification risks.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0322",
+      "source_line": 322,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "12. **Uncertainty Map**: calibration-derived reliability and visual mask uncertainty where empirically justified; never present gradients as localization proof.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0323",
+      "source_line": 323,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "13. **Privacy Sandbox**: synthetic de-identified fixture generator, privacy red-team suites, guest/demo isolation and explicit upload provenance.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0324",
+      "source_line": 324,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "14. **GPU Resource Governor**: per-run token budget, watchdog, OOM safe cancellation, kill-on-driver-reset and repeat-crash quarantine.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0325",
+      "source_line": 325,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "15. **Research Experiment Ledger**: code hash + data hash + permission + split + metrics + energy/memory/latency + failures, reproducibly replayable.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0326",
+      "source_line": 326,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "16. **Open-format Medical Data Hub**: validated FHIR/HL7/WFDB/EDF/NIfTI/DICOM exports with strict field maps, no unsupported semantics.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0327",
+      "source_line": 327,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "17. **Longitudinal Eligibility Checker**: identify exactly which repeats can legitimately be compared, and why invalid pairs are refused.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0328",
+      "source_line": 328,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "18. **Subgroup and Site Drift Monitor**: inspect differences by scanner, hospital, demographic groups where privacy and dataset permissions allow.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0329",
+      "source_line": 329,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "19. **Confidence-Calibrated Triage Simulator**: evaluate alternative thresholds using a frozen held-out cohort, prevalence context and cost of misses; no clinical action without review.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0330",
+      "source_line": 330,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "20. **Provenance-first Automated Paper Builder**: populate tables/figures from signed evaluation records only; mark absent metrics `NOT_EVALUATED` and never fill 99%.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0331",
+      "source_line": 331,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "21. **Hardened Offline Workstation Mode**: local-only inference and artefact export for governed research data with encrypted cache and no surprise network calls.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0332",
+      "source_line": 332,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "22. **Model Use-Case Scope Discovery**: pick only models validated for selected study, organ, slice/sequence, required dimension and label ontology.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0333",
+      "source_line": 333,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "23. **Lab Unit and Interval Verification Workbench**: source/interval/method-aware conversions with reviewer comparison and chronology.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0334",
+      "source_line": 334,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "24. **Independent Reviewer Dashboard**: blinded double-label studies, adjudication, inter-rater variance, and audit traces.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0335",
+      "source_line": 335,
+      "section": "N. Additional innovation / brainstorming backlog (ranked by usefulness)",
+      "kind": "requirement",
+      "text": "25. **Failure Injection and Recovery Lab**: planned DB exhaustion, queue outage, corrupted image, network reset, GPU OOM, service restart and backup restore to verify graceful behavior.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0343",
+      "source_line": 343,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/audits/CAPABILITY_TRUTH_MATRIX.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0344",
+      "source_line": 344,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/architecture/RUNTIME_GRAPH.md` and `docs/architecture/END_TO_END_EVIDENCE_CONTRACT.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0345",
+      "source_line": 345,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/validation/MODEL_CARD_INDEX.md` and per-model cards",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0346",
+      "source_line": 346,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/validation/DATASET_RIGHTS_MATRIX.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0347",
+      "source_line": 347,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/validation/INDEPENDENT_EVALUATION_PROTOCOL.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0348",
+      "source_line": 348,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/validation/ANATOMICAL_REGISTRATION_PROTOCOL.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0349",
+      "source_line": 349,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/validation/MULTIMODAL_PAIRING_PROTOCOL.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0350",
+      "source_line": 350,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/validation/LONGITUDINAL_FORECASTING_PROTOCOL.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0351",
+      "source_line": 351,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/performance/LOAD_AND_FAILURE_TEST_PLAN.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0352",
+      "source_line": 352,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `docs/security/RELEASE_BLOCKERS_AND_PRIVACY.md`",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0353",
+      "source_line": 353,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- `evidence/capability_matrix.json`, exact-code/test manifest and structured model evaluations",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0354",
+      "source_line": 354,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- CLI and browser reproducibility scripts, negative controls, updated UI applicability and refusal texts",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0355",
+      "source_line": 355,
+      "section": "O. Exact deliverables and required artefacts",
+      "kind": "requirement",
+      "text": "- per-milestone Codex implementation report and independent Claude review with `PASS`, `FAIL`, `BLOCKED_RIGHTS`, `BLOCKED_DATA`, `BLOCKED_HARDWARE`, `UNVALIDATED` states",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0363",
+      "source_line": 363,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **ROLE:** You are the lead engineer responsible for implementing and testing MedTwin 2.0 in the **existing** local checkout. You are not authorized to push, force-push, merge, deploy or delete existing records, assets, history or checkpoints. Claude Code will independently review your work.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0365",
+      "source_line": 365,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **GOAL:** Deliver a reliable, cohesive end-to-end medical AI research application that maximizes verified performance and minimizes failure without producing invented clinical claims. Follow Sections A–O of this master directive as binding specification. Respect the current canonical application architecture: inspect the actual worktree, `/api/v1`, React UI, research model registry, storage and workers before altering them. Do not copy deprecated September architecture assumptions into the current November project.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0367",
+      "source_line": 367,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **FIRST ACTIONS:** (1) report git status/commit and identify privacy-sensitive assets without exposing PHI; (2) inventory services, models, datasets, rights, dates and current scorecards; (3) rerun all current tests and reproduce heavy-workload timeouts; (4) issue a full capability matrix; (5) prioritize P0 concurrency and correctness failures; (6) create narrowly scoped patches with their regression tests.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0369",
+      "source_line": 369,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **IMPLEMENTATION CONTRACT:** Work through M0–M10 in dependency order with small reversible changes. No rewrites for cosmetic architecture uniformity. Keep native 2D/3D coordinate integrity, existing certified source links and historical records. Add bounded durable GPU/CPU queues, verified input contracts, fail-closed model registry, data leakage checking, model-specific evaluation and clinician-review provenance. Every module must work together through an actual upload-to-export path and support negative controls.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0371",
+      "source_line": 371,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **MEDICAL ACCURACY CONTRACT:** Do not set every model to 98/99%; improve models through independent, licensed, scientifically valid experiments. Record weak/failure results. Use task-specific preregistered metrics, patient-disjoint frozen test cohorts, calibrated uncertainty and confidence intervals. Never tune on exposed test labels, report-based pseudo-ground-truth or synthetic fixtures. Do not promote absent/unapproved models. Keep KiTS19 replacement, MedCAT concept linking, true longitudinal forecasting and patient-to-atlas L2/L3 gated until their evidence and permissions exist.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0373",
+      "source_line": 373,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **GPU/TRAINING CONTRACT:** The workstation has a prior three-crash hold. Run CPU-only structural, data and mocked tests while the hold persists. Do not start a GPU experiment without verified rights, explicit owner authorization and hardware safety review; the suggested 4 GiB/15-minute budget is not approval.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0375",
+      "source_line": 375,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **ACCEPTANCE:** Produce reproducible tests and evidence for each changed capability and full negative regression. No unsupported claim should leak through a UI badge, API JSON, chart, 3D marker, PDF or model report. Preserve all existing user records, audit trail, source checkpoints and guest isolation. At each completion stage write a concise structured handoff for Claude Code covering changed files, tests, real measured metrics, open blockers, rollback and a precise manual reproduction script.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0377",
+      "source_line": 377,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **STOP CONDITIONS:** Security/privacy violation, patient data cross-linking, lost source geometry, checksum mismatch, unclear training/weight rights, workstation instability, unavailable held-out reference cohort, uncontrolled concurrency, unverified model hallucination or request to push/deploy without approval. Document the reason and implement safe fallback without bypassing the gate.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0379",
+      "source_line": 379,
+      "section": "P. Copy-ready Codex implementation directive",
+      "kind": "agent_directive",
+      "text": "> **FINAL REPORT:** A table of verified working capabilities, research-only capabilities, blocked capabilities, real metrics with cohort and CIs, engineering test evidence and exact next conditions for promotion. Do not describe blocked medical science as a software defect that can be resolved by code alone.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0383",
+      "source_line": 383,
+      "section": "Q. Copy-ready Claude Code independent review directive",
+      "kind": "agent_directive",
+      "text": "> **ROLE:** Independent adversarial reviewer of MedTwin 2.0 and Codex's implementation. Do not assume prior agent test counts, screenshots or scorecards are correct. Do not push/deploy/alter production data. Review against the full master directive above.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0385",
+      "source_line": 385,
+      "section": "Q. Copy-ready Claude Code independent review directive",
+      "kind": "agent_directive",
+      "text": "> **INSPECTION:** For each Codex change, inspect the actual diff; identify misaligned contracts, patient leakage, imaging-source coordinate drift, data/version/rights mismatch, overfitting, metric manipulation, wrong task comparisons, invalid 3D transformation, fabricated certainty, uncontrolled GPU use, cross-patient contamination and lack of rollback.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0387",
+      "source_line": 387,
+      "section": "Q. Copy-ready Claude Code independent review directive",
+      "kind": "agent_directive",
+      "text": "> **REPRODUCTION:** Independently rerun the relevant backend/unit/integration/browser/contract checks. Reproduce the hardest reported concurrent workload and deliberate fault injections. Verify exact file/commit hashes and per-model model-card/dataset-card evidence. Do not count skipped or redundant tests as passed. Confirm privacy sanitation in logs and released artifacts.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0389",
+      "source_line": 389,
+      "section": "Q. Copy-ready Claude Code independent review directive",
+      "kind": "agent_directive",
+      "text": "> **SCIENTIFIC AUDIT:** Challenge the evaluation grain, denominators, ground truth, patient/site/temporal split, frozen thresholds, external representativeness, calibration, CIs, subgroup errors, source parity, OOD and abstention handling. Test whether a purported 98–99% score could come from negative-class imbalance, duplicated scans, leaked labels or test-tuned thresholds. Treat any original failed checkpoint or unsupported patient-specific anatomy/forecast claim as blocked absent genuine evidence.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0391",
+      "source_line": 391,
+      "section": "Q. Copy-ready Claude Code independent review directive",
+      "kind": "agent_directive",
+      "text": "> **DECISIONS:** Return `ACCEPT`, `REJECT`, `BLOCKED_PENDING_EVIDENCE` or `NEEDS_FIX`, with severity, exact file/line, reproduction and smallest correction. No rubber-stamp review and no rewriting established clinical limitations as success.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0393",
+      "source_line": 393,
+      "section": "Q. Copy-ready Claude Code independent review directive",
+      "kind": "agent_directive",
+      "text": "> **DONE:** Deliver a signed-off per-milestone checklist, adversarial test evidence, risk notes, unresolved external dependencies and a truthful full-system scorecard. Preserve owner's authorization boundary for commits/push/deploy.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0397",
+      "source_line": 397,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Layer | Ready for research use when... | Never claim solely from this... |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0399",
+      "source_line": 399,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Frontend | Source and review state round-trip correctly; full E2E and negative controls pass | Clinical diagnosis accuracy |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0400",
+      "source_line": 400,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Backend | Versioned API, auth, durable jobs, privacy and recovery pass | Model applicability/accuracy |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0401",
+      "source_line": 401,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Data | Source rights, hashes, annotations and patient separation verified | Cross-site generalization |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0402",
+      "source_line": 402,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Classification | Independent targeted dataset, sensitivity/specificity/calibration measured | Overall 99% alone |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0403",
+      "source_line": 403,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Detection | Lesion-level reference and AP/recall/false positives measured | High image-level specificity alone |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0404",
+      "source_line": 404,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Segmentation | Per-class/lesion/volume metrics and real source geometry verified | Pretty mask overlay alone |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0405",
+      "source_line": 405,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| ECG/EEG | Channel contract, patient-independent evaluation and specialist target verified | A readable waveform |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0406",
+      "source_line": 406,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Clinical NLP | Real independently annotated text and negation/entity/field evaluation | Two-concept example pack |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0407",
+      "source_line": 407,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| L1 twin | Rights-cleared generic GLB with ontology and source mapping | Patient-specific anatomy |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0408",
+      "source_line": 408,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| L2 twin | Independently annotated real registration with TRE/error thresholds | Synthetic phantom TRE |",
+      "verification_state": "UNVALIDATED",
+      "evidence": [
+        "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+        "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+        "artifacts/master-directive-2026-11-17/registration-preflight/migration-rehearsal.json",
+        "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+        "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+        "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json"
+      ],
+      "evidence_scope": "Registration refusal/history/math and additive migration software only; no real independent registration accuracy, rights approval, forecasting or release acceptance."
+    },
+    {
+      "id": "MD-L0409",
+      "source_line": 409,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| L3 forecast | Same-patient dated outcomes and external chronological test | Historical trend plot |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0410",
+      "source_line": 410,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Fusion | Paired same-patient cohort, calibrated unimodal comparators and true delta | Correlated source display |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0411",
+      "source_line": 411,
+      "section": "R. Definition of done by product layer",
+      "kind": "table_item",
+      "text": "| Clinical release | Intended use, independent clinical/regulatory/legal/security evidence | Successful software tests |",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0415",
+      "source_line": 415,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Baseline exact commit, tests, failures and environment captured.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0416",
+      "source_line": 416,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Canonical service boundaries and asset rights mapped; no duplicate authoritative runtimes.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0417",
+      "source_line": 417,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Every model and anatomy capability has a checkable eligible/unavailable state.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0418",
+      "source_line": 418,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Actual upload → review → report/export works for licensed supported models and expected refusal cases.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0419",
+      "source_line": 419,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Concurrency, DB pool, worker queue, timeout and restart recovery measured under load.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0420",
+      "source_line": 420,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] No cross-patient leakage, PHI logging, false medical scores, fake ROI/landmarks or synthetic diagnosis in real workflow.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0421",
+      "source_line": 421,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Dataset/weight terms bound to exact versions; commercial restrictions enforced.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0422",
+      "source_line": 422,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Kidney and every failed model retained with original metrics until independent evidence supports replacement.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0423",
+      "source_line": 423,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] MedCAT disabled without a verified pack; correct NLP fallback and clear limitations.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0424",
+      "source_line": 424,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Native DICOM/NIfTI source-space geometry and mask fidelity tested; L1/L2/L3 levels clearly distinct.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0425",
+      "source_line": 425,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] No unsupported image/ECG/EEG/fusion/forecast output presented as a diagnosis.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0426",
+      "source_line": 426,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Predefined per-task metrics, denominators, patient/site/temporal splits, confidence intervals and calibrations saved.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0427",
+      "source_line": 427,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Off-host recovery, release security review and privacy history remediation planned/tested as appropriate.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0428",
+      "source_line": 428,
+      "section": "S. Follow-through verification checklist",
+      "kind": "requirement",
+      "text": "- [ ] Codex and Claude have produced independent evidence; no push/deploy without approval.",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0434",
+      "source_line": 434,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- Canonical repository: https://github.com/KarreJohnHyde/2027-project",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0435",
+      "source_line": 435,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- 13 Nov completion: https://github.com/KarreJohnHyde/2027-project/blob/main/docs/universal/COMPLETION_REPORT_2026-11-13.md",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0436",
+      "source_line": 436,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- 13 Nov expansion: https://github.com/KarreJohnHyde/2027-project/blob/main/docs/universal/EXPANSION_REPORT_2026-11-13.md",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0437",
+      "source_line": 437,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- India commercial release review: https://github.com/KarreJohnHyde/2027-project/blob/main/docs/deployment/INDIA_COMMERCIAL_RELEASE_REVIEW_2026-11-09.md",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0438",
+      "source_line": 438,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- STARD-AI: https://www.nature.com/articles/s41591-025-03953-8",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0439",
+      "source_line": 439,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- TRIPOD+AI: https://www.bmj.com/content/385/bmj-2023-078378",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0440",
+      "source_line": 440,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- IMDRF GMLP: https://www.imdrf.org/documents/good-machine-learning-practice-medical-device-development-guiding-principles",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    },
+    {
+      "id": "MD-L0441",
+      "source_line": 441,
+      "section": "Source documentation and background references",
+      "kind": "requirement",
+      "text": "- MONAI Core: https://project-monai.github.io/core.html",
+      "verification_state": "UNVERIFIED",
+      "evidence": []
+    }
+  ],
+  "clinical_completion_claim": false,
+  "current_execution": {
+    "state": "ACTIVE_INCOMPLETE",
+    "handoff": "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+    "capability_matrix": "evidence/capability_matrix.json",
+    "fresh_pre_followup_integration_evidence": "artifacts/master-directive-2026-11-17/m1-all-integrations/record.json",
+    "notice": "Encrypted native text/source-stream preparation has bound combined checks and actual Claude250 scoped software acceptance; counts overlap. No original migrations/restart/activation or training. Full worker/all profiles, trusted/external/restore, schema/old-consumer/workload/scientific/release gates remain open. Prior64KiB synthetic cleanup remains policy-blocked.",
+    "registration_handoff": "docs/implementation/2026-11-17/M7_REGISTRATION_REPAIR.md",
+    "historical_m1_full_suite": "artifacts/master-directive-2026-11-17/m1-full-fresh-database/record.json",
+    "independent_registration_review": "artifacts/master-directive-2026-11-17/m7-claude-registration-closeout/receipt.json",
+    "final_combined_python": "artifacts/worker-source-integrity-2026-11-19/source-full-sequential-v1/record.json",
+    "final_combined_browser": "artifacts/worker-source-integrity-2026-11-19/source-browser-sequential-v1/record.json",
+    "local_development_activation": "artifacts/master-directive-2026-11-18/development-activation/receipt.json",
+    "historical_m0_m1_handoff": "docs/implementation/2026-11-17/MASTER_M0_M1_HANDOFF.md",
+    "historical_m7_final_combined_python": "artifacts/master-directive-2026-11-17/m7-full-combined-final/record.json",
+    "historical_m7_final_combined_browser": "artifacts/master-directive-2026-11-17/m7-browser-combined/record.json",
+    "historical_m7_local_development_activation": "artifacts/master-directive-2026-11-17/m7-development-activation/receipt.json",
+    "admission_closeout": "artifacts/master-directive-2026-11-18/phase-closeout.json",
+    "historical_admission_handoff": "docs/implementation/2026-11-18/CPU_MEMORY_ADMISSION.md",
+    "historical_admission_final_combined_python": "artifacts/master-directive-2026-11-18/admission-full-sequential-v2/record.json",
+    "historical_admission_final_combined_browser": "artifacts/master-directive-2026-11-18/admission-browser-sequential/record.json",
+    "historical_admission_local_development_activation": "artifacts/master-directive-2026-11-18/development-activation/receipt.json",
+    "prepared_supervision_evidence": "artifacts/worker-supervision-2026-11-18/prepared-stage-verification.json",
+    "prepared_supervision_activation": "NOT_ACTIVATED",
+    "prepared_source_snapshot_sha256": "724d09675c2850e4608014df0f666767e33ba93f35ff914d942866be95cfbd74",
+    "original_live_source_snapshot_sha256": "6b9b43ad6bf130e35cb09208372cac42d7b8ab7e71c8f271f7db6c11b62cd0cd",
+    "historical_supervision_handoff": "docs/implementation/2026-11-18/WORKER_SUPERVISION.md",
+    "historical_supervision_final_combined_python": "artifacts/worker-supervision-2026-11-18/supervision-full-sequential/record.json",
+    "historical_supervision_final_combined_browser": "artifacts/worker-supervision-2026-11-18/supervision-browser-sequential/record.json",
+    "historical_supervision_prepared_source_snapshot_sha256": "f43e42ef321fe9d67bae873a6273c6ee30366308f1e711cd05ec7d6b9a6db1c5",
+    "historical_supervision_notice": "The new prepared source passed fresh combined software checks; see bound counts in prepared-stage-verification.json. Actual Claude independently reproduced 30 native controls and 52 registry controls. Counts overlap with the full suite and must not be added. The original live stack still runs the prior admission source, with original rows and prior evidence intact; no registry migration or native supervision was activated there. Native/external shutdown recovery and mixed-version exclusion remain open. No full M1, model-quality, clinical, rights, training or release gate is cleared.",
+    "prepared_capacity_evidence": "artifacts/worker-capacity-2026-11-18/prepared-capacity-verification.json",
+    "prepared_capacity_activation": "NOT_ACTIVATED",
+    "historical_capacity_handoff": "artifacts/worker-capacity-2026-11-18/HANDOFF.md",
+    "historical_capacity_final_combined_python": "artifacts/worker-capacity-2026-11-18/capacity-full-sequential-v1/record.json",
+    "historical_capacity_final_combined_browser": "artifacts/worker-capacity-2026-11-18/capacity-browser-sequential-v1/record.json",
+    "historical_capacity_prepared_source_snapshot_sha256": "612dc8951e90c82e80676a139a9b533f814f2bf4283d5ee153f9e8ecfb5edb5c",
+    "historical_capacity_notice": "Current preparation has bound combined software checks and actual Claude40 native/305 expanded controls, with overlapping counts kept separate. Original live consumers remain on prior admission source, original rows and historical receipts preserved, no new migrations/activation. DIRECT claim-handoff hardening, supervisor and native/external clearance/restore/activation work remain open. No full M1, model-quality, medical, rights, data, hardware, training or release gate is cleared.",
+    "prepared_execution_evidence": "artifacts/worker-execution-2026-11-18/prepared-execution-verification.json",
+    "prepared_execution_activation": "NOT_ACTIVATED",
+    "in_progress_native_binding": {
+      "state": "SCOPED_SOFTWARE_VERIFIED_NOT_ACTIVATED",
+      "source_snapshot_sha256": "9b1213aa37fceabdd8707bd8b44fda36b3b49aeb026469bd9636dd0289e8eeed",
+      "evidence": [
+        "artifacts/worker-supervisor-binding-2026-11-18/HANDOFF.md",
+        "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+        "docs/implementation/2026-11-18/SUPERVISOR_BINDING.md"
+      ],
+      "capacity_release": false,
+      "trusted_native_external_restore_clearance": false,
+      "full_M1": false
+    },
+    "historical_execution_handoff": "artifacts/worker-execution-2026-11-18/HANDOFF.md",
+    "historical_execution_final_combined_python": "artifacts/worker-execution-2026-11-18/execution-full-sequential-v1/record.json",
+    "historical_execution_final_combined_browser": "artifacts/worker-execution-2026-11-18/execution-browser-sequential-v1/record.json",
+    "historical_execution_prepared_source_snapshot_sha256": "fa1b54829c0d5854edaf9d4437f615eeca5ceaee6b1b2e70d8e7a5860ee0a95d",
+    "historical_execution_notice": "Current logical-job preparation has bound combined checks and actual Claude398 scoped software acceptance; counts overlap. Original records/consumers and historical receipts preserved, no new migrations or activation. Supervisor, verified native/external clearance, restore/old-consumer/workload gates and scientific/rights/model-quality/training/release acceptance remain open.",
+    "prepared_binding_evidence": "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+    "prepared_binding_activation": "NOT_ACTIVATED",
+    "in_progress_source_integrity": {
+      "state": "SCOPED_SOFTWARE_VERIFIED_NOT_ACTIVATED",
+      "source_snapshot_sha256": "724d09675c2850e4608014df0f666767e33ba93f35ff914d942866be95cfbd74",
+      "evidence": [
+        "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+        "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+        "docs/implementation/2026-11-19/SOURCE_INTEGRITY.md"
+      ],
+      "capacity_release": false,
+      "full_worker_integration": false,
+      "full_M1": false,
+      "clinical_validation": false
+    },
+    "historical_binding_handoff": "artifacts/worker-supervisor-binding-2026-11-18/HANDOFF.md",
+    "historical_binding_final_combined_python": "artifacts/worker-supervisor-binding-2026-11-18/binding-full-sequential-v2/record.json",
+    "historical_binding_final_combined_browser": "artifacts/worker-supervisor-binding-2026-11-18/binding-browser-sequential-v1/record.json",
+    "historical_binding_prepared_source_snapshot_sha256": "9b1213aa37fceabdd8707bd8b44fda36b3b49aeb026469bd9636dd0289e8eeed",
+    "historical_binding_notice": "Current native CPU text preparation has bound combined checks and current Claude336 migration-guard acceptance plus the prior unchanged native/source-use review; counts overlap. No original migrations/restart/activation or training. All profiles, trusted/external/restore clearance, old-consumer/workload/clinical/scientific/release gates remain open; one64KiB synthetic metadata-only temp DB cleanup is policy-blocked.",
+    "prepared_source_integrity_evidence": "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+    "prepared_source_integrity_activation": "NOT_ACTIVATED",
+    "in_progress_use_authority": {
+      "state": "CANDIDATE_UNDER_TEST",
+      "source_snapshot_sha256": "c95f77b533f2abe4b75287e8744879b74c4aa9554255e07dc19b74822c308f2a",
+      "baseline": "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+      "reproduction": "artifacts/worker-use-authority-2026-11-19/scoped-v1b/record.json",
+      "candidate_checks": "artifacts/worker-use-authority-2026-11-19/scoped-v2/record.json",
+      "candidate_accepted": false,
+      "activation": false,
+      "capacity_release": false,
+      "clinical_validation": false
+    },
+    "runtime_observation": {
+      "evidence": "artifacts/disk-cleanup-2026-11-19/cleanup-verification.json",
+      "api_and_preview": "UNAVAILABLE_AT_FINAL_PROBE",
+      "original_stack_restarted": false,
+      "pending_migrations_applied": false
+    }
+  }
+}

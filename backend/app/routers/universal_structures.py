@@ -4,13 +4,28 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.entities import User
 from app.services.auth import get_current_user, verify_case_access
-from app.services import universal_structures as service, icd11_source_adapter
+from app.services import universal_structures as service, icd11_source_adapter, organ_coverage, organ_case_evidence
 
 router = APIRouter(prefix="/universal/structures", tags=["Whole-body source hierarchy"])
 
 
 @router.get("/systems")
 def systems(current_user: User = Depends(get_current_user)): return service.systems()
+
+
+@router.get("/coverage")
+def coverage(current_user: User = Depends(get_current_user)):
+    return organ_coverage.coverage()
+
+
+@router.get("/coverage/{organ_id}/case-evidence")
+def case_evidence(organ_id: str, case_id: int = Query(..., ge=1), limit: int = Query(40, ge=1, le=100),
+                  db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    case = verify_case_access(case_id, current_user, db, access="read")
+    try:
+        return organ_case_evidence.lookup(case, db, organ_id, limit)
+    except organ_case_evidence.UnknownOrganError:
+        raise HTTPException(404, detail="Unknown organ coverage profile") from None
 
 
 @router.get("")
@@ -37,7 +52,16 @@ def detail(node_id: str, case_id: int | None = Query(None, ge=1), db: Session = 
     case = verify_case_access(case_id, current_user, db, access="read") if case_id is not None else None
     result = service.detail(node_id)
     if result is None: raise HTTPException(404, detail="Unknown source hierarchy node")
-    if case is not None:
+    if result["node"]["kind"] == "atlas_structure":
+        result["organ_coverage"] = organ_coverage.scope_for_atlas_term(result["node"])
+    if case is not None and result["node"]["kind"] == "organ":
+        citations = organ_case_evidence.lookup(case, db, node_id, limit=40)
+        result["case_associations"] = {
+            "case_id": case_id, "level": "CURATED_PROFILE_SOURCE_CITATIONS", "exact_structure_mapping": False,
+            "items": [{**item, "id": item["node_id"]} for item in citations["items"]],
+            "truncated": citations["truncated"], "diagnosis_inferred": False,
+        }
+    elif case is not None and result["node"]["kind"] == "system":
         from app.services.universal_evidence import build_graph
         graph = build_graph(case, db)
         families = service.registry()["families"]
@@ -47,4 +71,9 @@ def detail(node_id: str, case_id: int | None = Query(None, ge=1), db: Session = 
         result["case_associations"] = {"case_id": case_id, "level": "RECORDED_SCHEMATIC_SYSTEM_ASSOCIATION_ONLY", "exact_structure_mapping": False,
             "items": [{**{k: n.get(k) for k in ("id", "kind", "source_file_id", "finding_id", "assertion", "review_status")}, "active_evidence": n.get("details", {}).get("active_evidence")} for n in graph["nodes"] if n["id"] in sources],
             "truncated": graph["truncated"], "diagnosis_inferred": False}
+    elif case is not None:
+        result["case_associations"] = {
+            "case_id": case_id, "level": "NO_EXACT_CASE_LINK_FOR_REFERENCE_NODE", "exact_structure_mapping": False,
+            "items": [], "truncated": False, "diagnosis_inferred": False,
+        }
     return result

@@ -60,7 +60,7 @@ export default function EcgResearchPanel({ uploads }: { uploads: UploadedFile[] 
   }
   return (
     <div className="space-y-3">
-      <p className="text-[11px] leading-4 text-ink-2">{listing.data?.notice} Records must be resting 12-lead ECGs at 100 Hz lasting 10 s; nothing is resampled, cropped or padded, and anything else is refused.</p>
+      <p className="text-2xs leading-4 text-ink-2">{listing.data?.notice} Records must be resting 12-lead ECGs at 100 Hz lasting 10 s; nothing is resampled, cropped or padded, and anything else is refused.</p>
       {models.length > 1 && (
         <label className="block text-xs text-ink-2">
           Model
@@ -71,7 +71,7 @@ export default function EcgResearchPanel({ uploads }: { uploads: UploadedFile[] 
       )}
       {fusion && (
         <div className="space-y-2 rounded-lg border border-line p-3">
-          <p className="text-[11px] leading-4 text-ink-2">
+          <p className="text-2xs leading-4 text-ink-2">
             This model fuses the ECG with the patient's age and sex. Leave both blank to use the case's latest reviewed demographics (sex and date of birth);
             without them the run is refused.{conclusion ? ` Held-out comparison with the same network without age and sex: ${conclusion}.` : ""}
           </p>
@@ -100,7 +100,7 @@ export default function EcgResearchPanel({ uploads }: { uploads: UploadedFile[] 
             <option value="">Select the signal upload</option>
             {signals.map((upload) => <option key={upload.id} value={upload.id}>{upload.filename}</option>)}
           </SelectInput>
-          <span className="mt-1 block text-[11px] text-ink-3">The header's per-lead checksums prove the pairing; a mismatched file is refused.</span>
+          <span className="mt-1 block text-2xs text-ink-3">The header's per-lead checksums prove the pairing; a mismatched file is refused.</span>
         </label>
       ) : (
         <label className="block text-xs text-ink-2">

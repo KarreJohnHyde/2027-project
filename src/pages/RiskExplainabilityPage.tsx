@@ -3,15 +3,21 @@ import { api } from "../services/api";
 import { humanize } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import { useWorkspace } from "../state/workspace";
+import ResearchSurvivalForm from "../components/ResearchSurvivalForm";
+import LongitudinalIntakePanel from "../components/LongitudinalIntakePanel";
 
 export default function RiskExplainabilityPage() {
   const registry = useAsync(() => api.getRiskRegistry(), []);
   const findings = useWorkspace((state) => state.evidence.findings);
-  if (registry.error) return <ErrorBlock message={registry.error} onRetry={registry.reload} />;
-  if (!registry.data) return <LoadingBlock />;
+  // The heading stays mounted through loading and errors; the registry's own notice appears once it has loaded.
+  const header = <PageHeader eyebrow="Risk & Explainability" title="Risk instruments and explanation methods" description={registry.data?.notice} />;
+  if (registry.error) return <>{header}<ErrorBlock message={registry.error} onRetry={registry.reload} /></>;
+  if (!registry.data) return <>{header}<LoadingBlock label="Loading risk instruments" /></>;
   return (
     <>
-      <PageHeader eyebrow="Risk & Explainability" title="Risk instruments and explanation methods" description={registry.data.notice} />
+      {header}
+      <LongitudinalIntakePanel />
+      <Card title="Frozen research survival models" className="mb-4"><p className="text-xs text-ink-2">Inspect the source population and enter the required values. Each model retains its held-out quality gate and fixed horizons.</p><ResearchSurvivalForm modelId="pbc_mayo_survival_cox" /><ResearchSurvivalForm modelId="heart_failure_survival_cox" /></Card>
       <div className="grid gap-3 md:grid-cols-3">
         {registry.data.distinctions.map((item) => (
           <div key={item.term} className="rounded-xl border border-line bg-surface p-4 shadow-card">
@@ -31,7 +37,7 @@ export default function RiskExplainabilityPage() {
               <td className="max-w-[12rem] text-xs text-ink-2">{model.derivation_population}</td>
               <td><StatusBadge status={model.calibration_status} /></td>
               <td><StatusBadge status={model.status} /></td>
-              <td className="max-w-[14rem]"><div className="flex flex-wrap gap-1">{model.blockers.map((blocker) => <StatusBadge key={blocker} status={blocker} />)}</div></td>
+              <td className="max-w-[14rem]"><div className="flex flex-wrap gap-1">{model.blockers.map((blocker) => <StatusBadge key={blocker} status={blocker} wrap />)}</div></td>
             </tr>
           ))}
         </Table>
@@ -46,7 +52,7 @@ export default function RiskExplainabilityPage() {
         </Card>
         <div className="min-w-0 space-y-4">
           <Card title="Explanation provenance" eyebrow="Recorded with every explanation">
-            <ul className="flex flex-wrap gap-1.5">{registry.data.explanation_provenance_fields.map((field) => <li key={field}><code className="rounded bg-surface-2 px-1.5 py-0.5 text-[11px] text-ink-2">{field}</code></li>)}</ul>
+            <ul className="flex flex-wrap gap-1.5">{registry.data.explanation_provenance_fields.map((field) => <li key={field}><code className="rounded bg-surface-2 px-1.5 py-0.5 text-2xs text-ink-2">{field}</code></li>)}</ul>
             <p className="mt-3 text-xs leading-5 text-ink-3">Explanation maps are never presented as proof of causation or exact lesion location.</p>
           </Card>
           <Card title="Case findings" eyebrow="Confidence and calibration">

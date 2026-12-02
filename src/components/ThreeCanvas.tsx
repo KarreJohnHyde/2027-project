@@ -22,23 +22,57 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   const activeObjectRef = useRef<THREE.Object3D | null>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
+  const colorRef = useRef<string>(color);
+  const wireframeRef = useRef<boolean>(wireframe);
+  const rotationSpeedRef = useRef<number>(rotationSpeed);
 
   // Stats / FPS counter state
   const [fps, setFps] = useState<number>(60);
-  const [modelLoading, setModelLoading] = useState<boolean>(false);
+  const modelKey = `${geometryType}:${particleCount}`;
+  const [settledModelKey, setSettledModelKey] = useState<string | null>(null);
+  const modelLoading = geometryType === 'blenderModel' && settledModelKey !== modelKey;
+
+  useEffect(() => {
+    rotationSpeedRef.current = rotationSpeed;
+  }, [rotationSpeed]);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
+    let disposed = false;
+
+    const disposeObjectTree = (root: THREE.Object3D | null) => {
+      if (!root) return;
+      root.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (mesh.geometry) {
+          mesh.geometry.dispose();
+        }
+        if (mesh.material) {
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          mats.forEach((mat) => {
+            if (!mat) return;
+            Object.values(mat).forEach((val) => {
+              if (val && (val as THREE.Texture).isTexture) {
+                (val as THREE.Texture).dispose();
+              }
+            });
+            mat.dispose();
+          });
+        }
+      });
+    };
 
     // 1. Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
 
     // 2. Camera
+    const initialWidth = Math.max(1, container.clientWidth);
+    const initialHeight = Math.max(1, container.clientHeight);
     const camera = new THREE.PerspectiveCamera(
       45,
-      container.clientWidth / container.clientHeight,
+      initialWidth / initialHeight,
       0.1,
       1000
     );
@@ -46,7 +80,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
 
     // 3. Renderer with antialiasing and high pixel ratio
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(initialWidth, initialHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -130,22 +164,60 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     scene.add(ring);
 
     // 8. Geometry / Model Loading
+    const createProceduralMesh = (type: string) => {
+      const material = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(colorRef.current),
+        roughness: 0.15,
+        metalness: 0.85,
+        wireframe: wireframeRef.current,
+      });
+      materialRef.current = material;
+
+      let geometry: THREE.BufferGeometry;
+      switch (type) {
+        case 'icosahedron':
+          geometry = new THREE.IcosahedronGeometry(1.4, 2);
+          break;
+        case 'cyberSphere':
+          geometry = new THREE.SphereGeometry(1.3, 48, 48);
+          break;
+        case 'torus':
+          geometry = new THREE.TorusGeometry(1.2, 0.45, 32, 100);
+          break;
+        case 'torusKnot':
+        default:
+          geometry = new THREE.TorusKnotGeometry(1.1, 0.35, 128, 32);
+          break;
+      }
+
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      activeObjectRef.current = mesh;
+    };
+
     if (geometryType === 'blenderModel') {
+      materialRef.current = null;
       const loader = new GLTFLoader();
       loader.load(
         '/models/Untitled.glb',
         (gltf) => {
+          if (disposed) {
+            disposeObjectTree(gltf.scene);
+            return;
+          }
           const model = gltf.scene;
-          
+
           // Center and scale model to fit viewport
           const box = new THREE.Box3().setFromObject(model);
           const size = box.getSize(new THREE.Vector3());
           const center = box.getCenter(new THREE.Vector3());
-          
+
           const maxDim = Math.max(size.x, size.y, size.z);
           const scale = maxDim > 0 ? 2.5 / maxDim : 1;
           model.scale.setScalar(scale);
-          
+
           model.position.x = -center.x * scale;
           model.position.y = -center.y * scale;
           model.position.z = -center.z * scale;
@@ -155,11 +227,11 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
               const mesh = child as THREE.Mesh;
               mesh.castShadow = true;
               mesh.receiveShadow = true;
-              if (wireframe && mesh.material) {
+              if (mesh.material) {
                 const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
                 materials.forEach((m) => {
                   if ('wireframe' in m) {
-                    (m as THREE.MeshStandardMaterial).wireframe = true;
+                    (m as THREE.MeshStandardMaterial).wireframe = wireframeRef.current;
                   }
                 });
               }
@@ -168,50 +240,25 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
 
           scene.add(model);
           activeObjectRef.current = model;
-          setModelLoading(false);
+          setSettledModelKey(modelKey);
         },
         undefined,
         (err) => {
+          if (disposed) return;
           console.warn('Failed to load Untitled.glb, falling back to TorusKnot', err);
-          setModelLoading(false);
+          createProceduralMesh('torusKnot');
+          setSettledModelKey(modelKey);
         }
       );
     } else {
-      const material = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(color),
-        roughness: 0.15,
-        metalness: 0.85,
-        wireframe: wireframe,
-      });
-      materialRef.current = material;
-
-      const createGeometry = (type: string) => {
-        switch (type) {
-          case 'icosahedron':
-            return new THREE.IcosahedronGeometry(1.4, 2);
-          case 'cyberSphere':
-            return new THREE.SphereGeometry(1.3, 48, 48);
-          case 'torus':
-            return new THREE.TorusGeometry(1.2, 0.45, 32, 100);
-          case 'torusKnot':
-          default:
-            return new THREE.TorusKnotGeometry(1.1, 0.35, 128, 32);
-        }
-      };
-
-      const geometry = createGeometry(geometryType);
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      scene.add(mesh);
-      activeObjectRef.current = mesh;
+      createProceduralMesh(geometryType);
     }
 
     // 9. Resize Observer
     const handleResize = () => {
       if (!container) return;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+      const width = Math.max(1, container.clientWidth);
+      const height = Math.max(1, container.clientHeight);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -241,9 +288,10 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       }
 
       if (activeObjectRef.current) {
-        activeObjectRef.current.rotation.y += delta * rotationSpeed;
+        const speed = rotationSpeedRef.current;
+        activeObjectRef.current.rotation.y += delta * speed;
         if (geometryType !== 'blenderModel') {
-          activeObjectRef.current.rotation.x += delta * rotationSpeed * 0.5;
+          activeObjectRef.current.rotation.x += delta * speed * 0.5;
         }
       }
 
@@ -258,9 +306,13 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
 
     // Cleanup
     return () => {
+      disposed = true;
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
       controls.dispose();
+      disposeObjectTree(activeObjectRef.current);
+      activeObjectRef.current = null;
+      materialRef.current = null;
       renderer.dispose();
       particlesGeometry.dispose();
       particlesMaterial.dispose();
@@ -270,13 +322,27 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [geometryType, particleCount, color, wireframe, rotationSpeed]);
+  }, [geometryType, particleCount, modelKey]);
 
   // Update dynamic properties without full re-creation
   useEffect(() => {
+    colorRef.current = color;
+    wireframeRef.current = wireframe;
     if (materialRef.current) {
       materialRef.current.wireframe = wireframe;
       materialRef.current.color.set(color);
+    } else if (activeObjectRef.current) {
+      activeObjectRef.current.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          const mesh = child as THREE.Mesh;
+          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          materials.forEach((m) => {
+            if (m && 'wireframe' in m) {
+              (m as THREE.MeshStandardMaterial).wireframe = wireframe;
+            }
+          });
+        }
+      });
     }
   }, [wireframe, color]);
 

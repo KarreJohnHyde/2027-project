@@ -79,6 +79,8 @@ def test_rerun_is_idempotent_and_never_overwrites_different_content(layout):
     other = run(changed, dest, project)
     assert other.extracted_to != first.extracted_to
     assert (Path(first.extracted_to) / "a.csv").read_bytes() == original
+    assert run(changed, dest, project).status == "EXTRACTED_VERIFIED"
+    assert run(changed, dest, project, extract=False).status == "EXTRACTED_VERIFIED"
 
 
 def test_identical_archives_are_not_extracted_twice(layout):
@@ -139,3 +141,50 @@ def test_audit_mode_extracts_nothing(layout):
     archive = make_zip(source / "archive (10).zip", {"a.txt": b"a"})
     result = run(archive, dest, project, extract=False)
     assert result.status == "NOT_EXTRACTED_AUDIT_MODE" and not (dest / "archive_10").exists()
+
+
+@pytest.mark.parametrize("names", [
+    ["a.txt", "A.txt"], ["a.txt", "./a.txt"], ["dir/a.txt", "dir//a.txt"],
+    ["dir/a.txt", "dir\\a.txt"], ["a", "a/b.txt"], ["a/b.txt", "a"],
+    ["_MEDTWIN_IMPORT.json"],
+])
+def test_canonical_collisions_and_reserved_marker_refuse_before_extraction(layout, names):
+    source, dest, project = layout
+    archive = make_zip(source / "archive (11).zip", {name: b"fictional data" for name in names})
+    result = run(archive, dest, project)
+    assert result.status == "UNSAFE" and result.unsafe_reasons
+    assert not (dest / "archive_11").exists()
+
+
+@pytest.mark.parametrize("extract", [True, False])
+def test_existing_extraction_is_not_verified_by_count_only(layout, extract):
+    source, dest, project = layout
+    archive = make_zip(source / "archive (12).zip", {"a.txt": b"good"})
+    first = run(archive, dest, project)
+    target = Path(first.extracted_to) / "a.txt"
+    target.write_bytes(b"evil")  # Same path, count and length as the original.
+    second = run(archive, dest, project, extract=extract)
+    assert second.status == "EXTRACTION_FAILED"
+    assert target.read_bytes() == b"evil", "never repair by overwriting existing data"
+
+
+def test_audit_only_duplicate_does_not_claim_a_verified_copy(layout):
+    source, dest, project = layout
+    hashes = {}
+    first = run(make_zip(source / "archive (13).zip", {"a.txt": b"fixture"}), dest, project, hashes, extract=False)
+    second = run(make_zip(source / "archive (14).zip", {"a.txt": b"fixture"}), dest, project, hashes, extract=False)
+    assert first.status == second.status == "NOT_EXTRACTED_AUDIT_MODE"
+    assert not hashes
+
+
+def test_crc_is_a_candidate_filter_not_a_verified_content_identity(layout, monkeypatch):
+    source, dest, project = layout
+    archive = make_zip(source / "archive (15).zip", {"a.txt": b"good"})
+    (project / "a.txt").write_bytes(b"evil")
+    with zipfile.ZipFile(archive) as bundle:
+        crc = bundle.getinfo("a.txt").CRC
+    monkeypatch.setattr(archive_import, "crc32_file", lambda path: crc)
+    result = run(archive, dest, project)
+    assert result.status == "EXTRACTED_VERIFIED"
+    assert (Path(result.extracted_to) / "a.txt").read_bytes() == b"good"
+    assert (project / "a.txt").read_bytes() == b"evil"

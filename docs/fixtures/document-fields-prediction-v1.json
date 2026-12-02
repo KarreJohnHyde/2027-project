@@ -1,0 +1,48 @@
+{
+  "schema_version": "medtwin.document-fields.v1",
+  "role": "prediction",
+  "evidence_kind": "SYNTHETIC_SOFTWARE_TEST",
+  "dataset_id": "synthetic-field-control",
+  "dataset_version": "1",
+  "producer_id": "fixture-predictor",
+  "reviewer_ids": [
+    "fixture-reviewer"
+  ],
+  "documents": [
+    {
+      "document_id": "synthetic-doc-01",
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "subject_group": "synthetic-subject-01",
+      "site": "synthetic-site-01",
+      "split": "test",
+      "pages": 1,
+      "source_type": "PRIMARY_DOCUMENT",
+      "fields": [
+        {
+          "field_key": "synthetic_value:1",
+          "page": 1,
+          "value": "3.0",
+          "unit": "fixture_unit",
+          "assertion": "AFFIRMED",
+          "temporality": "CURRENT",
+          "bbox": [
+            0.1,
+            0.1,
+            0.2,
+            0.2
+          ]
+        }
+      ]
+    },
+    {
+      "document_id": "synthetic-screen-01",
+      "source_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "subject_group": "synthetic-subject-02",
+      "site": "synthetic-site-01",
+      "split": "test",
+      "pages": 1,
+      "source_type": "SOFTWARE_SCREEN_CAPTURE",
+      "fields": []
+    }
+  ]
+}

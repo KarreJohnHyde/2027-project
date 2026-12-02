@@ -16,6 +16,20 @@ MANIFEST = PUBLIC / "anatomy" / "manifest.json"
 FALLBACK = Path(catalogue.DATA_DIR) / "atlas_structures.json"
 NOTICE = "Reference/source hierarchy only. Application system membership is navigation context, not a clinical crosswalk or an anatomical parent. Labels, assets, model targets and patient source associations are distinct; no diagnosis or patient registration is inferred."
 
+# These source terms spell out the side of the structure in their preferred name.
+# Other atlas labels can name a neighbouring organ, vessel, or attachment.
+_SIDED_TERMS = {
+    f"{system}.{label.replace(' ', '_')}": (label, side)
+    for side in ("left", "right")
+    for system, label in [
+        ("cardiovascular", f"{side} atrium"), ("cardiovascular", f"{side} common carotid artery"),
+        ("cardiovascular", f"{side} subclavian artery"), ("cardiovascular", f"{side} brachiocephalic vein"),
+        ("visceral", f"{side} lung"), ("visceral", f"superior lobe of {side} lung"),
+        ("visceral", f"inferior lobe of {side} lung"),
+    ]
+}
+_SIDED_TERMS["visceral.middle_lobe_of_right_lung"] = ("middle lobe of right lung", "right")
+
 
 def _read(path): return json.loads(path.read_text(encoding="utf-8-sig"))
 
@@ -31,9 +45,9 @@ def _node(identifier, label, kind, source_id, source, systems=(), parent=None, r
 
 
 @lru_cache(maxsize=3)
-def _build(atlas_stamp, manifest_stamp, fallback_stamp, catalogue_version, registry_hash):
-    base = catalogue.bundle(); nodes, assets = {}, {}
-    models = {m["model_id"]: m for m in catalogue._registry_models()}
+def _build(atlas_stamp, manifest_stamp, fallback_stamp, catalogue_json, models_json):
+    base = json.loads(catalogue_json); nodes, assets = {}, {}
+    models = {m["model_id"]: m for m in json.loads(models_json)}
     families = {s["id"]: s for s in base["systems"]}
     mapped = defaultdict(set)
     for entry in base["entries"]:
@@ -46,8 +60,11 @@ def _build(atlas_stamp, manifest_stamp, fallback_stamp, catalogue_version, regis
     for entry in base["entries"]:
         if entry["kind"] != "organ": continue
         mids = [t["model_id"] for t in entry["model_targets"] if t["model_id"] in models and catalogue._target_matches(models[t["model_id"]], t["target"])]
+        parent = entry.get("parent_id")
         row = _node(entry["id"], entry["label"], "organ", entry["id"], entry["source"], entry["system_ids"],
-                    parent="system:" + entry["system_ids"][0], relation="APPLICATION_SYSTEM_CONTEXT", model_ids=list(dict.fromkeys(mids)), synonyms=entry["synonyms"])
+                    parent=parent or "system:" + entry["system_ids"][0], relation="CURATED_PROFILE_PARENT" if parent else "APPLICATION_SYSTEM_CONTEXT",
+                    model_ids=list(dict.fromkeys(mids)), synonyms=entry["synonyms"],
+                    laterality=entry.get("laterality"), laterality_source="catalogue.laterality" if entry.get("laterality") else None)
         nodes[row["id"]] = row
     atlas_available = atlas_stamp[1] > 0
     atlas = _read(ATLAS if atlas_available else FALLBACK) if (atlas_available or fallback_stamp[1]) else {"structures": []}
@@ -59,9 +76,14 @@ def _build(atlas_stamp, manifest_stamp, fallback_stamp, catalogue_version, regis
             "source": "Existing attributed atlas-index.json; per-chunk commercial rights are not independently established by global source declarations", "review_state": "SOURCE_REFERENCE_NOT_PATIENT_ANATOMY"}
     for item in atlas.get("structures", []):
         asset_ids = ["chunk:" + c["id"] for c in chunks if c["system"] == item["system"] and any(c["mesh_start"] <= mesh < c["mesh_start"] + c["mesh_count"] for mesh in item.get("meshes", []))]
+        side = item.get("side")
+        side_source = "atlas.side" if side else None
+        named = _SIDED_TERMS.get(item["id"])
+        if not side and named and named[0] == item["name"].casefold():
+            side, side_source = named[1], "atlas.name"
         row = _node("atlas:" + item["id"], item["name"], "atlas_structure", item["id"], "Existing attributed atlas index; /anatomy/derived/atlas/ATTRIBUTION.md",
                     catalogue._atlas_system(item["system"], item["name"]), parent="atlas:" + item["parent"] if item.get("parent") else None,
-                    relation="SOURCE_EXPLICIT_PARENT" if item.get("parent") else "NONE", laterality=item.get("side"), laterality_source="atlas.side" if item.get("side") else None,
+                    relation="SOURCE_EXPLICIT_PARENT" if item.get("parent") else "NONE", laterality=side, laterality_source=side_source,
                     asset_ids=asset_ids, synonyms=[item["name_la"]] if item.get("name_la") else [])
         nodes[row["id"]] = row
     manifest = _read(MANIFEST) if manifest_stamp[1] else {"variants": {}}
@@ -106,10 +128,10 @@ def _build(atlas_stamp, manifest_stamp, fallback_stamp, catalogue_version, regis
                         "notice": "Missing local geometry stays unavailable; fallback terminology does not establish a mesh."}}
 
 
-def registry():
-    base = catalogue.bundle()
-    models_hash = hashlib.sha256(json.dumps(catalogue._registry_models(), sort_keys=True).encode()).hexdigest()
-    return _build(_stamp(ATLAS), _stamp(MANIFEST), _stamp(FALLBACK), hashlib.sha256(json.dumps(base, sort_keys=True).encode()).hexdigest(), models_hash)
+def registry(*, base=None, models=None):
+    base = catalogue.bundle() if base is None else base
+    models = catalogue._registry_models() if models is None else models
+    return _build(_stamp(ATLAS), _stamp(MANIFEST), _stamp(FALLBACK), json.dumps(base, sort_keys=True), json.dumps(models, sort_keys=True))
 
 
 def systems():

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { JOB_BUDGET_MS, authHeaders, researchRun, settleReports, waitForJob } from "./jobs.mjs";
 
 test.use({ viewport: { width: 1536, height: 1024 }, launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -85,9 +86,13 @@ test("report and photographed film remain usable across the complete application
     }), "base64");
   }
   const image = await upload(page, token, caseId, "source-film-montage.png", film, "image/png");
-  const processed = await post(page, `/cases/${caseId}/workflow/process-reports`, token, {});
+  const processed = await settleReports(page.request, token, await post(page, `/cases/${caseId}/workflow/process-reports`, token, {}));
   expect(processed.results[0].status).toBe("SUCCEEDED");
-  for (let i = 0; i < 2; i++) await post(page, `/uploads/${image.id}/multimodel`, token, { model_ids: ["brain_ct_rsna_ich_classifier"], declared_input_type: "HEAD_CT" });
+  // Two separate attempts: each job finishes before the next request (an identical active job would be reused).
+  for (let i = 0; i < 2; i++) {
+    const attempt = await post(page, `/uploads/${image.id}/multimodel`, token, { model_ids: ["brain_ct_rsna_ich_classifier"], declared_input_type: "HEAD_CT" });
+    await waitForJob(page.request, token, attempt.queued_job, { budgetMs: JOB_BUDGET_MS.image, label: `multimodel attempt ${i + 1}` });
+  }
   const synthesis = await (await page.request.get(`/api/v1/cases/${caseId}/evidence-synthesis`, { headers: { Authorization: `Bearer ${token}` } })).json();
   expect(synthesis.model_findings).toHaveLength(0);
   expect(synthesis.abstentions).toHaveLength(1);
@@ -106,7 +111,9 @@ test("report and photographed film remain usable across the complete application
   await page.goto(`/imaging?upload=${image.id}`);
   const panel = page.getByAltText("Source film panel 1, viewing preview only");
   await expect(panel).toBeVisible();
-  await expect(page.getByText(/This upload is a suspected photographed CT film or montage/)).toBeVisible();
+  // QA F04: neutral wording; a photograph does not establish CT modality or a montage layout.
+  await expect(page.getByText(/This upload appears to be a photographed medical film; its modality and any panel layout are not established/)).toBeVisible();
+  await expect(page.getByText(/CT film or montage|Original film montage/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Run research model", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Run chest radiograph model", exact: true })).toHaveCount(0);
   await capture(page, folder, "03-film-preview-and-model-gate");
@@ -126,8 +133,8 @@ test("report and photographed film remain usable across the complete application
     await expect(page.locator("section").filter({ has: page.getByText("Selected structure", { exact: true }) }).getByText("Parietal lobe", { exact: true })).toBeVisible({ timeout: 60_000 });
   } else {
     // Clean CI checkouts omit derived geometry. Keep the report association
-    // visible and require an explicit asset failure, without claiming a mesh.
-    await expect(page.getByRole("alert").filter({ hasText: "Asset could not be rendered" })).toBeVisible();
+    // visible and require the preflight unavailable state, without attempting to render a missing mesh.
+    await expect(page.getByTestId("anatomy-assets-unavailable")).toBeVisible();
     await expect(page.getByText(/Documented region: Parietal lobe/).first()).toBeVisible();
     await expect(page.getByText("Click a structure in the model or the hierarchy.", { exact: false })).toBeVisible();
   }
@@ -143,12 +150,15 @@ test("report and photographed film remain usable across the complete application
   const download = page.waitForEvent("download"); await exportButton.click();
   const file = await download; const exportPath = path.join(folder, "research-report.json"); await file.saveAs(exportPath);
   const exported = JSON.parse(readFileSync(exportPath));
-  expect(exported.schema_version).toBe("medtwin-evidence-export-4.0.0");
+  expect(exported.schema_version).toBe("medtwin-evidence-export-4.1.0");
+  // META-03: every finding's score meaning travels with the export, and the stored score is copied unchanged.
+  expect(exported.finding_score_semantics.map((row) => row.finding_id)).toEqual(exported.original_findings.map((finding) => finding.id));
+  exported.finding_score_semantics.forEach((row, index) => expect(row.stored_score).toBe(exported.original_findings[index].raw_confidence));
+  expect(exported.finding_score_semantics.every((row) => row.calibrated_probability === null || row.calibration_status === "APPLIED")).toBe(true);
   expect(exported.case_workflow.case_id).toBe(caseId);
   expect(exported.forecast_evaluation_history).toHaveLength(0);
   await capture(page, folder, "12-research-report");
-  const unexpectedErrors = errors.filter((message) => lobarAssetAvailable || !message.startsWith("Could not load /anatomy/derived/brain-lobes-versal/standard.glb:"));
-  expect(unexpectedErrors).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 test("synthetic reviewed history supports real comparison and baseline output", async ({ page }, testInfo) => {
@@ -158,7 +168,8 @@ test("synthetic reviewed history supports real comparison and baseline output", 
     const exam = await post(page, `/cases/${caseId}/examinations`, token, { exam_date: date + "T00:00:00", modality: "REPORT" });
     await upload(page, token, caseId, `synthetic-${date}.txt`, Buffer.from(`SYNTHETIC SOFTWARE FIXTURE - NOT A PATIENT\nReport date: ${date}\nHeart rate: ${value} bpm.\n`), "text/plain", exam.id);
   }
-  await post(page, `/cases/${caseId}/workflow/process-reports`, token, {});
+  const processed = await settleReports(page.request, token, await post(page, `/cases/${caseId}/workflow/process-reports`, token, {}));
+  expect(processed.results.map((result) => result.status)).toEqual(["SUCCEEDED", "SUCCEEDED", "SUCCEEDED"]);
   const measurements = await (await page.request.get(`/api/v1/cases/${caseId}/measurements`, { headers: { Authorization: `Bearer ${token}` } })).json();
   expect(measurements.filter(m => m.name === "heart_rate")).toHaveLength(3);
   for (const findingId of new Set(measurements.map(m => m.finding_id))) await post(page, `/reviews/${findingId}`, token, { review_status: "CONFIRMED", reviewer_comments: "Synthetic fixture checked for automated software testing; not clinical review." });
@@ -171,8 +182,8 @@ test("synthetic reviewed history supports real comparison and baseline output", 
   await page.goto("/prognosis-studio?organ=heart");
   await page.getByLabel("Observed variable").selectOption("heart_rate|bpm");
   await page.getByRole("checkbox", { name: /these historical observations belong to the same patient/ }).check();
-  await page.getByRole("button", { name: "Evaluate baseline", exact: true }).click();
-  await expect(page.getByText("Research prototype", { exact: true }).last()).toBeVisible();
+  await page.getByRole("button", { name: "Backtest history", exact: true }).click();
+  await expect(page.getByText("Backtest only", { exact: true }).last()).toBeVisible();
   await expect(page.getByText("Backtest MAE / RMSE", { exact: true })).toBeVisible();
   await capture(page, folder, "02-research-baseline");
   await page.goto("/reports");
@@ -180,7 +191,8 @@ test("synthetic reviewed history supports real comparison and baseline output", 
   const download = page.waitForEvent("download"); await page.getByRole("button", { name: "Export JSON", exact: true }).click();
   const file = await download; const exportPath = path.join(folder, "synthetic-longitudinal-report.json"); await file.saveAs(exportPath);
   const data = JSON.parse(readFileSync(exportPath));
-  expect(data.forecast_evaluation_history[0].predicted_value).toBe(76);
+  expect(data.forecast_evaluation_history[0].predicted_value).toBeNull();
+  expect(data.forecast_evaluation_history[0].baseline_analysis.forecast_date).toBeNull();
   expect(data.forecast_evaluation_history[0].baseline_analysis.chronological_series).toHaveLength(3);
   await capture(page, folder, "03-saved-forecast-report");
 });
@@ -190,7 +202,8 @@ test("public digital CT control shows real checkpoint output separately", async 
   const folder = artifacts(testInfo);
   const { token, caseId } = await session(page, "PUBLIC-DATASET-CT-RESEARCH-CONTROL");
   const image = await upload(page, token, caseId, "public-digital-ct-control.png", readFileSync(NATIVE_CT_FILE), "image/png");
-  const run = await post(page, `/uploads/${image.id}/research-inference`, token, { model_id: "brain_ct_rsna_ich_classifier", declared_input_type: "HEAD_CT" });
+  const run = await researchRun(page.request, token, await page.request.post(`/api/v1/uploads/${image.id}/research-inference`, {
+    headers: authHeaders(token), data: { model_id: "brain_ct_rsna_ich_classifier", declared_input_type: "HEAD_CT" } }), { label: "public CT control" });
   expect(run.status).toBe("COMPLETED");
   expect(run.research_output.type).toBe("multilabel_classification");
   writeFileSync(path.join(folder, "research-model-output.json"), JSON.stringify(run, null, 2));
@@ -198,15 +211,36 @@ test("public digital CT control shows real checkpoint output separately", async 
   await page.getByLabel("Research image type").selectOption("HEAD_CT");
   await expect(page.getByRole("columnheader", { name: "Probability", exact: true })).toBeVisible();
   await expect(page.getByText("Research only · not clinically validated", { exact: true })).toBeVisible();
+  // QA F05: a wheel gesture over the viewer changes only the image zoom; the page itself must not scroll with it.
+  const viewer = page.locator('[role="img"]:has(button[aria-label="Reset zoom"])').first();
+  await viewer.scrollIntoViewIfNeeded();
+  const zoomLabel = viewer.locator("span.tabular");
+  await expect(zoomLabel).toHaveText("100%");
+  const roomBelow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+  expect(roomBelow, "the page must be able to scroll down, or this check would pass vacuously").toBeGreaterThan(240);
+  const box = await viewer.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 240);
+  await expect(zoomLabel).toHaveText("89%");
+  expect((await viewer.boundingBox()).y).toBe(box.y);
   await capture(page, folder, "01-real-ct-model-output");
   await page.goto("/multimodal");
   await expect(page.getByRole("link", { name: "Open stored model output", exact: true })).toBeVisible();
   await capture(page, folder, "02-scan-only-model-evidence");
 });
 
+// Workload budget for the native series job: queue wait, series assembly from the encrypted uploads, model load and
+// two network passes per slice (applicability score, then classification), measured on the server from the job's
+// creation to its completion. Measured 2026-11-16 with scripts/bench_head_ct_series.py on the 16-core development
+// workstation during a CPU training run, with one inference thread: 0.12 s per slice for the passes, 0.17 s with 12
+// further busy processes. PyTorch's default 16-thread pool needed 4.4 s per slice under that load; this budget
+// rejects that configuration while allowing for model loading and slower hardware.
+const SERIES_SECONDS_PER_SLICE = 2;
+
 test("native head CT series is analysed slice by slice", async ({ page }, testInfo) => {
   test.skip(SERIES_FILES.length < 3, "Requires a local native head CT control series (run scripts/prepare_e2e_ct_series.py).");
-  test.setTimeout(300_000);
+  const budgetMs = SERIES_SECONDS_PER_SLICE * SERIES_FILES.length * 1000;
+  test.setTimeout(180_000 + budgetMs);
   const folder = artifacts(testInfo);
   const { token, caseId } = await session(page, "PUBLIC-DATASET-HEAD-CT-SERIES");
   for (const name of SERIES_FILES) await upload(page, token, caseId, name, readFileSync(path.join(SERIES_DIR, name)), "application/dicom");
@@ -222,10 +256,44 @@ test("native head CT series is analysed slice by slice", async ({ page }, testIn
   await expect(page.getByText(/read on its own \(this model never sees neighbouring slices\)/)).toBeVisible();
   await page.getByLabel("This series is a non-contrast axial head CT (every slice of one series).").check();
   await capture(page, folder, "01-assembled-native-series");
+  const accepted = page.waitForResponse((response) => response.request().method() === "POST"
+    && response.url().endsWith(`/cases/${caseId}/dicom-series/research-inference`));
   await page.getByRole("button", { name: "Run model" }).click();
-  await expect(page.getByText(/^Model input: each slice alone/)).toBeVisible({ timeout: 240_000 });
+  const response = await accepted;
+  // The request only queues the job; the worker process runs the model.
+  expect(response.status()).toBe(202);
+  const queued = (await response.json()).queued_job;
+  expect(queued.kind).toBe("RESEARCH_SERIES_INFERENCE");
+  expect(queued.execution_mode).toBe("worker");
+  const { job, waitedMs, serverSeconds } = await waitForJob(page.request, token, queued, { budgetMs, label: "native head CT series" });
+  expect(job.attempts).toBe(1);
+  expect(job.progress).toBe(100);
+  expect(serverSeconds * 1000, `server time ${serverSeconds} s for ${SERIES_FILES.length} slices`).toBeLessThanOrEqual(budgetMs);
+  // The saved result, read back from the database: every slice accounted for, pending human review.
+  const headers = authHeaders(token);
+  const run = await (await page.request.get(`/api/v1/research-inference/${job.result_ref.inference_run_id}`, { headers })).json();
+  expect(run.status).toBe("COMPLETED");
+  expect(run.research_output.type).toBe("series_slice_multilabel");
+  expect(run.research_output.slices).toHaveLength(SERIES_FILES.length);
+  expect(run.research_output.slices_analysed + run.research_output.slices_refused).toBe(SERIES_FILES.length);
+  expect(run.findings.map((finding) => finding.review_status)).toEqual(["PENDING_HUMAN_REVIEW"]);
+  const caseJobs = await (await page.request.get(`/api/v1/cases/${caseId}/jobs`, { headers })).json();
+  expect(caseJobs.filter((item) => item.kind === "RESEARCH_SERIES_INFERENCE").map((item) => [item.id, item.status])).toEqual([[job.id, "SUCCEEDED"]]);
+  const timing = { slices: SERIES_FILES.length, budget_seconds: budgetMs / 1000, server_seconds: serverSeconds, client_wait_seconds: waitedMs / 1000,
+    job: { id: job.id, status: job.status, attempts: job.attempts, execution_mode: job.execution_mode, created_at: job.created_at, started_at: job.started_at, finished_at: job.finished_at },
+    run: { id: run.id, execution_time_ms: run.execution_time_ms, slices_analysed: run.research_output.slices_analysed, slices_refused: run.research_output.slices_refused } };
+  writeFileSync(path.join(folder, "series-job-timing.json"), JSON.stringify(timing, null, 2));
+  testInfo.annotations.push({ type: "series-job-seconds", description: `${serverSeconds} of ${budgetMs / 1000} (${SERIES_FILES.length} slices)` });
+  // The page shows the stored output once its polling sees the finished job.
+  await expect(page.getByText(/^Model input: each slice alone/)).toBeVisible({ timeout: 15_000 });
   // Every label row of the series table shows a number; the result stays a research output pending review.
   await expect(page.getByRole("columnheader", { name: "Highest over the series", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Any intracranial haemorrhage", exact: true })).toBeVisible();
   await capture(page, folder, "02-series-model-output");
+  await page.reload();
+  await page.getByRole("radio", { name: "DICOM series" }).or(page.getByRole("button", { name: "DICOM series" })).first().click();
+  await page.getByRole("button", { name: "Assemble series" }).click();
+  await expect(page.getByRole("columnheader", { name: "Highest over the series", exact: true })).toBeVisible({ timeout: 30_000 });
+  const restoredJobs = await (await page.request.get(`/api/v1/cases/${caseId}/jobs`, { headers })).json();
+  expect(restoredJobs.filter(item => item.kind === "RESEARCH_SERIES_INFERENCE")).toHaveLength(1);
 });

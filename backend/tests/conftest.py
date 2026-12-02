@@ -49,6 +49,12 @@ from app.models.entities import (
     VerificationStatus,
 )
 from app.services.auth import get_password_hash, create_access_token
+from app.migrations import APPROVAL_REQUIRED
+
+# Every database a test opens is disposable (setup_test_db refuses anything else; PostgreSQL tests require an empty,
+# disposable MEDTWIN_TEST_POSTGRES_URL), and the owner's approval covers migrating isolated test databases. The tests
+# of the approval gate itself clear this.
+os.environ.setdefault("MEDTWIN_APPROVED_MIGRATIONS", ",".join(sorted(APPROVAL_REQUIRED)))
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -81,6 +87,23 @@ def _workspace_mode(request, monkeypatch):
 
 
 @pytest.fixture
+def managed_upload_dir():
+    """A per-test folder inside the managed upload root for fixture files that a test records as an upload.
+
+    Stored-object reads are confined to UPLOAD_DIR (upload_store.require_managed_object), exactly as in the product;
+    a fixture upload written to tmp_path would be refused as outside managed storage."""
+    import shutil
+    from uuid import uuid4
+
+    from app import config as app_config
+
+    folder = Path(app_config.UPLOAD_DIR) / f"fixture-{uuid4().hex}"
+    folder.mkdir(parents=True)
+    yield folder
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+@pytest.fixture
 def db_session():
     connection = test_engine.connect()
     transaction = connection.begin()
@@ -89,7 +112,8 @@ def db_session():
     yield session
 
     session.close()
-    transaction.rollback()
+    if transaction.is_active:
+        transaction.rollback()
     connection.close()
 
 

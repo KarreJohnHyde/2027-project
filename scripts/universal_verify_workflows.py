@@ -5,6 +5,7 @@ Existing immutable checkpoints and frozen test inputs are never tuned here.
 """
 from __future__ import annotations
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import sys
@@ -17,9 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 def run(state_path: Path, out: Path):
     runner = Runner(read_json(state_path), out)
     results = {"schema_version": "medtwin.universal-native-demo.v1", "scope": "ONE_PUBLIC_INPUT_PER_CHECKPOINT_NOT_NEW_POPULATION_ACCURACY", "workflows": {}}
-    plans = [
-        ("cardiac", 6, 11, "acdc_cardiac_mri_3d_unet", "MRI"),
-    ]
+    plans = []
+    # The cardiac input is found by content, like the brain input below, so the check runs on any isolated QA stack
+    # (it used to name case 6 / upload 11 of the 2026-11-13 review stack). One publisher test frame of ACDC.
+    acdc = read_json(ROOT / "_derived/datasets/acdc-cardiac-segmentation/manifest.json")
+    frame = next(item for item in acdc["cases"] if item["split"] == "test")
+    frame_path = Path(acdc["dataset_root"]) / frame["image_path"]
+    if hashlib.sha256(frame_path.read_bytes()).hexdigest() != frame["image_sha256"]:
+        raise ValueError("Frozen public cardiac input checksum mismatch")
+    cases = runner.call("GET", "/cases")
+    cardiac = next((item for item in cases if item["pseudonymous_id"] == "UNIVERSAL-CARDIAC-ACDC-QA"), None) or runner.call(
+        "POST", "/cases", json={"pseudonymous_id": "UNIVERSAL-CARDIAC-ACDC-QA", "description": "One public ACDC research input; no private patient record. Not clinical validation."})
+    cardiac_upload = next((item for item in runner.call("GET", f"/cases/{cardiac['id']}/uploads") if item["file_hash"] == frame["image_sha256"]), None) \
+        or runner.upload(cardiac["id"], f"public-acdc-{frame_path.name}", frame_path.read_bytes(),
+                         "application/gzip" if frame_path.name.endswith(".gz") else "application/octet-stream")
+    plans.append(("cardiac", cardiac["id"], cardiac_upload["id"], "acdc_cardiac_mri_3d_unet", "MRI"))
     # Create a separate permitted research case for the actual 2-channel native
     # diffusion volume; it must not be substituted with an ordinary image.
     manifest = read_json(ROOT / "_derived/datasets/isles22-dwi-adc/manifest.json")
@@ -63,7 +76,7 @@ def run(state_path: Path, out: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--state", type=Path, default=ROOT / ".cache/review-20261113/stack.json")
-    parser.add_argument("--out", type=Path, default=ROOT / "artifacts/universal-2026-11-13/native-workflows")
+    parser.add_argument("--out", type=Path, default=ROOT / f"artifacts/live-checks-{datetime.now(timezone.utc):%Y-%m-%d}/native-workflows")  # never the 2026-11-13 evidence
     args = parser.parse_args()
     try:
         run(args.state, args.out)

@@ -1,0 +1,171 @@
+{
+  "approval": "owner, in chat, 26 November 2026 (BiomedBERT Phase 1)",
+  "model": {
+    "repository": "https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+    "revision": "e1354b7a3a09615f6aba48dfad4b7a613eef7062",
+    "licence": "MIT (model card and LICENSE.md in the repository)",
+    "acquired_at": "2026-11-26T14:39:58+00:00",
+    "publisher_files": {
+      "pytorch_model.bin": {
+        "bytes": 440474434,
+        "sha256": "ad7bbb66376cfd6b2db3447192b034efe016337cbef135c35c411fd61b13c193",
+        "integrity": "PUBLISHER_LFS_SHA256_MATCHED"
+      },
+      "config.json": {
+        "bytes": 385,
+        "sha256": "56bab767c02bc792897638feb8addc06d483d9c73769a5f554bbabea1f5507a1",
+        "integrity": "SIZE_MATCHED_NO_PUBLISHER_HASH"
+      },
+      "vocab.txt": {
+        "bytes": 226150,
+        "sha256": "79489a52be45e6fa033521e8ce8e4f62aedc0a742ee2aa6fc04667e5b0b1454d",
+        "integrity": "SIZE_MATCHED_NO_PUBLISHER_HASH"
+      },
+      "tokenizer_config.json": {
+        "bytes": 28,
+        "sha256": "53b6f42b8b8daddbdc6d3532c324187a92b46c1602bd6e8d4ad5a413b4fc90e1",
+        "integrity": "SIZE_MATCHED_NO_PUBLISHER_HASH"
+      },
+      "LICENSE.md": {
+        "bytes": 1072,
+        "sha256": "8542b3a65414366ae3228e8f1658e538ec95f9b8855599c9c6e36751d592be66",
+        "integrity": "SIZE_MATCHED_NO_PUBLISHER_HASH"
+      }
+    },
+    "conversion": {
+      "converted_at": "2026-11-26T14:40:00+00:00",
+      "loader": "torch.load(weights_only=True) in an isolated interpreter (python -I)",
+      "tensors": 208,
+      "parameters": 133577846,
+      "tensor_by_tensor_equal": true,
+      "torch": "2.14.1+cu130",
+      "files": {
+        "model.safetensors": {
+          "bytes": 534335672,
+          "sha256": "4f8693eb6b9bf49e41100de1ddd6e58f7d9804a208fc1c03b4d106d034435c95"
+        },
+        "config.json": {
+          "bytes": 385,
+          "sha256": "56bab767c02bc792897638feb8addc06d483d9c73769a5f554bbabea1f5507a1"
+        },
+        "vocab.txt": {
+          "bytes": 226150,
+          "sha256": "79489a52be45e6fa033521e8ce8e4f62aedc0a742ee2aa6fc04667e5b0b1454d"
+        },
+        "tokenizer_config.json": {
+          "bytes": 28,
+          "sha256": "53b6f42b8b8daddbdc6d3532c324187a92b46c1602bd6e8d4ad5a413b4fc90e1"
+        },
+        "LICENSE.md": {
+          "bytes": 1072,
+          "sha256": "8542b3a65414366ae3228e8f1658e538ec95f9b8855599c9c6e36751d592be66"
+        }
+      }
+    }
+  },
+  "corpora": {
+    "files": [
+      {
+        "corpus": "ncbi-disease",
+        "role": "train",
+        "url": "https://www.ncbi.nlm.nih.gov/CBBresearch/Dogan/DISEASE/NCBItrainset_corpus.zip",
+        "file": "ncbi-disease/download/NCBItrainset_corpus.zip",
+        "bytes": 324523,
+        "sha256": "26157233d70aeda0b2ac1dda4fc9369b0717bd888f5afe511d0c1c6a5ad307a0",
+        "fetched_at": "2026-11-26T14:41:37+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "ncbi-disease",
+        "role": "development",
+        "url": "https://www.ncbi.nlm.nih.gov/CBBresearch/Dogan/DISEASE/NCBIdevelopset_corpus.zip",
+        "file": "ncbi-disease/download/NCBIdevelopset_corpus.zip",
+        "bytes": 57666,
+        "sha256": "61681ad09356619c8f4f3e1738663dd007ad0135720fdc90195120fea944cbe9",
+        "fetched_at": "2026-11-26T14:41:39+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "ncbi-disease",
+        "role": "sealed",
+        "url": "https://www.ncbi.nlm.nih.gov/CBBresearch/Dogan/DISEASE/NCBItestset_corpus.zip",
+        "file": "ncbi-disease/sealed/NCBItestset_corpus.zip",
+        "bytes": 60234,
+        "sha256": "b978442f39c739deb6619c70e7b07327d9eb1b71aff64996c02a592435583f46",
+        "fetched_at": "2026-11-26T14:41:42+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "ncbi-disease",
+        "role": "terms",
+        "url": "https://www.ncbi.nlm.nih.gov/CBBresearch/Dogan/DISEASE/disclaimer.html",
+        "file": "ncbi-disease/download/PUBLIC_DOMAIN_NOTICE.html",
+        "bytes": 9881,
+        "sha256": "fa635668bca50254e3c605580569115b18829c5ced7240754482cde70a7b5312",
+        "fetched_at": "2026-11-26T14:41:45+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "bc5cdr",
+        "role": "train",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pub/lu/BC5CDR/CDR_TrainingSet.PubTator.txt",
+        "file": "bc5cdr/download/CDR_TrainingSet.PubTator.txt",
+        "bytes": 1129998,
+        "sha256": "7afcec134e3d4871e74b0398d92850d3c9ac94c0bdc780003f2d60184c012bd8",
+        "fetched_at": "2026-11-26T14:41:47+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "bc5cdr",
+        "role": "development",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pub/lu/BC5CDR/CDR_DevelopmentSet.PubTator.txt",
+        "file": "bc5cdr/download/CDR_DevelopmentSet.PubTator.txt",
+        "bytes": 1127990,
+        "sha256": "9e18d8e700168887a7919e62f67ac2ce2357e3f409a48ee992906abdd80fe3e5",
+        "fetched_at": "2026-11-26T14:41:49+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "bc5cdr",
+        "role": "sealed",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pub/lu/BC5CDR/CDR_TestSet.PubTator.txt",
+        "file": "bc5cdr/sealed/CDR_TestSet.PubTator.txt",
+        "bytes": 1168687,
+        "sha256": "a3c48d5f35bdfce20c2371778abedc9fd24d1da092207072e5181ad53c8d0e2f",
+        "fetched_at": "2026-11-26T14:41:51+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "bc5cdr",
+        "role": "terms",
+        "url": "https://ftp.ncbi.nlm.nih.gov/pub/lu/BC5CDR/README.txt",
+        "file": "bc5cdr/download/README.txt",
+        "bytes": 2841,
+        "sha256": "926992c39d681becfdf9ba907de8d9e5096d1b44eabc014d22ba8f8d387a491f",
+        "fetched_at": "2026-11-26T14:41:52+00:00",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "bioscope",
+        "role": "corpus_no_official_split",
+        "url": "https://rgai.inf.u-szeged.hu/sites/rgai.inf.u-szeged.hu/files/bioscope.zip",
+        "file": "bioscope/download/bioscope.zip",
+        "bytes": 1078189,
+        "sha256": "b20b525506f783ab9c120548ac4022ab587bf7cc419beaf759f7253f0cf0b1d1",
+        "transport": "PowerShell Invoke-WebRequest, Windows certificate store, verification on",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      },
+      {
+        "corpus": "bioscope",
+        "role": "terms",
+        "url": "https://rgai.inf.u-szeged.hu/node/105",
+        "file": "bioscope/download/HOMEPAGE.html",
+        "bytes": 16419,
+        "sha256": "8a86f560ecb5a89cb765e54df107f5b5c44a94da5dba5333995091b77151da6b",
+        "transport": "PowerShell Invoke-WebRequest, Windows certificate store, verification on",
+        "integrity": "FIRST_SEEN_NO_PUBLISHER_HASH"
+      }
+    ]
+  },
+  "note": "Bundles live under _derived/ (git-ignored). Sealed files are hashed only and stay unread until the registered held-out evaluation."
+}

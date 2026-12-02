@@ -1,0 +1,117 @@
+{
+  "schema_version": "medtwin.upload-review-execution.v1",
+  "recorded_at": "2026-11-17T18:48:29.903631+00:00",
+  "python_counts": {
+    "passed": 1691,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "python_source_unchanged": true,
+  "browser_stats": {
+    "startTime": "2026-11-17T18:37:52.380Z",
+    "duration": 294155.526,
+    "expected": 65,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "browser_source_unchanged": true,
+  "source_snapshot_sha256": "4eaf06560419d20d0b381dd42e34f4c47551286990f06a5f0bf42a5e93066b01",
+  "same_python_and_browser_source": true,
+  "supplied_files_read": 19,
+  "distinct_documents": 10,
+  "registry_entries": 47,
+  "matching_primary_checkpoints": 37,
+  "checkpoint_load_successes": 22,
+  "checkpoint_load_device": "cuda",
+  "development_training_device": "cpu",
+  "model_evidence_links_repaired": 5,
+  "manifest_rows_checked": 907918,
+  "byte_verification_scope": "DETERMINISTIC_512_MIB_SAMPLE",
+  "new_training_candidates": 2,
+  "original_checkpoint_identities_preserved": true,
+  "dataset_registry_preserved": true,
+  "research_model_promotion": false,
+  "clinical_validation": false,
+  "all_models_above_98_verified": false,
+  "independent_final_cohorts": "MISSING_FOR_APPLICABLE_PROMOTION_CLAIMS",
+  "artifacts": [
+    {
+      "path": "artifacts/upload-review-2026-11-17/full-integrations-verified/record.json",
+      "sha256": "0d40441faef19c97418dfbd7787496bab46713bc347e033d7b80eef7a0065745"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/browser-verified/record.json",
+      "sha256": "496a80e272e8c7ed9f71df0d14fb4b248f28375421bea02a329ab62cd7489aaa"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/frontend-verification.json",
+      "sha256": "5c1dcb2e54b45f5df84b7208e012377808fc88dc72367f04785cc20d4953e79e"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/inventory-final/review.json",
+      "sha256": "e03eff98ce8ce9fd174bf2d3e6133dd3c4e2a40916d4f110b51a0430b157e808"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/model-operations-final.json",
+      "sha256": "2b29c6ae4b62d02ca7dbb45c658d90747612852762481d8f24c3e0d7ea5a7784"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/dataset-integrity.json",
+      "sha256": "658d9b8b4306964f7d68190f995535674ef70aeec505e4c069f1d7b0daf78c77"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/qualification-matrix.json",
+      "sha256": "7288933ad50922da0aabae97f9a3ae453303afb97df408d799886478889e4f09"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/quarantine-manifest.json",
+      "sha256": "d0daa2bf4fbe95914a905617eb4a9e92f016e5c614ef2224e2367a54c3c85c08"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/development-recipes.json",
+      "sha256": "cd46cc6546db8d4b4bc06038591f0d622f8adee183104e2828e9ba4d7f5105f4"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/cpu-recipes.json",
+      "sha256": "6e188eea9374f57af450c80de4befcf481b80378f7c399afb5157f3f18c03ae1"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/kvasir-ablation-final/protocol.json",
+      "sha256": "033501b3379649dffd59241b6d7feb5547772c7c46c750733eae4d80eb83f0c3"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/kvasir-ablation-final/receipt.json",
+      "sha256": "994e09d008803b988ee413b8843543da70761443355273b951ec96216ebd223a"
+    },
+    {
+      "path": "artifacts/upload-review-2026-11-17/kvasir-ablation-final/validation-diagnostics.json",
+      "sha256": "c8eb53c7e0988d0dd3efb4e427c6e8dd6827c42d48a5e31c9f8370330de3b149"
+    },
+    {
+      "path": "docs/validation/models/reconciled-2026-11-17/repair-receipt.json",
+      "sha256": "7ff50cddee7c2dc04ddfeda5fec972e289caf7dc487fd7bec6338f9d744139ba"
+    },
+    {
+      "path": "docs/implementation/2026-11-17/UPLOAD_REVIEW_AND_98_TARGET.md",
+      "sha256": "27700ebaf59cb38bcd6cd8013c73932e2d07ddf61498a07fe4d355745b9afecf"
+    },
+    {
+      "path": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "sha256": "3c9ec703e8c8ae0cfc113bef22e6b7308e2a6455227aa39904ae136a9d3f0c16"
+    },
+    {
+      "path": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.csv",
+      "sha256": "671d1c0a657d19ca0e6ad683bae1641ac28241daa7d1e5c5f75f18e1b5ca7d80"
+    }
+  ],
+  "remaining_limits": [
+    "Full-dataset byte verification",
+    "Independent semantic annotation adjudication",
+    "Applicable rights and derived-weight reviews",
+    "Patient identity gaps and quarantined overlap",
+    "Fresh independent final cohorts",
+    "Kidney rights and hardware stability approval"
+  ]
+}

@@ -1,11 +1,17 @@
 import type { AnatomyManifest, AnatomyVariant, AtlasIndex, AtlasStructure, TierName } from "./types";
 import type { DetailPreference } from "../lib/preferences";
+export { probeAsset } from "./assetProbe";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/+$/, "");
+// Optional host for the large binary anatomy models (e.g. a public object-storage prefix). Manifests and the atlas index
+// stay with the site; only model files move. Unset: models are served from the site itself (local development).
+const MODEL_BASE = String(import.meta.env.VITE_ANATOMY_ASSET_BASE_URL ?? "").replace(/\/+$/, "");
+const MODEL_FILE = /\.(glb|gltf|bin|ktx2|webp|png|jpe?g)$/i;
 
-/** Manifest paths are site-absolute; prefix the deployment base path. */
+/** Manifest paths are site-absolute; model files may be served from VITE_ANATOMY_ASSET_BASE_URL. */
 export function assetUrl(path: string): string {
-  return `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
+  const absolute = path.startsWith("/") ? path : `/${path}`;
+  return MODEL_BASE && MODEL_FILE.test(absolute) ? `${MODEL_BASE}${absolute}` : `${BASE}${absolute}`;
 }
 
 let manifestPromise: Promise<AnatomyManifest> | null = null;

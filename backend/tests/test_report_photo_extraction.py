@@ -47,6 +47,23 @@ def test_known_words_and_unknown_names_are_not_split():
     assert normalise(text)[0] == text
 
 
+def test_terms_named_by_a_suffix_group_are_whole_words():
+    # 2026-11-19 stress test (synthetic scans): "embol(?:ism|us|i)" supplied only "embol", so the full term was
+    # split as "embol ism" or left glued; WBC/RBC abbreviations glued to "Count" stayed unreadable.
+    assert normalise("Ruleoutpulmonaryembolism.")[0] == "Rule out pulmonary embolism."
+    assert normalise("pulmonaryembolism")[0] == "pulmonary embolism"
+    assert normalise("TotalWBCCount 7,800 /cumm")[0] == "Total WBC Count 7,800 /cumm"
+    assert normalise("RBCCount 4.6")[0] == "RBC Count 4.6"
+    statements = _by_entity(_statements("Ruleoutpulmonaryembolism.\n"))
+    assert statements["Pulmonary embolism"]["certainty"] == "HYPOTHETICAL"
+
+
+def test_ocr_read_of_micro_iu_as_lower_case_l_is_the_tsh_unit():
+    tsh = _labs("TSH: 2.35 μlU/mL (0.27 - 4.20)\n")["tsh"]
+    assert tsh["value"] == 2.35 and tsh["unit"] == "mIU/L"
+    assert (tsh["reference_low"], tsh["reference_high"]) == (0.27, 4.2)
+
+
 # --- Assertion and scope ---------------------------------------------------------------
 
 def test_glued_negations_are_negated_not_affirmed():
@@ -90,6 +107,17 @@ def test_uncertainty_after_a_dash_ends_an_earlier_negation():
     assert statements["Nerve palsy"]["negation"] == "AFFIRMED"
     assert statements["Nerve palsy"]["certainty"] == "UNCERTAIN"
     assert statements["Elevated hemidiaphragm"]["negation"] == "AFFIRMED"
+
+
+def test_possible_cholecystitis_is_an_uncertain_gallbladder_condition():
+    # Stress-test finding of 2026-11-17 ("cholecystitis vocabulary"): the condition was not catalogued, so the
+    # statement was missed; cholecystectomy (a procedure) and cholelithiasis must stay distinct.
+    statements = _by_entity(_statements("Possible early cholecystitis.\nStatus post cholecystectomy.\nNo gallstones.\n"))
+    assert statements["Cholecystitis"]["negation"] == "AFFIRMED"
+    assert statements["Cholecystitis"]["certainty"] == "UNCERTAIN"
+    assert statements["Cholecystitis"]["category"] == "CONDITION"
+    assert statements["Hepatobiliary surgery"]["category"] == "PROCEDURE"
+    assert statements["Cholelithiasis"]["negation"] == "NEGATED"
 
 
 def test_glued_rule_out_keeps_the_finding_hypothetical():
@@ -629,3 +657,71 @@ def test_valve_findings_name_the_lesion_and_keep_their_written_severity():
     assert ("Tricuspid regurgitation", "AFFIRMED", ("Trivial",)) in found
     assert ("Vertebral compression deformity", "AFFIRMED", ("Moderate to severe",)) in found
     assert not any(item["entity"] == "Valvular heart disease" for item in statements)
+
+
+# 2026-11-20 real-document verification (redacted owner documents; only the defect shapes are reproduced here).
+
+def test_garbled_ocr_before_an_affirmed_finding_needs_review():
+    # The report printed "No evidence of dysplasia"; OCR garbled the line holding "No".
+    text = ("MICROSCOPIC DESCRIPTION\nFocally at a foci there is mucin with basophilic stromal xqzvbnmlkjhgfdsawq\n"
+            "evidence of dysplasia/ malignancy.")
+    found = {item["entity"]: item for item in _statements(text)}
+    for entity in ("Dysplasia", "Malignancy"):
+        assert found[entity]["negation"] == "AFFIRMED" and found[entity]["certainty"] == "UNCERTAIN"
+        assert "OCR_UNREADABLE_CONTEXT" in [cue["type"] for cue in found[entity]["cues"]]
+
+
+def test_readable_context_and_long_real_words_keep_their_reading():
+    negated = {item["entity"]: item for item in _statements("MICROSCOPIC DESCRIPTION\nThere is no evidence of dysplasia/ malignancy.")}
+    assert negated["Dysplasia"]["negation"] == "NEGATED" and negated["Dysplasia"]["certainty"] == "CERTAIN"
+    affirmed = {item["entity"]: item for item in _statements("MICROSCOPIC DESCRIPTION\nImmunohistochemistry shows evidence of dysplasia.")}
+    assert affirmed["Dysplasia"]["certainty"] == "CERTAIN"
+    assert not [cue for cue in affirmed["Dysplasia"]["cues"] if cue["type"] == "OCR_UNREADABLE_CONTEXT"]
+
+
+def test_glued_ratio_label_with_a_flag_is_read():
+    [ratio] = extract_numeric_measurements("LIPID PROFILE\nTotalCholesterolHDLRatio 4.4* <5.0", [0])
+    assert (ratio["name"], ratio["value"], ratio["unit"]) == ("cholesterol_hdl_ratio", 4.4, "{ratio}")
+
+
+def test_mg_dl_with_its_slash_read_as_l_is_mg_dl():
+    [calcium] = extract_numeric_measurements("BIOCHEMISTRY\nCALCIUM 9.1 mgldl 8.5-10.5", [0])
+    assert (calcium["name"], calcium["value"], calcium["unit"], calcium["raw_unit"]) == ("calcium", 9.1, "mg/dL", "mgldl")
+
+
+def test_a_misspelled_million_cells_unit_is_the_rbc_count_unit():
+    [rbc] = extract_numeric_measurements("HAEMATOLOGY\nRBC COUNT 5.12 milioncells/UL 4.5-5.5", [0])
+    assert (rbc["name"], rbc["value"], rbc["unit"]) == ("red_blood_cell_count", 5.12, "10^12/L")
+
+
+def test_secondary_model_statements_get_the_same_ocr_review():
+    from app.services.nlp_processor import ocr_context_review
+    from app.services.scispacy_adapter import entity_statements
+
+    text = ("MICROSCOPIC DESCRIPTION\nFocally at a foci there is mucin with basophilic stromal xqzvbnmlkjhgfdsawq\n"
+            "evidence of dysplasia/ malignancy.")
+    start = text.index("dysplasia")
+    [model] = entity_statements(text, [{"start": start, "end": start + 9, "text": "dysplasia", "category": "MODEL_ENTITY",
+                                        "cue": "synthetic:DISEASE", "extractor_version": "synthetic"}])
+    assert model["negation"] == "AFFIRMED" and model["certainty"] == "UNCERTAIN"
+    assert "OCR_UNREADABLE_CONTEXT" in [cue["type"] for cue in model["cues"]]
+    # RadGraph-style readings (negation and certainty from the model's own label) are reviewed the same way.
+    review = {"negation": "AFFIRMED", "certainty": "CERTAIN", "cues": []}
+    ocr_context_review(text, text.index("Focally"), start, review)
+    assert review["certainty"] == "UNCERTAIN"
+    negated = {"negation": "NEGATED", "certainty": "CERTAIN", "cues": []}
+    ocr_context_review(text, text.index("Focally"), start, negated)
+    assert negated == {"negation": "NEGATED", "certainty": "CERTAIN", "cues": []}
+
+
+def test_triglycerides_read_as_tn_with_a_glued_flag_and_unit():
+    [tg] = extract_numeric_measurements("Fasting Lipid Profile-FLP\nSerum Tnglycerides 182*mg/dl 50-150", [0])
+    assert (tg["name"], tg["value"], tg["unit"]) == ("triglycerides", 182.0, "mg/dL")
+
+
+def test_a_wrapped_mchc_label_read_out_of_order_is_mchc_not_mch():
+    [mchc] = extract_numeric_measurements(
+        "HAEMATOLOGY\nConcentration (MCHC) Mean Corpuscular Haemoglobin 29.1 g/dL Male:31.5-34.5", [0])
+    assert (mchc["name"], mchc["value"], mchc["unit"]) == ("mchc", 29.1, "g/dL")
+    [mch] = extract_numeric_measurements("HAEMATOLOGY\nMean Corpuscular Haemoglobin (MCH) 21.0 pg 27-32", [0])
+    assert (mch["name"], mch["unit"]) == ("mch", "pg")

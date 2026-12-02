@@ -2,13 +2,23 @@
 Probability Calibration and Metric Evaluation Module for MedTwin.
 Implements Section VI-F (Equation 15) of the IEEE manuscript.
 
-Metrics implemented:
-- Brier Score (BS) (Eq. 15a)
-- Expected Calibration Error (ECE) (Eq. 15b)
-- Temperature Scaling for probability calibration
+Implemented here:
+- Brier Score (BS) (Eq. 15a) and Expected Calibration Error (ECE) (Eq. 15b).
+- ``apply_temperature_scaling``: applies a GIVEN temperature; it fits nothing.
+- ``fit_temperature``: fits T by minimising multiclass NLL on a reserved development split.
+- ``fit_isotonic`` / ``apply_isotonic``: binary isotonic calibration (pool-adjacent-violators), fitted on development data.
+- ``risk_coverage_curve``: selective risk against coverage, with a tie-aware AURC.
+- ``select_abstention_threshold``: a threshold from a grid fixed in advance, chosen by fixed-sequence (default) or
+  Bonferroni testing of one-sided Clopper-Pearson bounds on selective risk against a predeclared target (Learn-then-Test
+  style). If none passes, it abstains on everything. ``selective_outcome`` reports coverage and risk on separate
+  evaluation data.
+
+Every fitting function is for development data. Fitting a calibrator or choosing a threshold on the evaluation or
+held-out split invalidates that split. The serving path does not import this module (see the META audit, 26 Nov 2026);
+wiring a fitted calibrator into a served model needs that model's own validation evidence.
 """
 
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
 
 
@@ -134,3 +144,181 @@ def apply_temperature_scaling(logits: np.ndarray, temperature: float = 1.25) -> 
         exp_scaled = np.exp(scaled_logits)
     probs = exp_scaled / np.sum(exp_scaled, axis=-1, keepdims=True)
     return probs
+
+
+def _binary_pair(confidences: np.ndarray, correctness: np.ndarray, *, scores_in_unit: bool = True) -> Tuple[np.ndarray, np.ndarray]:
+    confidences = _finite_array(confidences, "confidences")
+    correctness = _finite_array(correctness, "correctness")
+    if confidences.ndim != 1 or confidences.shape != correctness.shape:
+        raise ValueError("confidences and correctness must have identical 1-D shapes.")
+    if scores_in_unit and np.any((confidences < 0) | (confidences > 1)):
+        raise ValueError("confidences must be in [0, 1].")
+    if not np.all((correctness == 0) | (correctness == 1)):
+        raise ValueError("correctness must contain binary indicators.")
+    return confidences, correctness
+
+
+def _multiclass_nll(logits: np.ndarray, labels: np.ndarray, temperature: float) -> float:
+    scaled = logits / temperature
+    shifted = scaled - scaled.max(axis=1, keepdims=True)
+    log_norm = np.log(np.exp(shifted).sum(axis=1))
+    return float(np.mean(log_norm - shifted[np.arange(len(labels)), labels]))
+
+
+def fit_temperature(logits: np.ndarray, labels: np.ndarray, *, bounds: Tuple[float, float] = (0.05, 20.0)) -> Dict[str, Any]:
+    """Fit a single temperature T on a reserved DEVELOPMENT split by minimising mean multiclass negative log-likelihood.
+
+    ``logits`` is N x C (C >= 2); ``labels`` holds integer classes 0..C-1. The search is over log T within ``bounds``;
+    ``at_bound`` flags a fit that hit an edge (usually too little data or a degenerate split). The returned T is meant for
+    ``apply_temperature_scaling``.
+    """
+    from scipy.optimize import minimize_scalar
+
+    logits = _finite_array(logits, "logits")
+    labels = _finite_array(labels, "labels")
+    if logits.ndim != 2 or logits.shape[1] < 2 or labels.ndim != 1 or len(labels) != len(logits) or len(labels) < 2:
+        raise ValueError("fit_temperature needs N x C logits (C >= 2, N >= 2) and N integer labels.")
+    if not np.all(labels == np.round(labels)) or labels.min() < 0 or labels.max() >= logits.shape[1]:
+        raise ValueError("labels must be integer class indices within the logit columns.")
+    low, high = bounds
+    if not (0 < low < 1 < high):
+        raise ValueError("bounds must satisfy 0 < low < 1 < high.")
+    labels = labels.astype(np.int64)
+    result = minimize_scalar(lambda log_t: _multiclass_nll(logits, labels, float(np.exp(log_t))),
+                             bounds=(np.log(low), np.log(high)), method="bounded", options={"xatol": 1e-6})
+    temperature = float(np.exp(result.x))
+    edge = 1e-3 * (np.log(high) - np.log(low))
+    return {"temperature": temperature, "nll_before": _multiclass_nll(logits, labels, 1.0),
+            "nll_after": _multiclass_nll(logits, labels, temperature), "n": int(len(labels)),
+            "at_bound": bool(result.x <= np.log(low) + edge or result.x >= np.log(high) - edge)}
+
+
+def fit_isotonic(scores: np.ndarray, labels: np.ndarray) -> Dict[str, Any]:
+    """Binary isotonic calibration by pool-adjacent-violators, fitted on DEVELOPMENT data.
+
+    Tied scores are pooled first, so the fit does not depend on input order. Returns non-decreasing blocks
+    ``[{"low", "high", "value", "weight"}]`` over the score axis; ``apply_isotonic`` evaluates them.
+    """
+    scores, labels = _binary_pair(scores, labels, scores_in_unit=False)
+    order = np.argsort(scores, kind="stable")
+    scores, labels = scores[order], labels[order]
+    unique, start = np.unique(scores, return_index=True)
+    counts = np.diff(np.append(start, len(scores)))
+    sums = np.add.reduceat(labels, start)
+    blocks: List[List[float]] = []  # [low, high, label_sum, weight]
+    for value, total, weight in zip(unique, sums, counts):
+        blocks.append([float(value), float(value), float(total), float(weight)])
+        while len(blocks) > 1 and blocks[-2][2] / blocks[-2][3] > blocks[-1][2] / blocks[-1][3]:
+            low, _, total_a, weight_a = blocks[-2]
+            _, high, total_b, weight_b = blocks.pop()
+            blocks[-1] = [low, high, total_a + total_b, weight_a + weight_b]
+    return {"method": "isotonic-pav", "n": int(len(scores)),
+            "blocks": [{"low": b[0], "high": b[1], "value": b[2] / b[3], "weight": int(b[3])} for b in blocks]}
+
+
+def apply_isotonic(model: Dict[str, Any], scores: np.ndarray) -> np.ndarray:
+    """Step function from ``fit_isotonic``: each score takes the value of the last block starting at or below it.
+    Scores below the fitted range take the first block's value (no extrapolation beyond the fitted values)."""
+    scores = _finite_array(scores, "scores")
+    lows = np.array([block["low"] for block in model["blocks"]])
+    values = np.array([block["value"] for block in model["blocks"]])
+    return values[np.clip(np.searchsorted(lows, scores, side="right") - 1, 0, len(values) - 1)]
+
+
+def risk_coverage_curve(confidences: np.ndarray, correctness: np.ndarray) -> Dict[str, Any]:
+    """Selective risk (error rate among accepted inputs) at every confidence threshold, accepting confidence >= t.
+
+    Tied confidences are accepted or refused together, so each curve point is a reachable operating point. AURC is
+    the tie-aware area: each threshold's selective risk weighted by the share of inputs it adds.
+    """
+    confidences, correctness = _binary_pair(confidences, correctness)
+    n = len(confidences)
+    order = np.argsort(-confidences, kind="stable")
+    sorted_conf, errors = confidences[order], 1.0 - correctness[order]
+    cumulative_errors = np.cumsum(errors)
+    points, aurc, previous = [], 0.0, 0
+    for threshold in np.unique(sorted_conf)[::-1]:
+        accepted = int(np.searchsorted(-sorted_conf, -threshold, side="right"))
+        risk = float(cumulative_errors[accepted - 1] / accepted)
+        aurc += risk * (accepted - previous) / n
+        previous = accepted
+        points.append({"threshold": float(threshold), "accepted": accepted, "coverage": accepted / n,
+                       "selective_risk": risk})
+    return {"n": n, "full_coverage_risk": float(errors.mean()), "aurc": float(aurc), "points": points}
+
+
+DEFAULT_THRESHOLD_GRID = tuple(round(1 - i / 100, 2) for i in range(1, 101))  # 0.99, 0.98, ..., 0.00 (fixed in advance)
+
+
+def select_abstention_threshold(confidences: np.ndarray, correctness: np.ndarray, *, target_risk: float,
+                                delta: float = 0.05, min_accepted: int = 1,
+                                thresholds: Tuple[float, ...] = DEFAULT_THRESHOLD_GRID,
+                                procedure: str = "bonferroni") -> Dict[str, Any]:
+    """Choose an abstention threshold on a DEVELOPMENT threshold split with a risk guarantee (Learn-then-Test style).
+
+    For each threshold t in a grid FIXED BEFORE SEEING THE DATA, test H_t: selective risk(t) > target_risk with the
+    one-sided Clopper-Pearson bound on the errors among the k accepted inputs. Two procedures control the chance of
+    choosing any threshold whose true selective risk exceeds the target at ``delta``:
+
+    - ``bonferroni`` (default): every grid threshold is tested at delta / len(grid); the passing threshold with the
+      largest coverage is chosen. Each test is exact given its own accepted count, and the family is fixed in advance.
+    - ``fixed_sequence``: thresholds are tested from most to least conservative at level delta, stopping at the first
+      that is not rejected, including one with fewer than ``min_accepted`` inputs. That strict stopping rule is what
+      makes it valid without a correction. It loses power when the grid starts where almost nothing is accepted, so
+      start the grid where enough inputs are accepted (decided before seeing the data). Skipping low-count thresholds
+      instead would make the sequence data-dependent.
+
+    Assumptions behind the bound:
+    - the threshold split and the data the threshold is later applied to are exchangeable (no distribution shift);
+    - given k accepted inputs at a fixed t, their errors are Binomial(k, risk(t));
+    - the grid does not depend on the threshold split. Thresholds read off the split's own confidence values would make
+      the family data-dependent and void the guarantee, which is why the grid is an argument fixed in advance.
+
+    If no threshold passes, the result is ABSTAIN_ALL (threshold None). That is a safe refusal, not a strict-target pass,
+    and coverage of valid inputs is reported separately. Report the chosen threshold's coverage and risk on separate
+    evaluation data with ``selective_outcome``; development figures are optimistic by construction.
+    """
+    from scipy.stats import beta
+
+    if not (0 <= target_risk < 1) or not (0 < delta < 1) or min_accepted < 1:
+        raise ValueError("target_risk must be in [0, 1), delta in (0, 1) and min_accepted >= 1.")
+    if procedure not in ("fixed_sequence", "bonferroni"):
+        raise ValueError("procedure must be 'fixed_sequence' or 'bonferroni'.")
+    grid = sorted({float(t) for t in thresholds}, reverse=True)
+    if not grid or any(not 0 <= t <= 1 for t in grid):
+        raise ValueError("thresholds must be a nonempty grid within [0, 1].")
+    confidences, correctness = _binary_pair(confidences, correctness)
+    level = delta if procedure == "fixed_sequence" else delta / len(grid)
+    chosen, tested = None, 0
+    for t in grid:
+        accepted = confidences >= t
+        k = int(accepted.sum())
+        tested += 1
+        if k < min_accepted:
+            if procedure == "fixed_sequence":
+                break  # cannot be rejected, so the sequence ends here
+            continue
+        e = int(k - correctness[accepted].sum())
+        upper = 1.0 if e >= k else float(beta.ppf(1 - level, e + 1, k - e))
+        if upper <= target_risk:
+            if chosen is None or k > chosen["accepted"]:
+                chosen = {"threshold": t, "accepted": k, "coverage": k / len(confidences), "selective_risk": e / k,
+                          "risk_upper_bound": upper}
+        elif procedure == "fixed_sequence":
+            break
+    base = {"target_risk": target_risk, "delta": delta, "procedure": procedure, "grid_size": len(grid),
+            "thresholds_tested": tested, "n": int(len(confidences))}
+    if chosen is None:
+        return {**base, "status": "ABSTAIN_ALL", "threshold": None, "coverage": 0.0, "selective_risk": None,
+                "risk_upper_bound": None}
+    return {**base, "status": "THRESHOLD_SELECTED", "threshold": chosen["threshold"], "coverage": chosen["coverage"],
+            "selective_risk": chosen["selective_risk"], "risk_upper_bound": chosen["risk_upper_bound"]}
+
+
+def selective_outcome(confidences: np.ndarray, correctness: np.ndarray, threshold: Optional[float]) -> Dict[str, Any]:
+    """Coverage and selective risk of a FIXED threshold on evaluation data (threshold None = abstain on everything)."""
+    confidences, correctness = _binary_pair(confidences, correctness)
+    accepted = np.zeros(len(confidences), dtype=bool) if threshold is None else confidences >= threshold
+    count = int(accepted.sum())
+    return {"n": int(len(confidences)), "accepted": count, "coverage": count / len(confidences),
+            "selective_risk": None if count == 0 else float(1.0 - correctness[accepted].mean())}

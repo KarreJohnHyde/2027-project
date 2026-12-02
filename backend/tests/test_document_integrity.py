@@ -62,6 +62,59 @@ def test_clinical_text_is_not_masked(line):
     assert deidentify_with_counts(line) == (line, {})
 
 
+def test_multiline_name_and_month_name_dob_are_masked_and_counted():
+    raw = (
+        "Samsung Health Monitor - ECG\n"
+        "Name:\n"
+        "Alex Sample\n"
+        "Date of birth:\n"
+        "14 Jan 1980\n"
+        "Sinus rhythm\n"
+        "Average heart rate: 76 bpm"
+    )
+    masked, counts = deidentify_with_counts(raw)
+    assert "Alex Sample" not in masked
+    assert "14 Jan 1980" not in masked
+    assert "Name:\n[REDACTED_NAME]" in masked
+    assert "[REDACTED_DOB]" in masked
+    assert "Sinus rhythm" in masked
+    assert "Average heart rate: 76 bpm" in masked
+    assert counts == {"DOB": 1, "NAME": 1}
+
+
+@pytest.mark.parametrize(
+    "label, date_str",
+    [
+        ("Date of birth", "14 Jan 1980"),
+        ("DOB", "Jan 14, 1980"),
+        ("Birth date", "14 January 1980"),
+    ],
+)
+def test_same_line_month_name_dob_formats_are_masked(label, date_str):
+    masked, counts = deidentify_with_counts(f"{label}: {date_str}")
+    assert masked == "[REDACTED_DOB]"
+    assert counts == {"DOB": 1}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Name:\nAge: 45",
+        "Name:\n\nSinus rhythm",
+        "Test Name:\nHaemoglobin",
+    ],
+)
+def test_multiline_name_guards_against_headers_blank_lines_and_test_names(text):
+    assert deidentify_with_counts(text) == (text, {})
+
+
+def test_multiline_name_does_not_swallow_following_dob_label():
+    raw = "Name:\nDate of birth:\n14 Jan 1980"
+    masked, counts = deidentify_with_counts(raw)
+    assert masked == "Name:\n[REDACTED_DOB]"
+    assert counts == {"DOB": 1}
+
+
 def test_privacy_screen_reports_what_was_masked_without_claiming_de_identification():
     screen = privacy_screen([{"page": 1, "identifiers_masked": {"NAME": 1, "PHONE": 2}}, {"page": 2, "identifiers_masked": {}}])
     assert screen["status"] == "IDENTIFIERS_FOUND_AND_MASKED"

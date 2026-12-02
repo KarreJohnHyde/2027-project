@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Cite the specific MedTwin source commit and the separate dataset/model publications used in your experiment."
+title: "MedTwin 2.0 research software"
+type: software
+authors:
+  - name: "MedTwin contributors"
+repository-code: "https://github.com/KarreJohnHyde/2027-project"
+abstract: "Provenance-preserving multimodal research workspace. Not clinically validated. Dataset, model and asset rights are separate."

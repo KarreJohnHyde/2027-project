@@ -31,6 +31,7 @@ class EvaluationInputError(ValueError):
 # so a prediction file scored by the kit can be scored here unchanged.
 KIT_ALIASES: dict[str, tuple[str, ...]] = {"y_score": ("score",), "group_id": ("patient_id",)}
 ACCURACY_TARGET = 0.95
+CLASSIFICATION_TARGET = 0.98
 
 
 def parse_csv(content: bytes, required: list[str], optional: list[str] = (), aliases: Optional[dict[str, tuple[str, ...]]] = None, keep_empty: bool = False) -> tuple[dict[str, list[str]], int]:
@@ -76,7 +77,7 @@ def _floats(values: list[str], name: str) -> np.ndarray:
     return array
 
 
-def _bootstrap(metric: Callable[[np.ndarray], Optional[float]], n: int, groups: Optional[np.ndarray], rounds: int, seed: int) -> dict[str, Any]:
+def _bootstrap(metric: Callable[[np.ndarray], Optional[float]], n: int, groups: Optional[np.ndarray], rounds: int, seed: int, confidence_level: float = 0.95) -> dict[str, Any]:
     rng = np.random.default_rng(seed)
     if groups is not None:
         unique = np.unique(groups)
@@ -96,7 +97,8 @@ def _bootstrap(metric: Callable[[np.ndarray], Optional[float]], n: int, groups: 
         values.append(value)
     if len(values) < rounds * 0.9:
         return {"status": "NOT_COMPUTED_TOO_MANY_DEGENERATE_RESAMPLES", "skipped_resamples": skipped}
-    low, high = np.percentile(values, [2.5, 97.5])
+    tail = 100 * (1 - confidence_level) / 2
+    low, high = np.percentile(values, [tail, 100 - tail])
     return {"status": "COMPUTED", "low": float(low), "high": float(high), "resamples": len(values), "skipped_resamples": skipped}
 
 
@@ -177,6 +179,71 @@ def _threshold_metrics(confusion: dict[str, int]) -> dict[str, Optional[float]]:
     }
 
 
+def _classification_target(y: np.ndarray, predicted: np.ndarray, groups: Optional[np.ndarray], dropped: int, rounds: int, seed: int, labels: Optional[list[str]] = None) -> dict[str, Any]:
+    """Assess accuracy and class precision on the supplied prediction cohort.
+
+    Bonferroni-adjusted component intervals target 95% joint coverage under
+    their sampling assumptions. Cluster-bootstrap coverage is approximate.
+    Exact binomial intervals retain
+    uncertainty for perfect independent-row samples. Repeated patient rows use
+    cluster resampling, with insufficient or degenerate clusters left explicit.
+    """
+    correct = y == predicted
+    masks = {"accuracy": (correct, np.ones(len(y), dtype=bool), "Accuracy")}
+    for index, label in enumerate(labels if labels is not None else [1]):
+        selected = predicted == label
+        name = f"precision_class_{index}" if labels is not None else "precision_ppv"
+        title = f"Precision · {label}" if labels is not None else "Precision (positive predictive value)"
+        masks[name] = (correct & selected, selected, title)
+    rows = {}
+    component_confidence = 1 - 0.05 / len(masks)
+    for offset, (name, (success_mask, denominator_mask, title)) in enumerate(masks.items()):
+        successes, denominator = int(success_mask.sum()), int(denominator_mask.sum())
+        point = _ratio(successes, denominator)
+        if denominator == 0:
+            interval = {"status": "UNDEFINED_NO_POSITIVE_PREDICTIONS"}
+        elif groups is None:
+            bounds = stats.binomtest(successes, denominator).proportion_ci(confidence_level=component_confidence, method="exact")
+            interval = {"status": "COMPUTED", "low": float(bounds.low), "high": float(bounds.high), "method": "clopper_pearson", "unit": "row"}
+        elif np.any(groups == ""):
+            interval = {"status": "NOT_COMPUTED_MISSING_GROUP_IDENTITIES"}
+        elif len(np.unique(groups)) < MIN_ROWS_FOR_CI:
+            interval = {"status": "NOT_COMPUTED_TOO_FEW_GROUPS", "minimum_groups": MIN_ROWS_FOR_CI}
+        else:
+            def metric(index: np.ndarray) -> Optional[float]:
+                return _ratio(int(success_mask[index].sum()), int(denominator_mask[index].sum()))
+
+            interval = _bootstrap(metric, len(y), groups, rounds, seed + offset, component_confidence)
+            interval.update(method="percentile_cluster_bootstrap", unit="group_id")
+            if interval.get("status") == "COMPUTED" and interval["low"] == interval["high"]:
+                interval = {"status": "NOT_COMPUTED_DEGENERATE_CLUSTER_INTERVAL", "method": "percentile_cluster_bootstrap", "unit": "group_id"}
+        interval["confidence_level"] = component_confidence
+        rows[name] = {
+            "label": title, "value": point, "successes": successes, "denominator": denominator,
+            "point_estimate_exceeds": point is not None and point > CLASSIFICATION_TARGET,
+            "interval": interval,
+            "ci_lower_bound_exceeds": interval["low"] > CLASSIFICATION_TARGET if interval["status"] == "COMPUTED" else None,
+        }
+
+    if dropped:
+        status = "INPUT_COVERAGE_INCOMPLETE"
+    elif any(row["value"] is not None and not row["point_estimate_exceeds"] for row in rows.values()):
+        status = "BELOW_TARGET"
+    elif any(row["ci_lower_bound_exceeds"] is None for row in rows.values()):
+        status = "INSUFFICIENT_EVIDENCE"
+    elif all(row["ci_lower_bound_exceeds"] for row in rows.values()):
+        status = "LOWER_BOUNDS_EXCEED_TARGET"
+    else:
+        status = "UNCERTAINTY_CROSSES_TARGET"
+    return {
+        "target": CLASSIFICATION_TARGET, "comparison": ">", "status": status,
+        "joint_confidence_level": 0.95, "multiplicity_method": "bonferroni", "metric_count": len(rows),
+        "metrics": rows, "evaluated_rows": len(y), "excluded_rows": dropped,
+        "scope": "SUPPLIED_MULTICLASS_PREDICTIONS_ONLY" if labels is not None else "SUPPLIED_BINARY_PREDICTIONS_ONLY", "clinical_validation": False,
+        "independence_assumption": "independent_rows" if groups is None else "independent_groups",
+    }
+
+
 def _calibration(y: np.ndarray, probability: np.ndarray, bins: int = 10) -> dict[str, Any]:
     edges = np.linspace(0.0, 1.0, bins + 1)
     rows, ece = [], 0.0
@@ -205,6 +272,8 @@ def evaluate_classification(content: bytes, threshold: Optional[float] = None, r
         raise EvaluationInputError("Both classes must be present.")
     probability_scale = bool(np.all((score >= 0) & (score <= 1)))
     cut = threshold if threshold is not None else (0.5 if probability_scale else 0.0)
+    if not math.isfinite(cut):
+        raise EvaluationInputError("threshold must be finite.")
     predicted = (score >= cut).astype(int)
     confusion = _confusion(y, predicted)
     point = _threshold_metrics(confusion)
@@ -229,7 +298,7 @@ def evaluate_classification(content: bytes, threshold: Optional[float] = None, r
                     return float(np.mean((ss - yy) ** 2))
                 return _threshold_metrics(_confusion(yy, (ss >= cut).astype(int)))[name]
             return metric
-        for index, name in enumerate(("auroc", "auprc_average_precision", "accuracy", "sensitivity_recall", "specificity", "f1", "mcc", "brier_score")):
+        for index, name in enumerate(("auroc", "auprc_average_precision", "accuracy", "sensitivity_recall", "specificity", "f1", "mcc", "brier_score", "precision_ppv")):
             if point.get(name) is None:
                 continue
             intervals[name] = _bootstrap(resampled(name), n, groups, rounds, seed + index)
@@ -248,6 +317,7 @@ def evaluate_classification(content: bytes, threshold: Optional[float] = None, r
     return {
         "task_type": "classification",
         "accuracy_target": accuracy_target,
+        "classification_target": _classification_target(y, predicted, groups, dropped, rounds, seed + 100),
         "n": n,
         "n_groups": int(len(np.unique(groups))) if groups is not None else None,
         "dropped_rows_missing_values": dropped,
@@ -269,10 +339,17 @@ def evaluate_classification(content: bytes, threshold: Optional[float] = None, r
     }
 
 
-def evaluate_multiclass(content: bytes) -> dict[str, Any]:
-    columns, dropped = parse_csv(content, ["y_true", "y_pred"])
+def evaluate_multiclass(content: bytes, rounds: int = DEFAULT_BOOTSTRAP, seed: int = DEFAULT_SEED, declared_labels: Optional[list[str]] = None) -> dict[str, Any]:
+    columns, dropped = parse_csv(content, ["y_true", "y_pred"], ["group_id"], aliases=KIT_ALIASES)
     truth, predicted = columns["y_true"], columns["y_pred"]
-    labels = sorted(set(truth) | set(predicted))
+    if not truth:
+        raise EvaluationInputError("At least one complete prediction row is required.")
+    groups = np.array(columns["group_id"]) if "group_id" in columns else None
+    observed_labels = set(truth) | set(predicted)
+    if declared_labels is not None and (not declared_labels or any(not isinstance(label, str) or not label.strip() for label in declared_labels)
+                                        or len(set(declared_labels)) != len(declared_labels) or not observed_labels.issubset(declared_labels)):
+        raise EvaluationInputError("Declared labels must be unique, nonempty and cover every observed label.")
+    labels = list(declared_labels) if declared_labels is not None else sorted(observed_labels)
     index = {label: position for position, label in enumerate(labels)}
     matrix = np.zeros((len(labels), len(labels)), dtype=int)
     for true_label, predicted_label in zip(truth, predicted):
@@ -285,14 +362,18 @@ def evaluate_multiclass(content: bytes) -> dict[str, Any]:
         fn = matrix[k, :].sum() - tp
         per_class.append({"label": label, "support": int(matrix[k, :].sum()), "precision": _ratio(tp, tp + fp), "recall": _ratio(tp, tp + fn), "f1": _ratio(2 * tp, 2 * tp + fp + fn)})
     defined = [row["f1"] for row in per_class if row["f1"] is not None]
+    precision = [row["precision"] for row in per_class]
     return {
         "task_type": "multiclass",
         "n": int(matrix.sum()),
+        "n_groups": int(len(np.unique(groups))) if groups is not None else None,
         "dropped_rows_missing_values": dropped,
         "labels": labels,
         "confusion_matrix": matrix.tolist(),
-        "metrics": {"accuracy": float(np.trace(matrix) / matrix.sum()) if matrix.sum() else None, "macro_f1": float(np.mean(defined)) if defined else None},
+        "metrics": {"accuracy": float(np.trace(matrix) / matrix.sum()) if matrix.sum() else None, "macro_f1": float(np.mean(defined)) if defined else None,
+                    "macro_precision": float(np.mean(precision)) if all(value is not None for value in precision) else None},
         "per_class": per_class,
+        "classification_target": _classification_target(np.asarray(truth), np.asarray(predicted), groups, dropped, rounds, seed, labels),
     }
 
 

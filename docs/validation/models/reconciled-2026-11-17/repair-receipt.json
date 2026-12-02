@@ -1,0 +1,81 @@
+{
+  "recorded_at": "2026-11-17T18:22:12.324328+00:00",
+  "applied": true,
+  "repairs": [
+    {
+      "model_id": "tabular_breast_fna_uci",
+      "report": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci.json",
+      "envelope": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci_input_envelope.json",
+      "envelope_sha256": "ef9c3939f56c191e08c105ee8281886290b1f7695232770113a9f6fdfac04b73",
+      "card": "docs/validation/models/reconciled-2026-11-17/tabular_breast_fna_uci.md",
+      "threshold": 0.9803591068907878,
+      "max_probability_error": 3.455625761294922e-07,
+      "duplicate_overlap": {
+        "train": 0,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "model_id": "tabular_ckd_uci",
+      "report": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci.json",
+      "envelope": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci_input_envelope.json",
+      "envelope_sha256": "c4bcc55e99d15439ea913c2a20e11eed1a22169c16c7de671d88a2932cae56ec",
+      "card": "docs/validation/models/reconciled-2026-11-17/tabular_ckd_uci.md",
+      "threshold": 0.9920429741803832,
+      "max_probability_error": 4.636615753561557e-07,
+      "duplicate_overlap": {
+        "train": 0,
+        "val": 0,
+        "test": 0
+      }
+    },
+    {
+      "model_id": "tabular_diabetes_readmission_uci",
+      "report": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci.json",
+      "envelope": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci_input_envelope.json",
+      "envelope_sha256": "afbc0edde7678b2f15c5d41fc777dc8abc3e122022ac34f187bdd71d389df294",
+      "card": "docs/validation/models/reconciled-2026-11-17/tabular_diabetes_readmission_uci.md",
+      "threshold": 0.11436254628228255,
+      "max_probability_error": 4.999963091889548e-07,
+      "duplicate_overlap": {
+        "train": 6,
+        "val": 5,
+        "test": 5
+      }
+    },
+    {
+      "model_id": "tabular_heart_disease_uci",
+      "report": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci.json",
+      "envelope": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci_input_envelope.json",
+      "envelope_sha256": "740fe0226b4098835d133ca8ec4d6d0bc6c837bea230ba80253d9c36e21b4020",
+      "card": "docs/validation/models/reconciled-2026-11-17/tabular_heart_disease_uci.md",
+      "threshold": 0.49741319590157823,
+      "max_probability_error": 4.995599364177039e-07,
+      "duplicate_overlap": {
+        "train": 2,
+        "val": 2,
+        "test": 0
+      }
+    },
+    {
+      "model_id": "tabular_hypothyroid_uci",
+      "report": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci.json",
+      "envelope": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci_input_envelope.json",
+      "envelope_sha256": "7f72be5307fbd92a61ebf3dff5a6997e5654d757d09564e38fd02d9e35f9065d",
+      "card": "docs/validation/models/reconciled-2026-11-17/tabular_hypothyroid_uci.md",
+      "threshold": 0.4094511863012621,
+      "max_probability_error": 4.927732592101156e-07,
+      "duplicate_overlap": {
+        "train": 39,
+        "val": 18,
+        "test": 28
+      }
+    }
+  ],
+  "registry_before_sha256": "7fa4fe3b1a8dea693651f70a5df289fd4d48d621fb479ca09c58ac7ad49234a3",
+  "registry_after_sha256": "b686114012deca1a9868a5a2df2f6b9db1a49048e2ba3b59f86d38fb362611e7",
+  "weights_changed": false,
+  "new_training_runs": 0,
+  "clinical_validation": false
+}

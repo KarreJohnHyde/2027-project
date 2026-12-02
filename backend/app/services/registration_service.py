@@ -4,12 +4,16 @@ Implements Equations 11-12, Fig. 4, and Algorithm 1 (Lines 19-22) of the IEEE ma
 
 ANATOMICAL REPRESENTATION LEVELS:
 - L1 (Generic): Displays reference anatomical mesh without claiming patient-specific correspondence.
-- L2 (Finding-associated): Visualizes finding on an anatomical region ONLY when registration gate passes:
+- L2 (Finding-associated): Requires real independent source/atlas evidence in addition to:
     1. Valid coordinate frames and projection metadata.
     2. Validated rigid transform T_{A <- M} = [R, t].
     3. Non-empty held-out landmark set Q disjoint from fitting set.
     4. Held-out Target Registration Error (TRE) <= tau_TRE.
 - L3 (Patient-specific): Reserved for future work requiring volumetric CT/MRI reconstruction.
+
+CURRENT BEHAVIOUR: every path in this module returns L1. The L2 conditions above are the definition, not a capability
+this deployment has: no independently annotated landmark source is verified, so even a passing held-out TRE is
+reported as coordinate mathematics only ("registration_quality_passed") and never assigns a region.
 """
 
 from typing import Dict, Any, List, Optional, Tuple
@@ -87,8 +91,9 @@ def evaluate_registration_gate(
     held_out_count: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
-    Executes the L1/L2 Anatomical Gate (Fig. 4).
-    Enforces held-out TRE validation before any finding is drawn on an anatomical region.
+    Evaluates coordinate mathematics while keeping patient-to-atlas mapping L1.
+    No real independent registration references are verified, so a low TRE cannot
+    grant L2/L3 or place a patient finding on an anatomical region.
     """
     src = np.array(landmarks_source, dtype=float)
     tgt = np.array(landmarks_target, dtype=float)
@@ -116,6 +121,17 @@ def evaluate_registration_gate(
     q_src = src[-num_held_out:]
     q_tgt = tgt[-num_held_out:]
 
+    from app.services.landmark_integrity import validate_partitions
+    try:
+        if not np.isfinite(tau_tre) or tau_tre <= 0:
+            raise ValueError("POSITIVE_FINITE_TRE_THRESHOLD_REQUIRED")
+        validate_partitions(fit_src, fit_tgt, q_src, q_tgt)
+    except ValueError as exc:
+        return {"passed_gate": False, "registration_quality_passed": False,
+                "representation_level": RepresentationLevel.L1_GENERIC.value, "assigned_region": None,
+                "tre_error": None, "tre_threshold": tau_tre, "held_out_count": 0, "transform_matrix": None,
+                "mapping_status": f"MAPPING_UNSUPPORTED: {exc}", "explanatory_reason": "Independent, finite and nondegenerate landmark partitions are required."}
+
     if len(fit_src) < 3:
         return {
             "passed_gate": False,
@@ -132,7 +148,11 @@ def evaluate_registration_gate(
     # Fit transform T using Arun's method
     try:
         R, t = fit_rigid_transform_arun(fit_src, fit_tgt)
+        if not np.isfinite(R).all() or not np.isfinite(t).all():
+            raise ValueError("NONFINITE_REGISTRATION_TRANSFORM")
         mean_tre, rms_tre = compute_target_registration_error(R, t, q_src, q_tgt)
+        if not np.isfinite(mean_tre) or not np.isfinite(rms_tre):
+            raise ValueError("NONFINITE_REGISTRATION_ERROR")
     except Exception as e:
         return {
             "passed_gate": False,
@@ -154,32 +174,22 @@ def evaluate_registration_gate(
     # Gate decision (line 20 of Algorithm 1):
     # Does held-out TRE <= tau_tre?
     registration_quality_passed = mean_tre <= tau_tre
-    provenance_gate_passed = bool(
-        requested_region
-        and evidence_manifest_id
-        and landmarks_are_independently_held_out
-    )
-
-    if registration_quality_passed and provenance_gate_passed:
-        return {
-            "passed_gate": True,
-            "registration_quality_passed": True,
-            "representation_level": RepresentationLevel.L2_FINDING_ASSOCIATED.value,
-            "assigned_region": requested_region,
-            "tre_error": round(mean_tre, 3),
-            "tre_rms": round(rms_tre, 3),
-            "tre_threshold": tau_tre,
-            "held_out_count": len(q_src),
-            "transform_matrix": T_matrix.tolist(),
-            "mapping_status": "L2_RESEARCH_GATE_PASSED: Provenance and held-out TRE requirements were supplied.",
-            "explanatory_reason": (
-                f"Registration quality passed on {len(q_src)} independently declared held-out landmarks "
-                f"(TRE = {mean_tre:.2f} mm <= {tau_tre:.2f} mm); evidence manifest "
-                f"{evidence_manifest_id} remains subject to research review."
-            ),
-        }
+    errors = np.linalg.norm((R @ q_src.T).T + t - q_tgt, axis=1)
+    # Same-transform arithmetic round trip only, not an independently estimated
+    # inverse registration or an accuracy measurement on real anatomy.
+    inverse_points = (R.T @ (((R @ q_src.T).T + t) - t).T).T
+    mathematics = {"tre_rms":round(rms_tre,3),"tre_median":round(float(np.median(errors)),3),
+                   "tre_p95":round(float(np.quantile(errors,0.95)),3),
+                   "outlier_fraction":round(float(np.mean(errors>tau_tre)),6),
+                   "numerical_round_trip_error":round(float(np.max(np.linalg.norm(inverse_points-q_src,axis=1))),9),
+                   "independent_reference_status":"UNVALIDATED", "mathematics_only":True,
+                   "tre_unit_status":"DECLARED_MM_NOT_SOURCE_VERIFIED"}
+    # Manifest identity and reviewer approval record what was declared. They do
+    # not establish real source geometry or independent clinical registration.
+    from app.services.registration_authority import REASON, NOTICE
     if registration_quality_passed:
         return {
+            **mathematics,
             "passed_gate": False,
             "registration_quality_passed": True,
             "representation_level": RepresentationLevel.L1_GENERIC.value,
@@ -189,15 +199,12 @@ def evaluate_registration_gate(
             "tre_threshold": tau_tre,
             "held_out_count": len(q_src),
             "transform_matrix": T_matrix.tolist(),
-            "mapping_status": "MAPPING_UNSUPPORTED: TRE mathematics passed but landmark provenance and an explicit anatomical target were not verified.",
-            "explanatory_reason": (
-                "A low error on caller-supplied coordinates is not patient-specific registration. "
-                "L2 requires a reviewed evidence manifest, a declared anatomical target, and "
-                "landmarks independently held out from fitting."
-            ),
+            "mapping_status": f"MAPPING_UNSUPPORTED: {REASON}; coordinate-fit mathematics passed only.",
+            "explanatory_reason": NOTICE,
         }
     else:
         return {
+            **mathematics,
             "passed_gate": False,
             "registration_quality_passed": False,
             "representation_level": RepresentationLevel.L1_GENERIC.value,

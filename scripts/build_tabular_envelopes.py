@@ -23,9 +23,9 @@ from ml_training import tabular  # noqa: E402
 from ml_training.common import REPORTS, relative  # noqa: E402
 
 
-def envelope(name: str, spec: dict) -> dict:
+def envelope(name: str, spec: dict, *, group_duplicates: bool = True) -> dict:
     features, y, groups, target = spec["load"]()
-    dev = tabular.split(y, groups.astype(str), features) == "train"
+    dev = tabular.split(y, groups.astype(str), features if group_duplicates else None) == "train"
     rows = features[dev]
     fields = []
     for column in features.columns:

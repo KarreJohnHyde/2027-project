@@ -1,0 +1,266 @@
+{
+  "schema_version": "medtwin.playbook-implementation.v1",
+  "client_date": "2026-11-16",
+  "timezone": "Asia/Calcutta",
+  "permission": "Owner requested implementation of the master playbook; local code, tests and documentation only.",
+  "source_commit": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+  "branch": "feature/medtwin-2-integration",
+  "dirty_worktree": true,
+  "source_snapshot_sha256": "1c55c52cd7b9936c1704c541c3930540f0817f43cc9f06dce383d2ec989f7b76",
+  "changed_paths_this_followup": {
+    ".github/workflows/ci.yml": "57509eadc8e33faa1431a2f86713f3c73abe2dbafc724389de2f7a51d27051af",
+    "backend/app/routers/evaluation.py": "2c2055ef3ec0ded7fe8ba5ccba2d4e00598d7cbccd5e7c54aecc2099dd08d791",
+    "backend/app/services/temporal_evaluation.py": "46417f5317094a70c3c936cefcb1e34e9941b6f6a87022b290b0b6591ba4697e",
+    "backend/tests/test_archive_import.py": "80a9f3838dcebd50a0ba20a342d94be8f082067790bff10bce1c1f2146f9cd37",
+    "backend/tests/test_temporal_baselines.py": "47280b4219df15292ff29649c1ad8bfe9f5718019b594d46e20aef922277c28e",
+    "scripts/archive_audit_and_extract.py": "d84c58d1fef872a7555f25e40c58fe8835c798b3ce197e5f876cd47873b11ffa",
+    "scripts/db_pool_stress.py": "a9f01cf96972abde812d036d63cf6a1fe2078d76f183b496d341f699319b130a",
+    "scripts/playbook_evidence.py": "d846d9fd5374d1913dd631dd58674aa0167da1426be50958f4f41f8efbc62a78",
+    "scripts/tests/test_db_pool_stress.py": "29841f9c2cab1bb0c650d6f3f6f6b1bcde379b113d619df9cba1719a4526e8c9",
+    "scripts/tests/test_playbook_evidence.py": "49b6f1646ab087e7092c77c8ebc2bb7bd6c93c28f4a3db638d233906eae57271",
+    "ml_training/temporal.py": "5de86022955dd1878156f0341dc4ab8ce98c90952ad132dc29c959647bc8c83f",
+    "src/components/TemporalBenchmarkPanel.tsx": "388f659aa32df0891417396bf6e5bda34f1ef8b275a3a3b63c9cc1ac4a2fc9a3",
+    "src/pages/ValidationCenterPage.tsx": "9f22cb3fcb0038088596114e4148527a78f3387f6ddd1e1b93bd05f1ace8d00f",
+    "src/services/api.ts": "09b3fc0d6e81bce6f21ccb406d35bf17aa70c27faf75a088cbaaa7e64cb0fb11",
+    "tools/browser-qa/e2e/research-expansion.spec.mjs": "397ff850f225e3c37d0c88554f070c72fde986cc08be410febdf76ef3a0f321f",
+    "dataset_registry/temporal-benchmark.schema.json": "3078cb7b409d94b07ad81c7c73fceffbe0d9066954d9571a5ca58cc5c2f40771",
+    "docs/fixtures/temporal-benchmark-v1.json": "34c1cd8698d2a87f9ee620673824b2a0bd3b9fef7ad7daa39be296f45f1d053d",
+    "docs/implementation/playbook/README.md": "16c8340f085d4589655b56b26fdffa164829be970762a2f13d3ef062bc2850b2",
+    "docs/implementation/playbook/work-orders.json": "c3516e8c6a1c5cfe1dc6deac85d890e68a95d467152395a3a1cc0886a81c7507",
+    "docs/release/RELEASE_NOTES.md": "b0e053811e351b2841c582ff3385fcd443ee55b065e338d1a2562a8d4b6d6297",
+    "docs/release/REPRODUCIBILITY.md": "955e96add3f48cf9d6fc08555811d56082b3bd4fd49e481b420e5638f8d49dd0"
+  },
+  "verification": {
+    "backend": {
+      "passed": 179,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "passed": 13,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "frontend_check_exit": 0,
+    "tree_privacy_scan_exit": 0,
+    "git_diff_check_exit": 0,
+    "completion_verifier_exit": 2,
+    "all_bound_records_valid": true,
+    "sources_unchanged_during_runs": true,
+    "software_acceptance_paths_locally_verified": 22,
+    "work_orders_catalogued": 23,
+    "scope": "These are scoped current tests, not a rerun of the historical 1344-test full regression.",
+    "final_handoff_tree_privacy_scan_exit": 0
+  },
+  "runtime_smoke": {
+    "status": "PASSED_BOUNDED_SYNTHETIC_PROFILE",
+    "requests": 152,
+    "declared_resolvable_endpoints": 96,
+    "status_counts": {
+      "200": 131,
+      "422": 7,
+      "404": 8,
+      "403": 1,
+      "400": 5
+    },
+    "login": {
+      "attempts": 4,
+      "failures": 0,
+      "failure_codes": [],
+      "p50_s": 0.225,
+      "p95_s": 0.234,
+      "max_s": 0.234
+    },
+    "pool_timeouts": 0,
+    "max_checked_out": 3,
+    "limitations": [
+      "8-second synthetic workload, 4 workers, zero CPU burners; not production capacity or a before/after performance claim."
+    ]
+  },
+  "synthetic_temporal_cli": {
+    "exit_code": 0,
+    "synthetic": true,
+    "observed_comparisons": 3,
+    "live_forecast_eligible": false,
+    "checkpoint_created": false
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "logical_cpus": 16,
+    "python": "3.12.10"
+  },
+  "preserved_preexisting_edits": {
+    "backend/app/database.py": true,
+    "backend/app/migrations.py": true,
+    "backend/app/models/entities.py": true,
+    "backend/app/services/auth.py": true,
+    "backend/app/services/job_handlers.py": true,
+    "backend/app/services/job_queue.py": true,
+    "backend/app/services/model_inference.py": true,
+    "backend/app/worker.py": true,
+    "tools/browser-qa/e2e/landmark-manifests.spec.mjs": true,
+    "tools/browser-qa/e2e/new-specialty-models.spec.mjs": true,
+    "tools/browser-qa/e2e/report-export.spec.mjs": true,
+    "tools/browser-qa/e2e/workflow.spec.mjs": true,
+    "tools/browser-qa/playwright.config.mjs": true,
+    "backend/app/services/torch_runtime.py": true,
+    "backend/tests/test_series_job_worker.py": true,
+    "scripts/anatomy_blob_pilot.py": true,
+    "scripts/bench_head_ct_series.py": true,
+    "tools/browser-qa/e2e/jobs.mjs": true
+  },
+  "registries_unchanged_vs_HEAD": {
+    "model_registry/models.json": "c1d375bd2c16bedc914367f20b2a1c319c2a871285fb1135e2a51076c330bc9a",
+    "dataset_registry/tasks.json": "07d95047185bc63dcc87728775520d38b76ab32b4bc75ed3d1d579cdb87aac02",
+    "dataset_registry/release_context.json": "4fb6aecbf530650d9113563611fb82b4aaa66de83b9465edc6fca71914166d4b",
+    "public/anatomy/manifest.json": "4e6d1d698298fe72b03eb2fe48bc38af409c707520407407a74f1e305d356ec9",
+    "public/anatomy/atlas-index.json": "9e32eb0e17d7b14f6c6cbf60954c7d6e83cc62d5da254f3be17ad24675c3d564"
+  },
+  "artifact_sha256": {
+    "artifacts\\playbook-2026-11-16\\completion-matrix-verified.json": "4c663a6f2e86d737dbed7fa68cbf4feffaa8eecf65c277de783f407ce748a1d1",
+    "artifacts\\playbook-2026-11-16\\temporal-control.json": "c1cce208bc62d9a749c5de00c7a9683672194cd006e74665513a4c427518a12d",
+    "artifacts\\playbook-2026-11-16\\synthetic-load.json": "0a3644a74b0ef5330e39d0f557fbe9f92a0284c3eef55780b05059cefbc67b68",
+    "artifacts\\playbook-2026-11-16\\hosted-status.json": "d4722e8eedcb46af53bf2593c3a26e649d5c4f001143b3651451fe3fc9bd4d6c",
+    ".cache/playbook-frontend-final.log": "1d787d88600039d48193d3f5d643d28d9ebb1db250b8963a7afd0caf68636beb",
+    ".cache/playbook-privacy-final.log": "17e7d17d3f89514040d3c324eecf7f1a143c9cc172345ed0cb85eb8f70601c13",
+    ".cache/playbook-load.log": "216e327527fd9160cc115749d2a22619f2f2e437c898650db7b1ad892bbcba1a",
+    ".cache/playbook-2026-11-16/backend-verified/record.json": "6d1f0ec618fd819ae0010c640a7d4938b7285a36a2101e4a9c5c3e715326cbd2",
+    ".cache/playbook-2026-11-16/backend-verified/junit.xml": "93c739a53a5785a69b5ee55b888676d97f00d3136d53cafa3724ad2826e688ea",
+    ".cache/playbook-2026-11-16/backend-verified/pytest.log": "745c9dc335fbbbbff36851480e139d055bdbea34601decfe5424215dcb548fe4",
+    ".cache/playbook-2026-11-16/browser-verified/record.json": "96dbe593c9adeba0fa3285fa1f618e1f31c28416a738679a103d20bc084464c2",
+    ".cache/playbook-2026-11-16/browser-verified/junit.xml": "e50776952dd6c8439b407ae59396b8aabca23645bf78126c42382e14da971bdb",
+    ".cache/playbook-2026-11-16/browser-verified/pytest.log": "a96893cc7f3aac85d611072266d1d6bc4a57556ebfe5b4528a595b292eac1f44",
+    ".cache/playbook-privacy-handoff.log": "36ed8042874defcc7f5d58098baf58f78f9f4d5bcced95692743564b6ac2fca2",
+    "docs/implementation/2026-11-16/PLAYBOOK_IMPLEMENTATION.md": "a402e7f1bcd69ae9e506f6d454b7f49e0e92de735d899dfd776d2fbf5e202007"
+  },
+  "retained_prior_runs": [
+    {
+      "path": ".cache/playbook-2026-11-16/browser-current/record.json",
+      "status": "FAILED",
+      "reason": "New reload test used button locator for existing radio; 12 passes/1 failure. Trace retained; selector corrected."
+    },
+    {
+      "path": ".cache/playbook-2026-11-16/backend-current/record.json",
+      "status": "HISTORICAL_SOURCE_SNAPSHOT",
+      "reason": "169 passed before final operational verifier refinements."
+    },
+    {
+      "path": ".cache/playbook-2026-11-16/backend-sealed/record.json",
+      "status": "SUPERSEDED_SOURCE_SNAPSHOT",
+      "reason": "Source catalogue binding expanded to include PowerShell; rerun retained under backend-verified."
+    },
+    {
+      "path": ".cache/playbook-2026-11-16/browser-sealed/record.json",
+      "status": "SUPERSEDED_SOURCE_SNAPSHOT",
+      "reason": "Passing UI run on the earlier verifier snapshot; rerun retained under browser-verified."
+    }
+  ],
+  "data_impact": {
+    "persistent_databases_accessed": false,
+    "original_uploads_or_checkpoints_modified": false,
+    "real_datasets_acquired_or_extracted": false,
+    "real_model_training": false,
+    "models_activated": false,
+    "commits_or_pushes": false,
+    "deployments": false
+  },
+  "independent_review": "NOT_RUN; no Claude review is inferred.",
+  "programme_complete": false,
+  "release_state": "RELEASE_BLOCKED_CI",
+  "remaining_requirements": {
+    "MT-000": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "CURRENT_HOSTED_AND_PRIVATE_RESOURCE_CENSUS_NOT_VERIFIED"
+    ],
+    "MT-005": [
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ],
+    "MT-010": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "HOSTED_CI_ON_SANITIZED_SOURCE_SHA_NOT_VERIFIED"
+    ],
+    "MT-020": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "OWNED_CODE_LICENCE_UNDECIDED",
+      "RESOURCE_RIGHTS_REVIEW_REQUIRED"
+    ],
+    "MT-030": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "REAL_DATA_INVENTORY_AND_ACQUISITION_NOT_VERIFIED"
+    ],
+    "MT-040": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "MODALITY_SPECIFIC_REAL_DATA_VALIDATION_REQUIRED"
+    ],
+    "MT-050": [
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ],
+    "MT-060": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "REAL_CT_DATA_RIGHTS_AND_GROUPING_NOT_VERIFIED",
+      "REAL_HELD_OUT_TRAINING_NOT_RUN",
+      "HOSTED_CI_NOT_VERIFIED"
+    ],
+    "MT-070": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "ANATOMY_RIGHTS_AND_BLENDER_VISUAL_REVIEW_REQUIRED"
+    ],
+    "MT-075": [
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ],
+    "MT-080": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "INDEPENDENT_GEOMETRY_AND_REAL_SEGMENTATION_VALIDATION_REQUIRED"
+    ],
+    "MT-090": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "REAL_TASK_SPECIFIC_HELD_OUT_EVIDENCE_REQUIRED"
+    ],
+    "MT-100": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "INDEPENDENT_REAL_DOCUMENT_VALIDATION_REQUIRED"
+    ],
+    "MT-110": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "SUBJECT_INDEPENDENT_EXTERNAL_SIGNAL_VALIDATION_REQUIRED"
+    ],
+    "MT-120": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "GENUINELY_PAIRED_HELD_OUT_COHORT_REQUIRED"
+    ],
+    "MT-130": [
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ],
+    "MT-140": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "REAL_CHRONOLOGICAL_OUTCOMES_AND_MODEL_VALIDATION_REQUIRED"
+    ],
+    "MT-150": [
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ],
+    "MT-160": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "FULL_ACCESSIBILITY_AND_ALL_PAGE_ACCEPTANCE_NOT_VERIFIED"
+    ],
+    "MT-170": [
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ],
+    "MT-180": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "SANITIZED_HISTORY_PRIVACY_REVIEW_REQUIRED",
+      "RIGHTS_AND_HOSTED_CI_NOT_VERIFIED",
+      "RELEASE_NOT_AUTHORIZED"
+    ],
+    "MT-190": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "REPRESENTATIVE_BEFORE_AFTER_LOAD_PROFILE_NOT_VERIFIED"
+    ],
+    "MT-200": [
+      "INDEPENDENT_REVIEW_NOT_RUN",
+      "OFF_HOST_RECOVERY_AND_DEPLOYMENT_TARGET_NOT_VERIFIED",
+      "DEPLOYMENT_NOT_AUTHORIZED"
+    ]
+  }
+}

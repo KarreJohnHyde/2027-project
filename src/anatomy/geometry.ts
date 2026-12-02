@@ -62,17 +62,11 @@ export function prepareAsset(scene: THREE.Object3D, layer: string, structures: S
   const byKey = new Map(structures.map((structure) => [structure.source_key, structure]));
   const targets: StyleTarget[] = [];
   const cloned: THREE.Material[] = [];
+  const materialCache = new Map<THREE.Material, Map<string, THREE.Material>>();
   root.traverse((object) => {
     const renderable = object as THREE.Mesh | THREE.Points;
     if (!(renderable as THREE.Mesh).isMesh && !(renderable as THREE.Points).isPoints) return;
-    renderable.material = Array.isArray(renderable.material) ? renderable.material.map((material) => material.clone()) : renderable.material.clone();
-    const materials = materialsOf(renderable);
-    materials.forEach((material) => {
-      rememberOriginal(material);
-      installSectionShader(material);
-      cloned.push(material);
-    });
-    const materialName = materials[0]?.name ?? "";
+    const materialName = materialsOf(renderable)[0]?.name ?? "";
     const candidates: string[] = groupBy === "material" ? [materialName] : [];
     let cursor: THREE.Object3D | null = renderable;
     while (cursor) {
@@ -83,6 +77,19 @@ export function prepareAsset(scene: THREE.Object3D, layer: string, structures: S
     const structure = candidates.map((name) => byKey.get(name)).find(Boolean);
     const structureId = structure?.id ?? "unassigned";
     const key = `${layer}:${structureId}`;
+    const styleMaterial = (source: THREE.Material): THREE.Material => {
+      const byStructure = materialCache.get(source) ?? new Map<string, THREE.Material>();
+      materialCache.set(source, byStructure);
+      let material = byStructure.get(key);
+      if (!material) {
+        material = source.clone();
+        rememberOriginal(material);
+        installSectionShader(material);
+        byStructure.set(key, material); cloned.push(material);
+      }
+      return material;
+    };
+    renderable.material = Array.isArray(renderable.material) ? renderable.material.map(styleMaterial) : styleMaterial(renderable.material);
     renderable.userData.medtwinKey = key;
     if ((renderable as THREE.Points).isPoints) renderable.raycast = () => undefined;
     targets.push({ object: renderable, key, layer, structureId, label: structure?.label ?? "Unassigned geometry" });
@@ -164,16 +171,27 @@ export function prepareAtlasChunk(scene: THREE.Object3D, layer: string, structur
   group.matrixAutoUpdate = false;
   group.matrix.copy(chunkMesh.matrixWorld);
   for (const structure of structures) {
-    for (const meshIndex of structure.meshes) {
-      for (const [start, count] of ranges.get(meshIndex) ?? []) {
+    // All fragments of one semantic structure share palette/material and style.
+    // Keep one draw call and one selectable node, reusing the source vertex buffers.
+    const spans = structure.meshes.flatMap((meshIndex) => ranges.get(meshIndex) ?? []);
+    const count = spans.reduce((total, span) => total + span[1], 0);
+    if (count === 0) continue;
+    const IndexArray = geometry.getAttribute("position").count <= 65536 ? Uint16Array : Uint32Array;
+    const indices = new IndexArray(count);
+    let cursor = 0;
+    const bounds = new THREE.Box3();
+    for (const [start, length] of spans) {
+      for (let offset = start; offset < start + length; offset++) indices[cursor++] = geometry.index!.getX(offset);
+      bounds.union(rangeBounds(geometry, start, length));
+    }
         const part = new THREE.BufferGeometry();
-        part.setIndex(geometry.index);
+        part.setIndex(new THREE.BufferAttribute(indices, 1));
         for (const name of ["position", "normal", "color"]) {
           const attribute = geometry.getAttribute(name);
           if (attribute) part.setAttribute(name, attribute);
         }
-        part.setDrawRange(start, count);
-        part.boundingBox = rangeBounds(geometry, start, count);
+        part.setDrawRange(0, count);
+        part.boundingBox = bounds;
         part.boundingSphere = part.boundingBox.getBoundingSphere(new THREE.Sphere());
         const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.02 });
         material.name = structure.id;
@@ -185,8 +203,6 @@ export function prepareAtlasChunk(scene: THREE.Object3D, layer: string, structur
         group.add(mesh);
         created.push(part, material);
         targets.push({ object: mesh, key: `${layer}:${structure.id}`, layer, structureId: structure.id, label: structure.name });
-      }
-    }
   }
   return { root: group, targets, dispose: () => created.forEach((item) => item.dispose()) };
 }
@@ -325,17 +341,23 @@ export function releaseAsset(url: string, scene: THREE.Object3D, clear: (url: st
   pending.set(url, window.setTimeout(() => {
     pending.delete(url);
     if (references.has(url)) return;
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const textures = new Set<THREE.Texture>();
     scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (!mesh.geometry) return;
-      mesh.geometry.dispose();
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of materials) {
+      geometries.add(mesh.geometry);
+      const items = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of items) {
         if (!material) continue;
-        for (const value of Object.values(material)) if (value && (value as THREE.Texture).isTexture) (value as THREE.Texture).dispose();
-        material.dispose();
+        for (const value of Object.values(material)) if (value && (value as THREE.Texture).isTexture) textures.add(value as THREE.Texture);
+        materials.add(material);
       }
     });
+    geometries.forEach((geometry) => geometry.dispose());
+    textures.forEach((texture) => texture.dispose());
+    materials.forEach((material) => material.dispose());
     clear(url);
   }, 250));
 }

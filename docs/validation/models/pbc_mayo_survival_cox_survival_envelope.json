@@ -1,0 +1,62 @@
+{
+  "schema_version": "medtwin.survival-envelope.v1",
+  "model_id": "pbc_mayo_survival_cox",
+  "dataset_version": "24ae2d5bedbc59898e536b98b152da35bbbb0ed70a2afef0adac8b7c5c8c6d54",
+  "checkpoint_sha256": "3d86d29f24382b8d1cac71361eebbbf66ee90237d8b0261fc95077bfcc281af9",
+  "population": "Mayo Clinic primary biliary cirrhosis patients 1974-1984: 312 randomized trial patients (development) and 106 consenting non-randomized patients (hold-out).",
+  "horizons_days": [
+    365,
+    1095,
+    1826
+  ],
+  "fields": [
+    {
+      "name": "age_years",
+      "checkpoint_feature": "age_years",
+      "transform": "identity",
+      "minimum": 26.27789185489391,
+      "maximum": 78.43942505133471,
+      "allowed_values": null
+    },
+    {
+      "name": "bilirubin",
+      "checkpoint_feature": "log_bilirubin",
+      "transform": "natural_log",
+      "minimum": 0.3,
+      "maximum": 27.999999999999996,
+      "allowed_values": null
+    },
+    {
+      "name": "albumin",
+      "checkpoint_feature": "log_albumin",
+      "transform": "natural_log",
+      "minimum": 1.96,
+      "maximum": 4.640000000000001,
+      "allowed_values": null
+    },
+    {
+      "name": "prothrombin",
+      "checkpoint_feature": "log_prothrombin",
+      "transform": "natural_log",
+      "minimum": 9.000000000000002,
+      "maximum": 17.100000000000005,
+      "allowed_values": null
+    },
+    {
+      "name": "edema",
+      "checkpoint_feature": "edema",
+      "transform": "identity",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "allowed_values": [
+        0.0,
+        0.5,
+        1.0
+      ]
+    }
+  ],
+  "source_units": "Exact units/codes of the linked source cohort; no unit conversion is inferred.",
+  "source": "https://archive.ics.uci.edu/dataset/878/cirrhosis+patient+survival+prediction+dataset-1",
+  "fit_partition": "train",
+  "test_used_for_envelope": false
+}

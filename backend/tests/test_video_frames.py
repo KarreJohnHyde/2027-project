@@ -117,6 +117,9 @@ def test_video_frames_are_scored_one_by_one_after_each_applicability_check(clien
     assert [frame["frame_index"] for frame in output["frames"]] == [0, 10, 20]
     assert [frame["status"] for frame in output["frames"]] == ["SCORED", "REFUSED_BY_APPLICABILITY_CHECK", "SCORED"]
     assert output["scored_frames"] == 2 and output["summary"]["frames_with_mask"] == 2
+    assert output["temporal_smoothing"]["status"] == "NOT_EVALUATED_ON_VIDEO"
+    assert output["temporal_smoothing"]["metric"] == "area_fraction"
+    assert [pt["frame_index"] for pt in output["temporal_smoothing"]["points"]] == [0, 20]
     assert all(frame["result"]["area_px"] > 0 for frame in output["frames"] if frame["status"] == "SCORED")
     assert run.json()["research_provenance"]["output_status"] == "RESEARCH_ONLY_NOT_CLINICALLY_VALIDATED"
 
@@ -162,3 +165,59 @@ def test_refused_frames_count_towards_the_tracking_gap():
     refused = {"frame_index": 0, "time_s": 0.0, "status": "REFUSED_BY_APPLICABILITY_CHECK"}
     frames = [_seg_frame(0, (10, 10, 30, 30))] + [{**refused, "frame_index": i, "time_s": i / 10} for i in range(1, 11)] + [_seg_frame(11, (10, 10, 30, 30))]
     assert [track["frames_marked"] for track in track_regions(frames)["tracks"]] == [1, 1]
+
+
+def test_temporal_smoothing_attenuates_segmentation_spike_and_skips_refused_frames():
+    from app.services.video_frames import temporal_smoothing
+
+    frames = [
+        {"frame_index": 0, "time_s": 0.0, "status": "SCORED", "result": {"kind": "segmentation", "area_fraction": 0.0}},
+        {"frame_index": 1, "time_s": 1.0, "status": "SCORED", "result": {"kind": "segmentation", "area_fraction": 0.0}},
+        {"frame_index": 2, "time_s": 2.0, "status": "REFUSED_BY_APPLICABILITY_CHECK"},
+        {"frame_index": 3, "time_s": 3.0, "status": "SCORED", "result": {"kind": "segmentation", "area_fraction": 0.6}},
+        {"frame_index": 4, "time_s": 4.0, "status": "SCORED", "result": {"kind": "segmentation", "area_fraction": 0.0}},
+        {"frame_index": 5, "time_s": 5.0, "status": "SCORED", "result": {"kind": "segmentation", "area_fraction": 0.0}},
+    ]
+    smoothed = temporal_smoothing(frames, window=3)
+    assert smoothed["status"] == "NOT_EVALUATED_ON_VIDEO"
+    assert smoothed["metric"] == "area_fraction"
+    assert [pt["frame_index"] for pt in smoothed["points"]] == [0, 1, 3, 4, 5]
+    assert smoothed["points"][2]["raw"] == 0.6
+    assert smoothed["points"][2]["smoothed_median"] == 0.0
+    assert smoothed["points"][2]["smoothed_mean"] == 0.2
+    assert smoothed["summary"]["peak_raw"] == 0.6 and smoothed["summary"]["peak_smoothed_median"] == 0.0
+
+
+def test_temporal_smoothing_stabilizes_single_frame_classification_flip():
+    from app.services.video_frames import temporal_smoothing
+
+    def cls_frame(idx, top, p_a, p_b):
+        return {
+            "frame_index": idx, "time_s": float(idx), "status": "SCORED",
+            "result": {
+                "kind": "classification", "top_class": top, "top_probability": max(p_a, p_b),
+                "top_classes": [{"class": "polyp", "probability": p_a}, {"class": "normal", "probability": p_b}],
+            },
+        }
+
+    frames = [cls_frame(0, "polyp", 0.9, 0.1), cls_frame(1, "normal", 0.45, 0.55), cls_frame(2, "polyp", 0.9, 0.1)]
+    smoothed = temporal_smoothing(frames, window=3)
+    assert smoothed["metric"] == "top_probability"
+    assert smoothed["summary"]["raw_top_class_changes"] == 2
+    assert smoothed["summary"]["smoothed_top_class_changes"] == 0
+    assert all(pt["smoothed_top_class"] == "polyp" for pt in smoothed["points"])
+
+
+def test_temporal_smoothing_detection_boxes():
+    from app.services.video_frames import temporal_smoothing
+
+    frames = [
+        {"frame_index": 0, "time_s": 0.0, "status": "SCORED", "result": {"kind": "detection", "boxes_above_threshold": 0}},
+        {"frame_index": 1, "time_s": 1.0, "status": "SCORED", "result": {"kind": "detection", "boxes_above_threshold": 3}},
+        {"frame_index": 2, "time_s": 2.0, "status": "SCORED", "result": {"kind": "detection", "boxes_above_threshold": 0}},
+    ]
+    smoothed = temporal_smoothing(frames, window=3)
+    assert smoothed["metric"] == "boxes_above_threshold"
+    assert smoothed["points"][1]["smoothed_mean"] == 1.0
+    assert smoothed["points"][1]["smoothed_median"] == 0.0
+    assert smoothed["summary"] == {"peak_raw": 3.0, "peak_smoothed_median": 1.5}

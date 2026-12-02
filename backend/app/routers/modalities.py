@@ -142,13 +142,27 @@ def _pdf_film_image(record: UploadedFile, page: int):
         raise HTTPException(status_code=400, detail="A valid PDF page is required.")
     with upload_store.materialize(Path(record.file_path)) as plain:
         data = plain.read_bytes()
-        with ocr.PDFIUM_LOCK:
-            document = pypdfium2.PdfDocument(data)
-            count = len(document)
-            document.close()
+        try:
+            with ocr.PDFIUM_LOCK:
+                document = pypdfium2.PdfDocument(data)
+                try:
+                    count = len(document)
+                finally:
+                    document.close()
+        except pypdfium2.PdfiumError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="PDF_UNREADABLE: PDF could not be parsed.",
+            ) from exc
         if page > count:
             raise HTTPException(status_code=404, detail="Page not found.")
-        return ocr.render_pdf_page(data, page - 1, dpi=144)
+        try:
+            return ocr.render_pdf_page(data, page - 1, dpi=144)
+        except pypdfium2.PdfiumError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="PDF_UNREADABLE: PDF page could not be rendered.",
+            ) from exc
 
 
 @router.get("/uploads/{file_id}/pages/{page}/film-assessment")
@@ -191,7 +205,13 @@ def series_records(case_id: int, upload_ids: list[int], db: Session) -> list[Upl
     missing = [upload_id for upload_id in ids if upload_id not in found]
     if missing:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={"code": "UPLOADS_NOT_IN_CASE", "upload_ids": missing})
-    unusable = [upload_id for upload_id in ids if not found[upload_id].is_associated or found[upload_id].withdrawn_at is not None]
+    unusable = [
+        upload_id
+        for upload_id in ids
+        if not found[upload_id].is_associated
+        or found[upload_id].withdrawn_at is not None
+        or found[upload_id].superseded_by_file_id is not None
+    ]
     if unusable:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"code": "UPLOADS_NOT_CASE_BOUND", "upload_ids": unusable})
     return [found[upload_id] for upload_id in ids]
@@ -210,6 +230,8 @@ def load_series(records: list[UploadedFile], series_reference: Optional[str], lo
             report = dict(cached_assembly(key, assemble))
         else:
             report = assemble()
+    except HTTPException:
+        raise
     except Exception as exc:  # unreadable or non-DICOM input is a typed refusal, not a server error
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"code": "NOT_A_READABLE_DICOM_SERIES", "error": type(exc).__name__})
     if "ordered_input_indices" in report:
@@ -263,7 +285,11 @@ def get_wsi_region(file_id: int, level: int = Query(0, ge=0), x: int = Query(...
     record = _upload(file_id, db, current_user)
     try:
         with upload_store.materialize(Path(record.file_path)) as plain:
-            if container_for(plain) != "WSI":
+            try:
+                container = container_for(plain)
+            except ImagingReadError:  # not an imaging container at all (e.g. a text report), so not a whole-slide image
+                container = None
+            if container != "WSI":
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="NOT_A_WHOLE_SLIDE_IMAGE")
             data = wsi_reader.png(wsi_reader.read_region(plain, level, x, y, width, height))
     except wsi_reader.WsiError as exc:
@@ -280,7 +306,11 @@ def get_wsi_tissue(file_id: int, tile: int = Query(256, ge=64, le=2048), db: Ses
     record = _upload(file_id, db, current_user)
     try:
         with upload_store.materialize(Path(record.file_path)) as plain:
-            if container_for(plain) != "WSI":
+            try:
+                container = container_for(plain)
+            except ImagingReadError:  # not an imaging container at all (e.g. a text report), so not a whole-slide image
+                container = None
+            if container != "WSI":
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="NOT_A_WHOLE_SLIDE_IMAGE")
             return {"upload_id": record.id, **wsi_reader.tissue_grid(plain, tile)}
     except wsi_reader.WsiError as exc:
@@ -338,23 +368,33 @@ PAGE_IMAGE_DPI = 110
 
 @router.get("/uploads/{file_id}/pages/{page}/image")
 def get_report_page_image(file_id: int, page: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """One page of a PDF report as a PNG, for checking extracted values against the source. Lines
-    in which the identifier masks found something are painted out; logos, signatures and
-    unlabelled names can remain, so the image is shown only to people with access to the case.
+    """One page of a PDF report, or a photographed report page, as a PNG, for checking extracted values
+    against the source. Lines in which the identifier masks found something are painted out; logos,
+    signatures and unlabelled names can remain, so the image is shown only to people with access to the case.
     Embedded-text pages have no line boxes and cannot be masked; the header says so."""
     from io import BytesIO
 
-    from PIL import ImageDraw
+    from PIL import Image, ImageDraw, ImageOps
+
+    from app.services.document_parser import RASTER_REPORT_SUFFIXES
 
     record = _report_upload(file_id, db, current_user)
-    if not record.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="NO_PAGE_IMAGE: only PDF reports have page images.")
+    suffix = Path(record.filename).suffix.lower()
+    if suffix != ".pdf" and suffix not in RASTER_REPORT_SUFFIXES:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            detail="NO_PAGE_IMAGE: only PDF reports and photographed report pages have page images.")
     _text, _starts, pages = _prepared(record)
     if not 1 <= page <= len(pages):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Page not found.")
     meta = pages[page - 1]
     with upload_store.materialize(Path(record.file_path)) as plain:
-        image = ocr.render_pdf_page(plain.read_bytes(), page - 1, dpi=PAGE_IMAGE_DPI).convert("RGB")
+        if suffix == ".pdf":
+            image = ocr.render_pdf_page(plain.read_bytes(), page - 1, dpi=PAGE_IMAGE_DPI).convert("RGB")
+        else:
+            # The upright photograph OCR read, shrunk to a readable width; line boxes are scaled below.
+            with Image.open(plain) as opened:
+                image = ImageOps.exif_transpose(opened).convert("RGB")
+            image.thumbnail((1400, 1400 * 4))
     lines = meta.get("lines") or []
     masked = [line for line in lines if line.get("identifiers_masked")]
     if meta.get("method") == "OCR":

@@ -139,6 +139,9 @@
   --color-map-unsupported: var(--mt-map-unsupported);
   --color-viewport: var(--mt-viewport);
   --shadow-card: var(--mt-shadow);
+  /* The smallest text size: labels, counts, identifiers and hashes (11 px). Nothing in the workspace is smaller.
+     Size only, no line height, so `text-2xs` renders exactly like the `text-[11px]` it replaces. */
+  --text-2xs: 0.6875rem;
 }
 
 @layer base {
@@ -177,9 +180,35 @@
   samp {
     font-family: var(--font-mono);
   }
+  /* Every file picker matches the app's small buttons; several panels showed the browser default at body size. */
+  input[type="file"] {
+    max-width: 100%;
+    font-size: 0.75rem;
+    color: var(--mt-ink-2);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.5rem;
+    border: 1px solid var(--mt-line-strong);
+    border-radius: 0.375rem;
+    background: var(--mt-surface);
+    padding: 0.25rem 0.5rem;
+    font: inherit;
+    color: var(--mt-ink);
+    cursor: pointer;
+  }
+  input[type="file"]:disabled::file-selector-button {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--mt-line-strong) transparent;
+  }
+  /* Explanatory prose keeps a readable measure (about 75 characters) on wide screens. Boxed or filled notices keep
+     their container width, and any utility (e.g. max-w-none) overrides this base rule. Tables, images, plots and 3D
+     canvases are unaffected. */
+  main :where(p, li):not([class*="border"], [class*="bg-"]) {
+    max-width: 75ch;
   }
 }
 
@@ -194,6 +223,21 @@
     color-mix(in srgb, var(--mt-ink-3) 26%, transparent) 0 1px,
     transparent 1px 7px
   );
+}
+
+/* Scroll affordance for the sidebar list: a soft shade appears at an edge only while more content lies beyond it.
+   The covers scroll with the content (local) and hide the shades (scroll) once that edge is reached. */
+@utility scroll-shadow-y {
+  background:
+    linear-gradient(var(--mt-sidebar) 30%, transparent) center top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--mt-sidebar) 70%) center bottom / 100% 28px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--mt-ink) 16%, transparent), transparent) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--mt-ink) 16%, transparent), transparent) center bottom / 100% 10px no-repeat scroll;
+}
+
+/* Comfortable reading measure for explanatory prose (about 70 characters at 14 px). */
+@utility prose-measure {
+  max-width: 72ch;
 }
 
 @media (prefers-reduced-motion: reduce) {

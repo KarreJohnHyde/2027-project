@@ -1,12 +1,12 @@
 {
   "model_id": "gi_kvasir_seg_polyp_segmenter",
   "family": "GI endoscopy",
-  "reference_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261025T080312Z/ood_reference.npz",
-  "reference_sha256": "33c537101d6eaae724f44f44d8bbf3ca40860ebd74cb6105b4f9aeb6641bf077",
-  "threshold": 4.061,
+  "reference_path": "artifacts/training/gi_kvasir_seg_polyp_segmenter-20261120-resnet18unet/ood_reference.npz",
+  "reference_sha256": "10caa0207c87e75572b4634f6deeaa94c97668b2e65502b08a8529d8247fd72b",
+  "threshold": 3.483,
   "metadata": {
     "model_id": "gi_kvasir_seg_polyp_segmenter",
-    "checkpoint_sha256": "a5a2c88dc5af67a8993210ca8a3d40ea79b9cd5e0a7cd5f422c1356828115c36",
+    "checkpoint_sha256": "c15e99e887a247fa79d1892ddac56561b55d21c00856cb402acb4bead6c98e06",
     "feature_version": "input-statistics+network-stages-v1",
     "feature_source": "every U-Net encoder level and the bottleneck, spatial mean",
     "fit_split": "train",
@@ -17,7 +17,7 @@
     "score_version": "multistage-ppca-mahalanobis-v2",
     "stage_dimensions": [
       15,
-      32,
+      64,
       64,
       128,
       256,
@@ -25,7 +25,7 @@
     ],
     "stage_components": [
       14,
-      31,
+      63,
       63,
       64,
       64,
@@ -39,16 +39,16 @@
   "evaluation": {
     "in_distribution_test": {
       "n": 120,
-      "refused": 14,
-      "refusal_rate": 0.1167,
+      "refused": 13,
+      "refusal_rate": 0.1083,
       "refusal_rate_95ci_wilson": [
-        0.0708,
-        0.1863
+        0.0644,
+        0.1766
       ],
       "distance_quantiles": {
-        "0.05": 0.73,
-        "0.5": 1.13,
-        "0.95": 22.89
+        "0.05": 0.75,
+        "0.5": 1.09,
+        "0.95": 7.5
       }
     },
     "cross_domain": {
@@ -61,9 +61,9 @@
           1.0
         ],
         "distance_quantiles": {
-          "0.05": 4.76,
-          "0.5": 6.75,
-          "0.95": 13.39
+          "0.05": 6.0,
+          "0.5": 9.59,
+          "0.95": 18.91
         }
       },
       "CT": {
@@ -75,9 +75,9 @@
           1.0
         ],
         "distance_quantiles": {
-          "0.05": 5.54,
-          "0.5": 6.96,
-          "0.95": 8.86
+          "0.05": 5.01,
+          "0.5": 6.19,
+          "0.95": 7.86
         }
       },
       "Blood-cell microscopy": {
@@ -89,13 +89,83 @@
           1.0
         ],
         "distance_quantiles": {
-          "0.05": 48.39,
-          "0.5": 84.71,
-          "0.95": 144.41
+          "0.05": 41.27,
+          "0.5": 74.7,
+          "0.95": 134.49
+        }
+      },
+      "Musculoskeletal radiograph": {
+        "n": 300,
+        "refused": 298,
+        "refusal_rate": 0.9933,
+        "refusal_rate_95ci_wilson": [
+          0.976,
+          0.9982
+        ],
+        "distance_quantiles": {
+          "0.05": 6.46,
+          "0.5": 18.8,
+          "0.95": 79.93
+        }
+      },
+      "Head CT": {
+        "n": 300,
+        "refused": 300,
+        "refusal_rate": 1.0,
+        "refusal_rate_95ci_wilson": [
+          0.9874,
+          1.0
+        ],
+        "distance_quantiles": {
+          "0.05": 6.91,
+          "0.5": 11.53,
+          "0.95": 48.31
+        }
+      },
+      "Clinical skin photograph": {
+        "n": 300,
+        "refused": 300,
+        "refusal_rate": 1.0,
+        "refusal_rate_95ci_wilson": [
+          0.9874,
+          1.0
+        ],
+        "distance_quantiles": {
+          "0.05": 8.84,
+          "0.5": 46.31,
+          "0.95": 238.14
+        }
+      },
+      "Malaria thin-smear microscopy": {
+        "n": 300,
+        "refused": 300,
+        "refusal_rate": 1.0,
+        "refusal_rate_95ci_wilson": [
+          0.9874,
+          1.0
+        ],
+        "distance_quantiles": {
+          "0.05": 7.2,
+          "0.5": 9.26,
+          "0.95": 11.64
+        }
+      },
+      "Obstetric ultrasound": {
+        "n": 300,
+        "refused": 300,
+        "refusal_rate": 1.0,
+        "refusal_rate_95ci_wilson": [
+          0.9874,
+          1.0
+        ],
+        "distance_quantiles": {
+          "0.05": 8.09,
+          "0.5": 15.28,
+          "0.95": 28.78
         }
       }
     }
   },
-  "runtime_seconds": 8.3,
+  "runtime_seconds": 2221.6,
   "interpretation": "Refusal of in-distribution test images is the gate's false-refusal rate; refusal of other families' images is its cross-domain catch rate. Neither is a clinical performance measure."
 }

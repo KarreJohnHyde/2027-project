@@ -21,11 +21,12 @@ from sqlalchemy.orm import Session
 
 from app.config import L_MIN_OBSERVATIONS
 from app.models.entities import EvidenceStatus, ForecastRecord, LabInvestigationReport
+from app.services.lab_service import transcription_source_active
 
 
 def _parse_collection_time(value: Optional[str]) -> Optional[datetime]:
     """Parse an ISO-8601 collection time; ambiguous free-form dates are rejected."""
-    if not value:
+    if not isinstance(value, str) or not value.strip():
         return None
     normalized = value.strip().replace("Z", "+00:00")
     try:
@@ -34,7 +35,10 @@ def _parse_collection_time(value: Optional[str]) -> Optional[datetime]:
         return None
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        return None
 
 
 def _matching_numeric_series(
@@ -55,13 +59,19 @@ def _matching_numeric_series(
     )
     for report in reports:
         payload = report.test_results_json or {}
+        if isinstance(payload, dict) and not transcription_source_active(db, case_id, payload):
+            continue
         collected_at = _parse_collection_time(report.collection_time)
         if collected_at is None and isinstance(payload, dict):
             collected_at = _parse_collection_time(payload.get("collection_date"))
         if collected_at is None:
             continue
         results = payload.get("results", []) if isinstance(payload, dict) else payload
+        if not isinstance(results, list):
+            continue
         for result in results:
+            if not isinstance(result, dict) or result.get("result_operator", "=") != "=" or isinstance(result.get("result_value"), bool):
+                continue
             result_name = str(result.get("test_name", "")).strip().casefold()
             result_code = str(result.get("code", "")).strip().casefold()
             result_unit = str(result.get("unit", "")).strip().casefold()
@@ -69,7 +79,7 @@ def _matching_numeric_series(
                 continue
             try:
                 value = float(result["result_value"])
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, OverflowError):
                 continue
             if not np.isfinite(value):
                 continue
@@ -81,6 +91,7 @@ def _matching_numeric_series(
                 "value": value,
                 "unit": unit,
                 "source": "LAB_REPORT",
+                "specimen": report.sample_type, "laboratory_method": payload.get("laboratory_method") if isinstance(payload, dict) else None,
             })
 
     series.sort(key=lambda item: item["timestamp"])
@@ -178,9 +189,7 @@ def evaluate_case_forecasting(
             f"NOT_ELIGIBLE: Insufficient comparable observations ({len(series)} available, minimum {L_MIN_OBSERVATIONS} required).",
         )
 
-    t_vals = np.array([item["timestamp"] for item in series], dtype=float)
-    t_rel_days = (t_vals - t_vals[0]) / 86400.0
-    if len(np.unique(t_rel_days)) < L_MIN_OBSERVATIONS:
+    if len({item["date"][:10] for item in series}) < L_MIN_OBSERVATIONS:
         return store(
             case_id,
             db,
@@ -188,8 +197,13 @@ def evaluate_case_forecasting(
             unit,
             horizon_days,
             series,
-            "NOT_ELIGIBLE: Comparable observations require at least three distinct collection dates.",
+            f"NOT_ELIGIBLE: Comparable observations require at least {L_MIN_OBSERVATIONS} distinct collection dates.",
         )
+    contexts = {(str(item["specimen"] or "").strip().casefold(), str(item["laboratory_method"] or "").strip().casefold())
+                for item in series}
+    if len(contexts) > 1:
+        return store(case_id, db, target_metric, unit, horizon_days, series,
+                     "NOT_ELIGIBLE: Specimen or laboratory method differs between the source observations.")
 
     result = store(
         case_id,
@@ -198,7 +212,7 @@ def evaluate_case_forecasting(
         unit,
         horizon_days,
         series,
-        "MODEL_NOT_VALIDATED: The observations meet the data requirement, but no forecasting model has been "
+        "MODEL_NOT_VALIDATED: LONGITUDINAL_DATASET_UNAVAILABLE. The observations meet the data requirement, but no forecasting model has been "
         "evaluated on a chronological held-out split. Observed values are listed; no forecast was produced.",
     )
     return {**result, "data_eligibility": "SUFFICIENT_OBSERVATIONS"}

@@ -10,8 +10,8 @@ from tests.conftest import get_auth_headers
 
 
 @pytest.fixture
-def routing(tmp_path, monkeypatch):
-    path = tmp_path / "image.png"
+def routing(managed_upload_dir, monkeypatch):
+    path = managed_upload_dir / "image.png"
     path.write_bytes(b"fixture")
     upload = SimpleNamespace(id=1, is_associated=True, withdrawn_at=None, superseded_by_file_id=None,
                              file_path=str(path), stored_filename="image.png", modality=ModalityType.IMAGE)

@@ -24,9 +24,12 @@ import dataclasses
 import hashlib
 import json
 import math
+import random
+import shutil
 import sys
 import time
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +41,7 @@ from monai.losses import DiceCELoss, DiceLoss
 from torch.utils.data import DataLoader, Dataset, Subset
 
 from ml_training.common import ROOT, bootstrap_ci, environment, git_revision, load_resume, save_resume, set_seed, sha256_file
+from ml_training.training_resume import mark_test_started, refuse_if_test_started, training_run_lock
 from ml_training.volumetric import _metric_for_class
 from ml_training.volumetric_manifest import (
     DEFAULT_REGISTRY,
@@ -53,6 +57,72 @@ from app.services import volume_inference as serving  # noqa: E402  (the serving
 TRAINER_VERSION = serving.MULTICHANNEL_TRAINER
 PREPROCESSING_VERSION = "nifti-foreground-crop-channel-zscore-resample-v2"
 MAX_SAMPLING_COORDINATES = 10_000
+# Resume schema 2 continues the uninterrupted patch stream and restores the Python, NumPy, torch and CUDA generators, so
+# a resumed CPU run reproduces an uninterrupted one (patch sampling and augmentation draw from a per-index generator;
+# dropout draws from torch's). A schema-1 file (no RNG state) keeps the rule it was written under.
+RESUME_SCHEMA = 2
+HISTORY_DIR = "history"
+PRESERVATION_LOG = "preservation.jsonl"
+
+
+def _preserve(output_dir: Path, source: Path, name: str, reason: str, epoch: int) -> dict[str, Any]:
+    """Copy (never move) a checkpoint into history/ under a write-once name and append its hash to the preservation log."""
+    history = output_dir / HISTORY_DIR
+    history.mkdir(exist_ok=True)
+    target = history / name
+    if target.exists():
+        if sha256_file(target) != sha256_file(source):
+            raise SystemExit(f"PRESERVED_FILE_WOULD_CHANGE: {target} already holds different bytes")
+    else:
+        temporary = target.with_suffix(target.suffix + ".tmp")
+        shutil.copy2(source, temporary)
+        temporary.replace(target)
+    return _log_preservation(output_dir, {"reason": reason, "epoch": int(epoch), "file": f"{HISTORY_DIR}/{name}", "sha256": sha256_file(target)})
+
+
+def _log_preservation(output_dir: Path, record: dict[str, Any]) -> dict[str, Any]:
+    history = output_dir / HISTORY_DIR
+    history.mkdir(exist_ok=True)
+    record = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **record}
+    with (history / PRESERVATION_LOG).open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record) + "\n")
+    return record
+
+
+def rng_state() -> dict[str, Any]:
+    """Python, NumPy, torch and CUDA generator states in types torch.load(weights_only=True) accepts (no NumPy arrays),
+    so resume.pt stays loadable without unpickling arbitrary objects."""
+    version, internal, gauss = random.getstate()
+    name, keys, position, has_gauss, cached_gaussian = np.random.get_state()
+    state: dict[str, Any] = {
+        "python": [int(version), [int(value) for value in internal], gauss],
+        "numpy": {"name": str(name), "keys": torch.from_numpy(np.asarray(keys, dtype=np.int64)), "position": int(position),
+                  "has_gauss": int(has_gauss), "cached_gaussian": float(cached_gaussian)},
+        "torch": torch.get_rng_state(),
+    }
+    if torch.cuda.is_available():
+        state["cuda"] = torch.cuda.get_rng_state_all()
+    return state
+
+
+def restore_rng(state: dict[str, Any]) -> None:
+    version, internal, gauss = state["python"]
+    random.setstate((int(version), tuple(int(value) for value in internal), gauss))
+    numpy_state = state["numpy"]
+    np.random.set_state((numpy_state["name"], numpy_state["keys"].numpy().astype(np.uint32), int(numpy_state["position"]),
+                         int(numpy_state["has_gauss"]), float(numpy_state["cached_gaussian"])))
+    torch.set_rng_state(state["torch"])
+    if "cuda" in state and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state["cuda"])
+
+
+def _last_resume_record(output_dir: Path) -> dict[str, Any] | None:
+    log = output_dir / HISTORY_DIR / PRESERVATION_LOG
+    if not log.is_file():
+        return None
+    records = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+    written = [record for record in records if record.get("reason") == "RESUME_WRITTEN"]
+    return written[-1] if written else None
 
 
 @dataclass(frozen=True)
@@ -85,6 +155,8 @@ class Config:
     workers: int = 2
     cache_dir: Path | None = None
     class_weights: tuple[float, ...] | None = None
+    # Validation checkpoint selection (SELECTION_CRITERIA); "macro" is the original rule.
+    selection: str = "macro"
     development_only: bool = False
     regions: dict[str, list[int]] = field(default_factory=dict)
     lesion_detection: bool = False
@@ -95,6 +167,9 @@ class Config:
     ct_clip_hu: tuple[float, float] | None = None
     ct_mean: float | None = None
     ct_std: float | None = None
+    # Opt-in runtime performance settings (excluded from resume identity so existing checkpoints stay compatible).
+    memory_format: str = "contiguous"
+    cache_mmap_handles: int = 0
 
     def spec(self) -> dict[str, Any]:
         if self.intensity == "ct":
@@ -168,6 +243,49 @@ def ct_statistics(cases: list[dict[str, Any]], root: Path, seed: int, per_case: 
     return (round(low, 2), round(high, 2)), round(float(clipped.mean()), 4), round(float(clipped.std()), 4)
 
 
+def _cached_ct_statistics_from_resume(
+    resume_path: Path,
+    manifest_sha256: str,
+    dataset_version: str,
+    seed: int,
+) -> tuple[tuple[float, float], float, float] | None:
+    """Reuse training-split CT intensity statistics already recorded in an intact resume.pt identity.
+
+    Avoids re-reading and decompressing every raw training NIfTI (~18 GiB on MSD Pancreas) on resume
+    when the manifest hash, dataset version, and seed match. Returns None on any mismatch or error.
+    """
+    if not resume_path.is_file():
+        return None
+    try:
+        stored = torch.load(resume_path, map_location="cpu", weights_only=False)
+    except Exception:  # noqa: BLE001 - fall back to computing ct_statistics from training cases
+        return None
+    ident = stored.get("identity") if isinstance(stored, dict) else None
+    if not isinstance(ident, dict):
+        return None
+    if (
+        ident.get("intensity") != "ct"
+        or ident.get("manifest_sha256") != manifest_sha256
+        or ident.get("dataset_version") != dataset_version
+        or ident.get("seed") != int(seed)
+    ):
+        return None
+    clip = ident.get("ct_clip_hu")
+    mean = ident.get("ct_mean")
+    std = ident.get("ct_std")
+    if (
+        not isinstance(clip, (list, tuple))
+        or len(clip) != 2
+        or not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in (*clip, mean, std))
+    ):
+        return None
+    low, high = round(float(clip[0]), 2), round(float(clip[1]), 2)
+    mean_f, std_f = round(float(mean), 4), round(float(std), 4)
+    if low >= high or std_f <= 0:
+        return None
+    return (low, high), mean_f, std_f
+
+
 def _spec_key(spec: dict[str, Any]) -> str:
     material = {key: spec.get(key) for key in ("version", "foreground_crop", "target_spacing_mm", "normalisation", "intensity", "ct_clip_hu", "ct_mean", "ct_std")}
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode("utf-8")).hexdigest()[:12]
@@ -203,14 +321,19 @@ def build_cache(cases: list[dict[str, Any]], root: Path, spec: dict[str, Any], c
 
 
 class PatchStream(Dataset):
-    """Deterministic patch for every global sample index: epoch e, iteration i, item b."""
+    """Deterministic patch for every global sample index: epoch e, iteration i, item b.
 
-    def __init__(self, entries: list[dict[str, Any]], patch: tuple[int, int, int], foreground_probability: float, total: int, seed: int) -> None:
+    ``offset`` is the global index of item 0, so a run resumed after epoch k continues the uninterrupted stream exactly
+    (offset = k * iterations_per_epoch * batch_size) instead of starting a new one."""
+
+    def __init__(self, entries: list[dict[str, Any]], patch: tuple[int, int, int], foreground_probability: float, total: int, seed: int,
+                 offset: int = 0) -> None:
         self.entries = entries
         self.patch = tuple(int(value) for value in patch)
         self.foreground_probability = float(foreground_probability)
         self.total = int(total)
         self.seed = int(seed)
+        self.offset = int(offset)
         self.coords = []
         for entry in entries:
             with np.load(entry["coords"]) as stored:
@@ -220,7 +343,7 @@ class PatchStream(Dataset):
         return self.total
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
-        rng = np.random.default_rng([self.seed, int(index)])
+        rng = np.random.default_rng([self.seed, int(index) + self.offset])
         which = int(rng.integers(len(self.entries)))
         entry, coords = self.entries[which], self.coords[which]
         image = np.load(entry["image"], mmap_mode="r")
@@ -404,6 +527,23 @@ def summarise(results: list[dict[str, Any]], labels: list[dict[str, Any]], regio
     return {"metrics": metrics, "clinical_indices": indices}
 
 
+SELECTION_CRITERIA = {
+    "macro": "validation mean case macro foreground Dice",
+    # A kidney-only model scores about 0.41 on the macro rule for kidney + tumour (run 20261109); this rule needs every structure.
+    "minimum_structure": "minimum over foreground structures of the validation mean case Dice",
+}
+
+
+def selection_score(selection: str, macro: float, per_structure: dict[str, float | None]) -> float:
+    """The validation score used to choose the checkpoint; -1 when a required structure has no defined Dice."""
+    if selection == "macro":
+        return macro
+    if selection == "minimum_structure":
+        values = list(per_structure.values())
+        return float(min(values)) if values and all(value is not None for value in values) else -1.0
+    raise ValueError(f"Unknown selection criterion {selection!r}; use one of {sorted(SELECTION_CRITERIA)}.")
+
+
 def training_loss(config: Config, classes: int, dev):
     if config.class_weights is None:
         return DiceCELoss(to_onehot_y=True, softmax=True, batch=True)
@@ -418,9 +558,28 @@ def training_loss(config: Config, classes: int, dev):
 
 
 def run_training(config: Config) -> dict[str, Any]:
+    from ml_training.authorization import require_training_authorization
+    require_training_authorization(config.model_id,str(config.manifest_path))
     manifest = json.loads(config.manifest_path.read_text(encoding="utf-8"))
+    require_training_authorization(config.model_id,manifest.get("dataset_id",""))
     license_gate = enforce_training_license(manifest, config.registry_path, allow_synthetic_test_fixture=config.allow_synthetic_test_fixture)
-    validation = validate_manifest(manifest, verify_hashes=True)
+    with training_run_lock(config.output_dir):
+        return fit_training(config, manifest, license_gate)
+
+
+def fit_training(config: Config, manifest: dict[str, Any], license_gate: dict[str, Any]) -> dict[str, Any]:
+    refuse_if_test_started(config.output_dir)
+    previous = config.output_dir / "execution.json"
+    if previous.is_file():
+        try:
+            previous_status = json.loads(previous.read_text(encoding="utf-8")).get("execution_status")
+        except json.JSONDecodeError:
+            if not (config.output_dir / "resume.pt").is_file():
+                raise
+            previous_status = None
+        if previous_status == "COMPLETE":
+            raise ValueError("RUN_ALREADY_FINISHED_TRAINING")
+    validation = validate_manifest(manifest, inspect_splits=frozenset({"train", "val"}))
     channels = {int(case.get("channels", 1)) for case in manifest["cases"]}
     if channels != {len(config.channel_names)}:
         raise ValueError(f"Manifest images have {sorted(channels)} channel(s); --channel-names lists {len(config.channel_names)}.")
@@ -440,32 +599,82 @@ def run_training(config: Config) -> dict[str, Any]:
     splits = {split: [case for case in manifest["cases"] if case["split"] == split] for split in ("train", "val", "test")}
     config.output_dir.mkdir(parents=True, exist_ok=True)
     cache_dir = config.cache_dir or (config.output_dir / "cache")
+    resume_path = config.output_dir / "resume.pt"
+    manifest_sha = sha256_file(config.manifest_path)
     if config.intensity == "ct" and config.ct_clip_hu is None:
         # Statistics from the training split only; validation and test cases never shape the preprocessing.
-        window, mean, std = ct_statistics(splits["train"], root, config.seed)
+        cached_stats = _cached_ct_statistics_from_resume(resume_path, manifest_sha, manifest["dataset_version"], config.seed)
+        window, mean, std = cached_stats if cached_stats is not None else ct_statistics(splits["train"], root, config.seed)
         config = dataclasses.replace(config, ct_clip_hu=window, ct_mean=mean, ct_std=std)
 
     started = time.monotonic()
     entries = build_cache(splits["train"], root, config.spec(), cache_dir, [int(label["id"]) for label in labels[1:]], config.seed)
     cache_seconds = round(time.monotonic() - started, 1)
 
+    channels_last = config.memory_format == "channels_last_3d"
     network = serving.build_network({"trainer_version": TRAINER_VERSION, "architecture": config.architecture(len(labels))}).to(dev)
+    if channels_last:
+        network = network.to(memory_format=torch.channels_last_3d)
     optimizer = torch.optim.AdamW(network.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config.epochs, eta_min=config.learning_rate * 0.01)
     loss_function = training_loss(config, len(labels), dev)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     # Training state is written after every epoch to output_dir/resume.pt; a rerun with the same settings continues from it.
-    resume_path = config.output_dir / "resume.pt"
     # Bound to the manifest's content (splits and cases), not only its path: a regenerated manifest starts fresh.
     identity = {key: (str(value) if isinstance(value, Path) else value) for key, value in asdict(config).items()
-                if key not in ("workers", "device", "cache_dir", "registry_path")} | {
-        "manifest_sha256": sha256_file(config.manifest_path), "dataset_version": manifest["dataset_version"]}
+                if key not in ("workers", "device", "cache_dir", "registry_path", "memory_format", "cache_mmap_handles")} | {
+        "manifest_sha256": manifest_sha, "dataset_version": manifest["dataset_version"]}
     resumed = load_resume(resume_path, identity)
+    if (resumed and int(resumed["epoch"]) == config.epochs and not config.development_only
+            and resumed.get("test_guard_schema") != 1):
+        raise SystemExit("RESUME_REFUSED_LEGACY_TEST_ACCESS_UNKNOWN: the previous trainer could already have opened "
+                         "the test split after its final checkpoint. Independent review and owner approval are required.")
     start_epoch = 1 if resumed is None else int(resumed["epoch"]) + 1
     per_epoch = config.iterations_per_epoch * config.batch_size
-    # A resumed run samples the remaining epochs' patches from a new seed (recorded in execution.json).
-    stream = PatchStream(entries, config.patch_size, config.foreground_probability, per_epoch * (config.epochs - start_epoch + 1),
-                         config.seed + start_epoch - 1)
+    legacy_resume = resumed is not None and resumed.get("resume_schema") != RESUME_SCHEMA
+    if resumed is not None:
+        # Recovery validation: the state must be the bytes this trainer last recorded writing, if it recorded them.
+        recorded = _last_resume_record(config.output_dir)
+        if recorded is not None:
+            same_epoch = int(recorded["epoch"]) == int(resumed["epoch"])
+            # A stop between writing resume.pt and logging its hash leaves the log exactly one epoch behind.
+            unlogged_last_write = int(recorded["epoch"]) == int(resumed["epoch"]) - 1
+            if (same_epoch and recorded["sha256"] != sha256_file(resume_path)) or not (same_epoch or unlogged_last_write):
+                raise SystemExit("RESUME_STATE_DOES_NOT_MATCH_PRESERVATION_RECORD: resume.pt is not the state last written "
+                                 f"(recorded epoch {recorded['epoch']}); it is left untouched for review.")
+            if unlogged_last_write:
+                _log_preservation(config.output_dir, {"reason": "RESUME_WRITE_NOT_LOGGED_BEFORE_STOP", "epoch": int(resumed["epoch"]),
+                                                      "file": "resume.pt", "sha256": sha256_file(resume_path)})
+        # The state a run continues from is kept, so a later overwrite never removes the evidence of this resume point.
+        _preserve(config.output_dir, resume_path, f"resume-epoch-{int(resumed['epoch']):03d}.pt", "STATE_RESUMED_FROM", int(resumed["epoch"]))
+    if resumed is None:
+        stream_seed, stream_offset = config.seed, 0
+    elif legacy_resume:
+        # A schema-1 run continues under its own rule: a new stream seeded by its resume epoch, generators not restored.
+        stream_seed, stream_offset = config.seed + start_epoch - 1, 0
+    else:
+        # A previous schema-1 continuation may have started this stream partway through the run.
+        saved_stream = resumed.get("patch_stream")
+        if (not isinstance(saved_stream, dict) or saved_stream.get("per_epoch") != per_epoch
+                or type(saved_stream.get("seed")) is not int or saved_stream["seed"] < 0
+                or type(saved_stream.get("next_index")) is not int or saved_stream["next_index"] < 0):
+            raise SystemExit("RESUME_INVALID_PATCH_STREAM: expected the saved sampling seed, next index and patch count per epoch.")
+        stream_seed, stream_offset = saved_stream["seed"], saved_stream["next_index"]
+    if config.cache_mmap_handles > 0:
+        from ml_training.volumetric_profile import CachedPatchStream
+
+        stream: Dataset = CachedPatchStream(
+            entries,
+            config.patch_size,
+            config.foreground_probability,
+            per_epoch * (config.epochs - start_epoch + 1),
+            stream_seed,
+            stream_offset,
+            max_open_handles=config.cache_mmap_handles,
+        )
+    else:
+        stream = PatchStream(entries, config.patch_size, config.foreground_probability, per_epoch * (config.epochs - start_epoch + 1),
+                             stream_seed, stream_offset)
     loader = DataLoader(stream, batch_size=config.batch_size, shuffle=False, num_workers=config.workers,
                         persistent_workers=config.workers > 0, prefetch_factor=4 if config.workers > 0 else None)
 
@@ -480,11 +689,25 @@ def run_training(config: Config) -> dict[str, Any]:
                    "device_effective": dev.type, "amp_effective": amp, "preprocessing": config.spec(),
                    "architecture": config.architecture(len(labels))},
         "determinism": "seeded sampling and initialisation; cuDNN autotuning on CUDA (benchmark on, deterministic off), so a rerun can differ slightly",
+        "reproducibility": {
+            "resume_schema": RESUME_SCHEMA,
+            "resumed": resumed is not None,
+            "legacy_resume": legacy_resume,
+            "patch_stream": ("schema-1 resume: new stream seeded by the resume epoch" if legacy_resume
+                             else "one continuous per-index stream; a resume continues it at its global index"),
+            "patch_stream_seed": stream_seed, "patch_stream_offset": stream_offset,
+            "generators_restored": resumed is not None and not legacy_resume,
+            "random_transforms": "per-index NumPy generator inside PatchStream (crop, flips, intensity); no MONAI random transforms",
+        },
         "cache": {"directory": str(cache_dir.resolve()), "seconds": cache_seconds, "cases": len(entries)},
         "epochs": [], "model_registry_mutation": "NONE",
     }
     execution_path = config.output_dir / "execution.json"
-    execution_path.write_text(json.dumps(execution, indent=2) + "\n", encoding="utf-8")
+
+    def write_execution() -> None:
+        temporary = execution_path.with_suffix(".json.tmp")
+        temporary.write_text(json.dumps(execution, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(execution_path)
 
     best_epoch, best_score = 0, -1.0
     best_state = copy.deepcopy({key: value.detach().cpu() for key, value in network.state_dict().items()})
@@ -497,13 +720,19 @@ def run_training(config: Config) -> dict[str, Any]:
         execution["epochs"] = list(resumed["epoch_records"])
         execution["resumed_from_epoch"] = int(resumed["epoch"])
         print(json.dumps({"resumed_from_epoch": int(resumed["epoch"]), "best_epoch_so_far": best_epoch}), flush=True)
+    write_execution()
     batches = iter(loader)
+    if resumed is not None and not legacy_resume:
+        # Restored after the loader's iterator exists: creating it draws from torch's generator, which an uninterrupted
+        # run did once before epoch 1, not again at this epoch.
+        restore_rng(resumed["rng"])
     for epoch in range(start_epoch, config.epochs + 1):
         network.train()
         losses, tick = [], time.monotonic()
         for _ in range(config.iterations_per_epoch):
             images, masks = next(batches)
-            images, masks = images.to(dev, non_blocking=True), masks.to(dev, non_blocking=True)
+            images = images.to(dev, non_blocking=True, memory_format=torch.channels_last_3d) if channels_last else images.to(dev, non_blocking=True)
+            masks = masks.to(dev, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
                 logits = network(images)
@@ -522,12 +751,17 @@ def run_training(config: Config) -> dict[str, Any]:
             tick = time.monotonic()
             results = evaluate(network, payload, splits["val"], root, dev, config.regions, False)
             macro = [case["macro_foreground_dice"] for case in results if case["macro_foreground_dice"] is not None]
-            score = float(np.mean(macro)) if macro else -1.0
-            record.update({"validation_mean_case_macro_dice": score, "validation_seconds": round(time.monotonic() - tick, 1)})
+            macro_score = float(np.mean(macro)) if macro else -1.0
+            record.update({"validation_mean_case_macro_dice": macro_score, "validation_seconds": round(time.monotonic() - tick, 1)})
             record["validation_per_structure_dice"] = {
                 label["name"]: _mean([case["classes"][str(label["id"])]["dice"] for case in results
                                       if case["classes"][str(label["id"])]["dice"] is not None]) for label in labels[1:]}
+            score = selection_score(config.selection, macro_score, record["validation_per_structure_dice"])
+            record["validation_selection_score"] = score
             if score > best_score:
+                if (config.output_dir / "best.pt").is_file() and best_epoch > 0:
+                    # The replaced best checkpoint stays as evidence of what was selected before.
+                    _preserve(config.output_dir, config.output_dir / "best.pt", f"best-epoch-{best_epoch:03d}.pt", "BEST_CHECKPOINT_REPLACED", best_epoch)
                 best_epoch, best_score = epoch, score
                 best_state = copy.deepcopy({key: value.detach().cpu() for key, value in network.state_dict().items()})
                 torch.save({**_payload(config, manifest, network, epoch=epoch, best_epoch=best_epoch, best_score=best_score)}, config.output_dir / "best.pt")
@@ -535,35 +769,43 @@ def run_training(config: Config) -> dict[str, Any]:
                         "optimizer_state_dict": optimizer.state_dict()}, config.output_dir / "last.pt")
         execution["epochs"].append(record)
         print(json.dumps(record), flush=True)
-        execution_path.write_text(json.dumps(execution, indent=2) + "\n", encoding="utf-8")
+        write_execution()
         save_resume(resume_path, identity, {"epoch": epoch, "model": network.state_dict(), "optimizer": optimizer.state_dict(),
                                             "scheduler": scheduler.state_dict(), "scaler": scaler.state_dict(), "best_epoch": best_epoch,
-                                            "best_score": best_score, "best_state": best_state, "epoch_records": execution["epochs"]})
+                                            "best_score": best_score, "best_state": best_state, "epoch_records": execution["epochs"],
+                                            "test_guard_schema": 1, "resume_schema": RESUME_SCHEMA, "rng": rng_state(),
+                                            "patch_stream": {"seed": stream_seed, "next_index": stream_offset + (epoch - start_epoch + 1) * per_epoch,
+                                                             "per_epoch": per_epoch}})
+        _log_preservation(config.output_dir, {"reason": "RESUME_WRITTEN", "epoch": epoch, "file": "resume.pt",
+                                              "sha256": sha256_file(resume_path)})
 
     network.load_state_dict(best_state)
     best_payload = _payload(config, manifest, network, epoch=best_epoch, best_epoch=best_epoch, best_score=best_score)
     if config.development_only:
         execution.update({"execution_status": "DEVELOPMENT_COMPLETE_TEST_NOT_EVALUATED",
-                          "selection": {"criterion": "validation mean case macro foreground Dice", "best_epoch": best_epoch, "best_score": best_score},
+                          "selection": {"criterion": SELECTION_CRITERIA[config.selection], "best_epoch": best_epoch, "best_score": best_score},
                           "checkpoint": {"path": str((config.output_dir / "best.pt").resolve()), "sha256": sha256_file(config.output_dir / "best.pt")},
                           "held_out_test": {"status": "NOT_EVALUATED", "case_count": 0, "reason": "Development experiment; the exposed old test is not reused for model selection"},
                           "registry_claim": "No registry publication or upload authorization; independent final evaluation required"})
-        execution_path.write_text(json.dumps(execution, indent=2) + "\n")
+        write_execution()
         return execution
+    mark_test_started(config.output_dir, {"best_epoch": best_epoch, "checkpoint_sha256": sha256_file(config.output_dir / "best.pt")})
+    test_validation = validate_manifest(manifest, inspect_splits=frozenset({"test"}))
     tick = time.monotonic()
     prediction_dir = config.output_dir / "held_out_predictions"
     test_results = evaluate(network, best_payload, splits["test"], root, dev, config.regions, config.lesion_detection, prediction_dir)
     summary = summarise(test_results, labels, config.regions, config.seed)
     execution.update({
         "execution_status": "COMPLETE",
-        "selection": {"criterion": "validation mean of case-level macro foreground Dice (serving inference path)", "best_epoch": best_epoch, "best_score": best_score},
+        "selection": {"criterion": SELECTION_CRITERIA[config.selection] + " (serving inference path)", "best_epoch": best_epoch, "best_score": best_score},
+        "held_out_manifest_validation": test_validation,
         "held_out_test": {"case_count": len(test_results), "patients": len({case["patient_id"] for case in test_results}),
                           "seconds": round(time.monotonic() - tick, 1), **summary, "cases": test_results},
         "checkpoint": {"path": str((config.output_dir / "best.pt").resolve()), "sha256": sha256_file(config.output_dir / "best.pt")},
         "held_out_predictions": str(prediction_dir.resolve()),
         "registry_claim": "No registry-ready or validated status is emitted by this trainer.",
     })
-    execution_path.write_text(json.dumps(execution, indent=2) + "\n", encoding="utf-8")
+    write_execution()
     return execution
 
 
@@ -691,7 +933,9 @@ def _config(args: argparse.Namespace, *, synthetic: bool = False) -> Config:
         validate_every=args.validate_every, seed=args.seed, amp=args.amp, workers=args.workers, cache_dir=args.cache_dir,
         regions=json.loads(args.regions) if args.regions else {}, lesion_detection=args.lesion_detection,
         volume_semantics=args.volume_semantics, allow_synthetic_test_fixture=synthetic, intensity=getattr(args, "intensity", "mr"),
-        class_weights=None if args.class_weights is None else tuple(args.class_weights), development_only=args.development_only)
+        class_weights=None if args.class_weights is None else tuple(args.class_weights), development_only=args.development_only,
+        selection=args.selection, memory_format=getattr(args, "memory_format", "contiguous"),
+        cache_mmap_handles=getattr(args, "cache_mmap_handles", 0))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -726,11 +970,17 @@ def main(argv: list[str] | None = None) -> int:
     train.add_argument("--workers", type=int, default=2)
     train.add_argument("--cache-dir", type=Path)
     train.add_argument("--class-weights", nargs="+", type=float)
+    train.add_argument("--selection", choices=sorted(SELECTION_CRITERIA), default="macro",
+                       help="Validation checkpoint selection: macro (original) or minimum_structure (every structure must improve)")
     train.add_argument("--development-only", action="store_true", help="Select on validation only; do not evaluate test labels or publish a model")
     train.add_argument("--regions", help='JSON, e.g. {"whole_tumour": [1, 2, 3]}')
     train.add_argument("--lesion-detection", action=argparse.BooleanOptionalAction, default=False)
     train.add_argument("--intensity", choices=("mr", "ct"), default="mr",
                        help="mr: z-score over non-zero voxels (skull-stripped MRI); ct: Hounsfield window from the training foreground")
+    train.add_argument("--memory-format", choices=("contiguous", "channels_last_3d"), default="contiguous",
+                       help="Opt-in 3-D tensor memory format (channels_last_3d accelerates oneDNN CPU 3-D convolutions)")
+    train.add_argument("--cache-mmap-handles", type=int, default=0,
+                       help="Opt-in bounded LRU cache size for PatchStream read-only mmap handles (0 keeps per-sample open)")
     train.add_argument("--volume-semantics", default="Predicted voxel count x header voxel volume for this upload. Research output, not a clinical measurement.")
     envelope = sub.add_parser("envelope")
     envelope.add_argument("--run-dir", type=Path, required=True)

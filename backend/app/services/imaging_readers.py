@@ -24,6 +24,37 @@ import numpy as np
 from PIL import Image
 
 MAX_VOXEL_BYTES = 1_500_000_000
+# DICOM PS3.3 C.7.6.2.1.1: the row and column direction cosines are unit vectors and orthogonal. MedTwin accepts vendor
+# rounding up to this absolute deviation of the vector NORM from 1 and of the dot product from 0 (a MedTwin choice, not a
+# value in the standard). Anything else is refused, never normalised: its physical geometry cannot be recovered.
+DIRECTION_COSINE_TOLERANCE = 1e-3
+
+
+def valid_direction_cosines(orientation: np.ndarray | None) -> bool:
+    """Six finite values whose row and column vectors have unit norm and are orthogonal, within
+    DIRECTION_COSINE_TOLERANCE (so their cross product, the slice normal, is a unit vector too)."""
+    if orientation is None or orientation.shape != (6,) or not np.isfinite(orientation).all():
+        return False
+    row, column = orientation[:3], orientation[3:]
+    return (abs(float(np.linalg.norm(row)) - 1) <= DIRECTION_COSINE_TOLERANCE
+            and abs(float(np.linalg.norm(column)) - 1) <= DIRECTION_COSINE_TOLERANCE
+            and abs(float(np.dot(row, column))) <= DIRECTION_COSINE_TOLERANCE)
+
+
+def _dicom_spatial_metadata(technical: dict[str, Any], spacing: Any) -> str:
+    """Patient coordinates are claimed only for valid direction cosines; malformed ones are named, not trusted."""
+    if "ImageOrientationPatient" in technical:
+        try:
+            valid = valid_direction_cosines(np.asarray(technical["ImageOrientationPatient"], dtype=float).reshape(-1))
+        except (TypeError, ValueError):
+            valid = False
+        if not valid:
+            return "DICOM_ORIENTATION_INVALID"
+        if "ImagePositionPatient" in technical:
+            return "DICOM_PATIENT_COORDINATES"
+    return "PIXEL_SPACING_ONLY" if spacing else "NOT_AVAILABLE"
+
+
 IDENTIFYING_DICOM_KEYWORDS = (
     "PatientName", "PatientID", "PatientBirthDate", "PatientAddress", "PatientTelephoneNumbers",
     "OtherPatientIDs", "OtherPatientNames", "ReferringPhysicianName", "InstitutionName", "AccessionNumber",
@@ -179,10 +210,15 @@ def open_raster(path: Path) -> tuple[Image.Image, int]:
     image and the tag that was applied."""
     from PIL import ImageOps
 
-    with Image.open(path) as image:
-        image.load()
-        orientation = exif_orientation(image)
-        upright = ImageOps.exif_transpose(image) if orientation != 1 else image.copy()
+    try:
+        with Image.open(path) as image:
+            image.load()
+            orientation = exif_orientation(image)
+            upright = ImageOps.exif_transpose(image) if orientation != 1 else image.copy()
+    except ImagingReadError:
+        raise
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ImagingReadError("IMAGE_DECODE_FAILED: corrupted or unsupported raster input.") from exc
     return upright, orientation
 
 
@@ -238,7 +274,7 @@ def read_metadata(path: Path) -> dict[str, Any]:
             "dimensions": [technical.get("Columns"), technical.get("Rows")],
             "slices": frames,
             "spacing_mm": [float(spacing[1]), float(spacing[0])] if isinstance(spacing, list) and len(spacing) == 2 else None,
-            "spatial_metadata": "DICOM_PATIENT_COORDINATES" if "ImagePositionPatient" in technical and "ImageOrientationPatient" in technical else "PIXEL_SPACING_ONLY" if spacing else "NOT_AVAILABLE",
+            "spatial_metadata": _dicom_spatial_metadata(technical, spacing),
             "modality_tag": technical.get("Modality"),
             "body_part": body_part,
             "body_part_systems": BODY_PART_SYSTEMS.get((body_part or "").replace(" ", ""), []),

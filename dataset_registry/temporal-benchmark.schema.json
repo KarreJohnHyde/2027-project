@@ -1,0 +1,217 @@
+{
+  "$defs": {
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "metric": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Metric",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "PASSED",
+            "UNKNOWN",
+            "FAILED"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "result_operator": {
+          "const": "=",
+          "default": "=",
+          "title": "Result Operator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observed_at",
+        "value",
+        "unit",
+        "metric",
+        "source_sha256",
+        "source_id",
+        "quality"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "PatientSeries": {
+      "additionalProperties": false,
+      "properties": {
+        "patient_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Observations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "patient_id",
+        "split",
+        "observations"
+      ],
+      "title": "PatientSeries",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "medtwin.temporal-benchmark.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence_kind": {
+      "enum": [
+        "SYNTHETIC_SOFTWARE_TEST",
+        "DECLARED_DEIDENTIFIED_RESEARCH"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    },
+    "dataset_id": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "title": "Dataset Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Split Manifest Sha256",
+      "type": "string"
+    },
+    "code_commit": {
+      "pattern": "^[a-f0-9]{40}$",
+      "title": "Code Commit",
+      "type": "string"
+    },
+    "metric": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "title": "Metric",
+      "type": "string"
+    },
+    "unit": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Unit",
+      "type": "string"
+    },
+    "evaluation_start": {
+      "format": "date-time",
+      "title": "Evaluation Start",
+      "type": "string"
+    },
+    "horizon_days": {
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Horizon Days",
+      "type": "integer"
+    },
+    "tolerance_days": {
+      "default": 0,
+      "maximum": 365,
+      "minimum": 0,
+      "title": "Tolerance Days",
+      "type": "integer"
+    },
+    "minimum_history": {
+      "default": 3,
+      "maximum": 100,
+      "minimum": 3,
+      "title": "Minimum History",
+      "type": "integer"
+    },
+    "maximum_history_gap_days": {
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Maximum History Gap Days",
+      "type": "integer"
+    },
+    "bootstrap_resamples": {
+      "default": 200,
+      "maximum": 1000,
+      "minimum": 100,
+      "title": "Bootstrap Resamples",
+      "type": "integer"
+    },
+    "seed": {
+      "default": 42,
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "patients": {
+      "items": {
+        "$ref": "#/$defs/PatientSeries"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Patients",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "evidence_kind",
+    "dataset_id",
+    "dataset_version",
+    "split_manifest_sha256",
+    "code_commit",
+    "metric",
+    "unit",
+    "evaluation_start",
+    "horizon_days",
+    "maximum_history_gap_days",
+    "patients"
+  ],
+  "title": "Protocol",
+  "type": "object"
+}

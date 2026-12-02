@@ -27,10 +27,10 @@ export function ImageTile({ upload, caption }: { upload: UploadedFile; caption?:
   return (
     <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
       <div className="grid aspect-square place-items-center bg-black">
-        {url ? <img src={url} alt={upload.filename} className="max-h-full max-w-full object-contain" /> : failed ? <span className="p-2 text-center text-[11px] text-white/70">{failed}</span> : <Spinner label="" />}
+        {url ? <img src={url} alt={upload.filename} className="max-h-full max-w-full object-contain" /> : failed ? <span className="p-2 text-center text-2xs text-white/70">{failed}</span> : <Spinner label="" />}
       </div>
       <figcaption className="flex items-center justify-between gap-1 p-1.5">
-        <span className="truncate text-[11px] text-ink-2" title={upload.filename}>{caption ?? upload.filename}</span>
+        <span className="truncate text-2xs text-ink-2" title={upload.filename}>{caption ?? upload.filename}</span>
         <StatusBadge status="OBSERVED" />
       </figcaption>
     </figure>

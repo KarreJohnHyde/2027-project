@@ -160,6 +160,8 @@ def extract_pdf_document(content_bytes: bytes) -> tuple[list[str], list[dict]]:
         from pypdf import PdfReader
 
         reader = PdfReader(io.BytesIO(content_bytes))
+        if len(reader.pages) > 250:
+            raise ValueError("DOCUMENT_PAGE_BUDGET_EXCEEDED")
         embedded = [(page.extract_text() or "") for page in reader.pages]
     except Exception as exc:
         raise ValueError(f"Invalid or unsupported PDF document: {exc}") from exc
@@ -192,6 +194,37 @@ def extract_pdf_document(content_bytes: bytes) -> tuple[list[str], list[dict]]:
             raise ValueError("PDF contains no embedded text; OCR is not configured.")
         raise ValueError("PDF contains no readable text: no embedded text, and OCR found none.")
     return pages, meta
+
+
+RASTER_REPORT_SUFFIXES = (".png", ".jpg", ".jpeg", ".bmp")
+
+
+def extract_raster_document(content_bytes: bytes) -> tuple[list[str], list[dict]]:
+    """A photograph or scan of one printed report page, read by local OCR like a scanned PDF page.
+
+    The image is turned upright by its EXIF orientation first; OCR line boxes are in the pixels of that upright
+    image, which is also what the page-image view shows."""
+    from PIL import Image, ImageOps
+
+    from app.services import ocr
+
+    if not ocr.ocr_available():
+        raise ValueError("A photographed report is read by OCR; OCR is not configured.")
+    try:
+        with Image.open(io.BytesIO(content_bytes)) as opened:
+            image = ImageOps.exif_transpose(opened).convert("RGB")
+    except Exception as exc:
+        raise ValueError(f"Invalid or unsupported report photograph: {exc}") from exc
+    result = ocr.ocr_image(image)
+    if not result.text.strip():
+        raise ValueError("The photograph contains no readable text: OCR found none.")
+    return [result.text], [{"page": 1, "method": "OCR", "engine": result.engine, "line_count": result.line_count,
+                            "mean_confidence": result.mean_confidence, "dpi": None,
+                            "coordinate_space": "UPRIGHT_IMAGE_PIXELS_TOP_LEFT",
+                            "image_width": result.image_width, "image_height": result.image_height,
+                            "rotation_degrees": result.rotation_degrees,
+                            # Removed after de-identification maps each line, as for scanned PDF pages.
+                            "lines": result.lines}]
 
 
 def extract_pages_from_pdf(content_bytes: bytes) -> list[str]:
@@ -242,6 +275,8 @@ def parse_clinical_document_pages(file_path: Path, content_bytes: Optional[bytes
             content_bytes = f.read()
     if file_path.suffix.lower() == ".pdf":
         return extract_pdf_document(content_bytes)
+    if file_path.suffix.lower() in RASTER_REPORT_SUFFIXES:
+        return extract_raster_document(content_bytes)
     pages = parse_clinical_document_with_pages(file_path, content_bytes)
     return pages, [{"page": 1, "method": "EMBEDDED_TEXT"}]
 
@@ -255,6 +290,8 @@ def parse_clinical_document_with_pages(file_path: Path, content_bytes: Optional[
     ext = file_path.suffix.lower()
     if ext == ".pdf":
         return extract_pages_from_pdf(content_bytes)
+    if ext in RASTER_REPORT_SUFFIXES:
+        return extract_raster_document(content_bytes)[0]
     if ext in (".txt", ".md"):
         return [extract_text_from_txt(content_bytes)]
     if ext == ".json":
@@ -275,7 +312,7 @@ def parse_clinical_document_with_pages(file_path: Path, content_bytes: Optional[
         return [extract_text_from_docx(content_bytes)]
     if ext == ".xlsx":
         return [extract_text_from_xlsx(content_bytes)]
-    return [extract_text_from_txt(content_bytes)]
+    raise ValueError("UNSUPPORTED_DOCUMENT_FORMAT: images require the image pipeline; binary data is never decoded as report text.")
 
 
 def parse_clinical_document(file_path: Path, content_bytes: Optional[bytes] = None) -> str:

@@ -1,0 +1,41 @@
+{
+  "protocol_id": "padufes-fusion-pilot-v1",
+  "declared_at": "2026-11-20",
+  "declared_by": "Claude Code (owner request 2026-11-20: plan and improve multimodal fusion accuracy)",
+  "status": "DECLARED_BEFORE_RUN",
+  "question": "On genuinely paired inputs (one clinical photograph and the age, sex and body-site metadata recorded for the same lesion), does late fusion or masked gated fusion improve on the strongest single modality and on the existing early-concatenation baseline, and how does each behave when the metadata is missing?",
+  "dataset": {
+    "name": "PAD-UFES-20",
+    "manifest": "_derived/datasets/multimodal/pad-ufes-20/samples.jsonl",
+    "image_features": "artifacts/research_skin/features.npz (frozen ResNet18 trunk, 512-d; cache key binds the source manifest)",
+    "split": "existing patient-separated split: train 1637 / val 357 / test 304 images (199 test patients)",
+    "pairing": "image and metadata of the same lesion record; no cross-patient or cross-dataset pairing",
+    "metadata_inputs": ["age", "gender", "region"],
+    "excluded_inputs": "patient identifier, biopsy indicator, diagnosis and every other source field"
+  },
+  "test_set_history": "The same test split was evaluated before for the image-only and image+metadata (early concatenation) arms. This pilot is therefore comparative and exploratory, not a confirmatory first look at the test set.",
+  "arms": {
+    "A_image_only": "multinomial logistic regression on standardized image features; C in {0.01, 0.1, 1} chosen on validation macro F1; balanced class weights from training labels",
+    "B_metadata_only": "the same head on the encoded metadata only",
+    "C_early_concat": "the same head on [image features, metadata] (the registered skin_padufes_image_tabular_classifier recipe)",
+    "D_late_weighted": "w * p_image + (1 - w) * p_metadata of temperature-scaled A and B; w in {0, 0.05, ..., 1} chosen on validation macro F1",
+    "E_stacked": "logistic regression on out-of-fold [log p_image, log p_metadata] from 5-fold patient-grouped cross-validation on training; C chosen on validation",
+    "F_masked_gated": "backend/app/services/fusion_layer.py GatedMultimodalFusionLayer over IMAGE and LAB(metadata) embeddings plus a linear class head; class-balanced cross-entropy; whole-modality dropout during training (each sample loses image or metadata with probability 0.2 each, never both); early stopping on validation macro F1; seed 20261120"
+  },
+  "primary_metric": "test macro F1",
+  "secondary_metrics": ["balanced accuracy", "accuracy", "macro one-vs-rest AUROC", "multiclass Brier score", "ECE after validation temperature scaling", "per-class sensitivity"],
+  "uncertainty": "paired patient-level bootstrap of the test set, 2000 resamples, percentile 95% intervals of macro-F1 differences",
+  "decision_rules": [
+    "A fusion arm improves on single-modality input only if the 95% interval of its macro-F1 difference from the stronger of A and B (chosen on validation) excludes zero.",
+    "F (gated) is preferred to D (late) only if the 95% interval of F minus D excludes zero; otherwise the simpler late fusion is kept as the baseline.",
+    "Equal or overlapping results are reported as no demonstrated difference."
+  ],
+  "robustness": "Every fusion arm is also scored with the metadata missing for all test images: C fills the training means, D and E fall back to the image probabilities, F masks the modality.",
+  "conformal": "Split conformal prediction (LAC score 1 - p_true) at alpha 0.1, calibrated on the validation split; report test marginal coverage, mean set size and per-class coverage. Validation was also used for selection and temperature, so the coverage guarantee's exchangeability assumption is only approximate; reported as exploratory.",
+  "secondary_stability": "F is retrained with seeds 20261121-20261124; the spread of test macro F1 across the five seeds is reported.",
+  "known_limits": [
+    "Five melanoma images in test: melanoma estimates are unstable.",
+    "Frozen ImageNet-initialised features; no encoder fine-tuning in this pilot.",
+    "Internal holdout from one source; no external or clinical validation; no registry promotion from this pilot."
+  ]
+}

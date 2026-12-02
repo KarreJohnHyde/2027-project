@@ -1,0 +1,127 @@
+{
+  "schema_version": "medtwin.paired-benchmark.v1",
+  "evidence_kind": "SYNTHETIC_SOFTWARE_TEST",
+  "dataset_id": "synthetic-paired",
+  "dataset_version": "fixture-v1",
+  "split_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "code_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "target": "Synthetic binary software-test label; not medical evidence",
+  "split": "test",
+  "training_patient_ids": [
+    "other"
+  ],
+  "arms": {
+    "image": {
+      "modalities": [
+        "image"
+      ],
+      "checkpoint_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "fusion": {
+      "modalities": [
+        "image",
+        "document"
+      ],
+      "checkpoint_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  },
+  "rows": [
+    {
+      "sample_id": "synthetic-0",
+      "patient_id": "synthetic-0",
+      "target_observed_at": "2026-01-01T00:00:00Z",
+      "y_true": 0,
+      "sources": [
+        {
+          "modality": "image",
+          "patient_id": "synthetic-0",
+          "evidence_id": "synthetic-0:image",
+          "sha256": "ef01b2a6cfc6d30de8bcb4b6c26722af02cf451ff48138b6754d7e061c82e78a",
+          "observed_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "modality": "document",
+          "patient_id": "synthetic-0",
+          "evidence_id": "synthetic-0:document",
+          "sha256": "d43fe3fa3cf84d3504a31548d1e78631c6ce62a6627b56112344525549db3138",
+          "observed_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "predictions": {
+        "image": 0.2,
+        "fusion": 0.3
+      }
+    },
+    {
+      "sample_id": "synthetic-1",
+      "patient_id": "synthetic-1",
+      "target_observed_at": "2026-01-01T00:00:00Z",
+      "y_true": 1,
+      "sources": [
+        {
+          "modality": "image",
+          "patient_id": "synthetic-1",
+          "evidence_id": "synthetic-1:image",
+          "sha256": "e6bf96d48b2595a7de12dccccefe7c04114c45e4fc4d256bbf33124439ddcbde",
+          "observed_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "modality": "document",
+          "patient_id": "synthetic-1",
+          "evidence_id": "synthetic-1:document",
+          "sha256": "64a1a0364fbaa1f3fb6a7cf3f38478722ca7e5654652d57265ff8a9e571a87b9",
+          "observed_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "predictions": {
+        "image": 0.8,
+        "fusion": 0.7
+      }
+    },
+    {
+      "sample_id": "synthetic-2",
+      "patient_id": "synthetic-2",
+      "target_observed_at": "2026-01-01T00:00:00Z",
+      "y_true": 0,
+      "sources": [
+        {
+          "modality": "image",
+          "patient_id": "synthetic-2",
+          "evidence_id": "synthetic-2:image",
+          "sha256": "65688c8bdb9b0a57d92cd7eb2e2007685931ec7ff8892ca914ec48970f0028ba",
+          "observed_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "predictions": {
+        "image": 0.2,
+        "fusion": null
+      }
+    },
+    {
+      "sample_id": "synthetic-3",
+      "patient_id": "synthetic-3",
+      "target_observed_at": "2026-01-01T00:00:00Z",
+      "y_true": 1,
+      "sources": [
+        {
+          "modality": "image",
+          "patient_id": "synthetic-3",
+          "evidence_id": "synthetic-3:image",
+          "sha256": "c487b0fff55de6d7e5cfb7682aaccc9fbc105fd1c01b326e949d28104f14b917",
+          "observed_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "modality": "document",
+          "patient_id": "synthetic-3",
+          "evidence_id": "synthetic-3:document",
+          "sha256": "55a0dbeed8e175ae47bbe4223368c840d8f39b46b1953c1f29d402ae167dac75",
+          "observed_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "predictions": {
+        "image": 0.8,
+        "fusion": 0.7
+      }
+    }
+  ]
+}

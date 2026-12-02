@@ -1,0 +1,28 @@
+{
+  "schema_version": "medtwin.independent-report-permissions.v1",
+  "notes": [
+    "One record per source PDF. Fill only from a real, signed data-use authorization; never from assumption.",
+    "scripts/evaluate_independent_reports.py currently accepts only scope LOCAL_COMMERCIAL_DEVELOPMENT_EVALUATION with commercial_evaluation_allowed true (audit finding A5). A research-only authorization does not satisfy that gate until the owner decides how research-profile evaluations are recorded.",
+    "review.reviewed_content_sha256 is the SHA-256 of the canonical JSON of this record without its review object (sorted keys, no spaces).",
+    "Delete this notes array in a real permissions file."
+  ],
+  "records": [
+    {
+      "source_pdf_sha256": "REPLACE_WITH_SHA256_OF_THE_PDF",
+      "annotations_sha256": "REPLACE_WITH_SHA256_OF_THE_FINALIZED_reference.json",
+      "commercial_evaluation_allowed": true,
+      "scope": "LOCAL_COMMERCIAL_DEVELOPMENT_EVALUATION",
+      "evidence_type": "REAL_PERMITTED",
+      "publication_scope": "PRIVATE_OPERATOR_EVALUATION",
+      "authority_id": "REPLACE: data-use authority reference (agreement number, ethics approval number)",
+      "evidence_files": [
+        {"path": "permissions/DOC-0001-authorization.pdf", "sha256": "REPLACE"}
+      ],
+      "review": {
+        "reviewer_id": "REPLACE: person who checked this record against the authorization",
+        "reviewed_at": "2026-01-01T00:00:00+00:00",
+        "reviewed_content_sha256": "REPLACE"
+      }
+    }
+  ]
+}

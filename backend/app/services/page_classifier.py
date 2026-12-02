@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-CLASSIFIER_VERSION = "page-type-rules-v3"
+CLASSIFIER_VERSION = "page-type-rules-v4"
 
 LABORATORY_REPORT = "LABORATORY_REPORT"
 IMAGING_REPORT = "IMAGING_REPORT"
@@ -24,6 +24,12 @@ BILLING = "BILLING"
 # An order for a test (radiology requisition, lab request): it names investigations, it reports none.
 REQUEST_FORM = "REQUEST_FORM"
 UNCLASSIFIED = "UNCLASSIFIED"
+SOFTWARE_SCREEN_CAPTURE = "SOFTWARE_SCREEN_CAPTURE"
+SCREEN_NAVIGATION = (
+    r"case\s+(?:command\s+center|workspace)", r"model\s+(?:arena|registry)", r"dataset\s+registry",
+    r"validation\s+center", r"upload\s+center", r"document\s+intelligence", r"prognosis\s+studio",
+    r"data\s+provenance", r"model\s+comparison", r"research\s+analytics",
+)
 
 
 def _cues(*patterns: str) -> list[re.Pattern]:
@@ -112,6 +118,13 @@ CONTINUES_ON_NEXT_PAGE = re.compile(r"(?:\(?\s*p\.?\s*t\.?\s*o\.?\s*\)?|cont(?:d
 
 def classify_page(text: str) -> dict[str, Any]:
     """The document type a page prints, with the cues that decided it."""
+    navigation = [str(index) for index, pattern in enumerate(SCREEN_NAVIGATION) if re.search(pattern, text, re.I)]
+    brand = bool(re.search(r"\bmed\s*twin\b", text, re.I))
+    if (brand and navigation) or len(navigation) >= 3:
+        return {"document_type": SOFTWARE_SCREEN_CAPTURE, "imaging_modality": None,
+                "cues": ["SOFTWARE_NAVIGATION_"+key for key in navigation], "scores": {SOFTWARE_SCREEN_CAPTURE: len(navigation)},
+                "method": CLASSIFIER_VERSION, "validation_status": "RULES_NOT_EVALUATED_ON_ANNOTATED_CORPUS",
+                "source_use": "SECONDARY_SOFTWARE_ARTIFACT_NOT_PRIMARY_CLINICAL_EVIDENCE"}
     scores: dict[str, list[str]] = {}
     for kind, patterns in CUES.items():
         found = []

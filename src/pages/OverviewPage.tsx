@@ -49,7 +49,7 @@ export default function OverviewPage() {
         </div>
       )}
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
         <Card title="Capability truth" eyebrow="What runs today" padded={false}>
           <Table headers={["Capability", "Runtime", "Verification", "Boundary"]}>
             {capabilities.map((capability) => (
@@ -85,7 +85,7 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
         <Card title="Workspaces" eyebrow="Navigate">
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {NAV_ITEMS.filter((item) => item.path !== "/").map((item) => {

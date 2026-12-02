@@ -1,0 +1,17 @@
+{
+  "dataset_id": "pad-ufes-20",
+  "verified_on": "2026-11-18",
+  "method": "Primary publisher page inspected with the web tool; local archive and metadata are checked separately by scripts/register_pad_dataset.py",
+  "publisher_url": "https://data.mendeley.com/datasets/zr7vgbcyr2/1",
+  "doi": "10.17632/zr7vgbcyr2.1",
+  "version": 1,
+  "license": "CC BY 4.0",
+  "published_counts": {"images": 2298, "patients": 1373, "lesions": 1641},
+  "publisher_annotation_description": "Six lesion categories; malignant categories are reported as biopsy confirmed, while other categories can use dermatologist consensus. This is publisher provenance, not a new independent MedTwin adjudication.",
+  "citation": "Pacheco AGC et al. PAD-UFES-20: a skin lesion dataset composed of patient data and clinical images collected from smartphones. Mendeley Data, version 1 (2020). DOI: 10.17632/zr7vgbcyr2.1.",
+  "local_distribution": "The existing Kaggle mirror archive, not a new publisher download. Its recorded CRC32C and local SHA-256 are rechecked; no publisher-signed SHA-256 equivalence is claimed.",
+  "authorization_basis": "Existing project-owner instruction in dataset_registry/release_context.json authorizes noncommercial research on datasets with known licences under their own terms.",
+  "new_owner_approval": false,
+  "clinical_or_commercial_approval": false,
+  "independent_patient_identity_or_consent_review": false
+}

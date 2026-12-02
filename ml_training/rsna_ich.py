@@ -35,13 +35,16 @@ from torch.utils.data import DataLoader, Dataset, get_worker_info
 from torchvision import models, transforms
 
 from ml_training.common import (MODEL_CARDS, REPORTS, ROOT, Run, bootstrap_ci, checkpoint_ref, device, register_model, relative,
-                                seed_worker, set_seed)
+                                seed_worker, set_seed, sha256_file)
+from ml_training.volumetric_manifest import enforce_training_license
 
 sys.path.insert(0, str(ROOT / "backend"))
 from app.services.evaluation_metrics import _auroc  # noqa: E402  (shared with the Validation Center)
+from app.services.resource_rights import gate_file  # noqa: E402
 
 MODEL_ID = "brain_ct_rsna_ich_classifier"
 TASK_ID = "rsna-ich-slice-multilabel"
+DATASET_ID = "rsna-ich-2019-png"
 ARCHIVE = ROOT / "RSNA_PNG" / "rsna-ich-png.zip"
 MANIFEST = ROOT / "_derived" / "datasets" / "rsna-ich" / "samples.csv"
 LABELS = ("edh", "sdh", "iph", "ivh", "sah", "any")
@@ -61,6 +64,29 @@ LICENSE = {"status": "OWNER_CONFIRMED", "name": "RSNA Intracranial Hemorrhage De
            "citation": "Flanders AE, et al. Construction of a Machine Learning Dataset through Collaboration: The RSNA 2019 Brain CT "
                        "Hemorrhage Challenge. Radiol Artif Intell 2020;2(3):e190211."}
 
+
+
+def require_archive_training_rights() -> None:
+    registry = ROOT / "dataset_registry/tasks.json"
+    enforce_training_license({"dataset_id": DATASET_ID}, registry)
+    datasets = json.loads(registry.read_text(encoding="utf-8"))["datasets"]
+    records = [row for row in datasets if row["id"] == DATASET_ID]
+    if len(records) != 1:
+        raise PermissionError("RSNA_CANONICAL_ARCHIVE_BINDING_REQUIRED")
+    record = records[0]
+    digest = record.get("source_sha256")
+    if (not isinstance(digest, str) or len(digest) != 64
+            or any(character not in "0123456789abcdef" for character in digest)
+            or (ROOT / record.get("source_archive", "")).resolve() != ARCHIVE.resolve()
+            or not any(task["task_id"] == TASK_ID and task.get("training_eligible") is True for task in record["tasks"])):
+        raise PermissionError("RSNA_CANONICAL_ARCHIVE_BINDING_REQUIRED")
+    requirements = [{"resource_id": f"{DATASET_ID}:{kind}", "sha256": digest} for kind in ("dataset", "annotations")]
+    rights = gate_file(ROOT / "rights_registry/resources.json", requirements, "training", ROOT,
+                       required_types=("dataset", "annotations"))
+    if not rights["allowed"]:
+        raise PermissionError("RSNA_ARCHIVE_DATASET_AND_ANNOTATION_TRAINING_RIGHTS_REQUIRED")
+    if sha256_file(ARCHIVE) != digest:
+        raise PermissionError("RSNA_ARCHIVE_HASH_MISMATCH")
 
 def read_samples(seed: int) -> list[dict]:
     """One row per labelled slice with its archive member, patient, study and split (whole patients per split)."""
@@ -180,6 +206,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20261104)
     parser.add_argument("--max-train-slices", type=int, default=0, help="0 = every training slice")
     args = parser.parse_args()
+    require_archive_training_rights()
     set_seed(args.seed)
     rows = read_samples(args.seed)
     version = write_manifest(rows)

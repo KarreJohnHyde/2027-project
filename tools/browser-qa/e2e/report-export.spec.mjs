@@ -4,9 +4,17 @@
 // button does in a user's browser. Screens, the PDF and the JSON go to MEDTWIN_E2E_SCREENSHOT_DIR and
 // MEDTWIN_E2E_REPORT_DIR (defaults: the test's output folder). No patient document is used.
 import { expect, test } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { settleReports } from "./jobs.mjs";
+
+// Anatomy models are published locally only (public/anatomy is not in Git; CI builds without them).
+// MEDTWIN_E2E_NO_ANATOMY_ASSETS=1 reproduces that on a workstation by answering every model request with 404.
+const ANATOMY_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../public/anatomy");
+const anatomyModelsPublished = process.env.MEDTWIN_E2E_NO_ANATOMY_ASSETS !== "1" && existsSync(ANATOMY_DIR)
+  && readdirSync(ANATOMY_DIR, { recursive: true }).some((name) => String(name).endsWith(".glb"));
 
 test.use({ viewport: { width: 1536, height: 1024 }, launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -18,6 +26,7 @@ const SYNTHETIC_REPORT = [
   "Glucose 92 mg/dL (70 - 100)",
   "No pleural effusion.",
   "Possible mild hepatic steatosis.",
+  "Rule out pulmonary embolism.",
 ].join("\n") + "\n";
 
 async function post(page, endpoint, token, data, multipart) {
@@ -43,6 +52,7 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   test.setTimeout(240_000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  if (!anatomyModelsPublished) await page.route("**/anatomy/**/*.glb", (route) => route.fulfill({ status: 404, body: "Anatomy model not published in this build." }));
   const { screens, reports } = folders(testInfo);
   const login = await post(page, "/auth/login", null, { username: process.env.MEDTWIN_E2E_USERNAME, password: process.env.MEDTWIN_E2E_PASSWORD });
   const token = login.access_token;
@@ -54,7 +64,7 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   await post(page, `/cases/${caseRecord.id}/uploads`, token, undefined, {
     file: { name: "synthetic-lab-report.txt", buffer: Buffer.from(SYNTHETIC_REPORT), mimeType: "text/plain" }, deidentified: "true", is_associated: "true",
   });
-  const processed = await post(page, `/cases/${caseRecord.id}/workflow/process-reports`, token, {});
+  const processed = await settleReports(page.request, token, await post(page, `/cases/${caseRecord.id}/workflow/process-reports`, token, {}));
   expect(processed.results[0].status).toBe("SUCCEEDED");
   const measurements = await (await page.request.get(`/api/v1/cases/${caseRecord.id}/measurements`, { headers: { Authorization: `Bearer ${token}` } })).json();
   const creatinine = measurements.find((row) => row.name === "creatinine");
@@ -79,6 +89,9 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   const exportButton = page.getByRole("button", { name: "Export JSON" });
   await expect(exportButton).toBeEnabled({ timeout: 90_000 });
   await expect(page.getByRole("button", { name: "Print / save PDF" })).toBeEnabled();
+  // QA F01: a rule-out mention keeps its HYPOTHETICAL qualifier beside the assertion in the synthesis, on screen and in print.
+  const ruleOut = page.getByTestId("report-synthesis-section").getByRole("row").filter({ hasText: "Pulmonary embolism" });
+  await expect(ruleOut.locator('[title="HYPOTHETICAL"]')).toBeVisible();
   await capture(page, screens, "03-report-view");
   const [download] = await Promise.all([page.waitForEvent("download"), exportButton.click()]);
   const jsonPath = path.join(reports, "case-report-export.json");
@@ -86,6 +99,10 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   const exported = JSON.parse(readFileSync(jsonPath, "utf8"));
   expect(JSON.stringify(exported)).toContain("creatinine");
   await page.emulateMedia({ media: "print" });
+  // QA F06: in print the report identity comes first and the synthesis follows as an appendix.
+  const titleBox = await page.getByRole("heading", { name: /MedTwin research evidence report/ }).boundingBox();
+  const synthesisBox = await page.getByTestId("report-synthesis-section").boundingBox();
+  expect(titleBox && synthesisBox && titleBox.y < synthesisBox.y).toBe(true);
   const pdfPath = path.join(reports, "case-report-print.pdf");
   await page.pdf({ path: pdfPath, format: "A4", printBackground: true, margin: { top: "12mm", bottom: "12mm", left: "10mm", right: "10mm" } });
   await page.emulateMedia({ media: "screen" });
@@ -99,7 +116,10 @@ test("synthetic report is analysed, reviewed and exported as JSON and a printed 
   await capture(page, screens, "05-validation-center");
   await page.goto("/anatomy-studio");
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 60_000 });
+  // Without published models (CI), the studio says so explicitly and never starts a load that would fail.
+  if (!anatomyModelsPublished) await expect(page.getByTestId("anatomy-assets-unavailable")).toBeVisible({ timeout: 30_000 });
+  else await expect(page.getByTestId("anatomy-assets-unavailable")).toHaveCount(0);
   await page.waitForLoadState("networkidle");
-  await capture(page, screens, "06-anatomy-studio");
+  await capture(page, screens, `06-anatomy-studio${anatomyModelsPublished ? "" : "-models-unavailable"}`);
   expect(errors).toEqual([]);
 });

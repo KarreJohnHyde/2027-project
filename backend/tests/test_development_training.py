@@ -3,6 +3,7 @@ from dataclasses import replace
 import torch
 import pytest
 
+from ml_training import volumetric_manifest
 from ml_training import volumetric_multichannel as trainer
 
 
@@ -21,6 +22,13 @@ def test_weighted_loss_emphasises_the_rare_positive_voxel(tmp_path):
 
 def test_development_run_never_evaluates_test_patients(tmp_path, monkeypatch):
     manifest = trainer.create_synthetic_fixture(tmp_path / "fixture")
+    inspect = volumetric_manifest._inspect_case
+
+    def inspect_development(case, *args):
+        assert case["split"] != "test", "The development preflight opened a held-out payload"
+        return inspect(case, *args)
+
+    monkeypatch.setattr(volumetric_manifest, "_inspect_case", inspect_development)
     original = trainer.evaluate
     evaluated_splits = []
     def validation_only(network, payload, cases, *args, **kwargs):

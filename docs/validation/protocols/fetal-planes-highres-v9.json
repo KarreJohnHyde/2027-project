@@ -1,0 +1,45 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "fetal-planes-highres-v9",
+  "prepared_on": "2026-11-24",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "ultrasound_fetal_plane_classifier",
+  "task_id": "fetal-planes-classification",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §6 (nearest-to-0.98 program) on 2026-11-24.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.0-3.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "fetal-planes-db",
+    "licence": "CC BY 4.0",
+    "manifest_path": "_derived/datasets/fetal-planes-classification/samples.csv",
+    "manifest_sha256": "5255e7357e31ddfaf148f883be455c1de9e1a36efec2c33792f55fab37050136",
+    "train_val_diagnostics": "5,973 train (761 groups) / 1,156 val (135 groups), 0 group overlap; severe 7.3x imbalance (fetal_abdomen 295 train vs other 2,147); Voluson S10 machine (11 val images) absent from train.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "5,271 test images previously evaluated (Acc 0.935, Bal. Acc 0.955, Macro F1 0.931, AUROC 0.995). Validate machine/operator subgroup calibration on val only."
+  },
+  "baseline": {
+    "checkpoint_sha256": "0f1e7ef110923f35853498761bc217a1068d801bf18312fa6d103568cb741c23",
+    "accuracy": 0.935,
+    "balanced_accuracy": 0.955,
+    "macro_f1": 0.931,
+    "macro_auroc": 0.995,
+    "gap_to_strict_0_98": -0.049001
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["convnext_tiny", "efficientnet_b2"],
+    "input_resolution_px": [256, 320],
+    "imbalance_and_domain_mitigation": "class-balanced focal/weighted loss targeting 7.3x fetal_abdomen vs other skew + scanner intensity contrast normalization",
+    "estimated_gpu_hours": 3.0
+  },
+  "targets": {
+    "intermediate_research_gate": "balanced_accuracy >= 0.965 and macro_f1 >= 0.955 across machine/operator strata",
+    "v9_strict_objective": "accuracy > 0.98, balanced_accuracy > 0.98, and macro_f1 > 0.98",
+    "external_validation_required": true
+  }
+}

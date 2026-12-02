@@ -94,7 +94,7 @@ function ChartFor({ chart }: { chart: AnalyticsChart }) {
     return (
       <Card title={chart.title} padded={false}>
         <Table headers={["Run", "Task", "Dataset", "n", "Headline metrics", "Input SHA-256"]} dense>
-          {chart.data.map((row) => <tr key={String(row.run_id)}><td>#{String(row.run_id)}</td><td>{humanize(String(row.task_type))}</td><td>{String(row.dataset ?? "—")}</td><td className="tabular">{formatCount(row.n as number)}</td><td className="text-xs">{Object.entries((row.headline ?? {}) as Record<string, number>).slice(0, 4).map(([key, value]) => `${key} ${formatNumber(value, 3)}`).join(" · ")}</td><td><code className="text-[11px]">{String(row.input_sha256).slice(0, 12)}…</code></td></tr>)}
+          {chart.data.map((row) => <tr key={String(row.run_id)}><td>#{String(row.run_id)}</td><td>{humanize(String(row.task_type))}</td><td>{String(row.dataset ?? "—")}</td><td className="tabular">{formatCount(row.n as number)}</td><td className="text-xs">{Object.entries((row.headline ?? {}) as Record<string, number>).slice(0, 4).map(([key, value]) => `${key} ${formatNumber(value, 3)}`).join(" · ")}</td><td><code className="text-2xs">{String(row.input_sha256).slice(0, 12)}…</code></td></tr>)}
         </Table>
       </Card>
     );
@@ -113,15 +113,18 @@ const SECTION_TITLES: Record<string, string> = {
 
 export default function ResearchAnalyticsPage() {
   const analytics = useAsync(() => api.getResearchAnalytics(), []);
-  if (analytics.error) return <ErrorBlock message={analytics.error} onRetry={analytics.reload} />;
-  if (!analytics.data) return <LoadingBlock label="Computing analytics" />;
+  // The heading stays mounted through loading and errors, so the page keeps one h1 and does not jump when data arrives.
+  const header = <PageHeader eyebrow="Research Analytics" title="Workspace analytics" description="Every chart is computed from a real workspace artifact and states its source, sample count, population, time frame, model version, metric definition and limitations. Charts without data are shown as unavailable rather than illustrated." />;
+  if (analytics.error) return <>{header}<ErrorBlock message={analytics.error} onRetry={analytics.reload} /></>;
+  if (!analytics.data) return <>{header}<LoadingBlock label="Computing analytics" /></>;
   return (
     <>
-      <PageHeader eyebrow="Research Analytics" title="Workspace analytics" description="Every chart is computed from a real workspace artifact and states its source, sample count, population, time frame, model version, metric definition and limitations. Charts without data are shown as unavailable rather than illustrated." />
+      {header}
       {Object.entries(analytics.data.sections).map(([section, charts]) => (
         <section key={section} className="mb-6">
           <h2 className="mb-3 text-sm font-semibold text-ink">{SECTION_TITLES[section] ?? humanize(section)}</h2>
-          <div className="grid gap-4 xl:grid-cols-2">{charts.map((chart) => <div key={chart.id} className={chart.id === "software_benchmarks" || chart.id === "anatomy_compression" ? "xl:col-span-2" : ""}><ChartFor chart={chart} /></div>)}</div>
+          {/* grid-cols-1 is minmax(0, 1fr): a wide table scrolls inside its card instead of widening the page on phones. */}
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{charts.map((chart) => <div key={chart.id} className={`min-w-0 ${chart.id === "software_benchmarks" || chart.id === "anatomy_compression" ? "xl:col-span-2" : ""}`}><ChartFor chart={chart} /></div>)}</div>
         </section>
       ))}
       <section>

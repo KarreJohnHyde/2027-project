@@ -1,0 +1,55 @@
+{
+  "model_id": "mri_hippocampus_segresnet",
+  "dataset_id": "msd-task04-hippocampus",
+  "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+  "manifest_sha256": "697c4063dedb885cfc3984be679b216ed62fa7c1ba2b20fb04adbb2d9a0e754f",
+  "derived_from": "NIfTI headers and voxels of the development cases (manifest train and validation splits); test cases do not shape the range",
+  "development_cases": 221,
+  "ndim": [
+    3,
+    4
+  ],
+  "channels": [
+    "MRI"
+  ],
+  "in_plane_spacing_mm": {
+    "min": 1.0,
+    "max": 1.0
+  },
+  "in_plane_square_pixels": true,
+  "slice_spacing_mm": {
+    "min": 1.0,
+    "max": 1.0
+  },
+  "slice_axis_last": false,
+  "matrix": {
+    "i": {
+      "min": 31,
+      "max": 43
+    },
+    "j": {
+      "min": 40,
+      "max": 59
+    },
+    "k": {
+      "min": 24,
+      "max": 47
+    }
+  },
+  "orientations": [
+    "RAS"
+  ],
+  "nonzero_fraction": {
+    "min": 0.9993,
+    "max": 1.0,
+    "margin": 0.05,
+    "development_cases_above_half": 221,
+    "note": "Cases with more than half their voxels non-zero are probably not skull-stripped; when there are any, the range cannot tell a head with skull from a skull-stripped brain."
+  },
+  "held_out_test_cases": {
+    "total": 39,
+    "accepted_by_gate": 39,
+    "refusal_reasons": {},
+    "warnings": {}
+  }
+}

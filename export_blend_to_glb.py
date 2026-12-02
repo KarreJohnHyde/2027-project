@@ -7,11 +7,29 @@ Usage:
 
 import sys
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
 BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 OUTPUT_DIR = Path(__file__).parent / "public" / "models"
+
+
+def resolve_blender_exe() -> str:
+    env_exe = os.environ.get("BLENDER_EXE")
+    if env_exe and os.path.exists(env_exe):
+        return env_exe
+    if os.path.exists(BLENDER_EXE):
+        return BLENDER_EXE
+    which_exe = shutil.which("blender")
+    if which_exe:
+        return which_exe
+    root = Path(r"C:\Program Files\Blender Foundation")
+    if root.is_dir():
+        candidates = sorted(root.glob("Blender */blender.exe"), reverse=True)
+        if candidates:
+            return str(candidates[0])
+    return BLENDER_EXE
 
 # Inline script passed directly to Blender headless instance
 BLENDER_INLINE_SCRIPT = """
@@ -44,7 +62,7 @@ def export_file(blend_path: Path):
     print(f"Converting '{blend_path.name}' -> '{glb_out.name}'...")
     
     cmd = [
-        BLENDER_EXE,
+        resolve_blender_exe(),
         "--background",
         str(blend_path.resolve()),
         "--python-expr",
@@ -64,8 +82,9 @@ def export_file(blend_path: Path):
         return False
 
 def main():
-    if not os.path.exists(BLENDER_EXE):
-        print(f"Error: Blender executable not found at: {BLENDER_EXE}")
+    blender_exe = resolve_blender_exe()
+    if not os.path.exists(blender_exe):
+        print(f"Error: Blender executable not found at: {blender_exe}")
         sys.exit(1)
 
     args = sys.argv[1:]

@@ -1,6 +1,6 @@
 # Model card: Left-ventricular ejection fraction from echocardiography video (EchoNet-Dynamic, research)
 
-- **Model id:** `echonet_ef_r2plus1d` (registry status `READY_UNVALIDATED`; research-only)
+- **Model id:** `echonet_ef_r2plus1d` (research-only, `READY_UNVALIDATED`). Restored on 2026-11-17 after verifying checkpoint/report/applicability hashes and reproducing the current serving path on the same 16 development test videos. This is reproducibility evidence, not new or independent validation.
 - **Task:** left-ventricular ejection fraction (%) from an apical-4-chamber video.
 - **Data:** EchoNet-Dynamic echocardiography videos (Stanford AIMI) (Stanford AIMI Research Use Agreement: personal, non-commercial research only; no redistribution; each user registers individually; owner authorisation recorded 2026-11-06); dataset version `726716534d481165`; publisher splits kept (FileList.csv Split; one video per patient); split {'val': 1288, 'train': 7465, 'test': 1277}.
 - **Architecture:** R(2+1)-D ResNet-18 (torchvision), random initialisation; best validation epoch 1 of 1.
@@ -23,3 +23,7 @@
 - Research-only output; not for diagnosis or treatment decisions.
 
 Full report: `docs/validation/models/echonet_ef_r2plus1d.json`.
+
+## Serving restoration (2026-11-17)
+
+The original checkpoint, applicability reference and individual predictions were preserved. The earlier registry-absence warning was stale about the evaluation hash: the current report contains the matching checkpoint SHA-256. Current serving reproduced MAE 6.4510, RMSE 7.8426 and R2 -0.0697 on 16 of 16 development videos. Negative R2 means this small control did not outperform the test-set mean baseline; no reliability or clinical claim is made. No thresholds, weights or clinical activation were changed.

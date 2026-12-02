@@ -1,29 +1,17 @@
-"""Research heartbeat classifier on the MIT-BIH Arrhythmia Database (PhysioNet, ODC-By 1.0), inter-patient evaluation.
+"""Native MIT-BIH readers and BeatNet compatibility; isolated development CLI.
 
-Data: mit-bih-arrhythmia-database-1.0.0.zip from physionet.org (owner approval 2026-11-14; SHA-256 receipt next to the
-archive). Read exactly, without the wfdb package: format-212 signals (two 12-bit samples in three bytes, checked against
-the header checksum and first value) and MIT-format reference beat annotations (.atr).
-
-Task: the AAMI EC57 beat classes from the reference annotations at their annotated positions:
-  N  normal, left/right bundle branch block, atrial escape, nodal escape
-  S  supraventricular ectopic (atrial premature, aberrated atrial premature, nodal premature, supraventricular premature)
-  V  ventricular ectopic (premature ventricular contraction, ventricular escape)
-  F  fusion of ventricular and normal
-Paced records (102, 104, 107, 217) and unclassifiable/paced beats are excluded, as in de Chazal et al. 2004.
-
-Split: the standard inter-patient division. DS1 (22 records) is development; 4 of its records (chosen with a seed,
-keeping every class present) form the validation part used for model selection and early stopping. DS2 (22 other
-patients) is the test set, scored once. No beat of a test patient is seen in training.
-
-Input per beat: lead MLII at 360 Hz, 256 samples around the annotated R peak (90 before, 166 after), each beat standardised
-by its own median and spread; plus RR features (previous RR, next RR, previous RR relative to the record's running mean of
-the last 10 RR intervals). Note the RR features use the reference beat positions; a deployed system would need its own
-beat detector, whose errors this evaluation does not include.
-
-  python -m ml_training.mitbih
+Run with --development-only --output. New fitting excludes record 201 to protect
+the shared 201/202 person, uses development validation only, and requires current
+canonical dataset and annotation training rights. Historical helpers remain
+unchanged; reference peak positions do not provide end-to-end detector evidence.
 """
 
 from __future__ import annotations
+
+if __name__ == "__main__":
+    from ml_training.cpu_launch import configure_cpu_environment
+    configure_cpu_environment()
+
 
 import argparse
 import csv
@@ -169,129 +157,9 @@ def class_metrics(y: np.ndarray, guess: np.ndarray) -> dict:
             "confusion_matrix": [[int(((y == t) & (guess == p)).sum()) for p in range(len(CLASSES))] for t in range(len(CLASSES))]}
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--epochs", type=int, default=30)
-    parser.add_argument("--batch-size", type=int, default=256)
-    args = parser.parse_args()
-    receipt = ARCHIVE.with_name(ARCHIVE.name + ".receipt.json")
-    if not receipt.exists():
-        raise SystemExit("MIT-BIH archive or receipt missing; run scripts/acquire_approved_public_datasets.py --only mitdb")
-    set_seed(SEED)
-    torch.set_num_threads(max(1, torch.get_num_threads()))
-    with zipfile.ZipFile(ARCHIVE) as archive:
-        rows = {number: beats(load_record(archive, number), number) for number in DS1 + DS2}
-    rng = random.Random(SEED)
-    while True:  # 4 validation records from DS1 with every class present on both sides
-        val_records = sorted(rng.sample(DS1, 4))
-        train_records = [r for r in DS1 if r not in val_records]
-        present = lambda records: {row["label"] for r in records for row in rows[r]}
-        if present(val_records) >= set(CLASSES) - {"F"} and present(train_records) == set(CLASSES):
-            break
-    parts = {"train": [row for r in train_records for row in rows[r]], "val": [row for r in val_records for row in rows[r]],
-             "test": [row for r in DS2 for row in rows[r]]}
-    run = Run("ecg_mitbih_beat_classifier", "mitbih-aami-beats", {**vars(args), "validation_records": val_records})
-    train_beat, train_rr, train_y = tensors(parts["train"])
-    val_beat, val_rr, val_y = tensors(parts["val"])
-    counts = torch.bincount(train_y, minlength=len(CLASSES)).float()
-    weights = (counts.sum() / (len(CLASSES) * counts.clamp(min=1))).clamp(max=50.0)
-    model = BeatNet(len(CLASSES))
-    optimiser = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
-    loss_fn = nn.CrossEntropyLoss(weight=weights)
-    best, best_state, patience = -1.0, None, 0
-    for epoch in range(args.epochs):
-        model.train()
-        order = torch.randperm(len(train_y))
-        for start in range(0, len(order), args.batch_size):
-            batch = order[start:start + args.batch_size]
-            optimiser.zero_grad()
-            loss = loss_fn(model(train_beat[batch], train_rr[batch]), train_y[batch])
-            loss.backward()
-            optimiser.step()
-        val_metrics = class_metrics(val_y.numpy(), predict(model, val_beat, val_rr).argmax(1))
-        run.log(epoch=epoch, val_macro_f1=val_metrics["macro_f1"], loss=float(loss))
-        if val_metrics["macro_f1"] > best:
-            best, best_state, patience = val_metrics["macro_f1"], {k: v.clone() for k, v in model.state_dict().items()}, 0
-        else:
-            patience += 1
-            if patience >= 6:
-                break
-    model.load_state_dict(best_state)
-    test_beat, test_rr, test_y = tensors(parts["test"])
-    probabilities = predict(model, test_beat, test_rr)
-    y, guess = test_y.numpy(), probabilities.argmax(1)
-    metrics = class_metrics(y, guess)
-    records = np.array([row["record"] for row in parts["test"]])
-    intervals = {"macro_f1": bootstrap_ci(lambda idx: class_metrics(y[idx], guess[idx])["macro_f1"], len(y), records, unit="patient record")}
-    for name in ("S", "V"):
-        index = CLASSES.index(name)
-        def sensitivity(idx, index=index):
-            mask = y[idx] == index
-            return float((guess[idx][mask] == index).mean()) if mask.any() else None
-        intervals[f"{name}_sensitivity"] = bootstrap_ci(sensitivity, len(y), records, unit="patient record")
-    checkpoint_path, checkpoint_sha = run.save_checkpoint({"kind": "ecg_beat_classifier", "arch": "BeatNet", "state_dict": model.state_dict(),
-                                                           "classes": CLASSES, "window": [BEFORE, AFTER], "sampling_rate_hz": 360.0, "lead": "MLII",
-                                                           "rr_features": ["previous_rr_s", "next_rr_s", "previous_rr_over_local_mean"]})
-    predictions = run.directory / "predictions_test.csv"
-    with predictions.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["record", "sample", "y_true", "y_pred", *[f"p_{name}" for name in CLASSES]])
-        writer.writerows([[row["record"], row["time"], row["label"], CLASSES[g], *[f"{p:.5f}" for p in prob]]
-                          for row, g, prob in zip(parts["test"], guess, probabilities)])
-    dataset_version = json.loads(receipt.read_text(encoding="utf-8"))["sha256"]
-    split_counts = {part: {name: sum(1 for row in items if row["label"] == name) for name in CLASSES} for part, items in parts.items()}
-    limitations = [
-        "Beat positions are the reference annotations; a deployed system needs its own beat detector, whose errors are not part of this evaluation.",
-        "MIT-BIH holds 48 half-hour two-lead Holter records from 47 people (Boston, 1975-1979); the test part is 22 people.",
-        "Single lead (MLII), 360 Hz only; other leads, sampling rates and devices are outside this model's evidence.",
-        "Inter-patient supraventricular (S) beat detection is known to be hard; see the per-class sensitivity and its interval.",
-        "Research-only output; not validated for clinical use.",
-    ]
-    report = {
-        "model_id": "ecg_mitbih_beat_classifier", "run_id": run.run_id, "task_id": "mitbih-aami-beats", "task_type": "ecg_beat_classification",
-        "dataset": "MIT-BIH Arrhythmia Database 1.0.0 (PhysioNet)", "dataset_id": "mitbih-arrhythmia-1.0.0", "dataset_version": dataset_version,
-        "dataset_license": LICENCE, "split_method": "inter-patient DS1/DS2 (de Chazal 2004); 4 DS1 records for validation (seeded); paced records excluded",
-        "records": {"train": train_records, "val": val_records, "test": DS2}, "split_counts": split_counts, "test_n": int(len(y)),
-        "metrics": metrics, "confidence_intervals_95": intervals, "validation_macro_f1": best, "class_weights": weights.tolist(),
-        "checkpoint": {"path": checkpoint_ref(checkpoint_path), "sha256": checkpoint_sha}, "held_out_predictions": checkpoint_ref(predictions),
-        "limitations": limitations,
-    }
-    report_path = REPORTS / "ecg_mitbih_beat_classifier.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    per = metrics["per_class"]
-    pct = lambda value: "n/a" if value is None else f"{value * 100:.1f}%"
-    card = ["# Model card: Heartbeat class on single-lead ECG (MIT-BIH, inter-patient, research)", "",
-            "- **Model id:** `ecg_mitbih_beat_classifier` (registry status `READY_UNVALIDATED`; research-only)",
-            f"- **Data:** MIT-BIH Arrhythmia Database 1.0.0, PhysioNet ({LICENCE}).", f"- **Split:** {report['split_method']}.",
-            f"- **Checkpoint:** `{checkpoint_ref(checkpoint_path)}`, SHA-256 `{checkpoint_sha}`.", "", "## Test results (22 unseen patients, evaluated once)", "",
-            f"- Macro F1 {metrics['macro_f1']:.3f}; accuracy {metrics['accuracy']:.3f} on {len(y)} beats.",
-            *[f"- {name}: support {per[name]['support']}, sensitivity {pct(per[name]['sensitivity'])}, positive predictive value {pct(per[name]['positive_predictive_value'])}."
-              for name in CLASSES], "", "## Limitations", "", *[f"- {item}" for item in limitations], "", f"Full report: `{relative(report_path)}`."]
-    (MODEL_CARDS / "ecg_mitbih_beat_classifier.md").write_text("\n".join(card) + "\n", encoding="utf-8")
-    register_model({
-        "model_id": "ecg_mitbih_beat_classifier", "display_name": "Heartbeat class on single-lead ECG (MIT-BIH, inter-patient, research)",
-        "domain": "physiological_signals", "task": "ecg_beat_classification", "anatomy": "heart", "framework": "PyTorch 1-D CNN + RR features",
-        "adapter": "ml_training.mitbih", "source_repository": "medtwin", "dependency_environment": ".venv", "weights_path": checkpoint_ref(checkpoint_path),
-        "device": "cpu", "supported_inputs": ["WFDB format 212, lead MLII, 360 Hz, with reference beat positions"], "supported_modalities": ["ECG_HOLTER"],
-        "inference_input": "ecg_beat_annotated", "supported_classes": CLASSES, "status": "READY_UNVALIDATED", "validated": False, "processor_only": False,
-        "research_inference": True, "limitations": limitations,
-        # A class the model claims but detects poorly on unseen patients keeps the whole model exploratory.
-        "validation_readiness": {
-            "validation_ready": False,
-            "readiness": "INTERNAL_HELD_OUT_ONLY" if all((per[name]["sensitivity"] or 0) >= 0.5 for name in ("S", "V")) else "CLASS_NOT_DETECTED_ON_UNSEEN_PATIENTS",
-            "run_scope": "RESEARCH" if all((per[name]["sensitivity"] or 0) >= 0.5 for name in ("S", "V")) else "EXPLORATORY_ONLY",
-            "evidence": {"macro_f1": metrics["macro_f1"], "s_sensitivity": per["S"]["sensitivity"], "v_sensitivity": per["V"]["sensitivity"]},
-        },
-        "artifact_bundle": {
-            "dataset_version": dataset_version, "dataset_license": LICENCE, "split_manifest_path": relative(report_path),
-            "task_definition": "AAMI EC57 beat class (N, S, V, F) at each reference beat", "label_definition": {"classes": CLASSES, "source": "MIT-BIH reference annotations"},
-            "preprocessing_version": "mitbih-mlii-360hz-256win-rr3-v1", "checkpoint_path": checkpoint_ref(checkpoint_path), "checkpoint_sha256": checkpoint_sha,
-            "calibration": None, "decision_thresholds": {"rule": "argmax"}, "abstention_thresholds": None, "held_out_predictions_path": checkpoint_ref(predictions),
-            "evaluation_report_path": relative(report_path), "model_card_path": relative(MODEL_CARDS / "ecg_mitbih_beat_classifier.md"),
-        },
-    })
-    run.log(event="done", macro_f1=metrics["macro_f1"], s_sensitivity=per["S"]["sensitivity"], v_sensitivity=per["V"]["sensitivity"], checkpoint_sha256=checkpoint_sha)
-    return 0
+def main(argv=None) -> int:
+    from ml_training.mitbih_development import main as development_main
+    return development_main(argv)
 
 
 if __name__ == "__main__":

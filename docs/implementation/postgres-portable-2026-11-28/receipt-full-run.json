@@ -1,0 +1,18 @@
+﻿{
+    "run_id":  "b72d848e-8c65-490f-a249-8196caf84a7d",
+    "started":  "2026-11-28T16:45:09.8915914+05:30",
+    "version":  "PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit",
+    "port":  55432,
+    "data_directory":  "D:\\project\\.cache\\portable-pg16\\data",
+    "available_gib_before_start":  7.8,
+    "listen_addresses":  "127.0.0.1",
+    "server_addr":  "127.0.0.1/32",
+    "available_gib_after_start":  7.78,
+    "postgres_working_set_mb_after_start":  84,
+    "url_identity_verified":  true,
+    "pytest_exit":  0,
+    "pytest_tail":  "2867 passed, 5 skipped, 11 warnings in 1851.65s (0:30:51)",
+    "pg_ctl_stop_exit":  0,
+    "stopped":  "2026-11-28T17:16:52.2993510+05:30",
+    "postgres_processes_left":  0
+}

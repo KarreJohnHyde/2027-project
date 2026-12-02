@@ -1,0 +1,32 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "kvasir-capsule-small-bowel-v1",
+  "prepared_on": "2026-11-19",
+  "state": "PREDECLARED_BEFORE_TRAINING",
+  "trainer": "python -m ml_training.research_2d classify --design twofold --pretrained --epochs 8 --size 224 (tested in scripts/tests/test_research_2d.py)",
+  "authority": "Owner chat decisions 2026-11-19 (docs/validation/protocols/evidence/owner-decisions-2026-11-19.md): download Kvasir-Capsule; CPU only; train and test a small-bowel classifier.",
+  "data": {"archive": "D:/MedTwin_Archives/KvasirCapsule/kvasir-capsule-labeled-images.zip",
+           "archive_sha256": "f8fcaee9e45d58c76a1e156259cbdab946b67974ba93a0bfe4dbe9c69a81e9d6",
+           "terms": "research and educational use; commercial use needs written permission (D:/MedTwin_Archives/KvasirCapsule/LICENCE_AND_SOURCE.txt)",
+           "manifest": "_derived/datasets/kvasir-capsule/samples.csv and preparation.json",
+           "labels": "11 classes present in the official split files"},
+  "findings_before_training": [
+    "The publisher's official split_0/split_1 share 7 of 43 videos (frames of one video in both halves); used as-is they leak near-identical frames into the test set. Each shared video was assigned wholly to the side holding most of its frames.",
+    "Rare findings come from few videos. A train/val/test split by video leaves 6 of 11 classes without validation examples and 2 classes absent from test, so validation-based model selection would be unreliable."
+  ],
+  "design": {
+    "evaluation": "two-fold video-level cross-validation on the de-duplicated halves (train on one, test on the other, then swap), as in the publisher's design",
+    "selection": "no validation-based selection: a fixed training budget declared here is used for both folds",
+    "model": "ResNet-18, ImageNet initialisation only if those weights are already on disk (no new download), 224 px, inverse-frequency class weights, CPU 8 threads",
+    "budget": "8 epochs per fold",
+    "reporting": "per-class sensitivity, PPV and F1, macro-F1 and balanced accuracy per fold with video-level bootstrap intervals; classes absent from a test fold reported as NOT_EVALUABLE, never as zero or success"
+  },
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "primary": {"metric": "balanced accuracy over evaluable classes, each fold", "threshold": 0.4},
+    "guards": [{"metric": "macro-F1 over evaluable classes, each fold", "threshold": 0.25},
+               {"metric": "sensitivity for every evaluable non-normal class with at least 100 test images", "threshold": 0.1}],
+    "rationale": "Shows the classes are learned beyond the dominant 'Normal' class (about 70 % of images); not a clinical threshold."
+  },
+  "after_training": "Research candidate only; no registry entry without sealing, independent review and an owner decision."
+}

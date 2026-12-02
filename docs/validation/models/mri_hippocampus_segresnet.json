@@ -1,0 +1,1715 @@
+{
+  "model_id": "mri_hippocampus_segresnet",
+  "run_id": "mri_hippocampus_segresnet-run",
+  "task_type": "volumetric_semantic_segmentation",
+  "dataset_id": "msd-task04-hippocampus",
+  "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+  "split_counts": {
+    "train": 182,
+    "val": 39,
+    "test": 39
+  },
+  "split_method": "patients split by sha256(seed:patient_id) ordering (ml_training.volumetric_manifest)",
+  "test_n": 39,
+  "test_patients": 39,
+  "metrics": {
+    "mean_case_macro_dice": 0.8752854709099236,
+    "mean_case_macro_dice_95ci": {
+      "status": "COMPUTED",
+      "low": 0.8641308722691435,
+      "high": 0.8859793573860512,
+      "resamples": 2000,
+      "unit": "patient"
+    },
+    "per_structure": {
+      "anterior": {
+        "mean_dice": 0.8834978451072077,
+        "mean_dice_95ci": {
+          "status": "COMPUTED",
+          "low": 0.8718943328796684,
+          "high": 0.8944644916528226,
+          "resamples": 2000,
+          "unit": "patient"
+        },
+        "mean_iou": 0.7931786180258141,
+        "scored_cases": 39,
+        "reference_positive_cases": 39,
+        "both_empty_cases_excluded": 0
+      },
+      "posterior": {
+        "mean_dice": 0.8670730967126394,
+        "mean_dice_95ci": {
+          "status": "COMPUTED",
+          "low": 0.8547047889104968,
+          "high": 0.8790816387084055,
+          "resamples": 2000,
+          "unit": "patient"
+        },
+        "mean_iou": 0.7673595363770831,
+        "scored_cases": 39,
+        "reference_positive_cases": 39,
+        "both_empty_cases_excluded": 0
+      }
+    },
+    "regions": {
+      "hippocampus": {
+        "mean_dice": 0.900766384191833,
+        "mean_dice_95ci": {
+          "status": "COMPUTED",
+          "low": 0.8932710096750623,
+          "high": 0.9078477961565093,
+          "resamples": 2000,
+          "unit": "patient"
+        },
+        "scored_cases": 39,
+        "labels": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "clinical_indices": {
+    "anterior_volume_ml": {
+      "n_patients": 39,
+      "bias": -0.031,
+      "limits_of_agreement": [
+        -0.445,
+        0.383
+      ],
+      "mean_absolute_error": 0.145,
+      "reference_mean": 1.742
+    },
+    "posterior_volume_ml": {
+      "n_patients": 39,
+      "bias": 0.071,
+      "limits_of_agreement": [
+        -0.231,
+        0.374
+      ],
+      "mean_absolute_error": 0.139,
+      "reference_mean": 1.517
+    },
+    "hippocampus_volume_ml": {
+      "n_patients": 39,
+      "bias": 0.04,
+      "limits_of_agreement": [
+        -0.405,
+        0.485
+      ],
+      "mean_absolute_error": 0.182,
+      "reference_mean": 3.259
+    }
+  },
+  "selection": {
+    "criterion": "validation mean of case-level macro foreground Dice (serving inference path)",
+    "best_epoch": 55,
+    "best_score": 0.8789657924319204
+  },
+  "epochs_run": 60,
+  "config": {
+    "manifest_path": "D:\\project\\_derived\\datasets\\msd-hippocampus\\manifest.json",
+    "output_dir": "D:\\project\\artifacts\\training\\mri_hippocampus_segresnet-run",
+    "model_id": "mri_hippocampus_segresnet",
+    "channel_names": [
+      "MRI"
+    ],
+    "registry_path": "D:\\project\\dataset_registry\\tasks.json",
+    "device": "cpu",
+    "epochs": 60,
+    "iterations_per_epoch": 50,
+    "batch_size": 4,
+    "learning_rate": 0.0003,
+    "weight_decay": 1e-05,
+    "patch_size": [
+      32,
+      48,
+      32
+    ],
+    "init_filters": 16,
+    "blocks_down": [
+      1,
+      2,
+      2,
+      4
+    ],
+    "blocks_up": [
+      1,
+      1,
+      1
+    ],
+    "dropout": 0.2,
+    "foreground_probability": 0.6,
+    "target_spacing": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "foreground_crop": true,
+    "overlap": 0.5,
+    "sliding_window_mode": "gaussian",
+    "sw_batch_size": 2,
+    "validate_every": 5,
+    "seed": 20261105,
+    "amp": false,
+    "workers": 0,
+    "cache_dir": "D:\\project\\_derived\\datasets\\msd-hippocampus\\cache",
+    "class_weights": null,
+    "development_only": false,
+    "regions": {
+      "hippocampus": [
+        1,
+        2
+      ]
+    },
+    "lesion_detection": false,
+    "volume_semantics": "Predicted voxel count x header voxel volume for this upload. Research output, not a clinical measurement.",
+    "allow_synthetic_test_fixture": false,
+    "intensity": "mr",
+    "ct_clip_hu": null,
+    "ct_mean": null,
+    "ct_std": null,
+    "device_effective": "cpu",
+    "amp_effective": false,
+    "preprocessing": {
+      "version": "nifti-foreground-crop-channel-zscore-resample-v2",
+      "foreground_crop": true,
+      "normalisation": "per-channel z-score over that channel's non-zero voxels",
+      "target_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "resampling": "trilinear (align_corners=False) for images and class probabilities; nearest-exact for training masks",
+      "sliding_window_overlap": 0.5,
+      "sliding_window_mode": "gaussian",
+      "sw_batch_size": 2
+    },
+    "architecture": {
+      "name": "monai.networks.nets.SegResNet",
+      "spatial_dims": 3,
+      "in_channels": 1,
+      "out_channels": 3,
+      "init_filters": 16,
+      "blocks_down": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "blocks_up": [
+        1,
+        1,
+        1
+      ],
+      "dropout_prob": 0.2
+    }
+  },
+  "determinism": "seeded sampling and initialisation; cuDNN autotuning on CUDA (benchmark on, deterministic off), so a rerun can differ slightly",
+  "checkpoint": {
+    "path": "D:\\project\\artifacts\\training\\mri_hippocampus_segresnet-run\\best.pt",
+    "sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb"
+  },
+  "held_out_predictions": "D:\\project\\artifacts\\training\\mri_hippocampus_segresnet-run\\held_out_predictions",
+  "evaluation_path": "app.services.volume_inference.predict_multichannel (the serving function), float16 autocast on CUDA",
+  "cases": [
+    {
+      "case_id": "hippocampus_003",
+      "patient_id": "hippocampus_003",
+      "classes": {
+        "1": {
+          "reference_voxels": 1550,
+          "predicted_voxels": 1706,
+          "dice": 0.8832923832923832,
+          "iou": 0.7909790979097909,
+          "predicted_ml": 1.706,
+          "reference_ml": 1.55
+        },
+        "2": {
+          "reference_voxels": 1803,
+          "predicted_voxels": 1672,
+          "dice": 0.876546762589928,
+          "iou": 0.7802254098360656,
+          "predicted_ml": 1.672,
+          "reference_ml": 1.803
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3353,
+          "predicted_voxels": 3378,
+          "dice": 0.8994205912940128,
+          "iou": 0.8172246220302376,
+          "predicted_ml": 3.378,
+          "reference_ml": 3.353
+        }
+      },
+      "macro_foreground_dice": 0.8799195729411556,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_017",
+      "patient_id": "hippocampus_017",
+      "classes": {
+        "1": {
+          "reference_voxels": 2135,
+          "predicted_voxels": 2051,
+          "dice": 0.9211657907310081,
+          "iou": 0.853852967227635,
+          "predicted_ml": 2.051,
+          "reference_ml": 2.135
+        },
+        "2": {
+          "reference_voxels": 1343,
+          "predicted_voxels": 1302,
+          "dice": 0.9149338374291115,
+          "iou": 0.8432055749128919,
+          "predicted_ml": 1.302,
+          "reference_ml": 1.343
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3478,
+          "predicted_voxels": 3353,
+          "dice": 0.9190455277411799,
+          "iou": 0.850216684723727,
+          "predicted_ml": 3.353,
+          "reference_ml": 3.478
+        }
+      },
+      "macro_foreground_dice": 0.9180498140800598,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_024",
+      "patient_id": "hippocampus_024",
+      "classes": {
+        "1": {
+          "reference_voxels": 2011,
+          "predicted_voxels": 2087,
+          "dice": 0.8862859931673988,
+          "iou": 0.7957931638913234,
+          "predicted_ml": 2.087,
+          "reference_ml": 2.011
+        },
+        "2": {
+          "reference_voxels": 2019,
+          "predicted_voxels": 1802,
+          "dice": 0.8641716828055482,
+          "iou": 0.7608294930875577,
+          "predicted_ml": 1.802,
+          "reference_ml": 2.019
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 4030,
+          "predicted_voxels": 3889,
+          "dice": 0.9122363934840257,
+          "iou": 0.8386347805897376,
+          "predicted_ml": 3.889,
+          "reference_ml": 4.03
+        }
+      },
+      "macro_foreground_dice": 0.8752288379864734,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_035",
+      "patient_id": "hippocampus_035",
+      "classes": {
+        "1": {
+          "reference_voxels": 1867,
+          "predicted_voxels": 1829,
+          "dice": 0.9042207792207793,
+          "iou": 0.8251851851851851,
+          "predicted_ml": 1.829,
+          "reference_ml": 1.867
+        },
+        "2": {
+          "reference_voxels": 1583,
+          "predicted_voxels": 1601,
+          "dice": 0.8812814070351759,
+          "iou": 0.7877596855699045,
+          "predicted_ml": 1.601,
+          "reference_ml": 1.583
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3450,
+          "predicted_voxels": 3430,
+          "dice": 0.9052325581395348,
+          "iou": 0.8268720127456187,
+          "predicted_ml": 3.43,
+          "reference_ml": 3.45
+        }
+      },
+      "macro_foreground_dice": 0.8927510931279776,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_060",
+      "patient_id": "hippocampus_060",
+      "classes": {
+        "1": {
+          "reference_voxels": 1726,
+          "predicted_voxels": 1654,
+          "dice": 0.9207100591715977,
+          "iou": 0.8530701754385965,
+          "predicted_ml": 1.654,
+          "reference_ml": 1.726
+        },
+        "2": {
+          "reference_voxels": 1683,
+          "predicted_voxels": 1623,
+          "dice": 0.9183303085299456,
+          "iou": 0.8489932885906041,
+          "predicted_ml": 1.623,
+          "reference_ml": 1.683
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3409,
+          "predicted_voxels": 3277,
+          "dice": 0.9201316183069099,
+          "iou": 0.8520775623268698,
+          "predicted_ml": 3.277,
+          "reference_ml": 3.409
+        }
+      },
+      "macro_foreground_dice": 0.9195201838507716,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_091",
+      "patient_id": "hippocampus_091",
+      "classes": {
+        "1": {
+          "reference_voxels": 1389,
+          "predicted_voxels": 1358,
+          "dice": 0.8947943210775391,
+          "iou": 0.8096179183135704,
+          "predicted_ml": 1.358,
+          "reference_ml": 1.389
+        },
+        "2": {
+          "reference_voxels": 1672,
+          "predicted_voxels": 1743,
+          "dice": 0.8755490483162518,
+          "iou": 0.7786458333333334,
+          "predicted_ml": 1.743,
+          "reference_ml": 1.672
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3061,
+          "predicted_voxels": 3101,
+          "dice": 0.9091204154495294,
+          "iou": 0.8333829217494794,
+          "predicted_ml": 3.101,
+          "reference_ml": 3.061
+        }
+      },
+      "macro_foreground_dice": 0.8851716846968954,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_093",
+      "patient_id": "hippocampus_093",
+      "classes": {
+        "1": {
+          "reference_voxels": 1762,
+          "predicted_voxels": 1793,
+          "dice": 0.8888888888888888,
+          "iou": 0.8,
+          "predicted_ml": 1.793,
+          "reference_ml": 1.762
+        },
+        "2": {
+          "reference_voxels": 1980,
+          "predicted_voxels": 1738,
+          "dice": 0.8811188811188811,
+          "iou": 0.7875,
+          "predicted_ml": 1.738,
+          "reference_ml": 1.98
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3742,
+          "predicted_voxels": 3531,
+          "dice": 0.9157156606627251,
+          "iou": 0.8445346183109308,
+          "predicted_ml": 3.531,
+          "reference_ml": 3.742
+        }
+      },
+      "macro_foreground_dice": 0.885003885003885,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_102",
+      "patient_id": "hippocampus_102",
+      "classes": {
+        "1": {
+          "reference_voxels": 2289,
+          "predicted_voxels": 1752,
+          "dice": 0.8334570650829003,
+          "iou": 0.7144675434874841,
+          "predicted_ml": 1.752,
+          "reference_ml": 2.289
+        },
+        "2": {
+          "reference_voxels": 1666,
+          "predicted_voxels": 1806,
+          "dice": 0.853110599078341,
+          "iou": 0.7438473129080864,
+          "predicted_ml": 1.806,
+          "reference_ml": 1.666
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3955,
+          "predicted_voxels": 3558,
+          "dice": 0.89791028883269,
+          "iou": 0.8147342995169082,
+          "predicted_ml": 3.558,
+          "reference_ml": 3.955
+        }
+      },
+      "macro_foreground_dice": 0.8432838320806206,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_114",
+      "patient_id": "hippocampus_114",
+      "classes": {
+        "1": {
+          "reference_voxels": 2459,
+          "predicted_voxels": 1708,
+          "dice": 0.7684185265178786,
+          "iou": 0.6239282930631332,
+          "predicted_ml": 1.708,
+          "reference_ml": 2.459
+        },
+        "2": {
+          "reference_voxels": 1245,
+          "predicted_voxels": 1509,
+          "dice": 0.7988380537400145,
+          "iou": 0.6650544135429263,
+          "predicted_ml": 1.509,
+          "reference_ml": 1.245
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3704,
+          "predicted_voxels": 3217,
+          "dice": 0.8290709435052738,
+          "iou": 0.7080454096742349,
+          "predicted_ml": 3.217,
+          "reference_ml": 3.704
+        }
+      },
+      "macro_foreground_dice": 0.7836282901289465,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_123",
+      "patient_id": "hippocampus_123",
+      "classes": {
+        "1": {
+          "reference_voxels": 1712,
+          "predicted_voxels": 1558,
+          "dice": 0.891131498470948,
+          "iou": 0.8036403750689465,
+          "predicted_ml": 1.558,
+          "reference_ml": 1.712
+        },
+        "2": {
+          "reference_voxels": 1517,
+          "predicted_voxels": 1711,
+          "dice": 0.8816604708798017,
+          "iou": 0.788365650969529,
+          "predicted_ml": 1.711,
+          "reference_ml": 1.517
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3229,
+          "predicted_voxels": 3269,
+          "dice": 0.9110495537088334,
+          "iou": 0.8366308648954212,
+          "predicted_ml": 3.269,
+          "reference_ml": 3.229
+        }
+      },
+      "macro_foreground_dice": 0.8863959846753748,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_143",
+      "patient_id": "hippocampus_143",
+      "classes": {
+        "1": {
+          "reference_voxels": 1193,
+          "predicted_voxels": 1240,
+          "dice": 0.8968351829017673,
+          "iou": 0.8129657228017884,
+          "predicted_ml": 1.24,
+          "reference_ml": 1.193
+        },
+        "2": {
+          "reference_voxels": 1204,
+          "predicted_voxels": 1343,
+          "dice": 0.9030231645072635,
+          "iou": 0.82319255547602,
+          "predicted_ml": 1.343,
+          "reference_ml": 1.204
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2397,
+          "predicted_voxels": 2583,
+          "dice": 0.9048192771084337,
+          "iou": 0.8261826182618262,
+          "predicted_ml": 2.583,
+          "reference_ml": 2.397
+        }
+      },
+      "macro_foreground_dice": 0.8999291737045154,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_145",
+      "patient_id": "hippocampus_145",
+      "classes": {
+        "1": {
+          "reference_voxels": 2074,
+          "predicted_voxels": 2125,
+          "dice": 0.9125982376756371,
+          "iou": 0.8392466053438458,
+          "predicted_ml": 2.125,
+          "reference_ml": 2.074
+        },
+        "2": {
+          "reference_voxels": 1462,
+          "predicted_voxels": 1646,
+          "dice": 0.8848133848133848,
+          "iou": 0.7934218118869013,
+          "predicted_ml": 1.646,
+          "reference_ml": 1.462
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3536,
+          "predicted_voxels": 3771,
+          "dice": 0.9180238127822636,
+          "iou": 0.8484695168226664,
+          "predicted_ml": 3.771,
+          "reference_ml": 3.536
+        }
+      },
+      "macro_foreground_dice": 0.898705811244511,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_146",
+      "patient_id": "hippocampus_146",
+      "classes": {
+        "1": {
+          "reference_voxels": 2017,
+          "predicted_voxels": 2015,
+          "dice": 0.9246031746031746,
+          "iou": 0.8597785977859779,
+          "predicted_ml": 2.015,
+          "reference_ml": 2.017
+        },
+        "2": {
+          "reference_voxels": 1505,
+          "predicted_voxels": 1645,
+          "dice": 0.92,
+          "iou": 0.8518518518518519,
+          "predicted_ml": 1.645,
+          "reference_ml": 1.505
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3522,
+          "predicted_voxels": 3660,
+          "dice": 0.9225842383737121,
+          "iou": 0.8562936159214267,
+          "predicted_ml": 3.66,
+          "reference_ml": 3.522
+        }
+      },
+      "macro_foreground_dice": 0.9223015873015874,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_156",
+      "patient_id": "hippocampus_156",
+      "classes": {
+        "1": {
+          "reference_voxels": 2102,
+          "predicted_voxels": 1986,
+          "dice": 0.9036203522504892,
+          "iou": 0.824185631414547,
+          "predicted_ml": 1.986,
+          "reference_ml": 2.102
+        },
+        "2": {
+          "reference_voxels": 1498,
+          "predicted_voxels": 1685,
+          "dice": 0.8620797989318253,
+          "iou": 0.7575924903368305,
+          "predicted_ml": 1.685,
+          "reference_ml": 1.498
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3600,
+          "predicted_voxels": 3671,
+          "dice": 0.9079906477788475,
+          "iou": 0.8314861460957179,
+          "predicted_ml": 3.671,
+          "reference_ml": 3.6
+        }
+      },
+      "macro_foreground_dice": 0.8828500755911572,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_166",
+      "patient_id": "hippocampus_166",
+      "classes": {
+        "1": {
+          "reference_voxels": 1402,
+          "predicted_voxels": 1640,
+          "dice": 0.8809993425378041,
+          "iou": 0.7873090481786134,
+          "predicted_ml": 1.64,
+          "reference_ml": 1.402
+        },
+        "2": {
+          "reference_voxels": 1625,
+          "predicted_voxels": 1590,
+          "dice": 0.8684292379471229,
+          "iou": 0.7674546454095657,
+          "predicted_ml": 1.59,
+          "reference_ml": 1.625
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3027,
+          "predicted_voxels": 3230,
+          "dice": 0.9263225187789675,
+          "iou": 0.8627567728490623,
+          "predicted_ml": 3.23,
+          "reference_ml": 3.027
+        }
+      },
+      "macro_foreground_dice": 0.8747142902424635,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_169",
+      "patient_id": "hippocampus_169",
+      "classes": {
+        "1": {
+          "reference_voxels": 1363,
+          "predicted_voxels": 1550,
+          "dice": 0.9083419155509783,
+          "iou": 0.8320754716981132,
+          "predicted_ml": 1.55,
+          "reference_ml": 1.363
+        },
+        "2": {
+          "reference_voxels": 1496,
+          "predicted_voxels": 1575,
+          "dice": 0.8635623575382612,
+          "iou": 0.7598853868194843,
+          "predicted_ml": 1.575,
+          "reference_ml": 1.496
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2859,
+          "predicted_voxels": 3125,
+          "dice": 0.9097593582887701,
+          "iou": 0.8344573881054568,
+          "predicted_ml": 3.125,
+          "reference_ml": 2.859
+        }
+      },
+      "macro_foreground_dice": 0.8859521365446197,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_184",
+      "patient_id": "hippocampus_184",
+      "classes": {
+        "1": {
+          "reference_voxels": 1948,
+          "predicted_voxels": 1867,
+          "dice": 0.9200524246395806,
+          "iou": 0.8519417475728155,
+          "predicted_ml": 1.867,
+          "reference_ml": 1.948
+        },
+        "2": {
+          "reference_voxels": 1657,
+          "predicted_voxels": 1778,
+          "dice": 0.9216885007278021,
+          "iou": 0.8547516198704104,
+          "predicted_ml": 1.778,
+          "reference_ml": 1.657
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3605,
+          "predicted_voxels": 3645,
+          "dice": 0.9208275862068965,
+          "iou": 0.8532719836400818,
+          "predicted_ml": 3.645,
+          "reference_ml": 3.605
+        }
+      },
+      "macro_foreground_dice": 0.9208704626836913,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_204",
+      "patient_id": "hippocampus_204",
+      "classes": {
+        "1": {
+          "reference_voxels": 1642,
+          "predicted_voxels": 1696,
+          "dice": 0.9179149191132414,
+          "iou": 0.8482834994462901,
+          "predicted_ml": 1.696,
+          "reference_ml": 1.642
+        },
+        "2": {
+          "reference_voxels": 1231,
+          "predicted_voxels": 1468,
+          "dice": 0.8929233049277511,
+          "iou": 0.8065595716198126,
+          "predicted_ml": 1.468,
+          "reference_ml": 1.231
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2873,
+          "predicted_voxels": 3164,
+          "dice": 0.9067417591518966,
+          "iou": 0.8293939393939394,
+          "predicted_ml": 3.164,
+          "reference_ml": 2.873
+        }
+      },
+      "macro_foreground_dice": 0.9054191120204962,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_205",
+      "patient_id": "hippocampus_205",
+      "classes": {
+        "1": {
+          "reference_voxels": 1314,
+          "predicted_voxels": 1342,
+          "dice": 0.8426204819277109,
+          "iou": 0.7280416395575797,
+          "predicted_ml": 1.342,
+          "reference_ml": 1.314
+        },
+        "2": {
+          "reference_voxels": 1390,
+          "predicted_voxels": 1572,
+          "dice": 0.8892640108035111,
+          "iou": 0.8006079027355623,
+          "predicted_ml": 1.572,
+          "reference_ml": 1.39
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2704,
+          "predicted_voxels": 2914,
+          "dice": 0.8810964756140975,
+          "iou": 0.7874642061724467,
+          "predicted_ml": 2.914,
+          "reference_ml": 2.704
+        }
+      },
+      "macro_foreground_dice": 0.865942246365611,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_210",
+      "patient_id": "hippocampus_210",
+      "classes": {
+        "1": {
+          "reference_voxels": 1641,
+          "predicted_voxels": 1667,
+          "dice": 0.9274486094316807,
+          "iou": 0.8647125140924464,
+          "predicted_ml": 1.667,
+          "reference_ml": 1.641
+        },
+        "2": {
+          "reference_voxels": 1354,
+          "predicted_voxels": 1519,
+          "dice": 0.9035851026801253,
+          "iou": 0.8241269841269842,
+          "predicted_ml": 1.519,
+          "reference_ml": 1.354
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2995,
+          "predicted_voxels": 3186,
+          "dice": 0.9182980100307394,
+          "iou": 0.8489380795692492,
+          "predicted_ml": 3.186,
+          "reference_ml": 2.995
+        }
+      },
+      "macro_foreground_dice": 0.915516856055903,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_215",
+      "patient_id": "hippocampus_215",
+      "classes": {
+        "1": {
+          "reference_voxels": 1600,
+          "predicted_voxels": 1612,
+          "dice": 0.9146948941469489,
+          "iou": 0.8427997705106138,
+          "predicted_ml": 1.612,
+          "reference_ml": 1.6
+        },
+        "2": {
+          "reference_voxels": 1733,
+          "predicted_voxels": 1674,
+          "dice": 0.8834751981215145,
+          "iou": 0.7912723449001051,
+          "predicted_ml": 1.674,
+          "reference_ml": 1.733
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3333,
+          "predicted_voxels": 3286,
+          "dice": 0.9016467744372262,
+          "iou": 0.8209078404401651,
+          "predicted_ml": 3.286,
+          "reference_ml": 3.333
+        }
+      },
+      "macro_foreground_dice": 0.8990850461342317,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_220",
+      "patient_id": "hippocampus_220",
+      "classes": {
+        "1": {
+          "reference_voxels": 1850,
+          "predicted_voxels": 1804,
+          "dice": 0.9222769567597153,
+          "iou": 0.8557643473844592,
+          "predicted_ml": 1.804,
+          "reference_ml": 1.85
+        },
+        "2": {
+          "reference_voxels": 1080,
+          "predicted_voxels": 1453,
+          "dice": 0.837741808132649,
+          "iou": 0.7207880434782609,
+          "predicted_ml": 1.453,
+          "reference_ml": 1.08
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2930,
+          "predicted_voxels": 3257,
+          "dice": 0.9125585905931792,
+          "iou": 0.8391795481569561,
+          "predicted_ml": 3.257,
+          "reference_ml": 2.93
+        }
+      },
+      "macro_foreground_dice": 0.8800093824461821,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_222",
+      "patient_id": "hippocampus_222",
+      "classes": {
+        "1": {
+          "reference_voxels": 1691,
+          "predicted_voxels": 1682,
+          "dice": 0.8621405277201305,
+          "iou": 0.7576862949452841,
+          "predicted_ml": 1.682,
+          "reference_ml": 1.691
+        },
+        "2": {
+          "reference_voxels": 993,
+          "predicted_voxels": 1088,
+          "dice": 0.7794329649207112,
+          "iou": 0.6385826771653543,
+          "predicted_ml": 1.088,
+          "reference_ml": 0.993
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2684,
+          "predicted_voxels": 2770,
+          "dice": 0.8745874587458746,
+          "iou": 0.7771260997067448,
+          "predicted_ml": 2.77,
+          "reference_ml": 2.684
+        }
+      },
+      "macro_foreground_dice": 0.8207867463204208,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_223",
+      "patient_id": "hippocampus_223",
+      "classes": {
+        "1": {
+          "reference_voxels": 1577,
+          "predicted_voxels": 1857,
+          "dice": 0.8555620267909144,
+          "iou": 0.7475826972010178,
+          "predicted_ml": 1.857,
+          "reference_ml": 1.577
+        },
+        "2": {
+          "reference_voxels": 1925,
+          "predicted_voxels": 1739,
+          "dice": 0.8531659388646288,
+          "iou": 0.7439314612089482,
+          "predicted_ml": 1.739,
+          "reference_ml": 1.925
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3502,
+          "predicted_voxels": 3596,
+          "dice": 0.9025077486615948,
+          "iou": 0.8223363286264441,
+          "predicted_ml": 3.596,
+          "reference_ml": 3.502
+        }
+      },
+      "macro_foreground_dice": 0.8543639828277716,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_253",
+      "patient_id": "hippocampus_253",
+      "classes": {
+        "1": {
+          "reference_voxels": 2343,
+          "predicted_voxels": 2044,
+          "dice": 0.8848871666286756,
+          "iou": 0.7935404742436631,
+          "predicted_ml": 2.044,
+          "reference_ml": 2.343
+        },
+        "2": {
+          "reference_voxels": 1480,
+          "predicted_voxels": 1473,
+          "dice": 0.868269556383339,
+          "iou": 0.7672052663076002,
+          "predicted_ml": 1.473,
+          "reference_ml": 1.48
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3823,
+          "predicted_voxels": 3517,
+          "dice": 0.9021798365122616,
+          "iou": 0.8217920079424175,
+          "predicted_ml": 3.517,
+          "reference_ml": 3.823
+        }
+      },
+      "macro_foreground_dice": 0.8765783615060073,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_260",
+      "patient_id": "hippocampus_260",
+      "classes": {
+        "1": {
+          "reference_voxels": 1379,
+          "predicted_voxels": 1501,
+          "dice": 0.8798611111111111,
+          "iou": 0.7854928704277744,
+          "predicted_ml": 1.501,
+          "reference_ml": 1.379
+        },
+        "2": {
+          "reference_voxels": 1718,
+          "predicted_voxels": 1600,
+          "dice": 0.8866787221217601,
+          "iou": 0.7964266377910124,
+          "predicted_ml": 1.6,
+          "reference_ml": 1.718
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3097,
+          "predicted_voxels": 3101,
+          "dice": 0.91513391416586,
+          "iou": 0.843545508625818,
+          "predicted_ml": 3.101,
+          "reference_ml": 3.097
+        }
+      },
+      "macro_foreground_dice": 0.8832699166164356,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_282",
+      "patient_id": "hippocampus_282",
+      "classes": {
+        "1": {
+          "reference_voxels": 1133,
+          "predicted_voxels": 1516,
+          "dice": 0.7912419781049452,
+          "iou": 0.6545908806995627,
+          "predicted_ml": 1.516,
+          "reference_ml": 1.133
+        },
+        "2": {
+          "reference_voxels": 1283,
+          "predicted_voxels": 1482,
+          "dice": 0.7819168173598553,
+          "iou": 0.6419239904988123,
+          "predicted_ml": 1.482,
+          "reference_ml": 1.283
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2416,
+          "predicted_voxels": 2998,
+          "dice": 0.837458441078685,
+          "iou": 0.7203686050206546,
+          "predicted_ml": 2.998,
+          "reference_ml": 2.416
+        }
+      },
+      "macro_foreground_dice": 0.7865793977324003,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_289",
+      "patient_id": "hippocampus_289",
+      "classes": {
+        "1": {
+          "reference_voxels": 1282,
+          "predicted_voxels": 1465,
+          "dice": 0.8867855842737532,
+          "iou": 0.7965990843688685,
+          "predicted_ml": 1.465,
+          "reference_ml": 1.282
+        },
+        "2": {
+          "reference_voxels": 1456,
+          "predicted_voxels": 1682,
+          "dice": 0.864244741873805,
+          "iou": 0.7609427609427609,
+          "predicted_ml": 1.682,
+          "reference_ml": 1.456
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2738,
+          "predicted_voxels": 3147,
+          "dice": 0.8774851316907392,
+          "iou": 0.7817135937026946,
+          "predicted_ml": 3.147,
+          "reference_ml": 2.738
+        }
+      },
+      "macro_foreground_dice": 0.8755151630737791,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_302",
+      "patient_id": "hippocampus_302",
+      "classes": {
+        "1": {
+          "reference_voxels": 2209,
+          "predicted_voxels": 1998,
+          "dice": 0.9070596624673164,
+          "iou": 0.8299260548064376,
+          "predicted_ml": 1.998,
+          "reference_ml": 2.209
+        },
+        "2": {
+          "reference_voxels": 1647,
+          "predicted_voxels": 1597,
+          "dice": 0.8933415536374846,
+          "iou": 0.8072423398328691,
+          "predicted_ml": 1.597,
+          "reference_ml": 1.647
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3856,
+          "predicted_voxels": 3595,
+          "dice": 0.9201449469869816,
+          "iou": 0.8521004225702212,
+          "predicted_ml": 3.595,
+          "reference_ml": 3.856
+        }
+      },
+      "macro_foreground_dice": 0.9002006080524005,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_308",
+      "patient_id": "hippocampus_308",
+      "classes": {
+        "1": {
+          "reference_voxels": 2011,
+          "predicted_voxels": 2011,
+          "dice": 0.947289905519642,
+          "iou": 0.8998582900330656,
+          "predicted_ml": 2.011,
+          "reference_ml": 2.011
+        },
+        "2": {
+          "reference_voxels": 1643,
+          "predicted_voxels": 1631,
+          "dice": 0.9309712889431888,
+          "iou": 0.8708571428571429,
+          "predicted_ml": 1.631,
+          "reference_ml": 1.643
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3654,
+          "predicted_voxels": 3642,
+          "dice": 0.9399671052631579,
+          "iou": 0.8867339022498061,
+          "predicted_ml": 3.642,
+          "reference_ml": 3.654
+        }
+      },
+      "macro_foreground_dice": 0.9391305972314155,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_318",
+      "patient_id": "hippocampus_318",
+      "classes": {
+        "1": {
+          "reference_voxels": 2029,
+          "predicted_voxels": 1741,
+          "dice": 0.8493368700265252,
+          "iou": 0.7381281696634394,
+          "predicted_ml": 1.741,
+          "reference_ml": 2.029
+        },
+        "2": {
+          "reference_voxels": 1487,
+          "predicted_voxels": 1579,
+          "dice": 0.8362687540769732,
+          "iou": 0.718609865470852,
+          "predicted_ml": 1.579,
+          "reference_ml": 1.487
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3516,
+          "predicted_voxels": 3320,
+          "dice": 0.8853130485664131,
+          "iou": 0.7942257217847769,
+          "predicted_ml": 3.32,
+          "reference_ml": 3.516
+        }
+      },
+      "macro_foreground_dice": 0.8428028120517492,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_319",
+      "patient_id": "hippocampus_319",
+      "classes": {
+        "1": {
+          "reference_voxels": 1380,
+          "predicted_voxels": 1355,
+          "dice": 0.8548446069469835,
+          "iou": 0.7464878671775224,
+          "predicted_ml": 1.355,
+          "reference_ml": 1.38
+        },
+        "2": {
+          "reference_voxels": 1042,
+          "predicted_voxels": 1441,
+          "dice": 0.778896496173983,
+          "iou": 0.6378627968337731,
+          "predicted_ml": 1.441,
+          "reference_ml": 1.042
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2422,
+          "predicted_voxels": 2796,
+          "dice": 0.8804139517056343,
+          "iou": 0.7863745292707977,
+          "predicted_ml": 2.796,
+          "reference_ml": 2.422
+        }
+      },
+      "macro_foreground_dice": 0.8168705515604833,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_322",
+      "patient_id": "hippocampus_322",
+      "classes": {
+        "1": {
+          "reference_voxels": 1979,
+          "predicted_voxels": 1744,
+          "dice": 0.8471662637657803,
+          "iou": 0.7348555452003728,
+          "predicted_ml": 1.744,
+          "reference_ml": 1.979
+        },
+        "2": {
+          "reference_voxels": 1471,
+          "predicted_voxels": 1534,
+          "dice": 0.8346089850249584,
+          "iou": 0.7161621930325528,
+          "predicted_ml": 1.534,
+          "reference_ml": 1.471
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3450,
+          "predicted_voxels": 3278,
+          "dice": 0.8888228299643282,
+          "iou": 0.7998929909042268,
+          "predicted_ml": 3.278,
+          "reference_ml": 3.45
+        }
+      },
+      "macro_foreground_dice": 0.8408876243953693,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_325",
+      "patient_id": "hippocampus_325",
+      "classes": {
+        "1": {
+          "reference_voxels": 1898,
+          "predicted_voxels": 1977,
+          "dice": 0.8763870967741936,
+          "iou": 0.7799724391364262,
+          "predicted_ml": 1.977,
+          "reference_ml": 1.898
+        },
+        "2": {
+          "reference_voxels": 1936,
+          "predicted_voxels": 1781,
+          "dice": 0.8888888888888888,
+          "iou": 0.8,
+          "predicted_ml": 1.781,
+          "reference_ml": 1.936
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3834,
+          "predicted_voxels": 3758,
+          "dice": 0.892781875658588,
+          "iou": 0.8063288127527957,
+          "predicted_ml": 3.758,
+          "reference_ml": 3.834
+        }
+      },
+      "macro_foreground_dice": 0.8826379928315412,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_333",
+      "patient_id": "hippocampus_333",
+      "classes": {
+        "1": {
+          "reference_voxels": 1192,
+          "predicted_voxels": 1278,
+          "dice": 0.8696356275303644,
+          "iou": 0.7693409742120344,
+          "predicted_ml": 1.278,
+          "reference_ml": 1.192
+        },
+        "2": {
+          "reference_voxels": 1443,
+          "predicted_voxels": 1521,
+          "dice": 0.8522267206477733,
+          "iou": 0.7425044091710759,
+          "predicted_ml": 1.521,
+          "reference_ml": 1.443
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2635,
+          "predicted_voxels": 2799,
+          "dice": 0.861244019138756,
+          "iou": 0.7563025210084033,
+          "predicted_ml": 2.799,
+          "reference_ml": 2.635
+        }
+      },
+      "macro_foreground_dice": 0.8609311740890688,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_361",
+      "patient_id": "hippocampus_361",
+      "classes": {
+        "1": {
+          "reference_voxels": 1733,
+          "predicted_voxels": 1703,
+          "dice": 0.8667054714784633,
+          "iou": 0.7647663071391885,
+          "predicted_ml": 1.703,
+          "reference_ml": 1.733
+        },
+        "2": {
+          "reference_voxels": 1372,
+          "predicted_voxels": 1487,
+          "dice": 0.8002798181182231,
+          "iou": 0.6670553935860059,
+          "predicted_ml": 1.487,
+          "reference_ml": 1.372
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3105,
+          "predicted_voxels": 3190,
+          "dice": 0.8749801429706116,
+          "iou": 0.7777463993222253,
+          "predicted_ml": 3.19,
+          "reference_ml": 3.105
+        }
+      },
+      "macro_foreground_dice": 0.8334926447983433,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_378",
+      "patient_id": "hippocampus_378",
+      "classes": {
+        "1": {
+          "reference_voxels": 1180,
+          "predicted_voxels": 1364,
+          "dice": 0.8404088050314465,
+          "iou": 0.7247457627118644,
+          "predicted_ml": 1.364,
+          "reference_ml": 1.18
+        },
+        "2": {
+          "reference_voxels": 1577,
+          "predicted_voxels": 1626,
+          "dice": 0.8442085544801748,
+          "iou": 0.7304159913560238,
+          "predicted_ml": 1.626,
+          "reference_ml": 1.577
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 2757,
+          "predicted_voxels": 2990,
+          "dice": 0.8968157299460588,
+          "iou": 0.8129337539432177,
+          "predicted_ml": 2.99,
+          "reference_ml": 2.757
+        }
+      },
+      "macro_foreground_dice": 0.8423086797558107,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_383",
+      "patient_id": "hippocampus_383",
+      "classes": {
+        "1": {
+          "reference_voxels": 1777,
+          "predicted_voxels": 1601,
+          "dice": 0.9040852575488455,
+          "iou": 0.8249594813614263,
+          "predicted_ml": 1.601,
+          "reference_ml": 1.777
+        },
+        "2": {
+          "reference_voxels": 1643,
+          "predicted_voxels": 1634,
+          "dice": 0.8971620384498017,
+          "iou": 0.813503043718871,
+          "predicted_ml": 1.634,
+          "reference_ml": 1.643
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3420,
+          "predicted_voxels": 3235,
+          "dice": 0.921412471825695,
+          "iou": 0.8542769573697409,
+          "predicted_ml": 3.235,
+          "reference_ml": 3.42
+        }
+      },
+      "macro_foreground_dice": 0.9006236479993236,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "case_id": "hippocampus_385",
+      "patient_id": "hippocampus_385",
+      "classes": {
+        "1": {
+          "reference_voxels": 2113,
+          "predicted_voxels": 1861,
+          "dice": 0.8686462003019627,
+          "iou": 0.7677935943060499,
+          "predicted_ml": 1.861,
+          "reference_ml": 2.113
+        },
+        "2": {
+          "reference_voxels": 1284,
+          "predicted_voxels": 1580,
+          "dice": 0.8491620111731844,
+          "iou": 0.7378640776699029,
+          "predicted_ml": 1.58,
+          "reference_ml": 1.284
+        }
+      },
+      "regions": {
+        "hippocampus": {
+          "reference_voxels": 3397,
+          "predicted_voxels": 3441,
+          "dice": 0.9090377303305059,
+          "iou": 0.8332439678284183,
+          "predicted_ml": 3.441,
+          "reference_ml": 3.397
+        }
+      },
+      "macro_foreground_dice": 0.8589041057375735,
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "task_id": "msd-hippocampus-segmentation",
+  "dataset_license": "CC BY-SA 4.0 (Medical Segmentation Decathlon Task04 Hippocampus)",
+  "limitations": [
+    "Input is a small T1 MRI crop around one hippocampus as in the Decathlon release; whole-brain scans are outside its envelope.",
+    "Cohort of healthy adults and adults with a psychotic disorder; hippocampal volume here is a research measurement, not a dementia or epilepsy diagnosis.",
+    "Internal held-out test only; no external or clinical validation.",
+    "Research-only output; not clinically validated and not for diagnosis or treatment decisions.",
+    "Trained and evaluated on CPU in float32 (GPU training on hold); serving on a CUDA device uses float16 autocast and can differ slightly."
+  ],
+  "citation": "Antonelli M, Reinke A, Bakas S, et al. The Medical Segmentation Decathlon. Nat Commun 13:4128 (2022).",
+  "research_quality_assessment": {
+    "status": "METRICS_RECORDED_NOT_CLINICALLY_VALIDATED",
+    "failed_targets": [],
+    "rule": "A declared target with zero mean Dice despite positive held-out references blocks upload use. This is not a clinical acceptance threshold."
+  },
+  "input_envelope": "docs/validation/models/mri_hippocampus_segresnet_input_envelope.json"
+}

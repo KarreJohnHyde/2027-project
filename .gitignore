@@ -32,6 +32,7 @@ htmlcov/
 
 # Editor and agent-local state
 .vscode/
+.claude/
 .claude-replay.*
 .tmp-*
 /.vercel/

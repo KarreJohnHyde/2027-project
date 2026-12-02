@@ -54,7 +54,9 @@ EXPLAINABILITY_METHODS: tuple[dict[str, Any], ...] = (
     {"method": "Biomarker contribution analysis", "applies_to": "Validated risk models", "status": "REQUIRES_VALIDATED_MODEL", "limits": "Contributions are defined by the model's functional form only."},
 )
 
-EXPLANATION_PROVENANCE_FIELDS = ("model_id", "model_version", "input_sha256", "preprocessing_version", "method", "method_parameters", "baseline_definition", "generated_at", "reviewer_status")
+# "REQUIRES_VALIDATED_MODEL" is a catalogue state: the method is NOT implemented in MedTwin. Only the two methods that
+# _explainability_methods() marks USED_ON_RESEARCH_MODELS (Grad-CAM, segmentation overlay) have code behind them.
+EXPLANATION_PROVENANCE_FIELDS =("model_id", "model_version", "input_sha256", "preprocessing_version", "method", "method_parameters", "baseline_definition", "generated_at", "reviewer_status")
 
 
 def _explainability_methods() -> list[dict[str, Any]]:
@@ -75,6 +77,7 @@ def _explainability_methods() -> list[dict[str, Any]]:
         elif method["method"] == "Segmentation mask overlay":
             method.update({"applies_to": "Segmentation models (research models, with their held-out evaluation)", "status": "USED_ON_RESEARCH_MODELS",
                            "limits": method["limits"] + " Reviewers can save a correction beside the run; the model output is never changed."})
+        method["implemented"] = method["status"] == "USED_ON_RESEARCH_MODELS"
         methods.append(method)
     return methods
 

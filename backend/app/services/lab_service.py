@@ -7,6 +7,16 @@ defaults; results should carry the performing laboratory's own interval.
 """
 
 from typing import List, Dict, Any, Optional, Tuple
+from sqlalchemy.orm import Session
+
+
+def transcription_source_active(db: Session, case_id: int, payload: dict) -> bool:
+    """A standalone transcription has no upload. A linked one follows its source's availability."""
+    from app.models.entities import UploadedFile
+    from app.services.evidence_synthesis import eligible_upload
+
+    source_id = payload.get("source_file_id")
+    return source_id is None or (type(source_id) is int and eligible_upload(db.get(UploadedFile, source_id), case_id))
 
 # ---------------------------------------------------------------------------
 # Laboratory test reference catalog

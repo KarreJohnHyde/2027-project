@@ -1,0 +1,108 @@
+{
+  "schema_version": "medtwin.model-repair-execution.v1",
+  "generated_at": "2026-11-17T13:26:16.579089+00:00",
+  "overall": "OPERATIONAL_REPAIRS_VERIFIED_WITH_EXPLICIT_UNRESOLVED_MODEL_AND_VALIDATION_BLOCKERS",
+  "full_python": {
+    "tests": 1538,
+    "passed": 1533,
+    "failures": 0,
+    "skipped": 5,
+    "report": "artifacts/model-repair-2026-11-17-01/full-python-junit.xml",
+    "sha256": "75b9063b8ae36247a8401cc40cdf53d5ac1cfdd51ee269db19029e7f8eca587c"
+  },
+  "final_policy_and_registry_checks": {
+    "tests": 36,
+    "passed": 35,
+    "failures": 0,
+    "skipped": 1,
+    "report": "artifacts/model-repair-2026-11-17-01/final-policy-junit.xml",
+    "sha256": "a17abacce52c81678182939c5b97252778bbdd36228394cf735910e1add7899c"
+  },
+  "browser": {
+    "full_passed": 62,
+    "final_form_and_catalogue_passed": 2
+  },
+  "frontend": {
+    "typecheck": "PASSED",
+    "lint": "PASSED_WITH_24_EXISTING_WARNINGS",
+    "build": "PASSED"
+  },
+  "geometry_controls": {
+    "skinning_and_morph": 2,
+    "anatomy_asset_validation": 3,
+    "renderer_and_async_runtime": 9
+  },
+  "optional_wsl_nlp": {
+    "passed": 13,
+    "unverified_medcat_used": false
+  },
+  "tabular_models_with_exact_heldout_parity": 9,
+  "blender_candidates_with_technical_acceptance": 4,
+  "verification_order": "The full regression runs were supplemented by final targeted policy/registry tests and browser form checks after the last small fixes.",
+  "training_executed": false,
+  "kidney_state": "BLOCKED_PENDING_RIGHTS_AND_HARDWARE_REVIEW",
+  "rights_reference": "PENDING_RIGHTS_REVIEW",
+  "proposed_limits_not_authorization": {
+    "maximum_gpu_vram_gib": 4,
+    "maximum_wall_seconds": 900
+  },
+  "medcat_status": "MEDCAT_MODEL_PACK_UNAVAILABLE",
+  "all_models_working": false,
+  "clinical_validation": false,
+  "unresolved": [
+    "Kidney tumour failed evaluation; replacement rights/hardware/owner hold",
+    "Unverified general MedCAT pack",
+    "Heart-failure survival and MIT-BIH beat held-out skill insufficient",
+    "Legacy generic architecture checkpoints missing or unsupported",
+    "Atlas anatomical review and patient-specific registration",
+    "Validated general future image/anatomy/progression forecasting absent"
+  ],
+  "source_sha256": {
+    "backend/app/services/medcat_pack.py": "3b6693304a46fe5c78bdadef5ce4406d31298e8a214ce7ac98dc2ac97d4d0660",
+    "backend/app/services/clinical_nlp_adapter.py": "24c138d0d45c86fa9632d065d37791963699b098b8968602424d195e6b6adf0b",
+    "backend/app/services/model_registry.py": "d7c8021b8cab9ecb9d6e087872dbdf0cb44d284b1260901b4250ee3a2ce6c65f",
+    "backend/app/services/model_execution.py": "fd53400b377caaaccf094e4a3979c7a74a9d847ed1c873c2ce16e0af5c820475",
+    "backend/app/services/survival_inference.py": "1031d9cb34492c7169c753007a054d81d0973c959a4ba79a88cc210bc173a56b",
+    "backend/app/services/ecg_beat_inference.py": "4d4807415c521be05bde2facaddd2dc73feefcefe1ab1c258618d2ebe5c35ea9",
+    "backend/app/routers/tabular_models.py": "b3729f1cd00443f89aa518efffb0761f9d409c4422405f23d396aa78307da6f9",
+    "ml_training/authorization.py": "5e4d57b7c0eeaf569203530cc979c30076b4f57fe592e9f8bde3449842bdbf2a",
+    "ml_training/common.py": "840c4ee7331c17d0a782b4e8e71c9dd89e0b8a6ba8c44d8b138b158fd7e83f03",
+    "ml_training/volumetric.py": "90ae289c7c0f303e41d91250a2cd372564eac4a948c7ad90a91ada9525845b19",
+    "ml_training/volumetric_multichannel.py": "f49550657c07f43bcd1e3a1591c7e57f2c622faa9c1c30cf1105ca9571e2d47c",
+    "scripts/train_kits19_pipeline.py": "6c88a09e4f3800c0ea31ba56a17eebbf31f67f0827299be2b8f2e6dbfd4a44b1",
+    "scripts/kits_replacement_preflight.py": "214aa47a1b9f916901afb789e74ff356c3f899559a9f1fe5d22c7129f4e5fd70",
+    "scripts/research_lab_experiment.py": "80b291b21d966c1419311372660e897594ea811f9b5d1595376b113dfb72d4b5",
+    "scripts/blender_asset_build.py": "f05b7c95d983e01b143d16aa4abd904105b1296d500ce934a99ceba7a5a40255",
+    "scripts/build_survival_envelopes.py": "35f6a96c452da902d5c3fe367d9938ef32049d79a991483d75ee9529b2b87664",
+    "tools/asset-pipeline/surface-bounds.mjs": "c74c2a475722eea5175d78776f0fef07d6d248d98641ae76e21fe9503fb45713",
+    "tools/asset-pipeline/validate-derivative.mjs": "972b2505dcd04c66c6232a86915282d88e84ea47e3b3161213f3bb2626952494",
+    "src/components/ResearchSurvivalForm.tsx": "64b6a58c313cc04ba7536a07f2646c7118b84ba890f123f1832c355ff959b0f1",
+    "src/pages/ModelRegistryPage.tsx": "44ee7317a12502e6c33d3b2c4e25d39e62ad7d3ceb0d4275c9a6edf16405bac6",
+    "src/pages/RiskExplainabilityPage.tsx": "7287475f2322137e439f964de9d3b33df6bc0f0233991522fc763307f9a26889",
+    "src/services/api.ts": "70667f403a23b1da6bf6b391ce43b43f168297bce93f21caf8301803905fcbca",
+    "model_registry/medcat_pack.json": "85ad9e6a66e8a0d18af17ed2c46f782d3cb3c48fe53f4cda8e39365d7f56ee32",
+    "model_registry/models.json": "39668999fc106f5be1117c8f199e29316cb747cfc20dc5cc72aef20b90706dcd",
+    "docs/validation/protocols/kits19-tumour-replacement-v1.json": "64e363ae8f098fc601c4333ab9123876583ac0a30ad675b635a131f0023bbe7e"
+  },
+  "evidence_sha256": {
+    "blender-01-posed-acceptance.json": "3c24aa5a74980199228d4428eee0128a18a0978295d4e459dde016fc00006c44",
+    "blender-02-posed-acceptance.json": "a5d2eb8d5225bbdc7831a13dd2c11644f8cc2e5fcfc24cd82393e093d9b468d5",
+    "blender-03-posed-acceptance.json": "ebcc39d03e6b3324339692e16768fc03271e0579e7c1476eecafe3aa62866a3a",
+    "blender-04-posed-acceptance.json": "c5aa4117ea41ed0cb744e0db510b5a7bee3e826f7cdf08121dc827cc17e88c94",
+    "kidney-held-preflight.json": "cd3648d6b56c56479e2ce5c0025046f1f5e085e78a7633b4b2d4d404bebaf7da",
+    "live-contracts.json": "5129a5c654f9cdbe2e4c1443edbdc2f0f98afc9a491345672e8290bd329ec352",
+    "repair-integrity.json": "d61d01a77ad13a6dfef579b1f092388878fef10b36e5af7dbdf15e49177c083c",
+    "tabular-parity.json": "3b71da052593327b2766ab0e707ccbb65469d16635071fcff3f425fdd9b8a74c"
+  },
+  "optional_radgraph": {
+    "passed": 6,
+    "device": "cpu",
+    "gpu_visibility_disabled": true,
+    "network_downloads_disabled": true,
+    "report": "artifacts/model-repair-2026-11-17-01/radgraph-junit.xml",
+    "sha256": "7886f8d118edeb8898961cc96a2a4d1bcb9b65c7a192fa95b0f308dce138bf14"
+  },
+  "unexercised_optional_infrastructure": [
+    "Postgres integration: external test service not configured"
+  ]
+}

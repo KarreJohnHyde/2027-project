@@ -1,0 +1,24 @@
+{
+  "schema_version": "medtwin.independent-full-report-inventory.v1",
+  "reference_provenance": {
+    "independently_checked_full_reports": true,
+    "target_annotations_complete": true,
+    "created_without_system_predictions": true,
+    "used_for_training_or_tuning": false,
+    "predictions_visible_to_annotators": false,
+    "evaluation_split": "HELD_OUT_UNEXPOSED",
+    "attestation_scope": "REPLACE: who attests this and on what basis (double annotation, adjudication, final review)"
+  },
+  "documents": [
+    {
+      "document_id": "DOC-0001",
+      "source_pdf_path": "sources/DOC-0001.pdf",
+      "source_pdf_sha256": "REPLACE_WITH_SHA256_OF_THE_PDF",
+      "page_count": 1,
+      "rendering": {"engine": "pypdfium2", "dpi": 300, "crop": "FULL_PAGE", "rotation_degrees": 0},
+      "pages": [
+        {"page": 1, "source_image_path": "pages/DOC-0001-p1.png", "source_image_sha256": "REPLACE", "width": 2480, "height": 3508}
+      ]
+    }
+  ]
+}

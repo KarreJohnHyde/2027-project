@@ -48,13 +48,15 @@ function ScenarioPanel({ scenario, evaluation, layers, shared }: {
   shared: { selected: TargetSummary | null; hovered: TargetSummary | null; setSelected: (target: TargetSummary | null) => void; setHovered: (target: TargetSummary | null) => void };
 }) {
   const uploads = useWorkspace((state) => state.evidence.uploads);
-  const images = evaluation.observed.imaging_studies;
+  const activeUploads = new Map(uploads.filter((source) => source.is_associated && !source.withdrawn_at && !source.superseded_by_file_id).map((source) => [source.id, source]));
+  const images = evaluation.observed.imaging_studies.flatMap((study) => {
+    const source = activeUploads.get(study.upload_id);
+    return source ? [{ ...study, source }] : [];
+  });
   const baseline = images[0];
   const latest = images.length > 1 ? images[images.length - 1] : null;
-  // Without both dates the order is unknown: images are not called baseline and follow-up.
-  const ordered = Boolean(baseline?.date && latest?.date);
-  const captionFor = (role: "Baseline" | "Follow-up", image: { date: string | null }, index: number) =>
-    ordered ? `${role} ${formatDate(image.date!)}` : `Image ${index}, undated (order unknown)`;
+  const captionFor = (image: typeof images[number]) =>
+    `${image.date ? formatDate(image.date) : "Undated image"} · ${humanize(image.association_basis)}`;
   const capability = evaluation.capability;
   const framing = useMemo(() => ({ mode: "fit" as const }), []);
   const section = useMemo(() => ({ axis: "y" as const, offset: 0, flip: false }), []);
@@ -68,9 +70,9 @@ function ScenarioPanel({ scenario, evaluation, layers, shared }: {
 
       <h3 className="mt-4 text-xs font-semibold text-ink-2">2D medical images</h3>
       <div className="mt-2 grid grid-cols-3 gap-2">
-        {baseline ? <ImageTile upload={uploads.find((upload) => upload.id === baseline.upload_id)!} caption={latest ? captionFor("Baseline", baseline, 1) : `Observed ${baseline.date ? formatDate(baseline.date) : "undated"}`} /> : <div className="hatch grid aspect-square place-items-center rounded-lg border border-line-strong p-2 text-center text-[11px] text-ink-2">No observed image</div>}
-        {latest ? <ImageTile upload={uploads.find((upload) => upload.id === latest.upload_id)!} caption={captionFor("Follow-up", latest, 2)} /> : <div className="hatch grid aspect-square place-items-center rounded-lg border border-line-strong p-2 text-center text-[11px] text-ink-2">No follow-up image</div>}
-        <div className="hatch grid aspect-square place-items-center rounded-lg border border-line-strong p-2 text-center text-[11px] leading-4 text-ink-2" role="img" aria-label="Future image unavailable">Future image<br /><b className="font-medium">{capability.forecast_2d.reason}</b></div>
+        {baseline ? <ImageTile key={baseline.upload_id} upload={baseline.source} caption={captionFor(baseline)} /> : <div className="hatch grid aspect-square place-items-center rounded-lg border border-line-strong p-2 text-center text-2xs text-ink-2">No image linked to this system</div>}
+        {latest ? <ImageTile key={latest.upload_id} upload={latest.source} caption={captionFor(latest)} /> : <div className="hatch grid aspect-square place-items-center rounded-lg border border-line-strong p-2 text-center text-2xs text-ink-2">No additional image</div>}
+        <div className="hatch grid aspect-square place-items-center rounded-lg border border-line-strong p-2 text-center text-2xs leading-4 text-ink-2" role="img" aria-label="Future image unavailable">Future image<br /><b className="font-medium">{capability.forecast_2d.reason}</b></div>
       </div>
 
       <h3 className="mt-4 text-xs font-semibold text-ink-2">3D anatomy</h3>
@@ -93,8 +95,8 @@ function ScenarioPanel({ scenario, evaluation, layers, shared }: {
             resetToken={0}
           />
         ) : <Unavailable code="NOT_AVAILABLE" reason="No atlas reference exists for this system." />}
-        <span className="pointer-events-none absolute left-2 top-2 rounded-md bg-black/65 px-2 py-1 text-[11px] text-white">Baseline: generic L1 reference · forecast geometry {capability.forecast_3d.status.toLowerCase()}</span>
-        {shared.selected && <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-1 text-[11px] text-white">{shared.selected.label}</span>}
+        <span className="pointer-events-none absolute left-2 top-2 rounded-md bg-black/65 px-2 py-1 text-2xs text-white">Baseline: generic L1 reference · forecast geometry {capability.forecast_3d.status.toLowerCase()}</span>
+        {shared.selected && <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-1 text-2xs text-white">{shared.selected.label}</span>}
       </div>
 
       <h3 className="mt-4 text-xs font-semibold text-ink-2">Progression measurements</h3>
@@ -146,36 +148,41 @@ function CapabilityTable({ capability }: { capability: PrognosisCapability }) {
   );
 }
 
-function PrognosisStudio() {
+function PrognosisStudio({ initialOrgan }: { initialOrgan: string }) {
   const selected = useSelectedCase()!;
-  const { search } = useLocation();
   const capabilities = useAsync(() => api.getPrognosisCapabilities(), []);
   const anatomy = useAsync(() => Promise.all([loadManifest(), loadAtlasIndex()]), []);
   const history = useAsync(() => api.getPrognosisEvaluations(selected.id), [selected.id]);
-  const [organ, setOrgan] = useState(search.get("organ") ?? "");
+  const [requestedOrgan, setOrgan] = useState(initialOrgan);
+  const capability = capabilities.data?.capabilities.find((item) => item.organ_system === requestedOrgan) ?? null;
+  const organ = capability?.organ_system ?? "";
   const [intervention, setIntervention] = useState("");
   const [horizon, setHorizon] = useState(365);
-  const [evaluation, setEvaluation] = useState<PrognosisEvaluation | null>(null);
+  const revision = useWorkspace((state) => state.evidenceVersion);
+  const [snapshot, setSnapshot] = useState<{ revision: number; result: PrognosisEvaluation } | null>(null);
+  const evaluation = snapshot && snapshot.revision === revision && snapshot.result.organ_system === organ
+    && snapshot.result.horizon_days === horizon && snapshot.result.intervention_id === (intervention.trim() || null)
+    ? snapshot.result : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sharedSelected, setSharedSelected] = useState<TargetSummary | null>(null);
   const [sharedHovered, setSharedHovered] = useState<TargetSummary | null>(null);
-  const capability = capabilities.data?.capabilities.find((item) => item.organ_system === organ) ?? null;
-  const layers = useMemo(() => (anatomy.data ? anatomyLayers(anatomy.data[0], anatomy.data[1], organ) : []), [anatomy.data, organ]);
+  const layers = useMemo(() => (anatomy.data && organ ? anatomyLayers(anatomy.data[0], anatomy.data[1], organ) : []), [anatomy.data, organ]);
   const shared = { selected: sharedSelected, hovered: sharedHovered, setSelected: setSharedSelected, setHovered: setSharedHovered };
 
   const evaluate = useCallback(async () => {
     setBusy(true);
     setError(null);
     try {
-      setEvaluation(await api.evaluatePrognosis({ case_id: selected.id, organ_system: organ, intervention_id: intervention.trim() || null, horizon_days: horizon }));
+      const result = await api.evaluatePrognosis({ case_id: selected.id, organ_system: organ, intervention_id: intervention.trim() || null, horizon_days: horizon });
+      setSnapshot({ result, revision });
       history.reload();
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {
       setBusy(false);
     }
-  }, [selected.id, organ, intervention, horizon, history]);
+  }, [selected.id, organ, intervention, horizon, history, revision]);
 
   return (
     <>
@@ -188,7 +195,7 @@ function PrognosisStudio() {
       <Card title="Scenario definition" className="mt-4">
         <div className="grid gap-3 md:grid-cols-[1fr_1.4fr_10rem_auto] md:items-end">
           <Field label="Organ system">
-            <SelectInput value={organ} onChange={(event) => { setOrgan(event.target.value); setEvaluation(null); setSharedSelected(null); }}>
+            <SelectInput aria-label="Organ system" value={organ} onChange={(event) => { setOrgan(event.target.value); setSnapshot(null); setSharedSelected(null); }}>
               <option value="">Select an organ system</option>
               {(capabilities.data?.capabilities ?? []).map((item) => <option key={item.organ_system} value={item.organ_system}>{item.label}</option>)}
             </SelectInput>
@@ -243,5 +250,7 @@ function PrognosisStudio() {
 
 export default function PrognosisStudioPage() {
   const selected = useSelectedCase()!;
-  return <PrognosisStudio key={selected.id} />;
+  const { search } = useLocation();
+  const initialOrgan = search.get("organ") ?? "";
+  return <PrognosisStudio key={`${selected.id}/${initialOrgan}`} initialOrgan={initialOrgan} />;
 }

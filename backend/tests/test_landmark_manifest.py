@@ -1,5 +1,5 @@
-"""Reviewed landmark manifests for registration: four-eyes approval, declared held-out landmarks,
-and L2 only from an approved manifest. Landmarks are synthetic (a known rigid transform)."""
+"""Coordinate review and held-out mathematics cannot establish real patient/atlas mapping.
+Landmarks here are explicit synthetic fixtures (a known rigid transform)."""
 
 import pytest
 import numpy as np
@@ -29,7 +29,7 @@ FIT = np.array([[0, 0, 0], [40, 0, 0], [0, 35, 0], [0, 0, 30], [25, 20, 10], [-1
 HELD_OUT = np.array([[10, 10, 5], [-20, 5, 15], [30, -10, 8]], dtype=float)
 
 
-def test_only_an_independently_approved_manifest_promotes_a_finding(client, db_session, test_users):
+def test_approved_synthetic_manifest_reports_math_without_promoting_a_finding(client, db_session, test_users):
     owner, second = get_auth_headers(test_users["clinician_a"]), get_auth_headers(test_users["clinician_b"])
     case_id = _finding(client, owner)
     client.post(f"/api/v1/cases/{case_id}/members", json={"username": "clinician_b", "role": "EDITOR"}, headers=owner)
@@ -49,7 +49,10 @@ def test_only_an_independently_approved_manifest_promotes_a_finding(client, db_s
     approved = client.post(f"/api/v1/landmark-manifests/{manifest['id']}/decision", json={"decision": "APPROVED"}, headers=second)
     assert approved.status_code == 200 and approved.json()["status"] == "APPROVED"
     result = client.post(gate, json={"finding_id": finding.id, "manifest_id": manifest["id"]}, headers=owner).json()
-    assert result["passed_gate"] is True and result["representation_level"] == "L2" and result["assigned_region"] == "liver"
+    assert result["passed_gate"] is False and result["representation_level"] == "L1" and result["assigned_region"] is None
+    assert result["registration_quality_passed"] is True and result["mathematics_only"] is True
+    assert result["independent_reference_status"] == "UNVALIDATED"
+    assert "REGISTRATION_EVIDENCE_UNAVAILABLE" in result["mapping_status"]
     assert result["held_out_landmarks_count"] == 3 and result["tre_error"] < 1.0
 
     # Held-out landmarks that disagree with the fit (20 mm off) keep the finding at L1.

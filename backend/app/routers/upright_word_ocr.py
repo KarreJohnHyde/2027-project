@@ -100,7 +100,7 @@ def recognise_word(file_id: int, request: UprightWordRequest, db: Session = Depe
                                  "status": result["status"], "code": result["code"], "clinical_activation": False})
         return result
     except HTTPException: raise
-    except (OSError, ValueError, KeyError, RuntimeError) as exc:
+    except (OSError, ValueError, KeyError, RuntimeError, Exception) as exc:
         return service.refusal("SOURCE_OR_OCR_UNAVAILABLE", "The canonical source/engine could not provide a trustworthy word proposal; use the original review workflow.", source, status="ABSTAIN")
     finally:
         _work_lock.release()

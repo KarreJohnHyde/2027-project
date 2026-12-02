@@ -20,7 +20,7 @@ import os
 from typing import Optional
 
 from app.database import Base, SessionLocal, engine, schema_lock
-from app.migrations import run_migrations
+from app.migrations import require_approved_migrations, run_migrations
 from app.models.entities import User, UserRole, VerificationStatus
 from app.services.audit_service import log_audit_event
 from app.services.auth import get_password_hash
@@ -31,6 +31,7 @@ PROFESSIONAL_ROLES = {role.value: role for role in (UserRole.CLINICIAN, UserRole
 def provision(username: str, email: str, role: UserRole, full_name: Optional[str] = None, password: Optional[str] = None) -> str:
     """Return the audit action recorded (provisioned or verified)."""
     with schema_lock(engine):
+        require_approved_migrations(engine)  # before create_all, so a refused start changes nothing
         Base.metadata.create_all(bind=engine)
         run_migrations(engine)
     with SessionLocal() as db:

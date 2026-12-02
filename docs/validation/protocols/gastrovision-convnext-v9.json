@@ -1,0 +1,47 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "gastrovision-convnext-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "gi_gastrovision_27class_classifier",
+  "task_id": "gastrovision-27class",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~3.0 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "gastrovision-27class",
+    "licence": "CC BY 4.0",
+    "manifest_path": "_derived/datasets/gastrovision-27class/samples.csv",
+    "manifest_sha256": "12f42f1a51e62dda6b8cbf9c89931c8967574f3820c5f6042f65a1629fe019f4",
+    "train_val_diagnostics": "5,587 train (5,572 groups) / 1,188 val (1,186 groups), 0 overlap; 27 classes with 256.5x train class imbalance and 7 rare classes <30 training images (Angiectasia, Colon diverticula, Erythema, Esophageal varices, Mucosal inflammation large bowel, Resection margins, Ulcer).",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "1,225 test images previously scored (Acc 0.7371, Macro-F1 0.5526, AUROC 0.9790). Tuning restricted to train/val; external multi-centre GI validation required."
+  },
+  "baseline": {
+    "checkpoint_sha256": "464986a86033a6415af2870ac26a75d06c787e86caf3b9f74b865e4f5ba757f9",
+    "accuracy": 0.7371,
+    "balanced_accuracy": 0.6221,
+    "macro_f1": 0.5526,
+    "macro_auroc": 0.979,
+    "brier_multiclass": 0.375,
+    "ece_temperature_scaled": 0.035,
+    "gap_to_strict_0_98": -0.4274
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["convnext_tiny", "efficientnet_b2", "eva02_tiny_patch14_336"],
+    "input_resolution_px": [288, 384],
+    "regularization": "class-balanced focal / logit-adjustment loss for 256.5x long-tail skew, RandAugment, temperature scaling calibrated on val",
+    "estimated_gpu_hours": 3.0
+  },
+  "targets": {
+    "intermediate_research_gate": "macro_f1 >= 0.78, balanced_accuracy >= 0.80, accuracy >= 0.88, ECE <= 0.03",
+    "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 across all 27 classes (long-tail rare-class sample scarcity requires additional external samples if < 0.98)",
+    "external_validation_required": true
+  }
+}

@@ -5,15 +5,29 @@ Allows authorized clinicians to record assessments while preserving original mod
 
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import get_db, is_unique_violation
 from app.models.entities import CorrectionDecision, Finding, HumanReview, User, EvidenceStatus
 from app.schemas.entities import CorrectionDecisionCreate, CorrectionDecisionResponse, HumanReviewCreate, HumanReviewResponse
 from app.services.auth import get_current_user, verify_case_access
 from app.services.audit_service import log_audit_event
 
 router = APIRouter(prefix="/reviews", tags=["Human Review"])
+
+
+@router.get("/cases/{case_id}/annotation-snapshot")
+def export_annotation_snapshot(case_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    from app.services.annotation_snapshot import snapshot
+    verify_case_access(case_id, current_user, db)
+    try:
+        result = snapshot(case_id, db)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    log_audit_event(db=db, action="ANNOTATION_SNAPSHOT_EXPORTED", resource_type="CASE", resource_id=str(case_id), user=current_user,
+                    details={"snapshot_sha256": result["snapshot_sha256"], "training_eligible": False})
+    return result
 
 
 @router.post("/{finding_id}", response_model=HumanReviewResponse, status_code=status.HTTP_201_CREATED)
@@ -113,14 +127,37 @@ def decide_correction(
     if review.decision is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"code": "CORRECTION_ALREADY_DECIDED", "decision": review.decision.decision})
 
+    target_review_id = review.id
     decision = CorrectionDecision(
-        review_id=review.id,
+        review_id=target_review_id,
         decided_by_id=current_user.id,
         decision=decision_in.decision,
         rationale=decision_in.rationale,
     )
-    db.add(decision)
-    db.commit()
+    try:
+        db.add(decision)
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        matched = is_unique_violation(
+            exc,
+            constraint_names={"ix_correction_decisions_review_id", "correction_decisions_review_id_key"},
+            sqlite_columns=("correction_decisions.review_id",),
+        )
+        if matched is False:
+            raise
+        existing = db.query(CorrectionDecision).filter(CorrectionDecision.review_id == target_review_id).first()
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "CORRECTION_ALREADY_DECIDED", "decision": existing.decision},
+            ) from exc
+        if matched is True:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "CORRECTION_ALREADY_DECIDED", "decision": None},
+            ) from exc
+        raise
     db.refresh(decision)
     log_audit_event(
         db=db,

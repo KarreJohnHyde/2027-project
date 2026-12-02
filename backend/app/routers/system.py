@@ -2,33 +2,57 @@
 System Telemetry, Health, and Audit Inspection Router.
 """
 
+import logging
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from functools import lru_cache
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 import psutil
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-_torch_import_error = None
-try:
-    import torch
-except (ImportError, OSError) as exc:
-    # Optional telemetry must not take document review, history and exports down
-    # when a native ML dependency is absent or refused by host application control.
-    # Inference still loads the real stack and fails closed; this is not a repair
-    # or permission to execute a blocked binary.
-    torch = None
-    _torch_import_error = type(exc).__name__
+@lru_cache(maxsize=1)
+def _torch_state():
+    # Basic API startup/health does not need a native ML import. Dedicated ML
+    # telemetry/readiness still checks the real import and reports host refusal.
+    try:
+        import torch
+        return torch, None
+    except (ImportError, OSError) as exc:
+        return None, type(exc).__name__
 
 from app.config import ANATOMY_MANIFEST_PATH, PROJECT_NAME, TEMPORARY_DATABASE, TEMPORARY_UPLOAD_DIR, UPLOAD_DIR, VERSION, RESEARCH_ONLY_NOTICE
 from app.database import encryption_status as database_encryption_status, engine, get_db
 from app.migrations import migration_status
-from app.services import job_queue, object_store, upload_store
+from app.services import job_queue, object_store, upload_store, worker_registry
 from app.services.model_registry import list_models
 from app.models.entities import Case, Finding, AuditEvent, QueuedJob, User, UserRole
 from app.schemas.entities import SystemHealthResponse, AuditEventResponse
-from app.services.auth import get_current_user, require_role
+from app.services.auth import get_current_user, release_connection, require_role
 
 router = APIRouter(prefix="/system", tags=["System & Telemetry"])
+logger = logging.getLogger(__name__)
+
+
+@router.get("/performance")
+def get_performance(current_user: User = Depends(require_role(UserRole.ADMIN))):
+    from app.services.performance import snapshot
+    return snapshot()
+
+
+@router.get("/db-pool", include_in_schema=False)
+def db_pool_metrics(reset: bool = False):
+    """Connection-pool aggregates for local load testing; exists only when MEDTWIN_DB_POOL_METRICS=1.
+    Route templates, counts and durations only (app/services/db_pool_monitor.py)."""
+    import os
+
+    if os.environ.get("MEDTWIN_DB_POOL_METRICS") != "1":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    from app.services import db_pool_monitor
+
+    result = db_pool_monitor.snapshot(engine)
+    if reset:
+        db_pool_monitor.reset()
+    return result
 
 
 @router.get("/research-jobs")
@@ -48,6 +72,7 @@ def get_system_health(db: Session = Depends(get_db)):
     """
     Returns framework telemetry, PyTorch CUDA status, and database statistics.
     """
+    torch, _ = _torch_state()
     cuda_avail = torch is not None and torch.cuda.is_available()
     gpu_name = torch.cuda.get_device_name(0) if cuda_avail else None
 
@@ -81,16 +106,38 @@ def get_system_health(db: Session = Depends(get_db)):
 
 @router.get("/readiness")
 def get_readiness(db: Session = Depends(get_db)):
-    """Readiness: database reachable, migrations applied, storage writable, registries loadable.
+    """Readiness: database/storage/registries and compatible worker presence.
 
     Optional AI components are reported but never make the service unready.
     """
-    checks = {}
+    # This endpoint needs no sign-in, so a failure is reported by its exception type only; the message (which can name a
+    # key file or registry path on the server) goes to the server log.
+    checks: dict[str, dict[str, object]] = {}
     try:
         db.execute(text("SELECT 1"))
         checks["database"] = {"ready": True}
     except Exception as exc:
         checks["database"] = {"ready": False, "error": type(exc).__name__}
+    # Database reads first, then the connection goes back to the pool before the slower registry and storage checks
+    # (this endpoint held a connection for up to 27 s under CPU load, 2026-11-15).
+    try:
+        counts: dict[str, int] = dict(db.query(QueuedJob.status, func.count(QueuedJob.id)).group_by(QueuedJob.status).all())
+        oldest = db.query(func.min(QueuedJob.created_at)).filter(QueuedJob.status == "QUEUED").scalar()
+        job_queue_check: dict[str, object] = {"ready": True, "execution_mode": job_queue.execution_mode(), "counts": counts,
+                           "oldest_queued_at": oldest.isoformat() if oldest else None, "optional": True,
+                           "resource_limits": {"gpu_job_claims": job_queue.GPU_SLOTS, "cpu_job_claims": job_queue.CPU_SLOTS,
+                                               "scope": "DATABASE_CLAIMS_NOT_PHYSICAL_PROCESS_LIMITS"}}
+    except Exception as exc:
+        job_queue_check = {"ready": False, "error": type(exc).__name__, "optional": True}
+    try:
+        checks["workers"] = worker_registry.availability(db, mode=job_queue.execution_mode(),
+                                                        cpu_slots=job_queue.CPU_SLOTS, gpu_slots=job_queue.GPU_SLOTS)
+    except Exception as exc:
+        checks["workers"] = {"ready": False, "status": "WORKER_REGISTRY_UNAVAILABLE", "error": type(exc).__name__}
+    try:
+        release_connection(db)
+    except Exception:  # a failed database is already reported above
+        db.rollback()
     migrations = migration_status(engine)
     checks["migrations"] = {"ready": not migrations["pending"], **migrations}
     try:
@@ -105,28 +152,29 @@ def get_readiness(db: Session = Depends(get_db)):
     try:
         checks["model_registry"] = {"ready": True, "models": list_models()["model_count"]}
     except Exception as exc:
-        checks["model_registry"] = {"ready": False, "error": str(exc)}
+        logger.warning("readiness: model registry unavailable: %s", exc)
+        checks["model_registry"] = {"ready": False, "error": type(exc).__name__}
     checks["anatomy_manifest"] = {"ready": ANATOMY_MANIFEST_PATH.exists(), "optional": True}
+    torch, torch_import_error = _torch_state()
     checks["ml_runtime"] = {
         "ready": torch is not None,
         "optional": True,
         "status": "IMPORT_AVAILABLE_NOT_MODEL_VERIFIED" if torch is not None else "UNAVAILABLE",
-        "error_type": _torch_import_error,
+        "error_type": torch_import_error,
         "scope": "API_PROCESS_IMPORT_ONLY",
     }
     checks["database_encryption"] = database_encryption_status()
     try:
         checks["storage_encryption"] = upload_store.readiness()
     except Exception as exc:  # malformed key configuration
-        checks["storage_encryption"] = {"ready": False, "error": f"{type(exc).__name__}: {exc}"}
-    try:
-        counts = dict(db.query(QueuedJob.status, func.count(QueuedJob.id)).group_by(QueuedJob.status).all())
-        oldest = db.query(func.min(QueuedJob.created_at)).filter(QueuedJob.status == "QUEUED").scalar()
-        checks["job_queue"] = {"ready": True, "execution_mode": job_queue.execution_mode(), "counts": counts,
-                               "oldest_queued_at": oldest.isoformat() if oldest else None, "optional": True}
-    except Exception as exc:
-        checks["job_queue"] = {"ready": False, "error": type(exc).__name__, "optional": True}
-    required = ("database", "migrations", "upload_storage", "model_registry", "storage_encryption")
+        logger.warning("readiness: storage key configuration unusable: %s", exc)
+        checks["storage_encryption"] = {"ready": False, "error": type(exc).__name__}
+    checks["job_queue"] = job_queue_check
+    from app.services import memory_admission
+    checks["job_queue"]["memory_admission"] = memory_admission.check()
+    required: tuple[str, ...] = ("database", "migrations", "upload_storage", "model_registry", "storage_encryption", "workers")
+    if job_queue.execution_mode() == "worker":
+        required += ("job_queue",)
     return {"ready": all(checks[name]["ready"] for name in required), "checks": checks}
 
 
@@ -135,6 +183,7 @@ def get_gpu_telemetry(current_user: User = Depends(get_current_user)):
     """Device memory and live research networks in this API process only."""
     from app.services.model_inference import resident_model_ids
 
+    torch, _ = _torch_state()
     process = psutil.Process()
     memory = psutil.virtual_memory()
     cuda_available = torch is not None and torch.cuda.is_available()
@@ -161,7 +210,7 @@ def get_gpu_telemetry(current_user: User = Depends(get_current_user)):
 
 @router.get("/audit", response_model=List[AuditEventResponse])
 def get_audit_logs(
-    limit: int = 100,
+    limit: int = Query(default=100, ge=1, le=500),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.ADMIN))
 ):
@@ -170,5 +219,5 @@ def get_audit_logs(
     cryptographically tamper-evident retention system.
     Clinical report text is not copied into these audit responses.
     """
-    logs = db.query(AuditEvent).order_by(AuditEvent.timestamp.desc()).limit(limit).all()
+    logs = db.query(AuditEvent).order_by(AuditEvent.timestamp.desc(), AuditEvent.id.desc()).limit(limit).all()
     return logs

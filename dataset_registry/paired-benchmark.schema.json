@@ -1,0 +1,352 @@
+{
+  "$defs": {
+    "Arm": {
+      "additionalProperties": false,
+      "properties": {
+        "modalities": {
+          "items": {
+            "enum": [
+              "image",
+              "ecg",
+              "document",
+              "biomarker"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Modalities",
+          "type": "array"
+        },
+        "minimum_modalities": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum Modalities"
+        },
+        "checkpoint_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Checkpoint Sha256",
+          "type": "string"
+        },
+        "threshold": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modalities",
+        "checkpoint_sha256"
+      ],
+      "title": "Arm",
+      "type": "object"
+    },
+    "Row": {
+      "additionalProperties": false,
+      "properties": {
+        "sample_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Sample Id",
+          "type": "string"
+        },
+        "patient_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "target_observed_at": {
+          "format": "date-time",
+          "title": "Target Observed At",
+          "type": "string"
+        },
+        "prediction_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prediction At"
+        },
+        "y_true": {
+          "enum": [
+            0,
+            1
+          ],
+          "title": "Y True",
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "maxItems": 4,
+          "title": "Sources",
+          "type": "array"
+        },
+        "predictions": {
+          "maxProperties": 8,
+          "patternProperties": {
+            "^[A-Za-z0-9_.:-]{1,128}$": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "title": "Predictions",
+          "type": "object"
+        },
+        "prediction_modalities": {
+          "maxProperties": 8,
+          "patternProperties": {
+            "^[A-Za-z0-9_.:-]{1,128}$": {
+              "items": {
+                "enum": [
+                  "image",
+                  "ecg",
+                  "document",
+                  "biomarker"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "title": "Prediction Modalities",
+          "type": "object"
+        }
+      },
+      "required": [
+        "sample_id",
+        "patient_id",
+        "target_observed_at",
+        "y_true",
+        "sources",
+        "predictions"
+      ],
+      "title": "Row",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "modality": {
+          "enum": [
+            "image",
+            "ecg",
+            "document",
+            "biomarker"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "patient_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "evidence_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "available_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available At"
+        },
+        "quality_status": {
+          "default": "UNKNOWN",
+          "enum": [
+            "PASSED",
+            "FAILED",
+            "UNKNOWN"
+          ],
+          "title": "Quality Status",
+          "type": "string"
+        },
+        "applicability_status": {
+          "default": "UNKNOWN",
+          "enum": [
+            "SUPPORTED",
+            "UNSUPPORTED",
+            "UNKNOWN"
+          ],
+          "title": "Applicability Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "modality",
+        "patient_id",
+        "evidence_id",
+        "sha256",
+        "observed_at"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "medtwin.paired-benchmark.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence_kind": {
+      "enum": [
+        "SYNTHETIC_SOFTWARE_TEST",
+        "DECLARED_DEIDENTIFIED_RESEARCH"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    },
+    "dataset_id": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "title": "Dataset Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Split Manifest Sha256",
+      "type": "string"
+    },
+    "code_commit": {
+      "pattern": "^[a-f0-9]{40}$",
+      "title": "Code Commit",
+      "type": "string"
+    },
+    "target": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Target",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "test",
+        "external_test"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "training_patient_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "maxItems": 100000,
+      "title": "Training Patient Ids",
+      "type": "array"
+    },
+    "validation_patient_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "maxItems": 100000,
+      "title": "Validation Patient Ids",
+      "type": "array"
+    },
+    "maximum_pairing_window_days": {
+      "default": 7,
+      "maximum": 365,
+      "minimum": 0,
+      "title": "Maximum Pairing Window Days",
+      "type": "integer"
+    },
+    "arms": {
+      "maxProperties": 8,
+      "minProperties": 2,
+      "patternProperties": {
+        "^[A-Za-z0-9_.:-]{1,128}$": {
+          "$ref": "#/$defs/Arm"
+        }
+      },
+      "title": "Arms",
+      "type": "object"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/Row"
+      },
+      "maxItems": 5000,
+      "minItems": 2,
+      "title": "Rows",
+      "type": "array"
+    },
+    "bootstrap_resamples": {
+      "default": 200,
+      "maximum": 1000,
+      "minimum": 100,
+      "title": "Bootstrap Resamples",
+      "type": "integer"
+    },
+    "seed": {
+      "default": 20261116,
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "evidence_kind",
+    "dataset_id",
+    "dataset_version",
+    "split_manifest_sha256",
+    "code_commit",
+    "target",
+    "split",
+    "training_patient_ids",
+    "arms",
+    "rows"
+  ],
+  "title": "Protocol",
+  "type": "object"
+}

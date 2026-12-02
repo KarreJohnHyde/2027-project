@@ -49,6 +49,21 @@ def test_research_and_invalid_profiles_are_distinct(monkeypatch):
     assert not policy.usage_gate({"model_id": "test"})["allowed"]
 
 
+@pytest.mark.parametrize("bindings", [None, [], {}, "invalid", [None], ["invalid"]])
+def test_declared_but_invalid_rights_bindings_never_fall_back_to_legacy_research(bindings, monkeypatch):
+    monkeypatch.setenv("MEDTWIN_USAGE_PROFILE", "research")
+    result = policy.usage_gate({"model_id": "test", "rights_resources": bindings})
+    assert result["allowed"] is False
+    assert result["blockers"] == ["RIGHTS_RESOURCE_BINDINGS_INVALID"]
+
+
+def test_legacy_research_permission_is_not_a_hash_bound_rights_review(monkeypatch):
+    monkeypatch.setenv("MEDTWIN_USAGE_PROFILE", "research")
+    result = policy.usage_gate({"model_id": "test"})
+    assert result["allowed"] is True
+    assert result["rights_binding_status"] == "LEGACY_RESEARCH_RIGHTS_NOT_BOUND"
+
+
 def test_malformed_commercial_records_fail_closed(tmp_path, monkeypatch):
     monkeypatch.setenv("MEDTWIN_USAGE_PROFILE", "commercial")
     path = tmp_path / "malformed.json"

@@ -76,7 +76,11 @@ def _permission_gate(permissions: dict, base: Path, document: dict, annotation_s
     require(len(matches) == 1, "EXACT_SOURCE_PERMISSION_RECORD_REQUIRED")
     record = matches[0]
     require(record.get("annotations_sha256") == annotation_sha, "PERMISSION_REFERENCE_HASH_BINDING_REQUIRED")
-    require(record.get("commercial_evaluation_allowed") is True and record.get("scope") == "LOCAL_COMMERCIAL_DEVELOPMENT_EVALUATION", "COMMERCIAL_EVALUATION_SCOPE_NOT_GRANTED")
+    commercial=record.get("commercial_evaluation_allowed") is True and record.get("scope")=="LOCAL_COMMERCIAL_DEVELOPMENT_EVALUATION"
+    from app.services.model_usage_policy import usage_gate
+    research=(record.get("research_evaluation_allowed") is True and record.get("scope")=="LOCAL_NONCOMMERCIAL_RESEARCH_EVALUATION"
+              and usage_gate({})["profile"]=="research")
+    require(commercial or research, "COMMERCIAL_EVALUATION_SCOPE_NOT_GRANTED")
     require(record.get("evidence_type") == ("SYNTHETIC" if synthetic else "REAL_PERMITTED"), "PERMISSION_EVIDENCE_TYPE_MISMATCH")
     publication_scope = record.get("publication_scope") or "PRIVATE_OPERATOR_EVALUATION"
     require(publication_scope in {"PRIVATE_OPERATOR_EVALUATION", "PUBLIC_AGGREGATE_ALLOWED"}, "PUBLICATION_SCOPE_UNSUPPORTED")
@@ -253,7 +257,16 @@ def evaluate(inventory_path: Path, annotations_path: Path, permissions_path: Pat
     require(any(page["readability"] == "READABLE" for page, _ in validated_pages), "NO_READABLE_REFERENCE_FOR_THIS_ADAPTER")
     custom_predictor = predictor is not None
     model_hashes = [] if custom_predictor else _local_ocr_models()
-    predictor = predictor or predict_page
+    production={}
+    if not custom_predictor:
+        from scripts.production_report_adapter import predict_full_report
+        for document in documents:
+            path=_path(inventory_path.parent,document["source_pdf_path"])
+            _hash_match(path,document["source_pdf_sha256"])
+            dimensions={p["page"]:(p["width"],p["height"]) for p in document["pages"]}
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                output=predict_full_report(path,document["source_pdf_sha256"],dimensions)
+            for number,prediction in output.items(): production[(document["document_id"],number)]=prediction
     predictions, numeric_rows, errors = [], [], Counter()
     nlp_docs, nlp_gold, nlp_prediction = [], [], []
     lab_gold_count = lab_prediction_count = lab_tp = region_gold = region_prediction = region_tp = 0
@@ -263,7 +276,7 @@ def evaluate(inventory_path: Path, annotations_path: Path, permissions_path: Pat
     for page, image_path in validated_pages:
         image = Image.open(io.BytesIO(_hash_match(image_path, page["source_image_sha256"]))).convert("RGB")
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-            prediction = predictor(image)
+            prediction = predictor(image) if custom_predictor else production[(page["document_id"],page["page"])]
         image.close()
         predictions.append({"document_id": page["document_id"], "page": page["page"], "source_image_sha256": page["source_image_sha256"], **prediction})
         if page["readability"] != "READABLE":
@@ -309,7 +322,8 @@ def evaluate(inventory_path: Path, annotations_path: Path, permissions_path: Pat
         lab.update(evaluate_lab_extraction(stream.getvalue().encode(), abs_tolerance=0.)["metrics"])
     nlp_base = {"schema_version": "medtwin.clinical-nlp-spans.v1", "documents": nlp_docs}
     nlp_result = evaluate_clinical_nlp(canonical({**nlp_base, "artifact_role": "gold", "spans": nlp_gold}), canonical({**nlp_base, "artifact_role": "prediction", "spans": nlp_prediction}))
-    modules = [ROOT / "backend/app/services" / f"{name}.py" for name in ("ocr", "nlp_processor", "ocr_text", "ocr_evaluation", "clinical_nlp_evaluation", "evaluation_metrics")]
+    modules = [ROOT / "backend/app/services" / f"{name}.py" for name in ("ocr", "nlp_processor", "ocr_text", "ocr_evaluation", "clinical_nlp_evaluation", "evaluation_metrics", "document_parser", "derived_text", "page_classifier", "terminology")]
+    modules.append(ROOT / "scripts/production_report_adapter.py")
     versions = {}
     for package in ("rapidocr-onnxruntime", "onnxruntime", "pypdfium2", "Pillow"):
         try: versions[package] = importlib.metadata.version(package)
@@ -330,7 +344,7 @@ def evaluate(inventory_path: Path, annotations_path: Path, permissions_path: Pat
             "permissions_sha256": digest(file_bytes(permissions_path)), "source_manifest_sha256": digest(canonical(sorted(source_manifest))),
             "source_pdf_sha256s": sorted(pdf_hashes), "source_page_sha256s": sorted(p["source_image_sha256"] for p, _ in validated_pages),
             "predictions_sha256": digest(canonical(predictions)), "pipeline_sha256": digest(canonical({"code": [digest(file_bytes(p)) for p in [Path(__file__), *modules]], "versions": versions, "ocr_model_sha256s": model_hashes})),
-            "versions": versions, "ocr_model_sha256s": model_hashes, "processor_execution": "SYNTHETIC_TEST_DOUBLE" if custom_predictor else "LOCAL_CANONICAL_OCR_AND_RULES",
+            "versions": versions, "ocr_model_sha256s": model_hashes, "processor_execution": "SYNTHETIC_TEST_DOUBLE" if custom_predictor else "PRODUCTION_FULL_DOCUMENT_PIPELINE",
             "verified_source_bindings": True, "raw_text_persisted": False, "raw_identifiers_persisted": False,
             "optional_external_or_noncommercial_nlp_used": False},
         "limitations": ["Metrics apply only to the supplied held-out independently checked documents, not clinical validation or a tuned improvement.",

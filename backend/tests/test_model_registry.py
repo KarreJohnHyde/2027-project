@@ -8,6 +8,44 @@ from app.services.model_registry import _load_registry, activation_gate, list_mo
 from tests.conftest import get_auth_headers
 
 
+def _manifest_hash_fixture(tmp_path):
+    paths = {}
+    for name in ('weights', 'split', 'predictions', 'report', 'card'):
+        path = tmp_path / name; path.write_bytes(b'generated software control'); paths[name] = str(path)
+    return {'model_id': 'generated_manifest_hash_control', 'status': 'VALIDATED', 'validated': True,
+        'artifact_bundle': {'dataset_version': 'generated-control', 'dataset_license': 'GENERATED_TEST_ONLY',
+            'split_manifest_path': paths['split'], 'task_definition': 'generated control', 'label_definition': {'classes':['control']},
+            'preprocessing_version': 'control-v1', 'checkpoint_path': paths['weights'],
+            'checkpoint_sha256': hashlib.sha256(b'generated software control').hexdigest(),
+            'calibration': {'method':'none'}, 'decision_thresholds': {'score':.5}, 'abstention_thresholds': {'state':'defined'},
+            'held_out_predictions_path':paths['predictions'],'evaluation_report_path':paths['report'],'model_card_path':paths['card']}}
+
+
+def test_declared_split_manifest_hash_is_checked_on_every_gate_access(tmp_path):
+    import os
+    from pathlib import Path
+    model = _manifest_hash_fixture(tmp_path); bundle = model['artifact_bundle']
+    manifest = Path(bundle['split_manifest_path']); stamp = manifest.stat()
+    bundle['split_manifest_sha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest().upper()
+    gate = activation_gate(model)
+    assert gate['eligible'] and gate['split_manifest_hash_matches'] is True
+    manifest.write_bytes(b'X' * stamp.st_size); os.utime(manifest, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    changed = activation_gate(model)
+    assert not changed['eligible'] and changed['split_manifest_hash_matches'] is False
+    assert 'SPLIT_MANIFEST_HASH_MISMATCH' in changed['blockers']
+
+
+@pytest.mark.parametrize('value', ['bad','g'*64,'',42])
+def test_invalid_declared_split_manifest_hash_cannot_activate(tmp_path, value):
+    model = _manifest_hash_fixture(tmp_path); model['artifact_bundle']['split_manifest_sha256'] = value
+    assert 'SPLIT_MANIFEST_HASH_INVALID' in activation_gate(model)['blockers']
+
+
+def test_legacy_missing_manifest_hash_is_reported_as_undeclared(tmp_path):
+    model = _manifest_hash_fixture(tmp_path)
+    assert activation_gate(model)['split_manifest_hash_matches'] is None
+
+
 def test_model_registry_requires_authentication(client):
     assert client.get("/api/v1/models").status_code == 401
     assert client.get("/api/v1/capabilities").status_code == 401

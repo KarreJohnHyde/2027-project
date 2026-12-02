@@ -1,0 +1,188 @@
+{
+  "model_id": "tabular_diabetes_readmission_uci",
+  "run_id": "tabular_diabetes_readmission_uci-20261114T071443Z",
+  "task_id": "diabetes-readmission",
+  "task_type": "tabular_binary_classification",
+  "target": "readmission within 30 days of discharge (diabetic inpatient encounters, 130 US hospitals)",
+  "dataset": "UCI 296",
+  "dataset_id": "uci-diabetes-130-hospitals",
+  "dataset_version": "5f71909d6917b28e1fd993cdc52e7c791d68f243f4f1db16af6d8afc19bdaae3",
+  "dataset_license": "CC BY 4.0",
+  "test_n": 14191,
+  "test_groups": 10009,
+  "split_counts": {
+    "train": 70960,
+    "val": 14192,
+    "test": 14191
+  },
+  "split_method": "Original seeded patient-group split, reproduced against preserved prediction order and source labels",
+  "duplicate_handling": {
+    "rows_shared_with_other_partitions": {
+      "train": 6,
+      "val": 5,
+      "test": 5
+    },
+    "status": "KNOWN_LEAKAGE"
+  },
+  "evaluation_status": "REPRODUCED_EXPOSED_COHORT_RESEARCH_ONLY",
+  "metrics": {
+    "auroc": 0.6680119284294235,
+    "auprc": 0.23215263330421596,
+    "accuracy": 0.6477344795997463,
+    "precision_ppv": 0.1775023832221163,
+    "sensitivity": 0.5761138613861386,
+    "specificity": 0.6569383697813121,
+    "brier": 0.09591988283089624,
+    "brier_prevalence_baseline": 0.1009074779791795,
+    "brier_skill": 0.049427408633801795,
+    "ece_10_bins": 0.005196728734636763,
+    "threshold": 0.11436254628228255
+  },
+  "confidence_intervals_95": {
+    "auroc": {
+      "status": "COMPUTED",
+      "low": 0.6532962329783095,
+      "high": 0.6829155930983615,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "auprc_average_precision": {
+      "status": "COMPUTED",
+      "low": 0.2040884783755064,
+      "high": 0.26455049936145303,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "accuracy": {
+      "status": "COMPUTED",
+      "low": 0.6377546967266221,
+      "high": 0.6560535580131382,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "sensitivity_recall": {
+      "status": "COMPUTED",
+      "low": 0.5471592652247277,
+      "high": 0.6002555820110225,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "specificity": {
+      "status": "COMPUTED",
+      "low": 0.6471991327572452,
+      "high": 0.6675843109780178,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "f1": {
+      "status": "COMPUTED",
+      "low": 0.25472152574575363,
+      "high": 0.2919888073507897,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "mcc": {
+      "status": "COMPUTED",
+      "low": 0.1317807079202862,
+      "high": 0.17279300921957544,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "brier_score": {
+      "status": "COMPUTED",
+      "low": 0.09199814639118614,
+      "high": 0.0996771399782847,
+      "resamples": 200,
+      "skipped_resamples": 0
+    },
+    "precision_ppv": {
+      "status": "COMPUTED",
+      "low": 0.16584109481652468,
+      "high": 0.1904951091783389,
+      "resamples": 200,
+      "skipped_resamples": 0
+    }
+  },
+  "bootstrap": {
+    "method": "percentile",
+    "resamples": 200,
+    "seed": 20261024,
+    "unit": "group_id"
+  },
+  "classification_target": {
+    "target": 0.98,
+    "comparison": ">",
+    "status": "BELOW_TARGET",
+    "joint_confidence_level": 0.95,
+    "multiplicity_method": "bonferroni",
+    "metric_count": 2,
+    "metrics": {
+      "accuracy": {
+        "label": "Accuracy",
+        "value": 0.6477344795997463,
+        "successes": 9192,
+        "denominator": 14191,
+        "point_estimate_exceeds": false,
+        "interval": {
+          "status": "COMPUTED",
+          "low": 0.6379392742577045,
+          "high": 0.656815136849504,
+          "resamples": 200,
+          "skipped_resamples": 0,
+          "method": "percentile_cluster_bootstrap",
+          "unit": "group_id",
+          "confidence_level": 0.975
+        },
+        "ci_lower_bound_exceeds": false
+      },
+      "precision_ppv": {
+        "label": "Precision (positive predictive value)",
+        "value": 0.1775023832221163,
+        "successes": 931,
+        "denominator": 5245,
+        "point_estimate_exceeds": false,
+        "interval": {
+          "status": "COMPUTED",
+          "low": 0.1627228530062451,
+          "high": 0.18927381434357057,
+          "resamples": 200,
+          "skipped_resamples": 0,
+          "method": "percentile_cluster_bootstrap",
+          "unit": "group_id",
+          "confidence_level": 0.975
+        },
+        "ci_lower_bound_exceeds": false
+      }
+    },
+    "evaluated_rows": 14191,
+    "excluded_rows": 0,
+    "scope": "SUPPLIED_BINARY_PREDICTIONS_ONLY",
+    "clinical_validation": false,
+    "independence_assumption": "independent_groups"
+  },
+  "checkpoint": {
+    "path": "artifacts/training/tabular_diabetes_readmission_uci-20261114T071443Z/model.joblib",
+    "sha256": "19bd081a0bbb6dd963d9e3fd423a3e54d56e8c255d0507ff73090bde5f94cdbb"
+  },
+  "held_out_predictions": "artifacts/training/tabular_diabetes_readmission_uci-20261114T071443Z/predictions_test.csv",
+  "limitations": [
+    "Population: Diabetic inpatient encounters in 130 US hospitals, 1999-2008. Results do not transfer to other populations without external evaluation.",
+    "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
+    "Single public cohort; no external test set.",
+    "Research-only output; not validated for clinical use.",
+    "Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.",
+    "Original exposed test cohort reproduced using preserved weights and frozen thresholds. Independent external evaluation is required.",
+    "Original split has exact duplicate rows shared with another partition, counted by train/validation/test as {'train': 6, 'val': 5, 'test': 5}.",
+    "Original CSV probabilities use six decimals. Serving parity tolerance is 5e-7 plus 1e-12 numerical slack."
+  ],
+  "evidence_reconciliation": {
+    "source_report_path": "docs/validation/models/tabular_diabetes_readmission_uci.json",
+    "source_report_sha256": "e4a01942ba20978b9e485a28f8e533af1ad2bdbc3e5da9bd068bb6922bc4f803",
+    "frozen_predictions_sha256": "caaa1443ccc1834249590750ce36071743ecfc9dc951fbe4867948f0797252f6",
+    "max_probability_error": 4.999963091889548e-07,
+    "original_development_imputer_verified": true,
+    "new_training_runs": 0
+  },
+  "clinical_validation": false,
+  "external_validation": false
+}

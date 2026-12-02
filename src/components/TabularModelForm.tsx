@@ -56,14 +56,14 @@ export default function TabularModelForm({ modelId }: { modelId: string }) {
         <p className="text-xs font-medium text-ink">Enter values · {contract.target}</p>
         <StatusBadge status="RESEARCH_ONLY_UNVALIDATED" label="Research only · not stored" />
       </div>
-      <p className="mt-1 text-[11px] leading-4 text-ink-3">Units {contract.units}. {contract.rules.join("; ")}.</p>
+      <p className="mt-1 text-2xs leading-4 text-ink-3">Units {contract.units}. {contract.rules.join("; ")}.</p>
       {!contract.runnable ? (
         <p className="mt-2 text-xs text-ink-2">This model is exploratory only: it showed no skill over the prevalence baseline on its held-out test, so it does not run on new values.</p>
       ) : (
         <>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {contract.fields.map((field) => (
-              <label key={field.name} className="block text-[11px] text-ink-2">
+              <label key={field.name} className="block text-2xs text-ink-2">
                 {humanize(field.name)}{field.may_be_blank ? " (optional)" : ""}
                 {field.type === "number" && field.allowed_values ? (
                   <SelectInput aria-label={field.name} value={values[field.name] ?? ""} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })}>
@@ -93,7 +93,7 @@ export default function TabularModelForm({ modelId }: { modelId: string }) {
             threshold {result.threshold.toFixed(3)}.
           </p>
           {result.imputed_fields.length > 0 && <p>Imputed (left blank): {result.imputed_fields.map(humanize).join(", ")}.</p>}
-          <p className="text-[11px] leading-4 text-ink-3">{result.probability_semantics} Threshold: {result.threshold_rule}. Checkpoint {result.checkpoint_sha256.slice(0, 12)}…. Not a diagnosis; not stored.</p>
+          <p className="text-2xs leading-4 text-ink-3">{result.probability_semantics} Threshold: {result.threshold_rule}. Checkpoint {result.checkpoint_sha256.slice(0, 12)}…. Not a diagnosis; not stored.</p>
         </div>
       )}
     </div>

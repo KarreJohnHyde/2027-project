@@ -7,14 +7,15 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, true
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import config
-from app.database import get_db
+from app.database import get_db, is_unique_violation
 from app.models.entities import (
     Case, CaseMembership, Examination, User, UserRole, ModalityType,
     Finding, UploadedFile, ClinicalReportStatement, DocumentedAttribute,
-    MultimodalFusionRecord, ConcordanceRecord, EvidenceStatus,
+    MultimodalFusionRecord, EvidenceStatus,
     OrderedPackage, LabInvestigationReport, MedicalMeasurement
 )
 from app.schemas.entities import CaseCreate, CaseResponse, ExaminationCreate, ExaminationResponse
@@ -68,8 +69,24 @@ def create_case(
         description=case_in.description,
         created_by_id=current_user.id
     )
-    db.add(new_case)
-    db.commit()
+    try:
+        db.add(new_case)
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        matched = is_unique_violation(
+            exc,
+            constraint_names={"ix_cases_pseudonymous_id", "cases_pseudonymous_id_key"},
+            sqlite_columns=("cases.pseudonymous_id",),
+        )
+        if matched is False:
+            raise
+        if matched is True or db.query(Case.id).filter(Case.pseudonymous_id == case_in.pseudonymous_id).first() is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Case with pseudonymous ID '{case_in.pseudonymous_id}' already exists.",
+            ) from exc
+        raise
     db.refresh(new_case)
 
     # Add initial examinations if specified
@@ -262,10 +279,8 @@ def get_case_stats(
         MultimodalFusionRecord.case_id == case.id
     ).order_by(MultimodalFusionRecord.created_at.desc()).first()
     
-    concordance_flags = db.query(ConcordanceRecord).filter(
-        ConcordanceRecord.case_id == case.id,
-        ConcordanceRecord.is_discordant == True
-    ).count()
+    from app.services.concordance_service import evaluate_report_concordance
+    concordance_flags = evaluate_report_concordance(case.id, db)["discordant_count"] if reports_count and images_count else 0
 
     orders_count = db.query(OrderedPackage).filter(OrderedPackage.case_id == case.id).count()
     lab_reports_count = db.query(LabInvestigationReport).filter(LabInvestigationReport.case_id == case.id).count()

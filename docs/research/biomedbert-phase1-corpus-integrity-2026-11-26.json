@@ -1,0 +1,74 @@
+{
+  "ncbi-disease-ner/train": {
+    "documents": 593,
+    "mentions": 5145,
+    "usable_spans_by_label": {
+      "DISEASE": 5144
+    },
+    "mention_text_mismatch": 1,
+    "unmapped_types": 0,
+    "overlapping_mentions": 0,
+    "relations_ignored": 0
+  },
+  "ncbi-disease-ner/selection": {
+    "documents": 100,
+    "mentions": 787,
+    "usable_spans_by_label": {
+      "DISEASE": 787
+    },
+    "mention_text_mismatch": 0,
+    "unmapped_types": 0,
+    "overlapping_mentions": 0,
+    "relations_ignored": 0
+  },
+  "bc5cdr-ner/train": {
+    "documents": 500,
+    "mentions": 9385,
+    "usable_spans_by_label": {
+      "CHEMICAL": 5203,
+      "DISEASE": 4182
+    },
+    "mention_text_mismatch": 0,
+    "unmapped_types": 0,
+    "overlapping_mentions": 0,
+    "relations_ignored": 1038
+  },
+  "bc5cdr-ner/selection": {
+    "documents": 500,
+    "mentions": 9591,
+    "usable_spans_by_label": {
+      "DISEASE": 4244,
+      "CHEMICAL": 5347
+    },
+    "mention_text_mismatch": 0,
+    "unmapped_types": 0,
+    "overlapping_mentions": 0,
+    "relations_ignored": 1012
+  },
+  "bioscope/train": {
+    "documents": 1037,
+    "sentences": 11190,
+    "cues_by_label": {
+      "NEGATION_CUE": 1617,
+      "SPECULATION_CUE": 2550
+    },
+    "cues_with_scope": 4167
+  },
+  "bioscope/selection": {
+    "documents": 113,
+    "sentences": 2174,
+    "cues_by_label": {
+      "SPECULATION_CUE": 574,
+      "NEGATION_CUE": 334
+    },
+    "cues_with_scope": 908
+  },
+  "bioscope/held_out": {
+    "documents": 132,
+    "note": "counted only; not returned or scored"
+  },
+  "bioscope/all": {
+    "documents": 1282,
+    "unmapped_cue_types": 0
+  }
+}

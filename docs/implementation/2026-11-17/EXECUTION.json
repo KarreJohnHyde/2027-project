@@ -1,0 +1,830 @@
+{
+  "schema_version": "medtwin.development-phases-execution.v1",
+  "client_date": "2026-11-17",
+  "state": "LOCAL_IMPLEMENTATION_VERIFIED_EXTERNAL_GATES_OPEN",
+  "head": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+  "source_snapshot_sha256": "1035014640d7938144f14ccfea70dec13e0699e222e9d22c60aa13f8e264d2e1",
+  "source_files_at_snapshot": 768,
+  "baseline_snapshot_sha256": "22709f76b824dbd0ec2b1396fcfaf48ddffbd29197fd853aaf8d837ca9ad3b8f",
+  "changed_phase_sources_sha256": {
+    ".github/workflows/ci.yml": "ac705f066cc033c7012310c5ba1118cbb7a9876697fe66a6bc54e41e7f70c15b",
+    "backend/app/main.py": "ea4c8e14212039056e68a10470a680a6fbc4d4b3e877d58cd712c17a0d51d0eb",
+    "backend/app/migrations.py": "bc1aab3a9e10c548dbd7bf1a362a169abc259d5e0ab1dda9e116bab39fd1fa79",
+    "backend/app/models/entities.py": "af463f613e418627e3ed63d180be468f96b26087e628859a99bdb207022e4a47",
+    "backend/app/routers/evaluation.py": "7f9a10f3810f4a9883c11a0b8c10e32d990213bc4e0a020c26a4f0cc56e26d05",
+    "backend/app/routers/live_signals.py": "3ef615349dcb1f30835d35073425c5c2aef528e5c36e5e341b74b2b516339985",
+    "backend/app/routers/provenance.py": "ce96bc353ee07fef0049587649884529fd603ad1926dc9e28c5e17575e77e72b",
+    "backend/app/routers/queue.py": "4dc1ebc6010a83b04b70480cdaf5c87bafa6205f9fd4d443c634063f5f3300a4",
+    "backend/app/routers/system.py": "d6dd58c7d8f1c565a773857f944c8275509e9666cb3a2e96d547e803c7d68250",
+    "backend/app/services/analysis_runner.py": "6fa2ec6af7514d442467bfcc3622bffaaaf7bc5ea93f3732d221aff00b2e4d6f",
+    "backend/app/services/document_field_evaluation.py": "6afe336a1b67002c83cd2514df69bfb1646f59196494a6452d5b61aabc162419",
+    "backend/app/services/job_queue.py": "4b8464d505caab18a01a96d9abbe942def184ceaacb91c0a6b7f79f7df4d55e3",
+    "backend/app/services/live_signal.py": "aab422b6ab57b4f3e75a5794fe26586ebae2bff57e8dd106a5056c83860f5748",
+    "backend/app/services/model_inference.py": "941df197f951338a9986ffb453136beabb3440b1633896e5000110eb271bc244",
+    "backend/app/services/model_registry.py": "2b193e6674cf30a22846565131a577b9fa2cf0585bec9328c4c3e521cc5c43bd",
+    "backend/app/services/nlp_processor.py": "87cf1009ebc2950afc28f58bccdc97c935a791ee28df534da8d74838bfe7b358",
+    "backend/app/services/ocr.py": "59a8b1cdac0a6fa9bdad687ede93026157f7cb70783a1249792a73fcc05182f8",
+    "backend/app/services/performance.py": "b600497d016a8acf240b29144e4c574dbb5786e4eb7c95c75b08fa724d233e57",
+    "backend/app/worker.py": "53129da86f880ff3f58dc1c63067141821c069084a37798c8e89326da6e9599d",
+    "backend/tests/test_document_field_evaluation.py": "8255d1c3be3273e93e0fd7fb2786ce2f6f950acbdd15dbf020a56ab863cd81ba",
+    "backend/tests/test_live_signal_transport.py": "707b4c1718a9d7b99220bcf0f2cf462e298cce65fed69fb69e24f80b3cc0b7dd",
+    "backend/tests/test_model_lookup_cost.py": "e17d8878a1b94238ad13de5dc1f82ae9daa98d1a9bd6fdb4107b18ab56ae2b5f",
+    "backend/tests/test_phase_diagnostics.py": "1c0e0c004d1774fa6f3b443bb6fba6321c47ba66dc523b537004c8384a747f0c",
+    "ml_training/candidate_bundle.py": "7944fa2283aea5835e5d14b2dc299a0b35a6bf8cf7ee2989995cce71c26a8b25",
+    "scripts/benchmark_registered_model.py": "a2821dd70db450c634123621d978d83eb072fded157506b32f996e3ed5030625",
+    "scripts/blender_asset_build.py": "496785d39eadcb6b02f849015daf113516ef3f4a3946a026a5deeb3dee44386e",
+    "scripts/dev.ps1": "9e9ff1d4f5a5c77db4f7155e3216dd307c1020acc0896316273caf51ab2c4f99",
+    "scripts/device_signal_bridge.py": "bd167f44df2dc60a12212de5461dfecc7764486c7278066d2c43ae8d8758b41a",
+    "scripts/evaluate_document_fields.py": "46afb16bc4b39eef1a2cd05826698d1d45e3c732989bdffc96bdc489bf991a4c",
+    "scripts/research_release.py": "3292e515ec3cbb09c1cddc5645310242d820870fd0b795cb2845476191bda378",
+    "scripts/seal_model_candidate.py": "05cf340fdbd37275979dc56a4ca947152ca9ec982699f5d7fba3e8eb4508eb43",
+    "scripts/tests/test_candidate_bundle.py": "f228134c41fb02ac074fd51589757402d66b0ef446ea47a7ff1e80f8d3e52ace",
+    "scripts/tests/test_device_bridge_cli.py": "f77b9388521e39755bc4cde9efa3903e77f3dfc68e1996e11535b02e0dc20842",
+    "src/App.tsx": "61ca437a66169ab77b1539af3b3a0243bb266a9cd5d0f837f7c45b0a35abc394",
+    "src/components/DeviceSignalPanel.tsx": "219ae24b86c6ecd375853c56401a798d732c7d88e71745907a3f28e32e0e8e6d",
+    "src/components/DocumentFieldBenchmarkPanel.tsx": "2e6b29c7d3ab742799f4c42014b3670437caff490fb6e4b831932defc0108e4b",
+    "src/components/EvidenceInspector.tsx": "88b6d6faf936c3790d15226dba8ff99edcabd7939c7fd0cad0638d942e648d08",
+    "src/components/ProcessingDiagnostics.tsx": "f2964b41a48cd432acf5128e63a6989ab9d21af1232b257ce7e54e02da90c45c",
+    "src/navigation.ts": "bcb26b4dca7f4a2d5ab139995f176f58a824efcba7921def5579261fb27476bf",
+    "src/pages/BiomarkerAnalyticsPage.tsx": "d77d1f65d65a04f80a51b1945ddb9e94e93be4d5a0ea097a704d0a31b7c72519",
+    "src/pages/DocumentIntelligencePage.tsx": "1e0ea56a6552837c47d687f55ca5f6b9caf8475c39ef425b3c870760b580ff49",
+    "src/pages/DocumentVerificationPage.tsx": "eccc44d3d5269fa3742896fbdbd421aec1d20f673c6da83e8ce746a2ff0f97fb",
+    "src/pages/MultimodalPage.tsx": "66cdcb57621bb86dd76a0651fe2601a8ed012884418393afef3e3bc5cc904e9c",
+    "src/pages/ProcessingPage.tsx": "62a00ee5e0f1e847692b3417a246ceb415e586408ec3688642517f3f083eb957",
+    "src/pages/SettingsPage.tsx": "836bdd1d8bf814bec5e14a4dddbe71b318472b09ab3a36027f465f70af5ea959",
+    "src/pages/ValidationCenterPage.tsx": "1431eb506856e4ff3d0cbd61baf5732d767fad85b547c276f22c60b4d0243b6f",
+    "src/services/api.ts": "f5e63846d78045b540fbbfd872a5f46bd6f5ffbbed88f31e8fe38464f4914343",
+    "tools/asset-pipeline/validate-derivative.mjs": "3e4a0dbccfaca26d1906f9896550420cc0e8d86a0feca5958f15b664f23152a3",
+    "tools/browser-qa/deployment-smoke.mjs": "c186cd36040a9f458cf1ddc713094edf4a68c0430f8b8c3fb60a79a703f5ca26",
+    "tools/browser-qa/e2e/development-phases.spec.mjs": "a1dcf80e2040f4dce4bd96d319735147b2549dcdc9c4a5092b5bf8f864c114ac",
+    "tools/browser-qa/playwright.config.mjs": "d25f74a667e85a4ce128e16e5ed29376f0458cca4528c9a1110d3b2c03071dff"
+  },
+  "additional_files_sha256": {
+    "docker-compose.yml": "07716ef23cc6ad3092988566116c3e2a0cae2ea553513bcc37529f86afeedc93",
+    "backend/Dockerfile": "5372f86d05f39b39d58f44e8c34c93bd1d2755f49898d06b4302d2b735bcc1cd",
+    "docs/fixtures/document-fields-gold-v1.json": "60ed0aef8f31365d326cc33fa1f9c05552694088b9e1597359cf8534552f2ace",
+    "docs/fixtures/document-fields-prediction-v1.json": "d8e4bc8f69e133ad7b8fc36985fa34984b652fb0fd1a983631007d83d8222118",
+    "README.md": "52c4f051baa4dce960cc833d674a7b0fd8cb32d6e8e4396aa0fdd7651cc4611f"
+  },
+  "verification": {
+    "frontend": {
+      "exit_code": 0,
+      "typecheck": true,
+      "build_check": true,
+      "lint_warning_lines": 25,
+      "final_source_build": true
+    },
+    "runtime": {
+      "passed": 8
+    },
+    "asset_tests": {
+      "passed": 3
+    },
+    "full_python": {
+      "exit_code": 0,
+      "seconds": 434.3439999999973,
+      "counts": {
+        "passed": 1445,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 6
+      },
+      "source_unchanged_during_run": true,
+      "source_snapshot_sha256": "9a2b6b238b2c7d7850a70a65fab767679c5c91aa8483c51e2b5a3380ef1e603d",
+      "differences_from_final_source": [
+        "src/pages/DocumentVerificationPage.tsx"
+      ],
+      "all_python_sources_still_match": true,
+      "record": "artifacts/development-phases-2026-11-17/full-python-final/record.json",
+      "skips": [
+        {
+          "test": "backend.tests.test_clinical_nlp_adapter.test_real_medspacy_and_medcat_in_wsl",
+          "reason": "set MEDTWIN_TEST_WSL=1 to run medSpaCy and MedCAT in WSL"
+        },
+        {
+          "test": "backend.tests.test_echo_inference.test_served_echo_model_estimates_ef_on_a_public_test_video_and_refuses_other_formats",
+          "reason": "EchoNet model not registered or not runnable here"
+        },
+        {
+          "test": "backend.tests.test_postgres_smoke.test_preprocessing_version_migration_widens_an_existing_postgres_column",
+          "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+        },
+        {
+          "test": "backend.tests.test_postgres_smoke.test_two_instances_share_one_postgres_database",
+          "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+        },
+        {
+          "test": "backend.tests.test_radgraph_adapter.test_real_radgraph_on_the_demo_ct_report",
+          "reason": "set MEDTWIN_TEST_RADGRAPH=1 to run the RadGraph-XL model"
+        },
+        {
+          "test": "backend.tests.test_scispacy_adapter.test_real_scispacy_in_wsl_negates_a_denied_disease",
+          "reason": "set MEDTWIN_TEST_WSL=1 to run scispaCy in WSL"
+        }
+      ]
+    },
+    "browser": {
+      "exit_code": 0,
+      "counts": {
+        "passed": 50,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 242.25,
+      "source_unchanged_during_run": true,
+      "source_snapshot_matches_final": true,
+      "record": "artifacts/development-phases-2026-11-17/full-browser-current/record.json"
+    },
+    "logs": {
+      "frontend": {
+        "path": ".cache/phases-check-verified.log",
+        "sha256": "93d64fb486a449eba41a5953584759b4fe0861e87304c1af4715cfe78f8a93da"
+      },
+      "runtime": {
+        "path": ".cache/phases-runtime-final.log",
+        "sha256": "4d6115a44c50a1973e10bf29c4cb79f779e11ffcfb17d4c5a4c7df86644ccc58"
+      },
+      "asset_tests": {
+        "path": ".cache/phases-assets-final.log",
+        "sha256": "c16657986e35ce37b0bb374ecd45eddae9173eb71acabca7da64efce70d2c9ab"
+      },
+      "privacy": {
+        "path": ".cache/phases-privacy-tree-final.log",
+        "sha256": "420519c4a60b394fa2689930a9baac0ea6e2babcb610ee8abfc013d13ba322f0"
+      }
+    },
+    "acceptance_python": {
+      "exit_code": 0,
+      "seconds": 37.17199999999866,
+      "counts": {
+        "passed": 85,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "source_unchanged_during_run": true,
+      "source_snapshot_sha256": "1035014640d7938144f14ccfea70dec13e0699e222e9d22c60aa13f8e264d2e1",
+      "differences_from_final_source": [],
+      "all_python_sources_still_match": true,
+      "record": "artifacts/development-phases-2026-11-17/critical-python-current/record.json"
+    },
+    "git_diff_check_exit": 0
+  },
+  "private_regression": {
+    "schema_version": "medtwin.private-asset-regression.v1",
+    "scope": "OWNER_SUPPLIED_DEVELOPMENT_REGRESSION_ASSETS",
+    "clinical_accuracy": "NOT_MEASURED_NO_INDEPENDENT_GOLD",
+    "clinical_approval": false,
+    "deidentification_attested": false,
+    "raw_patient_text_in_output": false,
+    "model_training": false,
+    "originals_unchanged": true,
+    "processor_source_sha256": {
+      "ocr": "59a8b1cdac0a6fa9bdad687ede93026157f7cb70783a1249792a73fcc05182f8",
+      "document_parser": "ded8da4533de4c750370547cdad5a639e9af0b82edf9c1f721ba7a869534c551",
+      "nlp_processor": "87cf1009ebc2950afc28f58bccdc97c935a791ee28df534da8d74838bfe7b358",
+      "page_classifier": "a136ac34d8daf745a4389efe88cef18b3be1d1ca1a693951a8183b0b04ce5674",
+      "image_processor": "e14edbeb25c1644feebbf920349f2e44c24015d2dca8a902f2106beabe1c69f5",
+      "raster_quality": "520094a22eb914f5f5969e362d160ab3a8add2d2573a908ffc1367c238c9c253",
+      "derived_text": "d2629e84cca423d523cbe6fd5012be6893088b9094c0a31b8db7506fdac32d0a"
+    },
+    "status": "PASSED_PRIVATE_REGRESSION",
+    "assets": [
+      {
+        "asset_id": "provided-01",
+        "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+        "embedded_images_checked": 16,
+        "run_status": "COMPLETED",
+        "findings": 1,
+        "source_bound": true,
+        "processing_seconds": 56.8075,
+        "persisted_measurements": 40,
+        "source_pages": 16,
+        "secondary_software_pages_excluded": [],
+        "ocr_pages": 16,
+        "warm_cache_seconds": 0.00119750000158092,
+        "isolated_access": true,
+        "public_upload_gate_refused": true,
+        "seconds": 59.054412099998444
+      },
+      {
+        "asset_id": "provided-02",
+        "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+        "embedded_images_checked": 19,
+        "run_status": "COMPLETED",
+        "findings": 1,
+        "source_bound": true,
+        "processing_seconds": 95.91765,
+        "persisted_measurements": 63,
+        "source_pages": 19,
+        "secondary_software_pages_excluded": [],
+        "ocr_pages": 19,
+        "warm_cache_seconds": 0.0026826999965123832,
+        "isolated_access": true,
+        "public_upload_gate_refused": true,
+        "seconds": 98.54571330000181
+      },
+      {
+        "asset_id": "provided-03",
+        "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+        "embedded_images_checked": 8,
+        "run_status": "COMPLETED",
+        "findings": 1,
+        "source_bound": true,
+        "processing_seconds": 43.6655,
+        "persisted_measurements": 0,
+        "source_pages": 8,
+        "secondary_software_pages_excluded": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "ocr_pages": 8,
+        "warm_cache_seconds": 0.000960299999860581,
+        "isolated_access": true,
+        "public_upload_gate_refused": true,
+        "seconds": 44.396285299997544
+      },
+      {
+        "asset_id": "provided-04",
+        "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+        "embedded_images_checked": 5,
+        "run_status": "COMPLETED",
+        "findings": 1,
+        "source_bound": true,
+        "processing_seconds": 22.14622,
+        "persisted_measurements": 11,
+        "source_pages": 5,
+        "secondary_software_pages_excluded": [],
+        "ocr_pages": 5,
+        "warm_cache_seconds": 0.0007655999943381175,
+        "isolated_access": true,
+        "public_upload_gate_refused": true,
+        "seconds": 22.855148599999666
+      },
+      {
+        "asset_id": "provided-05",
+        "status": "PROCESSED_SOURCE_BOUND_PRIVATE_REGRESSION",
+        "embedded_images_checked": 0,
+        "run_status": "NOT_RUN",
+        "findings": 1,
+        "source_bound": true,
+        "processing_seconds": 0.0247,
+        "persisted_measurements": 0,
+        "source_pages": 1,
+        "secondary_software_pages_excluded": [],
+        "model_state": "MODEL_UNAVAILABLE",
+        "image_quality": {
+          "version": "raster-quality-descriptive-v1",
+          "state": "REQUIRES_TASK_SPECIFIC_REVIEW",
+          "sample_dimensions": [
+            144,
+            256
+          ],
+          "intensity_unit": "8_BIT_RENDERED_GRAYSCALE_NOT_HU",
+          "percentile_01_99": [
+            13.0,
+            238.0
+          ],
+          "entropy_bits": 7.624982934251832,
+          "laplacian_variance": 376.5539245605469,
+          "flags": [],
+          "clinical_applicability_verified": false,
+          "notice": "No denoising, contrast enhancement or interpolation change is applied to model inputs."
+        },
+        "isolated_access": true,
+        "public_upload_gate_refused": true,
+        "seconds": 0.0796044999951846
+      }
+    ]
+  },
+  "model_runtime": {
+    "schema_version": "medtwin.inference-benchmark.v1",
+    "model_id": "blood_smear_malaria_cell_classifier",
+    "checkpoint_sha256": "aa6216e57bc92be33ad3702e06487906c624099e98567937cc02f2f6b874b085",
+    "input_sha256": "f53ac02c414961187a3142eeab26e01a1f81f0cfe231a0819ee240349062491b",
+    "artifact_verification_ms": 45.008499997493345,
+    "initialization_and_applicability_ms": 2053.2699000032153,
+    "first_prediction_after_applicability_ms": 7.284799998160452,
+    "applicability_status": "PASSED",
+    "warm": {
+      "n": 20,
+      "p50_ms": 7.599550001032185,
+      "p95_ms": 14.031599996087607,
+      "max_ms": 14.157099998556077
+    },
+    "warmups": 3,
+    "rss_before_bytes": 1499344896,
+    "rss_after_bytes": 1499521024,
+    "rss_peak_observed_during_warm_samples_bytes": 1499541504,
+    "rss_sampling_interval_ms": 50,
+    "cuda_peak_allocated_bytes": 53447680,
+    "python": "3.12.10",
+    "torch": "2.14.1+cu130",
+    "threads": 1,
+    "hardware": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "logical_cpus": 16,
+      "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU"
+    },
+    "output_type": "classification",
+    "task": "image_classification",
+    "clinical_accuracy_measured": false,
+    "registry_modified": false,
+    "serving_source_sha256": {
+      "backend/app/services/model_inference.py": "941df197f951338a9986ffb453136beabb3440b1633896e5000110eb271bc244",
+      "backend/app/services/model_registry.py": "2b193e6674cf30a22846565131a577b9fa2cf0585bec9328c4c3e521cc5c43bd",
+      "backend/app/services/imaging_readers.py": "77cdf92f3a0ceffcb9130c8e2e18fdfc82c6ebfae574ef9a8036700225c48968"
+    }
+  },
+  "model_lookup": {
+    "scope": "Same-process warm registry lookup comparison, unchanged activation/integrity gates; not end-to-end inference or accuracy",
+    "repetitions": 10,
+    "descriptions_equal": true,
+    "model_id": "blood_smear_malaria_cell_classifier",
+    "algorithms": {
+      "describe_all_then_select": {
+        "p50_ms": 1934.3951500013645,
+        "p95_ms": 2458.80909999687,
+        "n": 10
+      },
+      "describe_target_only": {
+        "p50_ms": 38.46659999908297,
+        "p95_ms": 72.18270000157645,
+        "n": 10
+      }
+    },
+    "source_sha256": "2b193e6674cf30a22846565131a577b9fa2cf0585bec9328c4c3e521cc5c43bd"
+  },
+  "model_candidate": {
+    "schema_version": "medtwin.candidate-verification.v1",
+    "model_id": "blood_smear_malaria_cell_classifier",
+    "version": "candidate-20261117-v1",
+    "bundle_sha256": "c3df2891aaff40ff5ad7ed8eaf854efbacb3680f6a1f5a1d28b7bdb661a03d1c",
+    "artifact_roles_verified": [
+      "calibration",
+      "evaluation",
+      "labels",
+      "model_card",
+      "preprocessing",
+      "split_manifest",
+      "thresholds",
+      "weights"
+    ],
+    "cryptographic_integrity": true,
+    "expected_manifest_hash_matched": true,
+    "independent_review_performed": false,
+    "clinical_activation": false,
+    "accuracy_verified": false,
+    "automatic_registry_promotion": false
+  },
+  "synthetic_field_control": {
+    "schema_version": "medtwin.document-field-evaluation.v1",
+    "task": "document_fields",
+    "n": 2,
+    "n_groups": 2,
+    "status": "SYNTHETIC_SOFTWARE_TEST",
+    "reference_fields": 1,
+    "predicted_fields": 1,
+    "matched_fields": 1,
+    "presence_precision": 1.0,
+    "presence_recall": 1.0,
+    "joint_correct": 1,
+    "joint_precision": 1.0,
+    "joint_recall": 1.0,
+    "matched_field_accuracy": {
+      "numeric": 1.0,
+      "unit": 1.0,
+      "operator": 1.0,
+      "assertion": 1.0,
+      "temporality": 1.0
+    },
+    "boxes_compared": 1,
+    "mean_box_iou": 1.0,
+    "software_capture_false_positives": 0,
+    "unmatched_predictions": 0,
+    "missed_reference_fields": 0,
+    "source_manifest_sha256": "c7244029aad10d9d0cbb555961edb0f1774fc595ddfbea8a7ed36c7df660d0bd",
+    "clinical_activation": false,
+    "independent_reference_verified": false,
+    "limitations": [
+      "Reference origin and subject/site grouping are declarations requiring independent review.",
+      "Field keys and occurrences must be frozen before prediction review.",
+      "Exact decimals and declared units are compared without inferred medical unit conversions.",
+      "Synthetic or inspected development inputs cannot establish independent clinical accuracy."
+    ]
+  },
+  "blender": [
+    {
+      "label": "rotated-control",
+      "build_exit": 0,
+      "acceptance_exit": 0,
+      "build": "artifacts/development-phases-2026-11-17/blender-rotated-control-checked/build.json",
+      "acceptance": "artifacts/development-phases-2026-11-17/blender-rotated-control-checked-acceptance.json",
+      "original_unchanged": true,
+      "original_triangles": 1056,
+      "preview": {
+        "sampled_bidirectional_relative_error": 0.00585267334665095,
+        "surface_samples": 800,
+        "declared_maximum_relative_error": 0.01,
+        "within_sampled_error_budget": true,
+        "full_hausdorff_or_anatomical_validation": false,
+        "triangles": 528
+      },
+      "status": "TECHNICAL_CHECKS_PASSED_REVIEW_REQUIRED",
+      "outputs": {
+        "basecolor.png": {
+          "sha256": "5dbbfb415a6a46c2403cc3fb276e2335556d62c7aa5b623ddc09db6ad91d0664",
+          "bytes": 8374
+        },
+        "normal.png": {
+          "sha256": "aef45d440074c7d2ba6be6d9d583d4bbff1fc833ecdf9d77faf51a1c78a88faf",
+          "bytes": 5493
+        },
+        "preview.glb": {
+          "sha256": "954c829721e7f59b00938f9b3c2f3a9e919e191a6ae6003e6ef2b91a633c6c8a",
+          "bytes": 80052
+        },
+        "roughness.png": {
+          "sha256": "6f99b726b37ce725628c4e353d0776c3eb544684a70ed2628f7560e477171cb3",
+          "bytes": 8318
+        },
+        "standard.glb": {
+          "sha256": "aa9566e8f0fbfc6b8f14086b9950e6f14385e8f25b3bec61dab41197f6e44b8c",
+          "bytes": 118088
+        }
+      },
+      "validation": [
+        {
+          "file": "standard.glb",
+          "sha256": "aa9566e8f0fbfc6b8f14086b9950e6f14385e8f25b3bec61dab41197f6e44b8c",
+          "bytes": 118088,
+          "counts": {
+            "rendered_triangles": 1056,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 2,
+          "semantic_mesh_names_preserved": true,
+          "topology_contract": true,
+          "bounds_maximum_deviation_m": 7.371974197756259e-09,
+          "bounds_within_budget": true,
+          "passed": true
+        },
+        {
+          "file": "preview.glb",
+          "sha256": "954c829721e7f59b00938f9b3c2f3a9e919e191a6ae6003e6ef2b91a633c6c8a",
+          "bytes": 80052,
+          "counts": {
+            "rendered_triangles": 528,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 2,
+          "semantic_mesh_names_preserved": true,
+          "topology_contract": true,
+          "bounds_maximum_deviation_m": 0.006965771940218024,
+          "bounds_within_budget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "source-01",
+      "build_exit": 2,
+      "acceptance_exit": 2,
+      "build": "artifacts/development-phases-2026-11-17/blender-source-01-checked/build.json",
+      "acceptance": "artifacts/development-phases-2026-11-17/blender-source-01-checked-acceptance.json",
+      "original_unchanged": true,
+      "original_triangles": 103443,
+      "preview": {
+        "status": "NOT_BUILT_DEFORMABLE_INPUT_REQUIRES_REVIEW",
+        "within_sampled_error_budget": false,
+        "triangles": null,
+        "reason": "Morph/skin correspondence must be preserved by a reviewed LOD workflow."
+      },
+      "status": "TECHNICAL_CHECK_FAILED",
+      "outputs": {
+        "standard.glb": {
+          "sha256": "ef287f56740552c0ab89cdab5b3b91575ce388748719ec6f4c8d89dc8a8da2d2",
+          "bytes": 15966076
+        }
+      },
+      "validation": [
+        {
+          "file": "standard.glb",
+          "sha256": "ef287f56740552c0ab89cdab5b3b91575ce388748719ec6f4c8d89dc8a8da2d2",
+          "bytes": 15966076,
+          "counts": {
+            "rendered_triangles": 103203,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 6,
+          "semantic_mesh_names_preserved": false,
+          "topology_contract": false,
+          "bounds_maximum_deviation_m": 0.9910028101876378,
+          "bounds_within_budget": false,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "label": "source-02",
+      "build_exit": 0,
+      "acceptance_exit": 0,
+      "build": "artifacts/development-phases-2026-11-17/blender-source-02-checked/build.json",
+      "acceptance": "artifacts/development-phases-2026-11-17/blender-source-02-checked-acceptance.json",
+      "original_unchanged": true,
+      "original_triangles": 3003484,
+      "preview": {
+        "sampled_bidirectional_relative_error": 6.397591742356921e-05,
+        "surface_samples": 21105,
+        "declared_maximum_relative_error": 0.005,
+        "within_sampled_error_budget": true,
+        "full_hausdorff_or_anatomical_validation": false,
+        "triangles": 2252577
+      },
+      "status": "TECHNICAL_CHECKS_PASSED_REVIEW_REQUIRED",
+      "outputs": {
+        "preview.glb": {
+          "sha256": "f896577e19f093e8442f5c502759e56815df206d7afb2c0ff8745b1a25f1afd4",
+          "bytes": 75386744
+        },
+        "standard.glb": {
+          "sha256": "a0c32e947b6d4ef88aa70b5abaca97e36174316a797696c3191320469ec987cf",
+          "bytes": 111926804
+        }
+      },
+      "validation": [
+        {
+          "file": "standard.glb",
+          "sha256": "a0c32e947b6d4ef88aa70b5abaca97e36174316a797696c3191320469ec987cf",
+          "bytes": 111926804,
+          "counts": {
+            "rendered_triangles": 3003484,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 0,
+          "semantic_mesh_names_preserved": true,
+          "topology_contract": true,
+          "bounds_maximum_deviation_m": 2.0862959693168648e-08,
+          "bounds_within_budget": true,
+          "passed": true
+        },
+        {
+          "file": "preview.glb",
+          "sha256": "f896577e19f093e8442f5c502759e56815df206d7afb2c0ff8745b1a25f1afd4",
+          "bytes": 75386744,
+          "counts": {
+            "rendered_triangles": 2252577,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 0,
+          "semantic_mesh_names_preserved": true,
+          "topology_contract": true,
+          "bounds_maximum_deviation_m": 1.658232909246271e-05,
+          "bounds_within_budget": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "source-03",
+      "build_exit": 2,
+      "acceptance_exit": 2,
+      "build": "artifacts/development-phases-2026-11-17/blender-source-03-checked/build.json",
+      "acceptance": "artifacts/development-phases-2026-11-17/blender-source-03-checked-acceptance.json",
+      "original_unchanged": true,
+      "original_triangles": 34481,
+      "preview": {
+        "status": "NOT_BUILT_DEFORMABLE_INPUT_REQUIRES_REVIEW",
+        "within_sampled_error_budget": false,
+        "triangles": null,
+        "reason": "Morph/skin correspondence must be preserved by a reviewed LOD workflow."
+      },
+      "status": "TECHNICAL_CHECK_FAILED",
+      "outputs": {
+        "standard.glb": {
+          "sha256": "6c5a8cca9c103d3f9350d3f6394323236eb5eabea9d8487843c3887ad7fc58c1",
+          "bytes": 12225124
+        }
+      },
+      "validation": [
+        {
+          "file": "standard.glb",
+          "sha256": "6c5a8cca9c103d3f9350d3f6394323236eb5eabea9d8487843c3887ad7fc58c1",
+          "bytes": 12225124,
+          "counts": {
+            "rendered_triangles": 34401,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 2,
+          "semantic_mesh_names_preserved": false,
+          "topology_contract": false,
+          "bounds_maximum_deviation_m": 0.9999991002805343,
+          "bounds_within_budget": false,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "label": "source-04",
+      "build_exit": 0,
+      "acceptance_exit": 0,
+      "build": "artifacts/development-phases-2026-11-17/blender-source-04-checked/build.json",
+      "acceptance": "artifacts/development-phases-2026-11-17/blender-source-04-checked-acceptance.json",
+      "original_unchanged": true,
+      "original_triangles": 3093700,
+      "preview": {
+        "sampled_bidirectional_relative_error": 3.045395485617483e-05,
+        "surface_samples": 15428,
+        "declared_maximum_relative_error": 0.005,
+        "within_sampled_error_budget": true,
+        "full_hausdorff_or_anatomical_validation": false,
+        "triangles": 2320245
+      },
+      "status": "TECHNICAL_CHECKS_PASSED_REVIEW_REQUIRED",
+      "outputs": {
+        "preview.glb": {
+          "sha256": "793af2e5211ad3d9d4b5a06619797a23c41a1a5ea17599fdb92b0690d242e96c",
+          "bytes": 78426084
+        },
+        "standard.glb": {
+          "sha256": "78541d41084993d6f75ba1f223b17b00ff15cd5d581820faeb49e1ca9ad23118",
+          "bytes": 112105860
+        }
+      },
+      "validation": [
+        {
+          "file": "standard.glb",
+          "sha256": "78541d41084993d6f75ba1f223b17b00ff15cd5d581820faeb49e1ca9ad23118",
+          "bytes": 112105860,
+          "counts": {
+            "rendered_triangles": 3093700,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 30,
+          "semantic_mesh_names_preserved": true,
+          "topology_contract": true,
+          "bounds_maximum_deviation_m": 1.6908841460328006e-07,
+          "bounds_within_budget": true,
+          "passed": true
+        },
+        {
+          "file": "preview.glb",
+          "sha256": "793af2e5211ad3d9d4b5a06619797a23c41a1a5ea17599fdb92b0690d242e96c",
+          "bytes": 78426084,
+          "counts": {
+            "rendered_triangles": 2320245,
+            "points": 0
+          },
+          "validator_errors": 0,
+          "validator_warnings": 30,
+          "semantic_mesh_names_preserved": true,
+          "topology_contract": true,
+          "bounds_maximum_deviation_m": 1.6908841460328006e-07,
+          "bounds_within_budget": true,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "invariants": {
+    "canonical_registries_unchanged": true,
+    "paths_sha256": {
+      "model_registry/models.json": "c1d375bd2c16bedc914367f20b2a1c319c2a871285fb1135e2a51076c330bc9a",
+      "dataset_registry/tasks.json": "07d95047185bc63dcc87728775520d38b76ab32b4bc75ed3d1d579cdb87aac02",
+      "dataset_registry/release_context.json": "4fb6aecbf530650d9113563611fb82b4aaa66de83b9465edc6fca71914166d4b",
+      "public/anatomy/manifest.json": "4e6d1d698298fe72b03eb2fe48bc38af409c707520407407a74f1e305d356ec9",
+      "public/anatomy/atlas-index.json": "9e32eb0e17d7b14f6c6cbf60954c7d6e83cc62d5da254f3be17ad24675c3d564"
+    },
+    "benchmark_serving_sources_still_match": true,
+    "candidate_promoted": false,
+    "clinical_activation": false,
+    "original_private_assets_rechecked_after_tests": true,
+    "original_blender_files_rechecked_after_tests": true,
+    "canonical_registries_rechecked_after_tests": true
+  },
+  "privacy_tree": {
+    "generated_at": "2026-11-16T20:42:45+00:00",
+    "values_redacted": true,
+    "scanned": {
+      "tree_files": 1323
+    },
+    "allowlisted_by_category": {
+      "EMAIL": 2,
+      "HARDCODED_SECRET": 11,
+      "PATIENT_NAME_FIELD": 3,
+      "RECORD_NUMBER": 1
+    },
+    "distinct_values_by_category": {},
+    "locations": [],
+    "notes": []
+  },
+  "deployment": {
+    "compose_config_exit": 0,
+    "docker_linux_engine_available": false,
+    "postgres_service_locally_configured": false,
+    "hosted_ci_executed": false,
+    "current_revision_container_recovery_executed": false,
+    "ci_yaml_parsed": true
+  },
+  "external_gates": [
+    "Independent double-annotated clinical document and model validation cohort",
+    "Connected device protocol/clock/quality verification and serial hardware exercise",
+    "Anatomical review of accepted static derivatives and corrective review of rejected deformable exports",
+    "Hosted PostgreSQL/Compose worker/proxy checks and current-revision recovery evidence",
+    "Repository-history PHI release blocker",
+    "Owner code-license choice and resource rights review",
+    "Publication and clinical authorization"
+  ],
+  "programme_complete": false,
+  "clinical_approval": false,
+  "canonical_registry_promotion": false,
+  "published": false,
+  "deployed": false,
+  "notes": [
+    "The interrupted early full Python run is not final evidence.",
+    "Synthetic controls, cryptographic integrity and technical mesh acceptance do not establish independent clinical accuracy.",
+    "Optional precision/backend alternatives and new scientific model training were not executed.",
+    "The full Python run source stayed unchanged during execution; its only difference from final code is a subsequent TSX-only memo dependency correction. All Python/backend sources still match. The 85-test and 50-browser records match the final combined source exactly.",
+    "Playbook verifier exit 2 intentionally retains independent/external programme gates; both supplied final evidence records are valid."
+  ],
+  "documentation_audit": {
+    "counts": {
+      "markdown_files": 213,
+      "missing_local_links": 0,
+      "unresolved_source_references": 0,
+      "gap_markers_for_review": 223
+    },
+    "limitations": [
+      "Reference existence does not prove implementation or validity.",
+      "Historical, illustrative and externally gated statements require manual reconciliation.",
+      "No document text is executed, promoted to owner approval or used to enable a model.",
+      "Ignored private imports, patient files and dependency/vendor directories are excluded."
+    ]
+  },
+  "playbook_audit": {
+    "work_orders": 23,
+    "software_locally_verified": 22,
+    "full_acceptance_blocked": 23,
+    "programme_complete": false,
+    "verifier_exit_code": 2,
+    "path": "artifacts/development-phases-2026-11-17/playbook-current-matrix.json"
+  },
+  "artifact_receipts": {
+    "private-regression-aggregate.json": {
+      "path": "artifacts/development-phases-2026-11-17/private-regression-aggregate.json",
+      "sha256": "69d854866c32c75d53fed643d6e419ff87ebc8228964d6068ca882832901ef6a"
+    },
+    "model-runtime-verified.json": {
+      "path": "artifacts/development-phases-2026-11-17/model-runtime-verified.json",
+      "sha256": "31f0d75a623a8dddc1f81ded40a9cc542f911c93575ee3a790b352515de188b4"
+    },
+    "model-lookup-comparison.json": {
+      "path": "artifacts/development-phases-2026-11-17/model-lookup-comparison.json",
+      "sha256": "1aa201cc10bb66168f9a758108c54b15a8b9c8ec035de2838051aa3b1866fbbf"
+    },
+    "candidate-verification-current.json": {
+      "path": "artifacts/development-phases-2026-11-17/candidate-verification-current.json",
+      "sha256": "c7155258cd5c6ed0aa797c40ab5765f516f81207262662e33afcab4ecb6cad92"
+    },
+    "document-field-control-final.json": {
+      "path": "artifacts/development-phases-2026-11-17/document-field-control-final.json",
+      "sha256": "b94377842fc7a1044da55a252e913da02504e8c09b83165899bc2a5dc4f02267"
+    },
+    "blender-checked-builds.json": {
+      "path": "artifacts/development-phases-2026-11-17/blender-checked-builds.json",
+      "sha256": "18e962298ea580d6911857748eeef10a1792daba50f24ee36cec217656a965f7"
+    },
+    "playbook-current-matrix.json": {
+      "path": "artifacts/development-phases-2026-11-17/playbook-current-matrix.json",
+      "sha256": "f33302f4194e1e6ec01500cd6013e06254aaae0ea10413d108a06251b1ab65fc"
+    },
+    "documentation-audit-final.json": {
+      "path": "artifacts/development-phases-2026-11-17/documentation-audit-verified.json",
+      "sha256": "e7563beade928ede1ecba692f9db24530275a16d76cfc16a0391b83c1f4e0658"
+    },
+    "privacy-tree-final.json": {
+      "path": "artifacts/development-phases-2026-11-17/privacy-tree-final.json",
+      "sha256": "b11f256f8eb9e7690c6416028958f913b571c3ab9c30767e22bfa6f497583a30"
+    },
+    "invariants.json": {
+      "path": "artifacts/development-phases-2026-11-17/invariants.json",
+      "sha256": "ee48f4c55c14749737194963d6a82622c16c7b5a894337c04ad64a23da73305a"
+    }
+  },
+  "documentation_sha256": {
+    "docs/implementation/2026-11-17/DEVELOPMENT_PHASES.md": "c95edd49a92476444a5c0c355b680160b2858f97ef1b961d01aea93bf4e26157",
+    "docs/implementation/2026-11-17/MEASURED_RESULTS.md": "511189358afb2376e5dbb74dacd67b249656ce53b23c60c5d69b109e1407c25b"
+  }
+}

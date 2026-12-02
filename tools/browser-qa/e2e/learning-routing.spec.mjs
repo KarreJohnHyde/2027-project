@@ -127,6 +127,7 @@ test("model registry renders supplied benchmark metrics with clinical activation
   } }));
   const registryCount = (await (await page.request.get("/api/v1/models", { headers })).json()).models.length;
   await page.goto("/models");
+  await page.getByRole("button", { name: "Research activity and experiments", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Experimental learning strategies" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Research job progress" })).toBeVisible();
   await expect(page.getByText("Synthetic acquisition job", { exact: true })).toBeVisible();

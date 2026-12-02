@@ -115,7 +115,7 @@ export default function EntryPage({ onEnter }: { onEnter: (user: User) => void }
         <div className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-accent-fg"><Activity aria-hidden size={17} /></div>
         <div>
           <p className="text-sm font-semibold leading-4">MedTwin 2.0</p>
-          <p className="text-[11px] text-ink-3">Patient-case research workspace · evidence provenance</p>
+          <p className="text-2xs text-ink-3">Patient-case research workspace · evidence provenance</p>
         </div>
       </header>
       <main className="flex flex-1 items-center justify-center p-4">
@@ -173,19 +173,19 @@ export default function EntryPage({ onEnter }: { onEnter: (user: User) => void }
 
           <div className="space-y-2 border-t border-line pt-4">
             <Button variant="secondary" icon={PlayCircle} loading={busy === "demo"} disabled={busy !== null} className="w-full" onClick={demo}>Try Demo</Button>
-            <p className="text-center text-[11px] leading-4 text-ink-3">A separate temporary workspace with one fictional sample case, open for 24 hours.</p>
+            <p className="text-center text-2xs leading-4 text-ink-3">A separate temporary workspace with one fictional sample case, open for 24 hours.</p>
             <Link to="/examples" className="flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-accent-text hover:bg-accent-soft">
               <BookOpen aria-hidden size={15} /> Fictional teaching cases: Alex, Maya and Sam
             </Link>
           </div>
 
-          <p className="text-[11px] leading-4 text-ink-3">
+          <p className="text-2xs leading-4 text-ink-3">
             This browser remembers you, so next time you go straight to your workspace. Clearing this browser's data, or signing out, ends that.
             Your cases are private by default. Use de-identified evidence only.
           </p>
         </div>
       </main>
-      <footer className="space-y-1 border-t border-line px-5 py-3 text-center text-[11px] leading-5 text-ink-3">
+      <footer className="space-y-1 border-t border-line px-5 py-3 text-center text-2xs leading-5 text-ink-3">
         <p>Research software, not a validated medical device. Results that do not exist are shown as unavailable, never estimated.</p>
         <p><Link to="/account" className="underline-offset-2 hover:underline">Registered account access</Link></p>
       </footer>

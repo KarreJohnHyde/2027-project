@@ -8,6 +8,7 @@ encrypted uploads are decrypted only for the duration of the analysis.
 from __future__ import annotations
 
 import logging
+from contextlib import nullcontext
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -103,12 +104,20 @@ def _persist_report_outputs(db: Session, file_record: UploadedFile, finding: Fin
         ))
 
 
-def execute_upload_analysis(db: Session, file_record: UploadedFile, actor: Optional[User]) -> InferenceRun:
+from app.services.performance import timed
+
+@timed("analysis")
+def execute_upload_analysis(db: Session, file_record: UploadedFile, actor: Optional[User], *, verified_text_bytes:Optional[bytes]=None) -> InferenceRun:
     """Runs the modality adapter and persists the run, finding and extracted evidence.
 
     Returns the completed (or REJECT) run. Raises AnalysisFailed after recording an
     ERROR run when the adapter fails, and AnalysisNotPermitted before starting."""
     file_path = check_runnable(file_record)
+    if verified_text_bytes is not None:
+        import hashlib
+        if (type(verified_text_bytes) is not bytes or file_record.modality!=ModalityType.REPORT or file_path.suffix.lower()!=".txt"
+                or hashlib.sha256(verified_text_bytes).hexdigest()!=file_record.file_hash):
+            raise AnalysisNotPermitted("VERIFIED_TEXT_SOURCE_INVALID")
     start_time = time.perf_counter()
     started_at = datetime.now(timezone.utc)
     run = InferenceRun(
@@ -119,13 +128,14 @@ def execute_upload_analysis(db: Session, file_record: UploadedFile, actor: Optio
     # SQLite's write lock through the whole analysis (tens of seconds with the WSL NLP tools), so every sign-in and
     # upload elsewhere waited for it. The queued job already reports that the analysis is running.
     try:
-        with upload_store.materialize(file_path) as plain:
+        with (nullcontext(file_path) if verified_text_bytes is not None else upload_store.materialize(file_path)) as plain:
             if file_record.modality == ModalityType.IMAGE:
                 result = analyze_medical_image(plain, file_record.file_hash)
             elif file_record.modality == ModalityType.ECG:
                 result = analyze_ecg_record(plain, file_record.file_hash)
             elif file_record.modality == ModalityType.REPORT:
-                result = analyze_clinical_report(plain, file_record.file_hash)
+                if verified_text_bytes is None:result = analyze_clinical_report(plain,file_record.file_hash)
+                else:result = analyze_clinical_report(plain,file_record.file_hash,verified_text_bytes=verified_text_bytes)
             elif file_record.modality == ModalityType.SIGNAL:
                 from app.services.edf_reader import analyze_signal_record
 
@@ -189,7 +199,8 @@ def execute_upload_analysis(db: Session, file_record: UploadedFile, actor: Optio
         db.refresh(run)
         return run
     except Exception as exc:
-        logger.exception("Analysis adapter failed for upload ID %s", file_record.id)
+        # Adapter messages/tracebacks may include source text, paths or keys.
+        logger.error("Analysis adapter failed for upload ID %s (%s)", file_record.id, type(exc).__name__)
         db.rollback()
         error_run = InferenceRun(
             case_id=file_record.case_id, file_id=file_record.id, modality=file_record.modality, model_name="UNAVAILABLE",

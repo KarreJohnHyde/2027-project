@@ -15,6 +15,9 @@ SCRIPT_REGISTERED = {"msd-task07-pancreas", "msd-task03-liver", "nlm-tb-cxr", "l
                      "uci-heart-disease", "uci-chronic-kidney-disease", "uci-diabetes-130-hospitals", "uci-breast-cancer-wisconsin-diagnostic",
                      "uci-thyroid-hypothyroid", "uci-indian-liver-patient", "uci-hepatitis", "uci-parkinsons",
                      "uci-cervical-cancer-risk-factors", "nih-malaria-cell-images", "fetal-planes-db",
+                     # Already used by registered research models; registered with verified licence evidence and recorded
+                     # restrictions on the owner's approval of 2026-11-21 (scripts/register_research_datasets_2026_11_21.py).
+                     "rsna-ich-2019-png", "mitbih-arrhythmia-1.0.0",
                      "msd-task09-spleen", "msd-task05-prostate", "msd-task04-hippocampus", "msd-task07-pancreas", "hc18-fetal-head"}
 
 
@@ -94,15 +97,24 @@ def test_dataset_task_audit_preserves_generated_task_evidence(client, test_users
         assert kits["tasks"][0]["preparation"]["cases"] == 210
         assert kits["license"]["authorization_status"] == "VERIFIED"
     task_units = [task for dataset in datasets for task in dataset["tasks"]]
-    assert len(datasets) == 64 + extra
+    pad = next(item for item in datasets if item['id'] == 'pad-ufes-20')
+    assert pad['license']['authorization_status'] == 'VERIFIED'
+    assert len(pad['tasks']) == 1
+    pad_task = pad['tasks'][0]
+    assert pad_task['task_id'] == 'pad-ufes-20-clinical-classification'
+    assert pad_task['training_eligible'] is True and pad_task['validation_ready'] is False
+    assert pad_task['readiness'] == 'EXPLORATORY_TRAINING_ONLY'
+    assert 'ANNOTATION_CONFLICT_REVIEW_REQUIRED' in pad_task['flags']
+    assert pad_task['preparation']['per_split_per_label']['test']['melanoma'] == 5
+    assert len(datasets) == 64 + extra + 1
     # The audit source defines 35 task units; cardiac MRI became READY_FOR_TRAINING on
     # 2026-10-25 and MURA on 2026-10-31, each after the repository owner's recorded authorization.
     # ISLES 2022 (CC BY 4.0) and MSD BrainTumour (CC BY-SA 4.0) were added on 2026-11-05 under their
     # published licences, and NIH ChestX-ray14 for evaluation only (no training). On 2026-11-06 the owner
     # defined the fracture target (one class, the 'humerus' anatomy class excluded) and confirmed the
     # EchoNet-Dynamic agreement, so both tasks became READY_FOR_TRAINING.
-    assert len(task_units) == 35 + extra
-    assert sum(task["training_eligible"] for task in task_units) == 16 + extra_trainable + kits_ready
+    assert len(task_units) == 35 + extra + 1
+    assert sum(task["training_eligible"] for task in task_units) == 16 + extra_trainable + kits_ready + 1
     assert {task["readiness"] for task in task_units} == {
         "READY_FOR_TRAINING",
         "EXPLORATORY_TRAINING_ONLY",
@@ -111,7 +123,7 @@ def test_dataset_task_audit_preserves_generated_task_evidence(client, test_users
     } | ({"RIGHTS_REVIEW_REQUIRED_FOR_DECLARED_PURPOSE"} if extra_trainable < extra else set())
     assert sum(task["readiness"] == "EVALUATED" and not task["training_eligible"] for task in task_units) == 1
     assert sum(task["readiness"] == "READY_FOR_TRAINING" for task in task_units) == 15 + extra_trainable + kits_ready
-    assert sum(task["readiness"] == "EXPLORATORY_TRAINING_ONLY" for task in task_units) == 1
+    assert sum(task["readiness"] == "EXPLORATORY_TRAINING_ONLY" for task in task_units) == 2
     assert sum(task["readiness"] == "BLOCKED" for task in task_units) == 18 - kits_ready
     assert sum(task["readiness"] == "NOT_STARTED" for task in task_units) == 0
     assert all("flags" in task for task in task_units)
@@ -138,7 +150,12 @@ def test_dataset_registry_fails_closed_when_artifact_is_unavailable(
     response = client.get("/api/v1/datasets", headers=headers)
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "The generated dataset registry is unavailable."}
+    assert response.json() == {
+        "detail": "The generated dataset registry is unavailable.",
+        "error_code": "SERVICE_UNAVAILABLE",
+        "request_id": response.headers["X-Request-ID"],
+    }
+    assert response.headers["X-Request-ID"]
     assert str(missing_path) not in response.text
 
 
@@ -152,5 +169,10 @@ def test_dataset_task_audit_fails_closed_when_artifact_is_unavailable(
     response = client.get("/api/v1/datasets/task-audit", headers=headers)
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "The generated dataset task audit is unavailable."}
+    assert response.json() == {
+        "detail": "The generated dataset task audit is unavailable.",
+        "error_code": "SERVICE_UNAVAILABLE",
+        "request_id": response.headers["X-Request-ID"],
+    }
+    assert response.headers["X-Request-ID"]
     assert str(missing_path) not in response.text

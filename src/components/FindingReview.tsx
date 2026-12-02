@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from "react";
+import ResearchImpactPreview from "./ResearchImpactPreview";
+import ConfidenceSemantics from "./ConfidenceSemantics";
+import { confidenceFromFinding } from "../lib/confidenceSemantics";
 import {
   api,
   type AnalysisJob,
@@ -17,6 +20,7 @@ import { Button, Disclosure, ErrorBlock, Field, KeyValue, SelectInput, StatusBad
 /** A second verified reviewer approves or rejects a proposed correction; the proposer cannot. */
 function CorrectionDecisionControls({ review, onDecided }: { review: HumanReview; onDecided: () => void }) {
   const user = useWorkspace((state) => state.user);
+  const caseId = useWorkspace((state) => state.caseId);
   const [rationale, setRationale] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +54,7 @@ function CorrectionDecisionControls({ review, onDecided }: { review: HumanReview
 
   return (
     <div className="mt-2 space-y-2">
+      {caseId !== null && <ResearchImpactPreview caseId={caseId} reviewId={review.id} />}
       <Field label="Decision rationale" htmlFor={`decision-rationale-${review.id}`}>
         <TextInput id={`decision-rationale-${review.id}`} value={rationale} maxLength={2000} onChange={(event) => setRationale(event.target.value)} />
       </Field>
@@ -68,7 +73,6 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
   const setNotice = useWorkspace((state) => state.setNotice);
   const job = jobs.find((item) => item.id === finding.inference_run_id);
   const upload = uploads.find((item) => item.id === job?.upload_id);
-  const calibrated = finding.calibration_status.toUpperCase().startsWith("CALIBRATED") && finding.calibrated_confidence !== null;
   const canReview = Boolean(user);
   const [decision, setDecision] = useState<HumanReviewDecision>("CONFIRMED");
   const [comments, setComments] = useState("");
@@ -153,9 +157,9 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
           <h3 className="mt-2 text-sm font-semibold text-ink">{finding.label}</h3>
           <p className="mt-0.5 text-xs text-ink-2">{finding.category}</p>
         </div>
-        <div className="rounded-lg bg-surface-2 px-3 py-2 text-right">
-          <p className="text-[11px] text-ink-3">Confidence</p>
-          <p className="text-xs font-medium text-ink">{calibrated ? `${((finding.calibrated_confidence ?? 0) * 100).toFixed(1)}% calibrated` : "Withheld — no calibrated model"}</p>
+        <div className="min-w-0 max-w-sm rounded-lg bg-surface-2 px-3 py-2">
+          <p className="text-2xs text-ink-3">Model score</p>
+          <ConfidenceSemantics view={confidenceFromFinding(finding)} />
         </div>
       </div>
       {finding.failure_reason && <p className="mt-3 rounded-lg border border-line bg-surface-2 p-2.5 text-xs text-ink-2">{finding.failure_reason}</p>}
@@ -172,7 +176,7 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
       {finding.evidence_provenance && (
         <div className="mt-3">
           <Disclosure summary="Processing provenance">
-            <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-5 text-ink-2">{JSON.stringify(finding.evidence_provenance, null, 2)}</pre>
+            <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words font-mono text-2xs leading-5 text-ink-2">{JSON.stringify(finding.evidence_provenance, null, 2)}</pre>
           </Disclosure>
         </div>
       )}
@@ -180,7 +184,7 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
         <div className="mt-3">
           <Disclosure summary="Record clinician review">
             <form onSubmit={submit} className="space-y-2.5">
-              <p className="text-[11px] leading-4 text-ink-3">Reviews are appended to the audit trail. The extracted output, source evidence and provenance are never overwritten. A confirmed report finding allows its documented regions to be shown as verified anatomical regions.</p>
+              <p className="text-2xs leading-4 text-ink-3">Reviews are appended to the audit trail. The extracted output, source evidence and provenance are never overwritten. A confirmed report finding allows its documented regions to be shown as verified anatomical regions.</p>
               <SelectInput value={decision} onChange={(event) => setDecision(event.target.value as HumanReviewDecision)}>
                 <option value="CONFIRMED">Confirm extraction</option>
                 <option value="REJECTED">Reject extraction</option>
@@ -237,7 +241,7 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
                       </Field>
                     </div>
                   )}
-                  <p className="text-[11px] leading-4 text-ink-3">Proposed corrections remain unvalidated review annotations. They are not applied to the extracted evidence and are never promoted to ground truth automatically.</p>
+                  <p className="text-2xs leading-4 text-ink-3">Proposed corrections remain unvalidated review annotations. They are not applied to the extracted evidence and are never promoted to ground truth automatically.</p>
                 </div>
               )}
               <TextArea maxLength={2000} rows={2} value={comments} onChange={(event) => setComments(event.target.value)} required={decision === "MODIFIED"} placeholder="Rationale (required for a correction)" />
@@ -259,7 +263,7 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
                   </div>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <div className="rounded-md border border-line bg-surface p-2.5">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-ink-3">Original evidence · preserved</p>
+                      <p className="text-2xs font-medium uppercase tracking-wide text-ink-3">Original evidence · preserved</p>
                       <p className="mt-1 text-xs text-ink">Finding: {finding.label}</p>
                       {review.correction_payload?.entity_corrections.map((correction) => {
                         const original = finding.report_statements.find((statement) => statement.id === correction.target_statement_id);
@@ -271,8 +275,8 @@ export function FindingCard({ finding, uploads, jobs, measurements }: { finding:
                       })}
                     </div>
                     <div className="rounded-md border border-line bg-surface p-2.5">
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-ink-3">{review.decision?.decision === "APPROVED" ? "Approved correction · applied to the reviewed view" : "Proposed correction · not applied"}</p>
-                      <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-5 text-ink-2">{JSON.stringify(review.correction_payload, null, 2)}</pre>
+                      <p className="text-2xs font-medium uppercase tracking-wide text-ink-3">{review.decision?.decision === "APPROVED" ? "Approved correction · applied to the reviewed view" : "Proposed correction · not applied"}</p>
+                      <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-2xs leading-5 text-ink-2">{JSON.stringify(review.correction_payload, null, 2)}</pre>
                     </div>
                   </div>
                   {review.reviewer_comments && <p className="mt-2 text-xs text-ink-2">Rationale: {review.reviewer_comments}</p>}

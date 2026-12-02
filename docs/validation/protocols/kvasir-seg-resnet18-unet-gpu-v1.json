@@ -1,0 +1,29 @@
+{
+  "protocol_id": "kvasir-seg-resnet18-unet-gpu-v1",
+  "status": "DECLARED_BEFORE_RUN",
+  "declared_at": "2026-11-20",
+  "declared_by": "Claude Code (owner decisions 2026-11-20: use CPU and GPU; raise every model toward its best achievable accuracy)",
+  "model_id": "gi_kvasir_seg_polyp_segmenter",
+  "task_id": "kvasir-seg-polyp-segmentation",
+  "question": "Does a U-Net with an ImageNet-pretrained ResNet-18 encoder segment Kvasir-SEG polyps better than the registered MONAI U-Net trained from scratch (test mean Dice 0.768 on the same 120 frozen test images)?",
+  "data": "Kvasir-SEG as prepared: the publisher's train list split group-aware into train/validation (85/15, seed 20261024); the publisher's 120-image validation list is the frozen test set",
+  "training": {
+    "trainer": "ml_training/segment.py --arch resnet18_unet --final-test",
+    "encoder": "torchvision ResNet-18 IMAGENET1K_V1 from the local cache (hash-verified, not downloaded)",
+    "input": "RGB, 352 x 352, per-channel standardisation (the existing serving preprocessing)",
+    "epochs": 120, "batch_size": 8, "learning_rate": 0.0005, "schedule": "one-cycle", "loss": "Dice + cross-entropy",
+    "selection": "epoch with the best validation mean foreground Dice; test images are not opened before selection",
+    "device": "GPU under ml_training/gpu_guard.py (VRAM cap 75 %, pause above 80 C, 20 s on / 5 s off)"
+  },
+  "primary_metric": "test mean foreground Dice per image (kit empty-mask convention), 120 images, scored once",
+  "baseline": {"model": "registered gi_kvasir_seg_polyp_segmenter (MONAI U-Net from scratch)", "test_mean_dice": 0.7679},
+  "success_criteria": [
+    "Test mean Dice >= 0.85 (published pretrained-encoder U-Nets reach roughly 0.85-0.90 on Kvasir-SEG)",
+    "The lower bound of the 95 % group-bootstrap interval of the test mean Dice is above the baseline 0.768"
+  ],
+  "known_limits": [
+    "The same 120 test images scored the registered model before; this comparison reuses them and is not an independent external test.",
+    "Kvasir-SEG has no patient identifiers; groups are the recorded near-duplicate groups.",
+    "The new checkpoint architecture needs serving support in backend/app/services/model_inference.py before any promotion, and promotion needs the owner's decision."
+  ]
+}

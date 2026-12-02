@@ -13,7 +13,7 @@ output status RESEARCH_ONLY_THIRD_PARTY_PRETRAINED_NOT_EVALUATED_LOCALLY):
 The input must contain recognisable frontal chest anatomy: both lungs found, each on its own side
 of the image; otherwise nothing is scored. Grad-CAM attention for the top findings is summarised
 by lung zone (each lung's height in thirds): where a score depends on, not a lesion outline. The
-report comparison lines each label up with what the case's reports state about it. Weights are
+case evidence graph aligns eligible same-examination reports with the saved scores. Weights are
 never downloaded while serving (scripts/fetch_cxr_weights.py fetches them once).
 """
 
@@ -34,7 +34,6 @@ from sqlalchemy.orm import Session
 
 from app.config import PROJECT_ROOT
 from app.models.entities import (
-    ClinicalReportStatement,
     EvidenceStatus,
     Finding,
     InferenceRun,
@@ -109,8 +108,6 @@ REPORT_ENTITIES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "Fracture": (("fracture", "rib fracture"), ("skeletal",)),
     "Hernia": (("hiatal hernia", "hiatus hernia"), ("intestines", "lungs")),
 }
-# "To rule out" and other hypothetical statements state no finding.
-STATED_CERTAINTIES = ("CERTAIN", "UNCERTAIN")
 
 _lock = threading.Lock()
 
@@ -276,8 +273,8 @@ def attention_for(image: Image.Image, findings: list[str]) -> dict[str, Any]:
     return {"scores": scores, "attention": attention, "analysis_square": list(square), "image_size": [int(gray.shape[1]), int(gray.shape[0])]}
 
 
-def analyse(image: Image.Image, statements: list[ClinicalReportStatement]) -> dict[str, Any]:
-    """Scores, attention by lung zone, anatomy outlines, input checks and the report comparison."""
+def analyse(image: Image.Image) -> dict[str, Any]:
+    """Scores, attention by lung zone, anatomy outlines and input checks."""
     import torch
     import torch.nn.functional as functional
     import torchvision
@@ -336,7 +333,8 @@ def analyse(image: Image.Image, statements: list[ClinicalReportStatement]) -> di
         "anatomy": [{"name": name, "fraction": round(float(mask.mean()), 4), "contours": _contours(mask, square, 512)}
                     for name, mask in structures.items() if name in ("Right Lung", "Left Lung", "Heart", "Facies Diaphragmatica") and mask.any()],
         "input_checks": checks,
-        "report_comparison": report_comparison(findings, statements),
+        "report_comparison": [],
+        "report_comparison_source": "LIVE_CASE_CONCORDANCE",
         "summary": summarise(findings),
     }
 
@@ -350,47 +348,18 @@ def summarise(findings: list[dict[str, Any]]) -> str:
             f"(weak band {OPERATING_POINT - WEAK_MARGIN:.2f}-{OPERATING_POINT + WEAK_MARGIN:.2f})")
 
 
-def report_comparison(findings: list[dict[str, Any]], statements: list[ClinicalReportStatement]) -> list[dict[str, Any]]:
-    """What the case's reports state about each label, beside the model's score. Agreement is not
-    proof of correctness, and a report covers what its examination covered (a CT is not a radiograph)."""
-    rows = []
-    for item in findings:
-        terms, systems = REPORT_ENTITIES.get(item["finding"], ((), ()))
-        stated = [statement for statement in statements
-                  if statement.experiencer == "PATIENT" and statement.entity.lower() in terms
-                  and statement.anatomy_system in systems and statement.certainty in STATED_CERTAINTIES]
-        if not stated:
-            continue
-        affirmed = [statement for statement in stated if statement.negation == "AFFIRMED"]
-        reported = "AFFIRMED" if affirmed else "NEGATED"
-        if item["weak"]:
-            status = "MODEL_INDETERMINATE"
-        elif item["above_operating_point"] == (reported == "AFFIRMED"):
-            status = "AGREES"
-        else:
-            status = "DIFFERS"
-        example = (affirmed or stated)[0]
-        rows.append({"finding": item["finding"], "score": item["score"], "report_status": reported, "status": status,
-                     "report_entities": sorted({statement.entity for statement in stated}),
-                     "report_quote": example.source_span[:200], "report_statement_ids": [statement.id for statement in stated]})
-    return rows
-
-
 def execute(db: Session, file_record: UploadedFile, actor: Optional[User], content_check: Optional[dict] = None) -> InferenceRun:
     """Run on one image upload and record the output as a finding pending human review."""
-    from app.services.report_runs import current_statements
     from app.services.model_usage_policy import registered_model_usage_gate
     usage = registered_model_usage_gate(MODEL_ID)
     if not usage["allowed"]:
         raise CxrUnavailable(", ".join(usage["blockers"]))
 
-    statements = db.query(ClinicalReportStatement).filter(ClinicalReportStatement.case_id == file_record.case_id,
-                                                          current_statements(db, [file_record.case_id])).all()
     started_at = datetime.now(timezone.utc)
     start = time.perf_counter()
     with upload_store.materialize(Path(file_record.file_path)) as plain:
         image, orientation = open_raster(plain)
-        output = analyse(image, statements)
+        output = analyse(image)
     output["input_checks"]["printed_document"] = content_check
     output["input_checks"]["exif_orientation_applied"] = orientation
     exec_ms = round((time.perf_counter() - start) * 1000, 2)

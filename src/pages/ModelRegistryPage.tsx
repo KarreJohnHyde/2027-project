@@ -1,13 +1,20 @@
-import { useState } from "react";
-import { Badge, Card, ErrorBlock, KeyValue, Metric, PageHeader, Segmented, StatusBadge, Table } from "../components/ui";
+import { useDeferredValue, useState } from "react";
+import { ChevronDown, Filter, RefreshCw, Search } from "lucide-react";
+import { Badge, Button, Card, EmptyState, ErrorBlock, KeyValue, LoadingBlock, Metric, PageHeader, Segmented, SelectInput, StatusBadge, Table, TextInput } from "../components/ui";
 import { api, type ExternalEvaluationSummary, type ModelRegistryRecord } from "../services/api";
 import { useAsync } from "../lib/useAsync";
 import { frameworkLabel, publicText, runtimeLabel } from "../lib/displayNames";
-import { formatNumber, humanize } from "../lib/format";
+import { formatGovernanceChampion } from "../lib/governanceAndBiomedbert";
+import { formatDate, formatNumber, humanize } from "../lib/format";
 import { useWorkspace } from "../state/workspace";
+import BiomedBertExperimentalPanel from "../components/BiomedBertExperimentalPanel";
 import CapabilityCoverage from "../components/CapabilityCoverage";
+import FusionStackingPilotPanel from "../components/FusionStackingPilotPanel";
 import ResearchJobProgress from "../components/ResearchJobProgress";
 import TabularModelForm from "../components/TabularModelForm";
+import ResearchSurvivalForm from "../components/ResearchSurvivalForm";
+import ModelCompatibilityForm from "../components/ModelCompatibilityForm";
+import { Link, useLocation } from "../lib/router";
 
 function declared(value: unknown): string {
   if (value === null || value === undefined || value === "" || (typeof value === "object" && Object.keys(value as object).length === 0)) return "Not declared";
@@ -49,7 +56,7 @@ function ExternalEvaluation({ result }: { result: ExternalEvaluationSummary }) {
         <StatusBadge status="EXTERNALLY_EVALUATED" label="Research measurement" />
         <StatusBadge status="NOT_CLINICALLY_VALIDATED" label="Not clinical validation" />
       </div>
-      <p className="mt-1.5 text-[11px] leading-4 text-ink-2">
+      <p className="mt-1.5 text-2xs leading-4 text-ink-2">
         {publicText(result.dataset)}; {COHORT_SCOPE[result.scope ?? ""] ?? humanize(result.scope ?? "scope not stated")}.
         {result.reference_standard && <> Reference standard: {result.reference_standard}.</>}
         {" "}{result.scored ?? 0} scans scored; {result.refused ?? 0} refused by the input checks. Refused scans are reported separately and never counted as normal.
@@ -58,7 +65,7 @@ function ExternalEvaluation({ result }: { result: ExternalEvaluationSummary }) {
       <div className="mt-2 overflow-x-auto">
         <table className="w-full border-collapse text-left text-xs tabular">
           <thead>
-            <tr className="border-b border-line text-[11px] text-ink-3">
+            <tr className="border-b border-line text-2xs text-ink-3">
               {["Finding", "Positive / negative", "AUROC (95% CI)", "Sensitivity", "Specificity"].map((header) => <th key={header} scope="col" className="px-1.5 py-1 font-medium">{header}</th>)}
             </tr>
           </thead>
@@ -69,7 +76,7 @@ function ExternalEvaluation({ result }: { result: ExternalEvaluationSummary }) {
                 <td className="whitespace-nowrap">{label.positives ?? "?"} / {label.negatives ?? "?"}</td>
                 <td>
                   <span className="text-ink">{label.auroc === null ? "Not computed" : label.auroc.toFixed(3)}</span>
-                  {label.auroc_ci95 && <span className="block whitespace-nowrap text-[10px] text-ink-3">{label.auroc_ci95[0].toFixed(3)}–{label.auroc_ci95[1].toFixed(3)}</span>}
+                  {label.auroc_ci95 && <span className="block whitespace-nowrap text-2xs text-ink-3">{label.auroc_ci95[0].toFixed(3)}–{label.auroc_ci95[1].toFixed(3)}</span>}
                 </td>
                 <td>{share(label.sensitivity)}</td>
                 <td>{share(label.specificity)}</td>
@@ -78,7 +85,7 @@ function ExternalEvaluation({ result }: { result: ExternalEvaluationSummary }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-1.5 text-[11px] leading-4 text-ink-3">
+      <p className="mt-1.5 text-2xs leading-4 text-ink-3">
         {result.threshold_policy ? `${result.threshold_policy}. ` : ""}
         Measured the registered checkpoint (same SHA-256). Small positive counts give wide uncertainty. Report: <code>{result.report_path}</code>
       </p>
@@ -96,7 +103,71 @@ function Facet({ value, yes = "Recorded", no = "Not recorded", yesStatus = "RECO
   return <StatusBadge status={value ? yesStatus : noStatus} label={value ? yes : no} />;
 }
 
+function ModelGovernanceSection({ modelId }: { modelId: string }) {
+  const [open, setOpen] = useState(false);
+  const governance = useAsync(
+    () => (open ? api.getModelGovernance(modelId) : Promise.resolve(null)),
+    [modelId, open],
+  );
+  const data = governance.data;
+  return (
+    <div className="mt-3 rounded-lg border border-line p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-medium text-ink">Lifecycle &amp; input-drift governance</p>
+        <Button size="sm" onClick={() => setOpen((current) => !current)}>
+          {open ? "Hide governance snapshot" : "Governance & input-drift snapshot"}
+        </Button>
+      </div>
+      {open && (
+        <div className="mt-2 space-y-2 text-2xs leading-4 text-ink-2">
+          {governance.loading && <LoadingBlock label="Reading governance snapshot" />}
+          {governance.error && <ErrorBlock message={governance.error} onRetry={governance.reload} />}
+          {data && (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={data.snapshot.status} />
+                <span>Read-only · automatic actions: {data.automatic_actions}</span>
+                {data.snapshot.generated_utc && <span>Snapshot: {formatDate(data.snapshot.generated_utc, true)}</span>}
+              </div>
+              <p>Offline refresh: <code>{data.snapshot.refresh_command}</code></p>
+              {(data.lifecycle || data.monitoring) && (
+                <KeyValue columns={3} items={[
+                  {
+                    label: "Lifecycle policy",
+                    value: data.lifecycle?.policy?.enabled === false
+                      ? "Disabled (read-only)"
+                      : humanize(data.lifecycle?.policy?.status ?? "Not recorded"),
+                  },
+                  {
+                    label: "Audit chains",
+                    value: data.lifecycle?.chain_intact === false || data.monitoring?.chain_intact === false
+                      ? "Integrity check failed"
+                      : data.lifecycle?.chain_intact === true && data.monitoring?.chain_intact === true
+                        ? "Intact"
+                        : "Not recorded",
+                  },
+                  { label: "Candidates", value: String(data.lifecycle?.candidates?.length ?? 0) },
+                  { label: "Research champion", value: formatGovernanceChampion(data.lifecycle?.research_champion) },
+                  {
+                    label: "Drift monitoring",
+                    value: data.monitoring?.policy?.enabled === false
+                      ? `Disabled · ${data.monitoring?.drift_reports ?? 0} reports`
+                      : `${data.monitoring?.drift_reports ?? 0} reports`,
+                  },
+                  { label: "Serving registry changed", value: data.lifecycle?.serving_registry_changed ? "Yes" : "No" },
+                ]} />
+              )}
+              {data.monitoring?.notice && <p className="text-ink-3">{data.monitoring.notice}</p>}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ModelCard({ model }: { model: ModelRegistryRecord }) {
+  const canRun = model.research_gate?.allowed && (model.execution?.can_run_new_inputs ?? true);
   const bundle = model.artifact_bundle as Record<string, unknown>;
   return (
     <Card
@@ -125,11 +196,11 @@ function ModelCard({ model }: { model: ModelRegistryRecord }) {
         <div className="mt-3 rounded-lg border border-line p-3">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs font-medium text-ink">Research-only inference</p>
-            <StatusBadge status={model.research_gate.allowed ? "RESEARCH_ONLY_UNVALIDATED" : "BLOCKED"} label={model.research_gate.allowed ? "Runnable for research" : "Research use blocked"} />
+            <StatusBadge status={canRun ? "RESEARCH_ONLY_UNVALIDATED" : "BLOCKED"} label={canRun ? "Runnable for research" : "New-input serving unavailable"} />
           </div>
           {model.research_gate.blockers.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{model.research_gate.blockers.map((blocker) => <StatusBadge key={blocker} status={blocker} />)}</div>}
           {model.held_out_evaluation && (
-            <p className="mt-1.5 text-[11px] leading-4 text-ink-2">
+            <p className="mt-1.5 text-2xs leading-4 text-ink-2">
               Internal held-out evaluation on the public training source (not external or clinical validation):{" "}
               {Object.entries(model.held_out_evaluation).filter(([, value]) => typeof value === "number").map(([key, value]) => `${humanize(key)} ${key === "test_n" ? value : formatNumber(value as number, 3)}`).join(" · ")}.
               {" "}{bundle.evaluation_report_path ? "The evaluation report and model card are registered with this entry." : "No evaluation report is registered."}
@@ -139,8 +210,11 @@ function ModelCard({ model }: { model: ModelRegistryRecord }) {
       )}
       {model.external_evaluation?.map((result) => <ExternalEvaluation key={result.report_path} result={result} />)}
       {model.task === "tabular_classification" && model.research_gate?.allowed && <TabularModelForm modelId={model.model_id} />}
+      {model.task === "survival_prediction" && model.research_gate?.allowed && <ResearchSurvivalForm modelId={model.model_id} />}
+      {(model.execution?.alternatives.length ?? 0) > 0 && <ModelCompatibilityForm adapterId={model.model_id} />}
+      {model.execution && <div className="mt-3 rounded-lg border border-line p-3 text-xs text-ink-2"><p className="font-medium">{humanize(model.execution.state)}</p><p className="mt-1">{model.execution.notice}</p>{model.execution.workflow && <Link className="mt-2 block text-accent-text underline" to={model.execution.workflow}>Open the supported workflow</Link>}{model.execution.alternatives.length>0 && <div className="mt-2 space-y-1"><p>Specialized providers available separately:</p>{model.execution.alternatives.map(id=><a key={id} className="block text-accent-text underline" href={`/models?search=${encodeURIComponent(id)}`}>{humanize(id)}</a>)}</div>}</div>}
       {(model.inference_route || model.local_evaluation) && (
-        <div className="mt-3 rounded-lg border border-line p-3 text-[11px] leading-4 text-ink-2">
+        <div className="mt-3 rounded-lg border border-line p-3 text-2xs leading-4 text-ink-2">
           {model.inference_route && <p>Runs through its own endpoint: <code>{model.inference_route}</code>.</p>}
           {model.local_evaluation && (
             <p className={model.inference_route ? "mt-1" : ""}>
@@ -154,9 +228,10 @@ function ModelCard({ model }: { model: ModelRegistryRecord }) {
         <div className="mt-3 rounded-lg border border-line bg-surface-2 p-3">
           <p className="text-xs font-medium text-ink">Registry gate blockers</p>
           <div className="mt-1.5 flex flex-wrap gap-1">{model.activation.blockers.map((blocker) => <StatusBadge key={blocker} status={blocker} />)}</div>
-          {model.activation.missing_fields.length > 0 && <p className="mt-2 text-[11px] leading-4 text-ink-3">Missing bundle fields: {model.activation.missing_fields.join(", ")}</p>}
+          {model.activation.missing_fields.length > 0 && <p className="mt-2 text-2xs leading-4 text-ink-3">Missing bundle fields: {model.activation.missing_fields.join(", ")}</p>}
         </div>
       )}
+      <ModelGovernanceSection modelId={model.model_id} />
       {model.limitations.length > 0 && <ul className="mt-3 list-disc space-y-0.5 pl-4 text-xs leading-5 text-ink-2">{model.limitations.map((limitation) => <li key={limitation}>{publicText(limitation)}</li>)}</ul>}
     </Card>
   );
@@ -185,7 +260,7 @@ function EvidenceMatrix({ models }: { models: ModelRegistryRecord[] }) {
               <tr key={model.model_id}>
                 <td className="min-w-56">
                   <p className="font-medium text-ink">{model.display_name}</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-ink-3">{model.model_id}</p>
+                  <p className="mt-0.5 font-mono text-2xs text-ink-3">{model.model_id}</p>
                 </td>
                 <td><StatusBadge status={model.registry_state} /></td>
                 <td><Facet value={datasetRecorded} /></td>
@@ -249,15 +324,24 @@ function EvidenceMatrix({ models }: { models: ModelRegistryRecord[] }) {
 }
 
 export default function ModelRegistryPage() {
-  const learning = useAsync(() => api.getResearchLearning(), []);
+  const location = useLocation();
+  const [researchExpanded, setResearchExpanded] = useState(false);
+  const learning = useAsync(() => researchExpanded ? api.getResearchLearning() : null, [researchExpanded]);
   const registry = useAsync(() => api.getModels(), []);
   const workspaceModels = useWorkspace((state) => state.models);
   // Registry evidence should not wait for unrelated dataset inventories in shell loading.
   const models = registry.data?.models ?? workspaceModels;
   const [state, setState] = useState("ALL");
+  const [query, setQuery] = useState(() => location.search.get("search") ?? "");
+  const [availability, setAvailability] = useState("all");
+  const deferredQuery = useDeferredValue(query.trim().toLocaleLowerCase());
   const [view, setView] = useState<RegistryView>("evidence");
   const states = [...new Set(models.map((model) => model.registry_state))].sort();
-  const shown = models.filter((model) => state === "ALL" || model.registry_state === state);
+  const runnable = (model: ModelRegistryRecord) => (model.execution ? model.execution.can_run_new_inputs : model.research_gate?.allowed === true) || Boolean(model.inference_route && model.activation.checkpoint_hash_matches && model.registry_state === "READY_UNVALIDATED");
+  const shown = models.filter((model) => (state === "ALL" || model.registry_state === state)
+    && (availability === "all" || runnable(model) === (availability === "runnable"))
+    && deferredQuery.split(/\s+/).every((term) => `${model.display_name} ${model.model_id} ${model.anatomy} ${model.task} ${model.supported_inputs.join(" ")} ${model.registry_state}`.toLocaleLowerCase().includes(term)));
+  const resetFilters = () => { setQuery(""); setAvailability("all"); setState("ALL"); };
   const internalEvaluated = models.filter((model) => {
     const bundle = model.artifact_bundle as Record<string, unknown>;
     return isRecorded(bundle.evaluation_report_path) && Boolean(model.held_out_evaluation);
@@ -268,7 +352,7 @@ export default function ModelRegistryPage() {
       <PageHeader
         eyebrow="Model Registry"
         title="Models and activation gates"
-        description="A model's ability to run is not evidence that it is reliable. The registry gate checks declared validation status and an artifact bundle: dataset licence and version, split manifest, task and labels, preprocessing, hashed checkpoint, calibration, thresholds, held-out predictions, evaluation report and model card. It does not independently establish external validation or clinical approval."
+        description="Find a model for your evidence, check its research availability, and inspect the evaluation behind it. Runtime availability and clinical validation are separate checks."
         actions={
           <Segmented
             label="Model registry view"
@@ -282,7 +366,6 @@ export default function ModelRegistryPage() {
           />
         }
       />
-      <ResearchJobProgress />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="Registry entries" value={registry.loading && models.length === 0 ? "Loading" : models.length} note="Includes frameworks and text processors" />
         <Metric label="Internal evaluation recorded" value={internalEvaluated} note="Not external or clinical validation" />
@@ -290,7 +373,26 @@ export default function ModelRegistryPage() {
         <Metric label="Registry gate eligible" value={models.filter((model) => model.activation.eligible).length} note="Artifact/status checks, not clinical approval" />
       </div>
       {registry.error && <ErrorBlock message={registry.error} onRetry={registry.reload} />}
-      <div className="mt-4"><Card title="Experimental learning strategies" eyebrow="Public-data research only">
+      <section aria-label="Model discovery" className="mt-4 rounded-xl border border-line bg-surface p-4 shadow-card">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-48 flex-1">
+            <Search aria-hidden size={16} className="pointer-events-none absolute left-3 top-3 text-ink-3" />
+            <TextInput aria-label="Search models" placeholder="Search model, organ, task or input…" className="pl-9" value={query} onChange={(event) => setQuery(event.target.value)} />
+          </div>
+          <label className="flex items-center gap-2 text-xs text-ink-2"><Filter aria-hidden size={14} /><span className="sr-only">Research availability</span><SelectInput aria-label="Research availability" value={availability} onChange={(event) => setAvailability(event.target.value)}>
+            <option value="all">All availability</option><option value="runnable">Research route available</option><option value="attention">Setup or review needed</option>
+          </SelectInput></label>
+          <Button icon={RefreshCw} loading={registry.loading} onClick={registry.reload}>Refresh registry</Button>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
+          <p role="status" aria-live="polite">Showing {shown.length} of {models.length} registry entries</p>
+          <span>Availability reflects registry checks; successful inference requires a compatible input.</span>
+          {(query || availability !== "all" || state !== "ALL") && <Button size="sm" onClick={resetFilters}>Clear filters</Button>}
+        </div>
+      </section>
+      <section className="mt-4">
+        <Button icon={ChevronDown} aria-expanded={researchExpanded} aria-controls="research-activity" onClick={() => setResearchExpanded((open) => !open)}>Research activity and experiments</Button>
+        <div id="research-activity" hidden={!researchExpanded} className="mt-3 space-y-3">{researchExpanded && <><ResearchJobProgress /><Card title="Experimental learning strategies" eyebrow="Public-data research only">
         <p className="text-sm text-ink-2">{learning.data?.notice ?? "Unsupervised novelty, semi-supervised self-training, and offline reinforcement learning run as isolated research experiments. No automatic training on uploads or treatment selection."}</p>
         {learning.loading && <p className="mt-2 text-xs text-ink-2">Reading experiment report...</p>}
         {learning.error && <p className="mt-2 text-xs text-ink-2">Experiment report unavailable.</p>}
@@ -303,11 +405,14 @@ export default function ModelRegistryPage() {
           { label: "Policy accuracy on accepted samples", value: learning.data.benchmark.metrics.offline_workflow_policy.selective_accuracy === null ? "No accepted samples" : `${formatNumber(learning.data.benchmark.metrics.offline_workflow_policy.selective_accuracy * 100, 1)}%` },
           { label: "Clinical activation", value: "Disabled; benchmark results only" },
         ]} />}
-      </Card></div>
-      {view === "coverage" ? (
-        <div className="mt-4"><CapabilityCoverage models={models} /></div>
+      </Card><BiomedBertExperimentalPanel /><FusionStackingPilotPanel /></>}</div>
+      </section>
+      {registry.loading && models.length === 0 ? <LoadingBlock label="Reading model registry" /> : shown.length === 0 ? (
+        <div className="mt-4"><EmptyState icon={Search} title="No models match these filters" detail="Search a broader organ or task, or clear your filters to see the full registry." action={<Button onClick={resetFilters}>Show all models</Button>} /></div>
+      ) : view === "coverage" ? (
+        <div className="mt-4"><CapabilityCoverage models={shown} /></div>
       ) : view === "evidence" ? (
-        <div className="mt-4"><EvidenceMatrix models={models} /></div>
+        <div className="mt-4"><EvidenceMatrix models={shown} /></div>
       ) : (
         <>
           <div className="my-4 flex flex-wrap gap-1.5">
@@ -317,7 +422,7 @@ export default function ModelRegistryPage() {
               </button>
             ))}
           </div>
-          <div className="grid gap-4 xl:grid-cols-2">{shown.map((model) => <ModelCard key={model.model_id} model={model} />)}</div>
+          <div className={`grid gap-4 ${shown.length > 1 ? "xl:grid-cols-2" : ""}`}>{shown.map((model) => <ModelCard key={model.model_id} model={model} />)}</div>
         </>
       )}
     </>

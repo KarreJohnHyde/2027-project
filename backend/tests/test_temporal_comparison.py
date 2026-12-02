@@ -96,8 +96,8 @@ def _pair(db, owner, tmp_path, *, units="mm", synthetic=True):
     return first, second, {"previous": identity(first), "current": identity(second), "previous_region": "synthetic phantom", "current_region": "synthetic phantom", "same_subject_attested": True, "same_region_attested": True, "comparable_intensity_attested": True, "alignment": "shared_physical_space", "shared_physical_space_attested": True}
 
 
-def test_actual_bound_api_difference_source_hash_and_refusals(temporal_client, db_session, test_users, tmp_path):
-    first, second, body = _pair(db_session, test_users["clinician_a"], tmp_path)
+def test_actual_bound_api_difference_source_hash_and_refusals(temporal_client, db_session, test_users, managed_upload_dir):
+    first, second, body = _pair(db_session, test_users["clinician_a"], managed_upload_dir)
     headers = get_auth_headers(test_users["clinician_a"]); route = f"/api/v1/cases/{first.case_id}/temporal-comparisons"
     response = temporal_client.post(route, headers=headers, json=body)
     assert response.status_code == 200, response.text
@@ -117,8 +117,8 @@ def test_actual_bound_api_difference_source_hash_and_refusals(temporal_client, d
 
 
 @pytest.mark.private_workspace
-def test_unknown_units_intensity_transform_binding_and_case_isolation(temporal_client, db_session, test_users, tmp_path):
-    first, second, body = _pair(db_session, test_users["clinician_a"], tmp_path, synthetic=False)
+def test_unknown_units_intensity_transform_binding_and_case_isolation(temporal_client, db_session, test_users, managed_upload_dir):
+    first, second, body = _pair(db_session, test_users["clinician_a"], managed_upload_dir, synthetic=False)
     headers = get_auth_headers(test_users["clinician_a"]); route = f"/api/v1/cases/{first.case_id}/temporal-comparisons"
     result = temporal_client.post(route, headers=headers, json=body).json()
     assert not result["intensity"]["difference_allowed"]
@@ -128,7 +128,7 @@ def test_unknown_units_intensity_transform_binding_and_case_isolation(temporal_c
     transform = {"previous": body["previous"], "current": {**body["current"], "sha256": "e"*64}, "previous_to_current_ras_mm": np.eye(4).tolist()}
     refusal = temporal_client.post(route, headers=headers, json={**body, "alignment": "provided_rigid", "provided_rigid": transform})
     assert refusal.status_code == 422 and refusal.json()["detail"]["code"] == "TRANSFORM_SOURCE_BINDING_MISMATCH"
-    path = tmp_path/"unknown-units.nii.gz"; _file(path, np.indices((10, 12, 8)).sum(axis=0), units=None)
+    path = managed_upload_dir/"unknown-units.nii.gz"; _file(path, np.indices((10, 12, 8)).sum(axis=0), units=None)
     second.file_path = str(path); second.file_hash = hashlib.sha256(path.read_bytes()).hexdigest(); db_session.commit()
     body["current"]["sha256"] = second.file_hash
     refusal = temporal_client.post(route, headers=headers, json=body)

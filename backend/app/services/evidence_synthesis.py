@@ -6,6 +6,7 @@ assertions are grouped for display, not counted as independent corroboration.
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 import re
 
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from app.services.anatomy_evidence import _latest_reviews, _review_provenance
 from app.services.effective_evidence import STATEMENT_FIELDS, correction_index, effective_record
 from app.services.ocr_text import normalise
 from app.services.report_runs import current_statements, superseded_report_run_ids
+from app.services.report_alignment import current_comparison_provenance
 
 VERSION = "evidence-concordance-v2"
 
@@ -134,7 +136,7 @@ def synthesize(case_id: int, db: Session) -> dict:
         run = finding.inference_run
         if not run or run.case_id != case_id or run.file_id not in uploads or finding.failure_reason:
             continue
-        provenance = finding.evidence_provenance or {}
+        provenance = current_comparison_provenance(finding.evidence_provenance) or {}
         if provenance.get("source") != "MODEL_INFERENCE":
             continue
         review = reviews.get(finding.id)
@@ -157,17 +159,65 @@ def synthesize(case_id: int, db: Session) -> dict:
             "upload_ids": sorted(set((previous["upload_ids"] if previous else []) + [output["upload_id"]])),
             "output_selection": "LATEST_RUN_FOR_IDENTICAL_SOURCE_MODEL_VERSION_AND_LABEL"}
     models = list(grouped_models.values())
+    def _naive_utc(dt: datetime | None) -> datetime | None:
+        if dt is None:
+            return None
+        return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo is not None else dt
+
     abstentions = []
+    recorded_runs_by_id: dict[int, tuple[int, str]] = {}
+    recorded_runs_by_key: dict[tuple[int, str], list[tuple[int, datetime | None]]] = defaultdict(list)
     for run in db.query(InferenceRun).filter(InferenceRun.case_id == case_id).order_by(InferenceRun.id):
         if run.file_id in uploads and run.error_message:
             abstentions.append({"run_id": run.id, "upload_id": run.file_id, "model_id": run.model_name,
                                 "status": run.status.value, "reason": run.error_message})
+            recorded_runs_by_id[run.id] = (run.file_id, run.model_name)
+            recorded_runs_by_key[(run.file_id, run.model_name)].append((run.id, _naive_utc(run.started_at)))
     # Applicability refusals from queued jobs can happen before an InferenceRun exists.
     from app.models.entities import QueuedJob
-    for job in db.query(QueuedJob).filter(QueuedJob.case_id == case_id, QueuedJob.status == "FAILED"):
+    from app.services import ct_organ_research
+    failed_jobs = db.query(QueuedJob).filter(QueuedJob.case_id == case_id, QueuedJob.status == "FAILED").order_by(QueuedJob.id).all()
+
+    def _job_model_id(job: QueuedJob) -> str | None:
+        return (job.payload or {}).get("model_id") or (
+            ct_organ_research.MODEL_ID if job.kind == "CT_ORGAN_SEGMENTATION" else None
+        )
+
+    def _owns_recorded_run(job: QueuedJob, job_model_id: str | None, linked_id: object) -> bool:
+        if not isinstance(linked_id, int) or isinstance(linked_id, bool):
+            return False
+        owner = recorded_runs_by_id.get(linked_id)
+        if owner is None:
+            return False
+        run_file_id, run_model_name = owner
+        return run_file_id == job.file_id and (job_model_id is None or run_model_name == job_model_id)
+
+    claimed_run_ids = {
+        job.result_ref["inference_run_id"]
+        for job in failed_jobs
+        if isinstance(job.result_ref, dict)
+        and _owns_recorded_run(job, _job_model_id(job), job.result_ref.get("inference_run_id"))
+    }
+    for job in failed_jobs:
         if job.file_id in uploads and job.last_error:
+            job_model_id = _job_model_id(job)
+            linked_id = job.result_ref.get("inference_run_id") if isinstance(job.result_ref, dict) else None
+            if _owns_recorded_run(job, job_model_id, linked_id):
+                continue
+            if not isinstance(linked_id, int) or isinstance(linked_id, bool):
+                if job.last_error == "JOB_HANDLER_FAILED" and job_model_id:
+                    job_start = _naive_utc(job.created_at)
+                    job_end = _naive_utc(job.finished_at)
+                    if any(
+                        run_id not in claimed_run_ids
+                        and started is not None
+                        and (job_start is None or started >= job_start - timedelta(seconds=1))
+                        and (job_end is None or started <= job_end + timedelta(seconds=2))
+                        for run_id, started in recorded_runs_by_key.get((job.file_id, job_model_id), ())
+                    ):
+                        continue
             abstentions.append({"job_id": job.id, "upload_id": job.file_id,
-                                "model_id": (job.payload or {}).get("model_id"), "status": "ABSTAIN" if job.last_error.startswith("InferenceNotPermitted:") else "ERROR", "reason": job.last_error})
+                                "model_id": job_model_id, "status": "ABSTAIN" if job.last_error.startswith("InferenceNotPermitted:") else "ERROR", "reason": job.last_error})
     attempts = {}
     for attempt in abstentions:
         key = (uploads[attempt["upload_id"]].file_hash, attempt["model_id"], attempt["status"], attempt["reason"])

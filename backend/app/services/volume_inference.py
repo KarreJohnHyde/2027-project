@@ -28,9 +28,12 @@ import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import numpy as np
+
+if TYPE_CHECKING:  # torch is imported lazily at run time
+    import torch
 
 # NIfTI xyzt_units spatial codes -> millimetres per unit (0 = not declared).
 SPATIAL_UNIT_TO_MM = {1: 1000.0, 2: 1.0, 3: 1e-3}
@@ -573,6 +576,21 @@ def preprocess_multichannel(image: np.ndarray, spacing, spec: dict) -> tuple[np.
     return np.ascontiguousarray(normed, dtype=np.float32), box, tuple(int(size) for size in cropped.shape[1:])
 
 
+def _validate_logits(logits: Any, payload: dict) -> torch.Tensor:
+    """The network's logits, checked; refuses (VolumeInputError) anything else, before any class is read from it."""
+    import torch
+    # MONAI's sliding-window inference returns a tuple or a mapping for a multi-output network: refuse it here rather than
+    # fail on .float() with an AttributeError.
+    if not isinstance(logits, torch.Tensor):
+        raise VolumeInputError(["MODEL_OUTPUT_INVALID"], f"Expected one logits tensor from the network, got {type(logits).__name__}.")
+    # Training reuses this helper before it assembles checkpoint architecture
+    # metadata. Serving checkpoints always provide their declared channel count.
+    expected = (payload.get("architecture") or {}).get("out_channels")
+    if logits.ndim != 5 or logits.shape[0] != 1 or (expected is not None and logits.shape[1] != int(expected)) or not 1 <= logits.shape[1] <= 256 or min(logits.shape[2:]) < 1 or not torch.isfinite(logits).all():
+        raise VolumeInputError(["MODEL_OUTPUT_INVALID"], "Expected finite 3-D logits with the registered class count.")
+    return logits
+
+
 def predict_multichannel(network, payload: dict, device, image: np.ndarray, spacing) -> np.ndarray:
     """Label volume on the upload's own grid (zero outside the crop box)."""
     import torch
@@ -582,11 +600,12 @@ def predict_multichannel(network, payload: dict, device, image: np.ndarray, spac
     spec = payload["preprocessing"]
     array, box, cropped_shape = preprocess_multichannel(image, spacing, spec)
     tensor = torch.from_numpy(array[None]).to(device)
-    with torch.no_grad():
+    with torch.inference_mode():
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=device.type == "cuda"):
             logits = sliding_window_inference(tensor, roi_size=tuple(int(item) for item in payload["patch_size"]),
                                               sw_batch_size=int(spec["sw_batch_size"]), predictor=network,
                                               overlap=float(spec["sliding_window_overlap"]), mode=spec["sliding_window_mode"])
+        logits = _validate_logits(logits, payload)
         probabilities = torch.softmax(logits.float(), dim=1)
         del logits
         if tuple(probabilities.shape[2:]) != cropped_shape:
@@ -598,7 +617,8 @@ def predict_multichannel(network, payload: dict, device, image: np.ndarray, spac
 
 
 def build_network(payload: dict):
-    trainer = SUPPORTED_TRAINERS.get(payload.get("trainer_version"))
+    version = payload.get("trainer_version")
+    trainer = SUPPORTED_TRAINERS.get(version) if isinstance(version, str) else None
     if trainer is None:
         raise VolumeInputError(["UNSUPPORTED_TRAINER_VERSION"], str(payload.get("trainer_version")))
     params = payload["architecture"]
@@ -623,10 +643,10 @@ def predict(network, payload: dict, device, volume: VolumeInput) -> np.ndarray:
     if payload.get("trainer_version") == MULTICHANNEL_TRAINER:
         return predict_multichannel(network, payload, device, volume.image, volume.spacing_mm)
     tensor = torch.from_numpy(normalise(volume.image)[None, None]).to(device)
-    with torch.no_grad(), torch.autocast(device_type=device.type, dtype=torch.float16, enabled=device.type == "cuda"):
+    with torch.inference_mode(), torch.autocast(device_type=device.type, dtype=torch.float16, enabled=device.type == "cuda"):
         logits = sliding_window_inference(tensor, roi_size=tuple(int(item) for item in payload["patch_size"]), sw_batch_size=1,
                                           predictor=network, overlap=SLIDING_WINDOW_OVERLAP, mode="constant")
-    return logits.float().argmax(1)[0].cpu().numpy().astype(np.uint8)
+    return _validate_logits(logits, payload).float().argmax(1)[0].cpu().numpy().astype(np.uint8)
 
 
 SURFACE_SEMANTICS = ("Surfaces of this run's predicted mask (marching cubes at the 0.5 level, no smoothing), in the scan's own voxel "

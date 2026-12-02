@@ -6,9 +6,10 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import get_db, is_unique_violation
 from app.models.entities import Case, CaseMembership, User, UserRole
 from app.services.audit_service import log_audit_event
 from app.services.auth import get_current_user, verify_case_access
@@ -50,16 +51,35 @@ def add_member(case_id: int, payload: MembershipCreate, db: Session = Depends(ge
     if payload.role in ("PATIENT", "CAREGIVER") and member.role != UserRole.PUBLIC:
         # Portal links are for the person's own (self-registered) account, not a clinical account.
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Patient and caregiver access is granted to personal accounts only.")
-    membership = db.query(CaseMembership).filter(CaseMembership.case_id == case_id, CaseMembership.user_id == member.id).first()
+    target_member_id = member.id
+    membership = db.query(CaseMembership).filter(CaseMembership.case_id == case_id, CaseMembership.user_id == target_member_id).first()
     if membership:
         membership.role = payload.role
+        db.commit()
     else:
-        membership = CaseMembership(case_id=case_id, user_id=member.id, role=payload.role, granted_by_id=current_user.id)
-        db.add(membership)
-    db.commit()
+        membership = CaseMembership(case_id=case_id, user_id=target_member_id, role=payload.role, granted_by_id=current_user.id)
+        try:
+            db.add(membership)
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            matched = is_unique_violation(
+                exc,
+                constraint_names={"uq_case_membership"},
+                sqlite_columns=("case_memberships.case_id", "case_memberships.user_id"),
+            )
+            if matched is False:
+                raise
+            membership = db.query(CaseMembership).filter(CaseMembership.case_id == case_id, CaseMembership.user_id == target_member_id).first()
+            if membership is None:
+                if matched is True or str(getattr(exc, "orig", exc)) == "UNIQUE constraint failed":
+                    raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Membership state changed concurrently; retry.") from exc
+                raise
+            membership.role = payload.role
+            db.commit()
     db.refresh(membership)
     log_audit_event(db=db, action="CASE_MEMBER_GRANTED", resource_type="CASE", resource_id=str(case_id), user=current_user,
-                    details={"member_user_id": member.id, "role": payload.role})
+                    details={"member_user_id": target_member_id, "role": payload.role})
     return _serialize(membership, member)
 
 

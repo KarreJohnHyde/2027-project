@@ -1,0 +1,209 @@
+{
+  "schema_version": "medtwin.training-protocol.v1",
+  "protocol_id": "arcade-syntax-class-imbalance-v1",
+  "prepared_on": "2026-11-22",
+  "state": "RUNS_APPROVED",
+  "approvals": {
+    "design": "Owner approved the class-imbalance experiment design in chat on 2026-11-22.",
+    "runs": "APPROVED by the owner in chat on 2026-11-26 (after polyp v2 finished): at most 8 runs and at most 4 GPU hours, GPU only under ml_training.gpu_guard with its unchanged limits. Budget is counted as guard-session wall time, heat pauses included.",
+    "promotion": "NOT APPROVED. No candidate from this protocol is registered, routed or promoted by it."
+  },
+  "question": "Do class-weighted loss and class-aware sampling make the ARCADE SYNTAX segmenter predict the rare segments \"10\" and \"16c\" at all, without harming the other segments?",
+  "baseline": {
+    "model_id": "angiography_syntax_segmenter",
+    "checkpoint_sha256": "3a3882071f72192edaec39a3cfd2449faf6d93f367d11dccf3455ba8824ab0a0",
+    "recipe": "ml_training.segment, monai_unet (26 output channels: 25 segments + background), 512 px greyscale, whole-image standardisation, unweighted DiceCELoss, uniform sampling, 40 epochs, lr 1e-3, batch 8, seed 20261024",
+    "validation_finding_2026_11_22": "Segments \"10\" and \"16c\" are never predicted on validation (21 and 16 images, Dice 0.000); reference pixels go to background (78 %, 69 %) and to neighbouring branches (segment 9: 11 %; segment 4: 21 %). docs/research/SYNTAX_SEGMENT_SUPPORT_2026-11-22.md"
+  },
+  "data": {
+    "dataset_id": "arcade",
+    "licence": "CC0 1.0 (verified 2026-10-24)",
+    "manifest_path": "_derived/datasets/arcade-syntax-segmentation/samples.csv",
+    "train": "the publisher's 1,000 training images, minus the 3 that the manifest flags as cross-split near-duplicates (amendment 2026-11-26): 997",
+    "train_exclusion": {"flag_column": "cross_split_duplicate", "rows": 3,
+                        "reason": "Their near-duplicate groups also contain 1 validation image (in the confirm half) and 2 test images. Excluding the 3 training rows removes both crossings and leaves validation and test exactly as registered."},
+    "validation_partition": {
+      "rule": "Each validation image goes to \"select\" when int(SHA-256(\"arcade-syntax-class-imbalance-v1:\" + group_id), 16) is even, else to \"confirm\". Whole near-duplicate groups stay together.",
+      "select": {"images": 99, "groups": 98, "segment_10_images": 11, "segment_16c_images": 7},
+      "confirm": {"images": 101, "groups": 101, "segment_10_images": 10, "segment_16c_images": 9},
+      "group_overlap": 0,
+      "use": "select: checkpoint and arm selection, any number of times. confirm: evaluated once per frozen candidate, for acceptance; never used for selection."
+    },
+    "test_split": {
+      "status": "TEST_EXPOSED",
+      "reason": "The 300 publisher test images were evaluated for the baseline (docs/validation/models/angiography_syntax_segmenter.json). They are not an untouched final test.",
+      "use": "Not opened for selection, thresholds or debugging. After a candidate passes on confirm and is frozen, one secondary report on the test split may be produced, labelled TEST_EXPOSED_SECONDARY, with the existing cross-split duplicate exclusion; it decides nothing."
+    }
+  },
+  "training_frequencies": {
+    "source": "train masks only (scripts and outputs: artifacts/ops-staging/syntax-train-class-frequency-20261122.json)",
+    "background_pixel_share": 0.9695,
+    "segment_10": {"train_images": 21, "train_pixels": 21131, "share_of_foreground_pixels": 0.0026},
+    "segment_16c": {"train_images": 31, "train_pixels": 32845, "share_of_foreground_pixels": 0.0041},
+    "segment_10a": {"train_images": 1, "note": "one training image: not learnable from this data; reported, never targeted"},
+    "most_frequent": {"segment": "6", "train_images": 536, "share_of_foreground_pixels": 0.0978},
+    "median_foreground_share": 0.037537,
+    "median_train_images": 129
+  },
+  "consistency_checks_2026_11_22": {
+    "output_channels": "26 = 25 segments + background",
+    "class_order": "checkpoint class order identical to the validation record's",
+    "input": "512 x 512, 1 channel (greyscale), whole-image standardisation, as at serving"
+  },
+  "arms": {
+    "A0_baseline_retrain": "the baseline recipe unchanged (measures seed and code-path variance)",
+    "A1_weighted_dice_ce": "DiceCELoss with the cross-entropy part weighted per class by ce_class_weights; the Dice part unweighted; background weight 1.0",
+    "A2_class_aware_sampling": "uniform loss; each training image drawn with probability proportional to the largest image_sampling_factor among the classes it contains; 1,000 draws with replacement per epoch",
+    "A3_weighted_and_sampled": "A1 and A2 together"
+  },
+  "ce_class_weights": {
+    "rule": "w_c = clip(sqrt(median_foreground_share / share_c), 1, 10); background 1.0",
+    "values": {"1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.0, "6": 1.0, "7": 1.0, "8": 1.0, "9": 1.0, "9a": 1.638, "10": 3.7691, "10a": 10.0, "11": 1.0,
+               "12": 1.4694, "12a": 1.0, "12b": 1.4127, "13": 1.0, "14": 1.1661, "14a": 1.8288, "14b": 1.4732, "15": 2.1969, "16": 1.0, "16a": 2.5942,
+               "16b": 2.2789, "16c": 3.0231}
+  },
+  "image_sampling_factor": {
+    "rule": "f_c = clip(sqrt(median_train_images / images_c), 1, 5)",
+    "values": {"1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0, "5": 1.0, "6": 1.0, "7": 1.0, "8": 1.0, "9": 1.0, "9a": 1.3575, "10": 2.4785, "10a": 5.0, "11": 1.0,
+               "12": 1.4542, "12a": 1.0, "12b": 1.431, "13": 1.0, "14": 1.098, "14a": 1.6225, "14b": 1.0159, "15": 1.8425, "16": 1.0, "16a": 1.7321,
+               "16b": 1.6394, "16c": 2.0399}
+  },
+  "schedule": {
+    "common": "monai_unet, 512 px, 40 epochs, lr 1e-3, batch 8, the baseline augmentation, GPU only under ml_training.gpu_guard with its current limits (77/70 C, duty 20/5 s)",
+    "stage_1": "A0, A1, A2, A3 with seed 20261122 (4 runs)",
+    "stage_2": "the stage-1 winner and A0 with seeds 20261123 and 20261124 (4 runs)",
+    "budget": "at most 8 runs; the baseline took 1,166 s for 40 epochs, so about 2.6 GPU hours, up to about 4 with heat pauses",
+    "stopping": "a run stops at 40 epochs, on a non-finite loss, on a guard stop, or when the select primary has not improved for 10 epochs; nothing is extended after seeing results",
+    "early_stopping_patience_epochs": 10,
+    "selection_primary_resolution": 0.01,
+    "selection_key": ["select_half_selection_primary floored to selection_primary_resolution", "select_half_mean_foreground_dice_per_image"]
+  },
+  "amendments": [
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": true,
+      "by": "Claude Code, on the owner's run approval; no training, validation or confirm result of this protocol existed",
+      "clarifications": [
+        "Improvement for the stopping rule is improvement of the selection key: the select primary, ties broken by the select half's mean foreground Dice per image. This applies the declared checkpoint tie rule to the stopping rule. Without it, a run whose rare segments still score 0.000 would stop at epoch 11 and keep an almost untrained epoch-1 checkpoint.",
+        "Stage 2 uses the best intervention arm of stage 1 (A1, A2 or A3, by its stage-1 selection key) together with A0.",
+        "Arm selection after stage 2 uses the mean select primary over the three seeds. If A0 is selected, no intervention is confirmed: the record is NO_INTERVENTION_SELECTED and the confirm half stays unopened for a later protocol.",
+        "Frozen candidate: within the selected arm, the run with the highest selection key (ties: the lower seed); its best checkpoint is evaluated once on confirm against the registered baseline checkpoint.",
+        "Both models predict the confirm half with the serving preprocessing and no test-time augmentation.",
+        "The paired Dice difference is computed over confirm images whose reference contains the segment. Predictions on images without it are governed by the false-positive guard.",
+        "Training excludes the 3 training rows the manifest flags as cross-split near-duplicates (data.train_exclusion). A CPU prepare-only preflight found that the trainer refuses the manifest as-is (CROSS_SPLIT_GROUP_LEAKAGE): one near-duplicate group spans train and the confirm half, another spans train and test. The registered weights and sampling factors stay as computed from all 1,000 training images. The registered baseline was trained before this check existed and saw those 3 images, which can only favour the baseline in the paired comparison."
+      ],
+      "unchanged": "arms, weights, sampling factors, seeds, validation partition, budget, primary rules, guards, bootstrap, and the 0.20 research gate"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": false,
+      "observed_before_this_amendment": "Stage-1 run A0 seed 20261122, epoch 1 only, on the select half: selection primary 0.000083 and mean foreground Dice 0.0012, from near-random weights. No other run, epoch, confirm or test result existed.",
+      "by": "Claude Code",
+      "clarifications": [
+        "The selection primary is compared at a resolution of 0.01 (floored) before the foreground-Dice tie rule. Unfloored, a noise-level primary from epoch 1 outranks every later epoch scoring 0.000, however good its foreground Dice, so the stopping rule would end the run at epoch 11 with an untrained checkpoint. Differences below 0.01 are far below the 0.20 research gate.",
+        "The aborted A0 run (stopped about epoch 2, 5.6 minutes of guard wall time, counted against the 4-hour budget) is kept unchanged as A0-s20261122-aborted-amendment2. A0 restarts from scratch with the same seed and settings."
+      ],
+      "unchanged": "selection set (select half), acceptance rules, guards, partition, arms, weights, seeds, budget, and the unopened confirm half"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": false,
+      "decided_in_commit": "b2fce3ce57009b02777ae2cbe237e03de3ea58fe",
+      "merged_into_protocol": "after A0 seed 20261122 finished, before A1 started",
+      "observed_before_this_amendment": "A0 seed 20261122 epochs 1-7 on the select half (see the pending file's observed_when_decided). Epochs took 121-166 s against the baseline's 29 s.",
+      "by": "Claude Code, on the owner's decision to pause SYNTAX and diagnose the stall",
+      "kind": "THROUGHPUT_ONLY",
+      "clarifications": [
+        "From A1 on, protocol runs build the select-half validation batches once, in-process, with one intra-op thread, and reuse them every epoch (trainer commit 6a0d96a6c7, ml_training/segment.py SHA-256 CCDC22F1DEF7...). A0 seed 20261122 used the trainer it started with (commit 14a4804450, SHA-256 43E11BF702BA...), which started 4 new DataLoader worker processes for validation every epoch; on Windows under the guard that left the GPU idle about 85 s per epoch.",
+        "Evidence of equivalence, CPU, select half only: the 13 validation batches (99 images, images and masks) built by the new path are bit-identical and in the same order to the 4-worker batches. A first version of the change (8653854e49) loaded with the trainer's 2 threads and was not bit-identical (44 % of image values differed, at most 1.2e-6, from multi-threaded rounding in the per-image standardisation); it was never used for a run.",
+        "A0 resumes from its epoch-7 resume.pt under its own trainer, run from a byte-identical isolated copy (artifacts/development/syntax-imbalance-v1/A0-original-trainer/segment.py) so the shared source file is not replaced. The trainer's own identity check accepts it. Model, optimizer, scheduler (step 875 of 5,000) and RNG states are restored; the training data order after the resume differs from an uninterrupted run because the shuffle generator is re-seeded, so A0 is not bit-identical to an uninterrupted run.",
+        "GPU arithmetic (bf16 autocast, cuDNN kernels) is not bit-reproducible between runs in any case; this change does not affect it."
+      ],
+      "unchanged": "selection set (select half), selection key and stopping rule, acceptance criteria and guards, partition, arms, weights, sampling factors, seeds, augmentation, budget, and the unopened confirm half"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": false,
+      "decided_in_commit": "b2fce3ce57009b02777ae2cbe237e03de3ea58fe",
+      "merged_into_protocol": "after A0 seed 20261122 finished, before A1 started",
+      "observed_before_this_amendment": "Only A0 seed 20261122 epochs 1-7 (select half). No result of A1, A2 or A3; no stage-1 comparison.",
+      "by": "Claude Code, recording the owner's approval",
+      "approval": "Owner approved in chat on 2026-11-26 a reduced stage 2: the best eligible stage-1 intervention and the A0 baseline, seed 20261123 only, within the original maximum of 8 runs and 240 GPU-minutes. The stage-2 design in the schedule (seeds 20261123 and 20261124, 4 runs) does not fit: stage 1 uses runs 1-5 because the aborted A0 counts. In a second message the same day (about 09:50 UTC, still before any stage-1 comparative result) the owner approved the three rules below that Claude Code had proposed (0.01 flooring for arm comparison, strict superiority over A0 with ties going to no intervention, the 1.15 budget multiplier), asked for conservative runtime estimates covering both stage-2 runs, kept run 8 spare and not to be used automatically, and asked that the protocol state explicitly which intervention enters stage 2 if A0 leads stage 1, how scores across seeds are aggregated, and how final ties are resolved. This entry was revised accordingly before being merged; the git history of this file shows both versions.",
+      "clarifications": [
+        "Stage 2 is two runs, both with seed 20261123: the stage-2 intervention arm and A0. Seed 20261124 is not run. Run 8 stays unused unless the owner authorises it separately.",
+        "Stage-2 intervention arm: among A1, A2 and A3 (seed 20261122), the arm whose run has the highest selection key at its selected checkpoint. The key is amendment 1 and 2's (select primary floored to 0.01, then select-half mean foreground Dice per image), compared in that order. An exact tie on the whole key goes to the lower arm number (A1, then A2, then A3). A0's stage-1 result plays no part in this choice, so the same intervention enters stage 2 whether or not A0 leads stage 1; there is no registered rule that stops after stage 1, and the baseline-winner rule applies at arm selection.",
+        "Aggregation across seeds: for the stage-2 intervention arm and for A0 separately, the arithmetic mean over seeds 20261122 and 20261123 of the floored select primary of each run at its selected checkpoint. Floored primaries are whole hundredths, so the comparison is made exactly on the sums of those hundredths (integers), with no floating-point tolerance.",
+        "Arm decision: the intervention arm is selected only if its mean is strictly greater than A0's. Otherwise, a tie included, the record is NO_INTERVENTION_SELECTED and the confirm half stays unopened for a later protocol (amendment 1). A tie means the intervention showed no rare-segment advantage on the select half.",
+        "Frozen candidate: within the selected arm, the run with the higher selection key; an exact tie goes to the lower seed (20261122). Its selected checkpoint is frozen (path and SHA-256 recorded) before the confirm half is opened, and it is evaluated once on the confirm half against the registered baseline checkpoint.",
+        "Budget admission, computed only from guard records after A3 finishes. For each of A1, A2 and A3: start-up = guard session start to the first epoch event; slowest epoch = the longest interval between consecutive epoch events (it includes validation, checkpoint writing, duty pauses and heat pauses); finish = the last epoch event to the end of the guard session. Projected minutes for ONE stage-2 run = the largest start-up + 40 x the largest slowest epoch + the largest finish, each maximum taken over A1-A3 separately (40 epochs even if A1-A3 stopped early). The same projection is used for the intervention run and the A0 run: both use the corrected trainer, recipe and data of A1-A3. A0's stage-1 epoch times are reported but not used, because they include the per-epoch worker start-up the corrected trainer removed. Stage 2 starts only if 240 minus every guard minute used so far (aborted runs and heat pauses included) is at least 1.15 x 2 x the projection. Otherwise neither stage-2 run starts and the exact shortfall is reported; stage 2 is never run partly by choice.",
+        "During stage 2, a run that would cross 240 cumulative guard minutes is stopped and reported, and no arm is selected without the owner. If stage 2 cannot run within the budget, no arm is selected from stage 1 alone without a further owner decision."
+      ],
+      "unchanged": "selection set (select half) and confirm half, acceptance criteria (the 0.20 Dice gate with the minimum confirm support of 5 of 10 and 5 of 9 images, the paired bootstrap bound, the false-positive and regression guards), arms, weights, sampling factors, the stage-1 seed, stopping rule, test split never opened, and the note that this gate is not comparable to the >98 % target"
+    },
+    {
+      "date": "2026-11-26",
+      "recorded_before_any_run": false,
+      "decided_in_commit": "a00dddf110942ac455ee8f9b9baa96c087e48617",
+      "merged_into_protocol": "after A0 seed 20261122 finished, before A1 started",
+      "observed_before_this_amendment": "A0 seed 20261122 epochs 1-24 (select half): validation mean foreground Dice rising to about 0.35, select primary 0.0 at every epoch. Guard ledger 50.7 of 240 minutes at about 15:00 UTC. No result of A1, A2 or A3 exists; no stage-1 comparison has been made. This amendment follows observed A0 epochs and is not part of the original preregistration.",
+      "by": "Claude Code, recording the owner's decision",
+      "approval": "Owner, in chat on 2026-11-26 (after Claude Code reported that stage 1 would not fit in 240 minutes because A0 epochs take about 117 s against the protocol's planning figure of about 29 s): increase the cumulative budget to at most 300 guard minutes to complete stage 1 only (A0 through epoch 40, then A1, A2, A3); cancel stage 2; no further runs; no data-loader changes during this experiment; acceptance criteria and confirmation cohort unchanged; any selected candidate is a single-seed exploratory result.",
+      "clarifications": [
+        "Budget: at most 300 guard minutes in total, counted exactly as before (every guard session of every run folder, aborted runs, duty pauses and heat pauses included, each session rounded up to 0.1 minute). At most 5 runs: the aborted A0, A0, A1, A2, A3. Stage 2 (runs 6-7) is cancelled for this experiment; run 8 stays unused.",
+        "Arm admission, applied before each of A1, A2 and A3 is launched, mechanically by ml_training.syntax_stage_selection stage1-admit: let k be the number of intervention arms not yet started, this one included. The arm starts only if 300 minus every guard minute used so far is at least 1.15 x k x the per-arm projection, and the run count stays within 5. Otherwise it does not start, no later arm starts, and the exact shortfall is reported to the owner.",
+        "Per-arm projection before any intervention arm has finished: from A0's last guard session (the resumed one, on the original trainer): (session guard seconds / epochs completed in that session) x 40, minus 40 x 43.4 s (the per-epoch validation worker start-up the corrected trainer removes: 44.0 s measured against 0.6 s on 2026-11-26), plus 44 s once for building the validation batches. Once at least one intervention arm has finished in one uninterrupted session, the projection is instead the largest guard minutes of a finished intervention arm (measured, all overheads included).",
+        "Arms keep the registered stopping rule (40 epochs, non-finite loss, guard stop, or no select-primary improvement for 10 epochs). An arm is never shortened to fit the budget. An arm that is not admitted is recorded NOT_RUN_BUDGET; an arm that stops on a non-finite loss or guard stop is recorded and excluded from selection.",
+        "Selection after stage 1 (single seed 20261122): among A1, A2 and A3 runs that completed or stopped under the registered rule, the arm with the highest selection key at its selected checkpoint (select primary floored to 0.01, then select-half mean foreground Dice per image); an exact tie on the whole key goes to the lower arm number. It is selected only if its floored select primary, compared as whole hundredths, is strictly greater than A0 seed 20261122's. Otherwise, ties included, the record is NO_INTERVENTION_SELECTED and the confirm half stays unopened.",
+        "A selected arm is labelled SINGLE_SEED_EXPLORATORY: no second-seed replication exists. Its selected checkpoint is frozen (path and SHA-256 recorded). This amendment does NOT authorise opening the confirm half: the one-time confirmation evaluation after stage 1 alone needs a separate owner decision, which Claude Code requests when a candidate is frozen.",
+        "Comparability: A0 ran on the original trainer (validation batches rebuilt with worker start-up each epoch); A1-A3 run on the corrected trainer (validation batches built once, verified bit-identical on 13/13 select-half batches). Training data loading, augmentation, recipe and seed are otherwise the same. A0 was resumed after epoch 7, so its data order differs from an uninterrupted run. Neither difference is described as equivalence."
+      ],
+      "unchanged": "arms, weights and sampling factors, stage-1 seed 20261122, stopping rule, 0.01 select-primary resolution, strict superiority over A0, select half and confirm half, acceptance criteria (the 0.20 Dice gate with minimum confirm support of 5 of 10 and 5 of 9 images, the paired bootstrap bound, the false-positive and regression guards), test split never opened, no promotion, and the note that this gate is not comparable to the >98 % target"
+    },
+    {
+      "date": "2026-11-27",
+      "recorded_before_any_run": false,
+      "decided_in_commit": "6389defb761ef5287c0eca8dfae966bdb9c6c70b",
+      "merged_into_protocol": "after the replacement A3 run finished, before stage1-decide (kept out until then so that A3 ran with the same protocol bytes as A1 and A2, SHA-256 fff4c88e04cabae8e3a228e13f810cc31f629f6c52d95866621599e6df5de91c)",
+      "observed_before_this_amendment": "A0, A1 and A2 seed 20261122 had finished with registered keys (0.00, 0.364), (0.04, 0.347) and (0.05, 0.337). The first A3 attempt (admitted at 19:18:53 UTC on 2026-11-26) was stopped 36 s after it started by the owner's power-off (System event 1074 at 19:19:31 UTC), before epoch 1: no validation, no select-half prediction, confirm half and test split not opened. No A3 result existed when this amendment was decided.",
+      "by": "Claude Code, recording the owner's decision",
+      "approval": "Owner, in chat on 2026-11-27, choosing among three options (rerun A3 as run 6; close stage 1 without A3; hold everything): 'Rerun A3 as run 6'. Record: docs/validation/protocols/evidence/owner-decision-syntax-amendment-6-2026-11-27.md.",
+      "clarifications": [
+        "Runs: amendment 5's 5 runs plus exactly one replacement run, usable only by A3, and only while the interrupted attempt is on record (folder A3-s20261122-interrupted-shutdown with its interruption record and no checkpoint). The interrupted attempt stays counted as a run with its 0.6 guard minutes. Applied mechanically by ml_training.syntax_stage_selection (A3_INTERRUPTED_FOLDER, stage1_max_runs).",
+        "The replacement run uses the identical command, seed 20261122, trainer (ml_training/segment.py SHA-256 ccdc22f1def70bf77cf1c06793990e3e0550f1ed7f570c1e2132a308bf0381a8), samples manifest (SHA-256 02e870913595492ef2591a249c227e1376a3ae404ef8b477725f870d5fe8602a) and protocol bytes as A1 and A2, in A3-s20261122. The interrupted folder was renamed only (1104 files before and after).",
+        "Budget, admission and selection are unchanged: at most 300 guard minutes counted as before, the 1.15 admission multiplier, and stage1-decide exactly as in amendment 5."
+      ],
+      "unchanged": "arms, weights and sampling factors, stage-1 seed 20261122, stopping rule, 0.01 select-primary resolution, strict superiority over A0, select half and confirm half, acceptance criteria, test split never opened, no promotion. This amendment does not authorise opening the confirm half, any further run, stage 2 or any loader or trainer change."
+    }
+  ],
+  "selection": {
+    "on": "validation partition select only",
+    "primary": "mean over segments \"10\" and \"16c\" of their mean per-image Dice (trainer convention: an image where the segment is neither in the reference nor predicted is not scored)",
+    "checkpoint": "the epoch with the highest select primary; ties go to the higher mean foreground Dice per image",
+    "arm": "the arm with the highest mean select primary over its seeds"
+  },
+  "acceptance_criteria": {
+    "status": "PREDECLARED_RESEARCH_GATE_NOT_CLINICAL",
+    "evaluated_on": "validation partition confirm, once, after the candidate is frozen",
+    "primary": [
+      {"metric": "segment \"10\": confirm images containing it where it is predicted", "minimum": 5, "of": 10},
+      {"metric": "segment \"16c\": confirm images containing it where it is predicted", "minimum": 5, "of": 9},
+      {"metric": "segment \"10\" mean per-image Dice", "minimum": 0.20, "and_group_bootstrap_95ci_lower_of_paired_difference_to_baseline_above": 0.0},
+      {"metric": "segment \"16c\" mean per-image Dice", "minimum": 0.20, "and_group_bootstrap_95ci_lower_of_paired_difference_to_baseline_above": 0.0}
+    ],
+    "guards": [
+      {"metric": "segment \"10\" predicted on confirm images not containing it", "maximum_share": 0.10},
+      {"metric": "segment \"16c\" predicted on confirm images not containing it", "maximum_share": 0.10},
+      {"metric": "mean foreground Dice per image, all segments", "minimum_vs_baseline": -0.01},
+      {"metric": "per-segment Dice of each of the 10 most frequent segments", "maximum_drop_vs_baseline": 0.05}
+    ],
+    "bootstrap": "2,000 resamples of confirm groups, seed 20261122",
+    "target_98_percent": "NOT_COMPARABLE_TO_98_PERCENT: 9-10 confirm images per segment and a baseline of 0.000; the thresholds above are the task-specific gate",
+    "if_failed": "Record FAILED_DECLARED_TARGET for the candidate; keep every run and log; do not change thresholds, partitions or arms after seeing confirm results."
+  },
+  "regression_criteria": "The guards above; a candidate that meets the primary but fails a guard is FAILED_DECLARED_TARGET.",
+  "prerequisites_before_any_run": [
+    "ml_training/segment.py options for per-class cross-entropy weights, class-aware sampling and the validation partition, each with unit tests",
+    "an evaluation script that applies this protocol's selection and acceptance rules to stored validation predictions",
+    "owner approval of the run budget"
+  ]
+}

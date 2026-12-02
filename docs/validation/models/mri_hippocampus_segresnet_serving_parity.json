@@ -1,0 +1,289 @@
+{
+  "scope": "UPLOAD_GATE_PARITY_NOT_CLINICAL_VALIDATION",
+  "model_id": "mri_hippocampus_segresnet",
+  "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+  "test_cases": 39,
+  "accepted_by_gate": 39,
+  "refused_by_gate": {},
+  "identical_cases": 39,
+  "differing_voxels_total": 0,
+  "max_differing_voxels_in_a_case": 0,
+  "differing_share_of_foreground": 0.0,
+  "device": "cpu",
+  "cases": [
+    {
+      "case_id": "hippocampus_003",
+      "voxels": 61880,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3378,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_017",
+      "voxels": 53760,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3353,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_024",
+      "voxels": 65208,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3889,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_035",
+      "voxels": 60865,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3430,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_060",
+      "voxels": 62868,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3277,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_091",
+      "voxels": 53244,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3101,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_093",
+      "voxels": 66674,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3531,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_102",
+      "voxels": 63360,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3558,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_114",
+      "voxels": 74100,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3217,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_123",
+      "voxels": 64448,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3269,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_143",
+      "voxels": 59040,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2583,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_145",
+      "voxels": 62964,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3771,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_146",
+      "voxels": 58752,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3660,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_156",
+      "voxels": 67392,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3671,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_166",
+      "voxels": 54684,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3230,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_169",
+      "voxels": 63180,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3125,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_184",
+      "voxels": 62271,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3645,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_204",
+      "voxels": 67392,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3164,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_205",
+      "voxels": 48128,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2914,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_210",
+      "voxels": 65280,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3186,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_215",
+      "voxels": 56595,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3286,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_220",
+      "voxels": 70200,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3257,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_222",
+      "voxels": 59976,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2770,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_223",
+      "voxels": 67340,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3596,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_253",
+      "voxels": 53754,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3517,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_260",
+      "voxels": 53795,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3101,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_282",
+      "voxels": 61568,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2998,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_289",
+      "voxels": 61740,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3147,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_302",
+      "voxels": 62790,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3595,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_308",
+      "voxels": 72960,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3642,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_318",
+      "voxels": 62271,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3320,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_319",
+      "voxels": 53856,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2796,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_322",
+      "voxels": 66082,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3278,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_325",
+      "voxels": 71400,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3758,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_333",
+      "voxels": 57684,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2799,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_361",
+      "voxels": 59400,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3190,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_378",
+      "voxels": 61880,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 2990,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_383",
+      "voxels": 52635,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3235,
+      "identical": true
+    },
+    {
+      "case_id": "hippocampus_385",
+      "voxels": 67200,
+      "differing_voxels": 0,
+      "foreground_voxels_either": 3441,
+      "identical": true
+    }
+  ],
+  "comparison_status": "EXACT"
+}

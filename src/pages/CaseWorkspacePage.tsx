@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { CalendarPlus, Play, Trash2, Upload, UserPlus } from "lucide-react";
 import { CreateExaminationDialog } from "../components/CaseDialogs";
 import { FindingCard } from "../components/FindingReview";
+import EvidenceAlignmentPanel from "../components/EvidenceAlignmentPanel";
 import { OrdersCard } from "../components/LabEntry";
 import ReviewedDemographicsCard from "../components/ReviewedDemographicsCard";
 import ExaminationEvidenceLinker from "../components/ExaminationEvidenceLinker";
@@ -61,7 +62,7 @@ function Members({ caseId, canManage }: { caseId: number; canManage: boolean }) 
         </form>
       )}
       {error && <ErrorBlock message={error} />}
-      <p className="text-[11px] leading-4 text-ink-3">Viewers can read evidence; editors can also upload, process and review. Every grant and revocation is audited.</p>
+      <p className="text-2xs leading-4 text-ink-3">Viewers can read evidence; editors can also upload, process and review. Every grant and revocation is audited.</p>
     </div>
   );
 }
@@ -70,6 +71,7 @@ export default function CaseWorkspacePage() {
   const selected = useSelectedCase()!;
   const user = useWorkspace((state) => state.user);
   const evidence = useWorkspace((state) => state.evidence);
+  const evidenceVersion = useWorkspace((state) => state.evidenceVersion);
   const loadEvidence = useWorkspace((state) => state.loadEvidence);
   const setNotice = useWorkspace((state) => state.setNotice);
   const [examDialog, setExamDialog] = useState(false);
@@ -169,21 +171,22 @@ export default function CaseWorkspacePage() {
                 return (
                   <tr key={upload.id} data-testid="upload-record">
                     <td className="max-w-[12rem]">
-                      <p className="truncate font-medium text-ink" title={upload.filename}>{upload.filename}</p>
-                      <p className="text-[11px] text-ink-3">{formatBytes(upload.file_size_bytes)} · {formatDate(upload.created_at)}{(upload.version_number ?? 1) > 1 ? ` · v${upload.version_number} of #${upload.supersedes_file_id}` : ""}</p>
-                      {upload.superseded_by_file_id && <p className="text-[11px] text-ink-3">Superseded by #{upload.superseded_by_file_id}; kept for provenance</p>}
-                      {upload.withdrawn_at && <p className="text-[11px] text-ink-3">Withdrawn {formatDate(upload.withdrawn_at)}: {upload.withdrawal_reason}</p>}
+                      {/* The full filename wraps rather than being cut off; provenance needs the exact name. */}
+                      <p className="font-medium text-ink [overflow-wrap:anywhere]" title={upload.filename}>{upload.filename}</p>
+                      <p className="text-2xs text-ink-3">{formatBytes(upload.file_size_bytes)} · {formatDate(upload.created_at)}{(upload.version_number ?? 1) > 1 ? ` · v${upload.version_number} of #${upload.supersedes_file_id}` : ""}</p>
+                      {upload.superseded_by_file_id && <p className="text-2xs text-ink-3">Superseded by #{upload.superseded_by_file_id}; kept for provenance</p>}
+                      {upload.withdrawn_at && <p className="text-2xs text-ink-3">Withdrawn {formatDate(upload.withdrawn_at)}: {upload.withdrawal_reason}</p>}
                     </td>
                     <td><StatusBadge status={upload.modality} /></td>
                     <td><Hash value={upload.file_hash} /></td>
                     <td className="text-xs text-ink-2">{exam ? formatDate(exam.exam_date) : "—"}</td>
                     <td>
-                      <SelectInput aria-label={`Association for ${upload.filename}`} value={upload.is_associated ? "1" : "0"} onChange={(event) => void toggleAssociation(upload.id, event.target.value === "1")} className="h-8 text-xs">
+                      <SelectInput compact aria-label={`Association for ${upload.filename}`} value={upload.is_associated ? "1" : "0"} onChange={(event) => void toggleAssociation(upload.id, event.target.value === "1")} className="text-xs">
                         <option value="1">Case-bound</option>
                         <option value="0">Unassociated</option>
                       </SelectInput>
                     </td>
-                    <td className="space-y-1.5">
+                    <td className="min-w-44 space-y-1.5">
                       <Button size="sm" icon={Play} loading={busyUpload === upload.id} disabled={!upload.is_associated} onClick={() => void process(upload.id)}>{jobsByUpload.get(upload.id) ? "Re-run" : "Process"}</Button>
                       {!upload.withdrawn_at && !upload.superseded_by_file_id && (
                         <div className="flex flex-wrap gap-1.5">
@@ -221,8 +224,8 @@ export default function CaseWorkspacePage() {
                 <tr key={job.id}>
                   <td className="tabular">#{job.id}</td>
                   <td><StatusBadge status={job.status} /></td>
-                  <td className="text-xs"><span className="font-medium text-ink">{job.model_name}</span><span className="block font-mono text-[11px] text-ink-3">{job.model_version}</span></td>
-                  <td className="max-w-[12rem] font-mono text-[11px] text-ink-2">{job.preprocessing_version}</td>
+                  <td className="text-xs"><span className="font-medium text-ink">{job.model_name}</span><span className="block font-mono text-2xs text-ink-3">{job.model_version}</span></td>
+                  <td className="max-w-[12rem] font-mono text-2xs text-ink-2">{job.preprocessing_version}</td>
                   <td className="whitespace-nowrap text-xs text-ink-2">{job.execution_time_ms === null ? "—" : `${job.execution_time_ms} ms`}</td>
                   <td className="max-w-[16rem] text-xs text-ink-2">{job.error_message ?? "—"}</td>
                 </tr>
@@ -241,6 +244,7 @@ export default function CaseWorkspacePage() {
       </div>
 
       <div className="mt-4"><OrdersCard caseId={selected.id} /></div>
+      <div className="mt-4"><EvidenceAlignmentPanel caseId={selected.id} version={evidenceVersion} caseModalities={[...new Set(evidence.uploads.filter((upload) => upload.is_associated && !upload.withdrawn_at).map((upload) => upload.modality))].sort()} /></div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <Card title="Findings and review" eyebrow="Append-only clinician review">
@@ -254,7 +258,7 @@ export default function CaseWorkspacePage() {
               <Table headers={["Event", "Resource", "Time"]} dense>
                 {evidence.provenance.map((event) => (
                   <tr key={event.id} data-testid="audit-event">
-                    <td><span className="font-medium text-ink">{humanize(event.action)}</span>{event.details && <code className="mt-0.5 block max-w-md truncate text-[11px] text-ink-3" title={JSON.stringify(event.details)}>{JSON.stringify(event.details)}</code>}</td>
+                    <td><span className="font-medium text-ink">{humanize(event.action)}</span>{event.details && <code className="mt-0.5 block max-w-md truncate text-2xs text-ink-3" title={JSON.stringify(event.details)}>{JSON.stringify(event.details)}</code>}</td>
                     <td className="whitespace-nowrap text-xs text-ink-2">{event.resource_type} #{event.resource_id ?? "—"}</td>
                     <td className="whitespace-nowrap text-xs text-ink-2">{formatDate(event.timestamp, true)}</td>
                   </tr>

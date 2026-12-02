@@ -1,0 +1,28 @@
+{
+  "protocol_id": "kvasir-seg-resnet18-unet-gpu-v2",
+  "status": "DECLARED_BEFORE_RUN",
+  "declared_at": "2026-11-20",
+  "declared_by": "Claude Code (owner decision 2026-11-20: adopt the v1 model and try again)",
+  "model_id": "gi_kvasir_seg_polyp_segmenter",
+  "task_id": "kvasir-seg-polyp-segmentation",
+  "question": "Do a larger input (448 px), longer training and flip-averaged prediction lift the pretrained-encoder polyp segmenter to the 0.85 test Dice target that v1 narrowly missed (0.8494)?",
+  "changes_from_v1": ["input 448 x 448 instead of 352", "150 epochs instead of 120", "horizontal-flip averaging at validation, test and serving (--tta hflip; serving parity tested)"],
+  "training": {
+    "trainer": "ml_training/segment.py --arch resnet18_unet --tta hflip --final-test",
+    "input": "RGB, 448 x 448, per-channel standardisation",
+    "epochs": 150, "batch_size": 8, "learning_rate": 0.0005, "schedule": "one-cycle", "loss": "Dice + cross-entropy",
+    "selection": "epoch with the best flip-averaged validation mean foreground Dice; test images are not opened before selection",
+    "device": "GPU under ml_training/gpu_guard.py (VRAM cap 75 %, pause above 77 C, 20 s on / 5 s off)"
+  },
+  "primary_metric": "test mean foreground Dice per image (kit empty-mask convention), 120 images, flip-averaged, scored once",
+  "baseline": {"model": "adopted v1 (ResNet-18 U-Net, 352 px, no averaging)", "test_mean_dice": 0.8494},
+  "success_criteria": [
+    "Target met: test mean Dice >= 0.85.",
+    "v2 replaces v1 only if the target is met and the owner decides so; an improvement over v1 is claimed only if the lower bound of the 95 % group-bootstrap interval is above 0.8494."
+  ],
+  "test_reuse_disclosure": "This is the third model scored on the same 120 test images (the original MONAI U-Net, v1 and v2). Choosing among models by their scores on one test set biases the chosen score upward; v2's result is reported with this caveat and is not independent evidence.",
+  "known_limits": [
+    "Kvasir-SEG has no patient identifiers; groups are the recorded near-duplicate groups.",
+    "Internal held-out evaluation only; not external or clinical validation."
+  ]
+}

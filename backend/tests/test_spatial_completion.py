@@ -100,9 +100,9 @@ def test_anatomical_resampling_refuses_unknown_units_and_uncoded_source(tmp_path
     assert result["refusal"]["code"] == "PATIENT_WORLD_UNAVAILABLE"
 
 
-def test_selected_frame_api_metadata_render_and_refusal(spatial_client, db_session, test_users, tmp_path):
+def test_selected_frame_api_metadata_render_and_refusal(spatial_client, db_session, test_users, managed_upload_dir):
     data = np.stack([np.indices((7, 9, 5))[0], 1000 + np.indices((7, 9, 5))[1]], axis=3)
-    record = _upload(db_session, test_users["clinician_a"], _nifti(tmp_path / "channels.nii.gz", data))
+    record = _upload(db_session, test_users["clinician_a"], _nifti(managed_upload_dir / "channels.nii.gz", data))
     headers = get_auth_headers(test_users["clinician_a"]); route = f"/api/v1/uploads/{record.id}/spatial"
     result = spatial_client.get(route + "/metadata", headers=headers)
     assert result.json()["refusal"]["code"] == "FRAME_SELECTION_REQUIRED"
@@ -120,9 +120,9 @@ def test_selected_frame_api_metadata_render_and_refusal(spatial_client, db_sessi
     assert spatial_client.get(route + "/render?frame_index=2&frame_kind=channel", headers=headers).status_code == 422
 
 
-def test_prediction_mask_is_remapped_from_native_grid_and_bound_to_source(spatial_client, db_session, test_users, tmp_path):
+def test_prediction_mask_is_remapped_from_native_grid_and_bound_to_source(spatial_client, db_session, test_users, managed_upload_dir):
     values = np.indices((7, 9, 5)).sum(axis=0)
-    record = _upload(db_session, test_users["clinician_a"], _nifti(tmp_path / "frame.nii.gz", values))
+    record = _upload(db_session, test_users["clinician_a"], _nifti(managed_upload_dir / "frame.nii.gz", values))
     run = InferenceRun(case_id=record.case_id, file_id=record.id, modality=ModalityType.IMAGE, model_name="synthetic-control", model_version="1", preprocessing_version="test", status=EvidenceStatus.COMPLETED)
     db_session.add(run); db_session.flush()
     mask = np.zeros((9, 7), dtype=bool); mask[2:4, 4:6] = True
@@ -142,11 +142,11 @@ def test_prediction_mask_is_remapped_from_native_grid_and_bound_to_source(spatia
 
 
 @pytest.mark.private_workspace
-def test_registration_refuses_foreign_sources_unknown_physical_units_and_missing_attestation(spatial_client, db_session, test_users, tmp_path):
+def test_registration_refuses_foreign_sources_unknown_physical_units_and_missing_attestation(spatial_client, db_session, test_users, managed_upload_dir):
     owner = test_users["clinician_a"]
-    record = _upload(db_session, owner, _nifti(tmp_path / "known.nii.gz", np.indices((5, 6, 7)).sum(axis=0)))
+    record = _upload(db_session, owner, _nifti(managed_upload_dir / "known.nii.gz", np.indices((5, 6, 7)).sum(axis=0)))
     same_case = db_session.get(Case, record.case_id)
-    second = _upload(db_session, owner, _nifti(tmp_path / "unknown.nii.gz", np.indices((5, 6, 7)).sum(axis=0), units=None), case=same_case)
+    second = _upload(db_session, owner, _nifti(managed_upload_dir / "unknown.nii.gz", np.indices((5, 6, 7)).sum(axis=0), units=None), case=same_case)
     headers = get_auth_headers(owner); route = f"/api/v1/cases/{record.case_id}/spatial/registration"
     request = {"fixed": {"upload_id": record.id}, "moving": {"upload_id": second.id}}
     result = spatial_client.post(route, json=request, headers=headers)

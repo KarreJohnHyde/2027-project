@@ -1,0 +1,37 @@
+{
+  "protocol_id": "malaria-imagenet-gpu-v1",
+  "status": "DECLARED_BEFORE_RUN",
+  "declared_at": "2026-11-20",
+  "declared_by": "Claude Code (owner decisions 2026-11-20: use CPU and GPU; aim each model at its best achievable accuracy)",
+  "model_id": "blood_smear_malaria_cell_classifier",
+  "task_id": "nih-malaria-cell-classification",
+  "question": "Does a longer, higher-resolution ImageNet-initialised fit reach at least 98 % accuracy on the protected patient-separated test split, where the registered model scores 0.965?",
+  "data": {
+    "manifest": "_derived/datasets/nih-malaria-cell-classification/samples.csv (patient-separated: 200 patients, no patient in two splits)",
+    "audits": "artifacts/audits/malaria-byte-audit-2026-11-20.json and malaria-pixel-audit-2026-11-20 (27,558/27,558 decoded; no cross-split byte or pixel copies; no identical-pixel label conflicts)",
+    "test": "4,390 cell images from 34 patients (2,048 parasitized, 2,342 uninfected), decoded only once, after selection and calibration"
+  },
+  "training": {
+    "trainer": "ml_training/classification_development.py --initialization imagenet --final-test",
+    "initialisation": "torchvision ImageNet weights from the local cache (hash recorded; never downloaded); the registered malaria weights are not reused",
+    "candidates": ["efficientnet_b0", "resnet18"],
+    "image_size": 160, "epochs": 20, "batch_size": 64, "learning_rate": 0.0003, "weight_decay": 0.0001, "schedule": "one-cycle",
+    "class_weighting": "inverse frequency from training labels",
+    "selection": "architecture and epoch with the best validation macro F1; temperature fitted on validation",
+    "device": "GPU under ml_training/gpu_guard.py (VRAM cap 75 %, pause above 80 C, 20 s on / 5 s off)"
+  },
+  "primary_metric": "test accuracy (argmax of the temperature-scaled softmax), 4,390 images, scored once",
+  "secondary_metrics": ["macro F1", "per-class sensitivity and specificity", "one-vs-rest AUROC", "ECE", "Brier score",
+                        "patient-bootstrap 95 % intervals for accuracy and macro F1"],
+  "baseline": {"model": "registered blood_smear_malaria_cell_classifier (EfficientNet-B0/ResNet-18 candidates, 128 px, 8 epochs)", "test_accuracy": 0.965},
+  "success_criteria": [
+    "Target met: test accuracy >= 0.98.",
+    "An improvement over the registered model is claimed only if the lower bound of the patient-bootstrap 95 % interval of test accuracy is above 0.965."
+  ],
+  "known_limits": [
+    "Only 34 test patients, so intervals are wide.",
+    "The NIH malaria labels contain some known annotation noise, which caps achievable accuracy.",
+    "The same test split scored the registered model before; this is an internal held-out comparison, not external or clinical validation.",
+    "Registry promotion requires the owner's decision."
+  ]
+}

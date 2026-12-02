@@ -1,0 +1,15 @@
+{
+  "schema_version": "medtwin.longitudinal-dataset.v1",
+  "status": "LONGITUDINAL_DATASET_UNAVAILABLE",
+  "absolute_dataset_path": null,
+  "provenance_reference": null,
+  "licence_reference": null,
+  "permitted_usage_scope": null,
+  "patient_linkage_evidence": null,
+  "examination_date_evidence": null,
+  "annotation_review_evidence": null,
+  "independent_held_out_evaluation": null,
+  "longitudinal_training_authorized": false,
+  "patient_specific_3d_mapping_activated": false,
+  "learned_disease_forecasting_activated": false
+}

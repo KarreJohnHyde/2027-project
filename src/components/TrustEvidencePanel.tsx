@@ -26,7 +26,7 @@ export default function TrustEvidencePanel({ selected, finding, run }: { selecte
       </dl>
       <p className="text-ink-3">A model score is not a confirmed probability of disease. Reviewer confirmation does not confer clinical validation or override an input or rights gate.</p>
       {modelId && <div className="space-y-2 border-t border-line pt-2"><p className="break-all font-mono">Model: {modelId}</p>{capabilities.error && <ErrorBlock message={capabilities.error} />}{capability ? <><StatusBadge status={capability.capability_state} /><p>New execution: {capability.research_gate.allowed ? "Eligible subject to this model's per-input checks" : "Blocked by the current model gate"}</p>{capability.research_gate.blockers.map((reason) => <p key={reason} className="break-words text-warning-text">{reason}</p>)}</> : <p className="text-ink-3">{capabilities.loading ? "Resolving the current gate…" : "No current eligibility record resolved; a saved result does not authorize a new run."}</p>}</div>}
-      <details><summary className="cursor-pointer text-accent-text">Checkpoint and source identities</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all text-[10px]">{JSON.stringify({ source_sha256: finding?.details.source_file_sha256 ?? null, model: provenance, run: run?.details ?? null }, null, 2)}</pre></details>
+      <details><summary className="cursor-pointer text-accent-text">Checkpoint and source identities</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all text-2xs">{JSON.stringify({ source_sha256: finding?.details.source_file_sha256 ?? null, model: provenance, run: run?.details ?? null }, null, 2)}</pre></details>
     </div>}
   </Card>;
 }

@@ -1,0 +1,46 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "arcade-stenosis-highres-v9",
+  "prepared_on": "2026-11-24",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "angiography_stenosis_detector",
+  "task_id": "arcade-stenosis-detection",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §5 (weak-model remediation) on 2026-11-24.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.5-4.0 h GPU, after SYNTAX Decision 2).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "arcade",
+    "licence": "CC0 1.0",
+    "manifest_path": "_derived/datasets/arcade-stenosis-detection/samples.csv",
+    "manifest_sha256": "a5a69415513ed24b11cabb3f8625fb9025899e6142a9d1ea94c795acd9533642",
+    "train_val_diagnostics": "1,000 train (1,625 boxes) / 200 val (406 boxes) share 9 near-duplicate groups; 21.7% of val boxes (88/406) are small (<1024 px2, min 121.8 px2, 10.5x7.9 px) with aspect ratios up to 8.33:1.",
+    "proposed_val_partition": "sha256('arcade-stenosis-v9:' + group_id) % 2 == 0 -> select (110 imgs / 109 groups) vs confirm (90 imgs / 86 groups), 0 group overlap",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "300 test images previously evaluated (mAP 0.062, AP50 0.203). Zero duplicate-group exclusion verified before secondary evaluation."
+  },
+  "baseline": {
+    "checkpoint_sha256": "d06224b406d7d96c87382829a8a630a0b48d44f08c4481c85fb2e958899ea241",
+    "map_50_95": 0.062,
+    "ap_50": 0.203,
+    "f1": 0.275,
+    "gap_to_strict_0_98": -0.918001
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["fasterrcnn_resnet50_fpn_v2_small_anchors", "retinanet_resnet50_fpn_v2_focal"],
+    "input_resolution_px": [640, 768],
+    "anchor_sizes_px": [8, 16, 32, 64, 128],
+    "anchor_aspect_ratios": [0.25, 0.5, 1.0, 2.0, 4.0],
+    "estimated_gpu_hours": 3.0
+  },
+  "targets": {
+    "intermediate_research_gate": "confirm AP50 >= 0.45 and mAP@[.5:.95] >= 0.18 with explicit FROC & COCO small-box AP breakdown",
+    "v9_strict_objective": "mAP / AP50 > 0.98 (documenting static single-frame vs multi-frame cine limitation if capped)",
+    "external_validation_required": true
+  }
+}

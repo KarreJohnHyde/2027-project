@@ -1,0 +1,979 @@
+{
+  "schema_version": "medtwin.capability-enablement-execution.v1",
+  "checked_at_local": "2026-11-17T20:03:08.994702+05:30",
+  "status": "IMPLEMENTED_AND_VERIFIED_WITH_EXPLICIT_DATA_TRAINING_AND_STRESS_LIMITATIONS",
+  "python": {
+    "full_run": {
+      "passed": 1558,
+      "failed": 1,
+      "skipped": 5,
+      "warnings": 11
+    },
+    "isolated_startup_check": {
+      "passed": 1,
+      "duration_seconds": 5.45,
+      "timeout_seconds_unchanged": 60
+    },
+    "effective_unique_checks": {
+      "passed": 1559,
+      "failed": 0,
+      "skipped": 5
+    },
+    "scope": "Full execution plus isolated rerun of the timed-out optional-native-runtime startup check; not a single all-green full Python execution.",
+    "final_targeted_passed": 65
+  },
+  "browser": {
+    "serial_full_passed": 64,
+    "serial_full_failed": 0,
+    "serial_full_minutes": 4.9,
+    "earlier_concurrent_run": {
+      "passed": 60,
+      "failed": 4,
+      "failures": [
+        "Three 5-second visibility deadlines",
+        "Native head CT 72-second job deadline; job subsequently completed"
+      ]
+    },
+    "assertions_and_deadlines_relaxed": false
+  },
+  "frontend": {
+    "typecheck": "PASSED",
+    "lint": "PASSED",
+    "existing_warning_count": 24,
+    "build": "PASSED"
+  },
+  "stress_limitation": {
+    "observed_ram_percent": 90.7,
+    "combined_heavy_suite_performance_not_validated": true,
+    "stress_logs_retained": true
+  },
+  "published_glbs": [
+    {
+      "url": "/anatomy/derived/heart-interior-dundee/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/heart-interior-dundee/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/heart-exterior-dundee/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/heart-exterior-dundee/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/heart-external-newey/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/heart-external-newey/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-airways-umcg/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-normal-valchanov/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-normal-valchanov/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-realistic-neshallads/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-transparent-alebogino/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-right-prasanth/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/lungs-carcinoma-holt/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/brain-lobes-versal/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/brain-budi/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/brain-model-kalitkap/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/brain-3drt/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/brain-point-cloud-terrie/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/brain-hologram-oxterium/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/liver-3graft-chloroplast/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/liver-9darsh/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/liver-scan-errinroy/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/pancreas-captaainro/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/pancreas-cross-section-arloopa/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/intestines-sundberg/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nervous-zanatomy-neurology/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nervous-zanatomy-neurology/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/skeleton-projectkaizen/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/ecorche-santamaria/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/hybrid-angiology-zanatomy/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/hybrid-angiology-zanatomy/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/kidney-cgmac/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/kidney-payoman/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/kidney-neshallads/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/kidney-safiya/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/kidney-cowley/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nephron-iqcenter/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nephron-iqcenter/preview.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nephron-aymanba/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nephron-temirbekova/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/nephron-structure-arloopa/standard.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/regions/root.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/regions/root.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/external_abdominal_oblique_muscle_l.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/external_abdominal_oblique_muscle_l.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_abdomen.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_abdomen.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_abdomen.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_abdomen.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_abdomen.3.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_abdomen.3.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/cervical_part_of_muscular_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/cervical_part_of_muscular_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/cranial_part_of_muscular_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/cranial_part_of_muscular_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/epaxial_muscles.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/epaxial_muscles.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/hypaxial_muscles_of_back.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/hypaxial_muscles_of_back.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/fasciae.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/fasciae.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscular_system_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscular_system_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/anterior_compartment_of_thigh.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/anterior_compartment_of_thigh.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/medial_compartment_of_thigh.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/medial_compartment_of_thigh.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_foot.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_foot.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/posterior_compartment_of_leg.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/posterior_compartment_of_leg.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/posterior_compartment_of_thigh.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/posterior_compartment_of_thigh.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/superficial_gluteal_muscles--bursae_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/superficial_gluteal_muscles--bursae_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/anterior_compartment_of_arm.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/anterior_compartment_of_arm.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_upper_limb.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_upper_limb.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/scapulohumeral_muscles--diaphragm.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/scapulohumeral_muscles--diaphragm.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/external_intercostal_muscles_l.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/external_intercostal_muscles_l.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_thorax.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_thorax.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_thorax.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_thorax.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_thorax.3.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_thorax.3.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/muscular/muscles_of_thorax.4.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/muscular/muscles_of_thorax.4.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/skeletal/auditory_ossicles--bones_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/skeletal/auditory_ossicles--bones_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/skeletal/bones_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/skeletal/bones_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/skeletal/cranium--extracranial_bones_of_head.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/skeletal/cranium--extracranial_bones_of_head.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/skeletal/laryngeal_cartilages--teeth.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/skeletal/laryngeal_cartilages--teeth.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/skeletal/thoracic_skeleton.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/skeletal/thoracic_skeleton.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/skeletal/vertebral_column.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/skeletal/vertebral_column.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/joints/joints_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/joints/joints_of_lower_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/joints/joints_of_skull--joints_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/joints/joints_of_skull--joints_of_upper_limb.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/joints/joints_of_vertebral_column--laryngeal_joints.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/joints/joints_of_vertebral_column--laryngeal_joints.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/joints/thoracic_joints.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/joints/thoracic_joints.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/arterial_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/arterial_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/systemic_arteries.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/systemic_arteries.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/systemic_arteries.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/systemic_arteries.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/left_common_carotid_artery.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/left_common_carotid_artery.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/left_subclavian_artery.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/left_subclavian_artery.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/right_common_carotid_artery.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/right_common_carotid_artery.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/right_subclavian_artery--pulmonary_veins.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/right_subclavian_artery--pulmonary_veins.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/systemic_veins.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/systemic_veins.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/systemic_veins.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/systemic_veins.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/cardiovascular/superior_vena_cava.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/cardiovascular/superior_vena_cava.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/visceral/abdominopelvic_cavity.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/visceral/abdominopelvic_cavity.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/visceral/digestive_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/visceral/digestive_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/visceral/endocrine_glands--respiratory_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/visceral/endocrine_glands--respiratory_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/visceral/thoracic_cavity.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/visceral/thoracic_cavity.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/visceral/urinary_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/visceral/urinary_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/brain.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/brain.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/telencephalon.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/telencephalon.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/telencephalon.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/telencephalon.2.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/white_matter_of_telencephalon_l.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/white_matter_of_telencephalon_l.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/central_nervous_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/central_nervous_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/spinal_cord--autonomic_division_of_peripheral_nervous.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/spinal_cord--autonomic_division_of_peripheral_nervous.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/peripheral_nervous_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/peripheral_nervous_system.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/spinal_nerves.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/spinal_nerves.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/nervous/sense_organs.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/nervous/sense_organs.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/lymphoid/root.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/lymphoid/root.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/insertions/abdominal_part_of_pectoralis_major_muscl--flexor_digitorum_brevis.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/insertions/abdominal_part_of_pectoralis_major_muscl--flexor_digitorum_brevis.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/insertions/flexor_digitorum_longus--masseter.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/insertions/flexor_digitorum_longus--masseter.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/insertions/medial_head_of_flexor_hallucis_brevis--subclavius_muscle.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/insertions/medial_head_of_flexor_hallucis_brevis--subclavius_muscle.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/standard/insertions/subscapularis_muscle--zygomaticus_minor_muscle.glb",
+      "unchanged": true
+    },
+    {
+      "url": "/anatomy/derived/atlas/economy/insertions/subscapularis_muscle--zygomaticus_minor_muscle.glb",
+      "unchanged": true
+    }
+  ],
+  "registered_checkpoints": [
+    {
+      "model_id": "gi_kvasir_v2_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "angiography_stenosis_detector",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "kidney_stone_detector",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "angiography_syntax_segmenter",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "gi_gastrovision_27class_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ptbxl_ecg_baseline",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "heart_failure_survival_cox",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "pbc_mayo_survival_cox",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "gi_kvasir_seg_polyp_segmenter",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "hematology_cnmc_all_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "acdc_cardiac_mri_3d_unet",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "cxr_torchxrayvision_densenet121",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ct_totalsegmentator_v2",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "mura_study_baseline",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "brain_ct_rsna_ich_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ptbxl_ecg_demographic_fusion",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "brain_mri_stroke_lesion_segresnet",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "brain_mri_glioma_segresnet",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "skin_padufes_image_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "skin_padufes_image_tabular_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ct_kidney_tumour_segresnet",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "bone_fracture_detector",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_breast_fna_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_ckd_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_diabetes_readmission_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_heart_disease_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_hepatitis_mortality_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_hypothyroid_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "blood_smear_malaria_cell_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_liver_patient_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_cervical_biopsy_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "tabular_parkinsons_voice_uci",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ecg_mitbih_beat_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ultrasound_fetal_plane_classifier",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "mri_hippocampus_segresnet",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "ultrasound_fetal_head_segmenter",
+      "matches_registered_sha256": true
+    },
+    {
+      "model_id": "echonet_ef_r2plus1d",
+      "matches_registered_sha256": true
+    }
+  ],
+  "blender_sources": [
+    {
+      "source": "Untitled.blend",
+      "unchanged": true
+    },
+    {
+      "source": "Untitled1.blend",
+      "unchanged": true
+    },
+    {
+      "source": "Untitled2.blend",
+      "unchanged": true
+    },
+    {
+      "source": "Untitled3.blend",
+      "unchanged": true
+    }
+  ],
+  "local_health": [
+    {
+      "url": "http://127.0.0.1:8000/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8443",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8443/api/v1/system/health",
+      "status": 200
+    }
+  ],
+  "clinical_dataset_training_executed": false,
+  "synthetic_algorithm_fits": "ORIGINAL_SOFTWARE_CONTROLS_ONLY",
+  "clinical_promotion": false,
+  "kidney_state": "BLOCKED_PENDING_RIGHTS_AND_HARDWARE_REVIEW",
+  "kidney_gpu_training_authorized": false,
+  "medcat_status": "MEDCAT_MODEL_PACK_UNAVAILABLE",
+  "longitudinal_status": "LONGITUDINAL_DATASET_UNAVAILABLE",
+  "real_cpu_replacement_state": "BLOCKED_PENDING_TRAINING_RIGHTS_REVIEW",
+  "original_architectures_supplied": false,
+  "legacy_compatibility": "Explicit named-provider dispatch through existing protected handlers",
+  "all_original_models_scientifically_validated": false,
+  "resolved_software_regressions": [
+    "Forecast error prefix compatibility",
+    "Research Lab draft remount during evidence refresh"
+  ],
+  "source_sha256": {
+    "backend/app/services/model_compatibility.py": "94db349c168d3cdb677994382b7172564e8191072ad2a82cf1545646320d14f9",
+    "backend/app/services/landmark_integrity.py": "b93b2c8773c7a2d9dc38afabe786b43017739d3b166971a0ead7a074002f2455",
+    "backend/app/services/longitudinal_intake.py": "61c250216c52b2f364289c745d3a2b085579ae075bcdb840912b3d2ca64660ef",
+    "backend/app/services/model_execution.py": "a5277dbcf353f5baa055e39fe81140b9aa1d7cad4b1020e9d8683a934792a2d1",
+    "backend/app/services/registration_service.py": "4dce9a144bd610c8ea11afaf829109261fa23305ad8ea91e5e8734fb4607931b",
+    "backend/app/services/forecasting_service.py": "9d51d0ed4edbfa9ff30d4f124cd22578b17289cb522a3064180c5c1446fdf901",
+    "backend/app/routers/research_models.py": "ec41c8584d81af7c87dbb898e3c6c047e092920c9c9855e1cbdda63b28805330",
+    "backend/app/routers/anatomy.py": "3cb02c1a998ad572cab4e678dd11bea8220e0e11145473fc641747855a1605f9",
+    "backend/app/routers/forecast.py": "44980c4ec392231319919dbf39d66394a13271d27e7389288b214b1b51364f9c",
+    "ml_training/replacement_cpu.py": "d76f96d667bc29665381928c8ceb662d13d10ccf84209e1d74c18875d6b8f419",
+    "scripts/prepare_cpu_replacements.py": "b7f7a7983839c89d6fa8da388ea7fbd865d95f8078f4331f3245d8ad175b9021",
+    "src/components/ModelCompatibilityForm.tsx": "d65ffefb632fb4455af96f2ce485435c000eb92c4ee4f60ee15f014b25ed4590",
+    "src/components/LongitudinalIntakePanel.tsx": "9c8a5a14599a84454613b01716d35bd8a7b3ef4eac902c84efdc4b71029e9ab5",
+    "src/pages/ModelRegistryPage.tsx": "9d64f3c5a63c80d6a6163e470fec333070a45d5d66aa4ba528ab1da6d8b5028e",
+    "src/pages/RiskExplainabilityPage.tsx": "64c2e4d385bc00b134110eb0a433765204f53a92e12ee23e56ce5132bbc553a5",
+    "src/pages/ResearchLabPage.tsx": "d0025e7c836f6b566960feb98ff36f8e28d75e86cc3c463939d5068e060c201c",
+    "src/services/api.ts": "81ba193118281331c5f95b9f51719e1d7812870d6e89615668745e74f1714984",
+    "model_registry/models.json": "7fa4fe3b1a8dea693651f70a5df289fd4d48d621fb479ca09c58ac7ad49234a3",
+    "model_registry/longitudinal_dataset.json": "698a9cac420ab697a9efb3fc18a41e4c0953076e3548e1940971e1877e8dfa2d",
+    "model_registry/medcat_pack.json": "85ad9e6a66e8a0d18af17ed2c46f782d3cb3c48fe53f4cda8e39365d7f56ee32",
+    "docs/validation/protocols/kits19-tumour-replacement-v1.json": "64e363ae8f098fc601c4333ab9123876583ac0a30ad675b635a131f0023bbe7e",
+    "rights_registry/resources.json": "8d7c82e75700d20c39a14f2bad36f20d4a2ce37c76148c28d5f123129017e0e7",
+    "tools/browser-qa/e2e/capability-enablement.spec.mjs": "96e9d793295524fc9932650c5a22f1ef042a722200bc971c01ddc1c03526bf1c",
+    "tools/browser-qa/e2e/research-lab.spec.mjs": "fc17892c03dcce937ea8d9b1960731a79b21d9274578e30cf1fac039c02a336c",
+    "package-lock.json": "b6cfe2c589221acc4204f072ec501c7f026312445a8b3bab809361067f6afcf5",
+    "backend/uv.lock": "1f1b61245f85151e0aeb0b63f11c931e12cccc92c0f943c26e8c3865a6bbba68"
+  },
+  "evidence_sha256": {
+    "browser-final-full.log": "57a27edead97d0aab80b3ddae50ee05a18df92ad2630049be29094471ec763af",
+    "browser-serial-full.log": "8d87d2cab44483eff57acc6848e5810c24790b06d6dfcaba9df738a1217ebb92",
+    "cpu-preparation-final.json": "6e188eea9374f57af450c80de4befcf481b80378f7c399afb5157f3f18c03ae1",
+    "final-full-python-junit.xml": "462e60878bad0dea3ea0ec46a283835b585a378afb7844d79baf89633b2f371d",
+    "final-verification-junit.xml": "c596a3ab20d09f0d486b105f49026fcdbcccd9a066fc3e0ce3feb07971dc4e5d",
+    "integrity.json": "da9f3bc08e0c40026ae3b37f1837864b930e7f374dec409a8bb6cfe31d9181c2",
+    "live-contracts.json": "faa439400273f246abb50534595df996c2d11b88dedc4827302f5f80f94c8dda",
+    "serial-startup-junit.xml": "653c3ed3d29210e4da239fff011c2d740c81861d499a9b7fe94644702271a0e7"
+  }
+}

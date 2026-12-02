@@ -44,7 +44,7 @@ export default function CaseWorkflowPanel({ caseId }: { caseId: number }) {
         <div className="flex flex-wrap items-center justify-between gap-2"><Link to={stage.path} className="text-sm font-medium text-accent-text hover:underline">{index + 1}. {stage.title}</Link><StatusBadge status={stage.status} /></div>
         <p className="mt-2 text-xs leading-5 text-ink-2">{stage.detail}</p>
       </li>)}</ol>
-      <p className="mt-3 text-[11px] text-ink-3">{data.version} · Workflow status is a live evidence inventory. It is not clinical validation or a disease probability.</p>
+      <p className="mt-3 text-2xs text-ink-3">{data.version} · Workflow status is a live evidence inventory. It is not clinical validation or a disease probability.</p>
     </>}
   </Card>;
 }

@@ -30,7 +30,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.document_parser import parse_clinical_document_pages, parse_clinical_document_with_pages  # noqa: F401
-from app.services.ocr_text import normalise, to_normalised, to_source
+from app.services.ocr_text import normalise, to_normalised, to_source, unreadable_runs
+
+# Characters before an entity in which garbled OCR could hide a governing cue such as "no" or "without".
+OCR_CONTEXT_WINDOW = 80
 from app.services.page_classifier import classify_pages
 from app.services.terminology import (
     ANALYTES,
@@ -42,7 +45,7 @@ from app.services.terminology import (
     normalise_unit,
 )
 
-EXTRACTOR_VERSION = "rules-v2.1.1"
+EXTRACTOR_VERSION = "rules-v2.1.2"
 
 # De-identification patterns (PHI sanitisation applied before extraction).
 # Identifier patterns require a digit in the identifier so ordinary prose
@@ -91,6 +94,20 @@ def _door_number(match: re.Match) -> str:
     return "[REDACTED_ADDRESS]"
 
 
+_MONTH_NAME = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+    r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+)
+_DOB_DATE = (
+    r"(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|"
+    r"\d{1,2}(?:st|nd|rd|th)?[ \t/.-]+" + _MONTH_NAME + r"\.?[ \t,/-]+\d{2,4}|"
+    + _MONTH_NAME + r"\.?[ \t]+\d{1,2}(?:st|nd|rd|th)?[ \t,]+\d{2,4})"
+)
+_NEXT_LINE_NAME_GUARD = (
+    r"(?!(?:(?i:" + _HEADER_LABEL + r")\b|[A-Za-z][A-Za-z ./&]{0,30}[ \t]*[:=]|\[REDACTED_|\d))"
+)
+
+
 def _keep_label(category: str):
     return lambda match: match.group("label") + f"[REDACTED_{category}]"
 
@@ -102,9 +119,11 @@ PHI_PATTERNS = [
     (re.compile(r"\b(?:" + _ID_LABELS + r")\.?\s*[:#.\-]?\s*[A-Za-z0-9/-]*\d[A-Za-z0-9/-]*", re.IGNORECASE), "[REDACTED_ID]", "ID"),
     # "ID:" opening a header field, also as OCR reads it ("1D:").
     (re.compile(r"(?<![A-Za-z0-9])(?:ID|[1l]D)[ \t]*[:#][ \t]*[A-Za-z0-9/-]*\d[A-Za-z0-9/-]*"), "[REDACTED_ID]", "ID"),
-    (re.compile(r'\b(DOB|Date of Birth|Birth date)[:\s]+(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2})\b', re.IGNORECASE), "[REDACTED_DOB]", "DOB"),
+    (re.compile(r"\b(DOB|Date of Birth|Birth date)(?:[ \t]*:[ \t]*\r?\n[ \t]*|[: \t]+)" + _DOB_DATE + r"\b", re.IGNORECASE), "[REDACTED_DOB]", "DOB"),
     (re.compile(r"(?P<label>\b(?i:patient'?s?\s*name|pt\.?\s*name|name\s+of\s+(?:the\s+)?patient)[ \t]*[:.\-]*[ \t]*|^[ \t]*(?i:name)[ \t]*[:\-]+[ \t]*)"
                 + _FIELD_VALUE, re.MULTILINE), _keep_label("NAME"), "NAME"),
+    (re.compile(r"(?P<label>(?:\b(?i:patient'?s?\s*name|pt\.?\s*name|name\s+of\s+(?:the\s+)?patient)|^[ \t]*(?i:name))[ \t]*:[ \t]*\r?\n[ \t]*)"
+                + _NEXT_LINE_NAME_GUARD + _FIELD_VALUE, re.MULTILINE), _keep_label("NAME"), "NAME"),
     (re.compile(r"(?P<label>\b(?i:ref(?:erred)?\.?[ \t]*by|referring\s+(?:doctor|physician)|ref\.?[ \t]*(?:doc(?:tor)?|dr|phy(?:sician)?))\.?[ \t]*[:.\-]*[ \t]*"
                 r"|\b(?i:consultant|radiologist|pathologist|physician|doctor)[ \t]*[:\-]+[ \t]*"
                 # A signature line's "Performed BY:" or "Reported by:"; not a clinical "caused by:".
@@ -644,6 +663,26 @@ def _assess(
     }
 
 
+def ocr_context_review(text: str, sentence_start: int, entity_start: int, context: dict,
+                       fragment: Optional[bool] = None) -> None:
+    """Downgrade a CERTAIN reading to UNCERTAIN when OCR may have lost the words that govern it.
+
+    Shared by the rules and every secondary model (scispaCy, MedCAT, RadGraph), which read the same text:
+    - OCR_FRAGMENT: the sentence opens mid-text (a lower-case line start after a lost line);
+    - OCR_UNREADABLE_CONTEXT: garbled OCR just before an affirmed finding may hide its negation
+      ("No evidence of dysplasia" read as "...<garble>\\nevidence of dysplasia").
+    Offsets are in ``text``; unsplittable garble survives OCR normalisation, so normalised text works too.
+    Only certainty changes, never polarity: the reading is sent to review, not reversed."""
+    if context["certainty"] != "CERTAIN":
+        return
+    if _starts_fragment(text, sentence_start) if fragment is None else fragment:
+        context["certainty"] = "UNCERTAIN"
+        context["cues"].append({"type": "OCR_FRAGMENT", "text": "", "start": None, "end": None})
+    elif context["negation"] == "AFFIRMED" and unreadable_runs(text[max(sentence_start, entity_start - OCR_CONTEXT_WINDOW):entity_start]):
+        context["certainty"] = "UNCERTAIN"
+        context["cues"].append({"type": "OCR_UNREADABLE_CONTEXT", "text": "", "start": None, "end": None})
+
+
 def _preceding_site(text: str, previous: Optional[tuple[int, int, list[dict], Optional[str]]], sentence_start: int,
                     section: Optional[str]) -> Optional[dict]:
     """The one site named by the sentence just before, when it is on the same line and in the same section
@@ -709,11 +748,7 @@ def extract_clinical_statements(report_text: str, page_starts: Optional[list[int
                 context["cues"].append({"type": "SITE_FROM_PRECEDING_SENTENCE", "text": "", "start": site["start"], "end": site["end"]})
             if term.category == "PROCEDURE" and context["temporality"] == "CURRENT" and any(cue["type"] == "POSTOPERATIVE_CONTEXT" for cue in context["cues"]):
                 context["temporality"] = "HISTORICAL"
-            if fragment and context["certainty"] == "CERTAIN":
-                # Text before this lower-case line start was not read (e.g. OCR missed a line):
-                # the assertion's governing words may be lost, so it needs review, not belief.
-                context["certainty"] = "UNCERTAIN"
-                context["cues"].append({"type": "OCR_FRAGMENT", "text": "", "start": None, "end": None})
+            ocr_context_review(report_text, sentence_start, sentence_start + entity_start, context, fragment=fragment)
             severity = _severity_cue(sentence, entity_start, entity_end)
             if severity:
                 context["cues"].append(severity)
@@ -861,7 +896,7 @@ def extract_qualitative_results(report_text: str, page_starts: Optional[list[int
 # ---------------------------------------------------------------------------
 
 # "~" records an approximate printed value ("LVEF ~ 68%"); it is kept as an operator, never as exact.
-VALUE = r"(?P<operator><=|>=|<|>|≤|≥|~)?\s*(?P<value>(?<![\d.\-–/])-?\d+(?:\.\d+)?(?!\d|\.\d|\s*[-–]\s*\d))"
+VALUE = r"(?P<operator><=|>=|<|>|\u2264|\u2265|~)?\s*(?P<value>(?<![\d.,\-\u2013])-?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d,]|\.\d|\s*[-\u2013]\s*\d))"
 SEPARATOR = r"\s*(?:\([^)\n]{1,24}\)\s*)?(?:[:=|]|\bis\b|\bof\b|\bwas\b|\bmeasures?\b|\bmeasuring\b|\bat\b)?\s*"
 # Laboratory tables print the assay method between the test name and the result
 # ("HDL Cholesterol Method:Enzymatic 48 mg/dL"); OCR often misreads "Method".
@@ -877,7 +912,7 @@ METHOD_CHUNK = (
     r"(?P<method>[A-Za-z][A-Za-z/()\-. ]{0,40}?)(?=[ \t]+(?:<=|>=|<|>|≤|≥)?\s*\d))?"
 )
 # A flag printed between the value and its unit ("7.8 * %", "175*mg/dL").
-FLAG_BETWEEN = r"(?P<preflag>[ \t]*(?:\*{1,2}|↑|↓))?"
+FLAG_BETWEEN = r"(?P<preflag>[ \t]*(?:(?:HH|LL|H|L)(?![A-Za-z/])|\*{1,2}|\u2191|\u2193))?"
 FLAG_RE = re.compile(r"[ \t]*(?:\(|\[)?[ \t]*(?P<flag>HH|LL|H|L|High|Low|Abnormal|Critical|\*{1,2}|↑|↓)[ \t]*(?:\)|\])?(?![A-Za-z0-9])")
 
 # Printed reference intervals: ranges, one-sided limits and labelled strata. Numbers may carry
@@ -1005,6 +1040,8 @@ def _reference_block(text: str, start: int, line_end: int) -> str:
         newline = text.find("\n", position)
         end = len(text) if newline == -1 else newline
         line = text[position:end]
+        if any(pattern.match(line.lstrip()) for _, pattern, _, _ in ANALYTE_PATTERNS):
+            break  # A complete subsequent result is never a reference continuation.
         first_range = REF_RANGE.search(line)
         value_unit = VALUE_WITH_UNIT.search(line)
         if not line.strip() or ROW_VALUE_FIRST.match(line):
@@ -1425,7 +1462,7 @@ def _reference_and_flag(
         "reference_options": None, "reference_selection": None, "documented_category": None,
     }
     if preflag and preflag.strip():
-        result["documented_flag"] = FLAG_NAMES.get(preflag.strip())
+        result["documented_flag"] = FLAG_NAMES.get(preflag.strip().upper())
     cursor = position
     if line_end is None:
         newline = text.find("\n", position)
@@ -1443,6 +1480,9 @@ def _reference_and_flag(
         if result["documented_flag"] is None:
             result["documented_flag"] = FLAG_NAMES.get(leading.group("flag").upper())
         block = block[:leading.start("flag")] + block[leading.end():]
+    trailing_flag = re.search(r"(?<![A-Za-z])(?P<flag>HH|LL|H|L)[ \t\r]*$", block.split("\n", 1)[0])
+    if trailing_flag and result["documented_flag"] is None:
+        result["documented_flag"] = FLAG_NAMES.get(trailing_flag.group("flag"))
     options = _parse_reference_options(block)
     if not options:
         return result
@@ -1619,7 +1659,7 @@ def extract_numeric_measurements(report_text: str, page_starts: Optional[list[in
             raw_unit = match.group("unit") if analyte.units is not None else ""
             unit = normalise_unit(raw_unit) if analyte.units is not None else analyte.unitless_unit
             code = loinc_for(analyte, unit)
-            value = float(raw_value)
+            value = float(raw_value.replace(",", ""))
             sex, age = _patient_context(attributes, page_bounds, match.start())
             if layout == "wrapped":
                 # The interval sits between the value and the wrapped unit line.
@@ -1771,10 +1811,11 @@ def page_for_offset(page_starts: list[int], offset: int) -> int:
     return page
 
 
-def prepare_report_document(report_path: Path) -> tuple[str, list[int], list[dict]]:
+def prepare_report_document(report_path: Path, content_bytes:Optional[bytes]=None) -> tuple[str, list[int], list[dict]]:
     """Parse and de-identify page by page so offsets and page numbers agree.
     Returns the text, page start offsets and per-page provenance (embedded text or OCR)."""
-    pages, page_meta = parse_clinical_document_pages(report_path)
+    pages,page_meta=(parse_clinical_document_pages(report_path) if content_bytes is None
+                     else parse_clinical_document_pages(report_path,content_bytes))
     sanitized_pages: list[str] = []
     for page, meta in zip(pages, page_meta):
         raw_lines = meta.get("lines") if meta.get("method") == "OCR" else None
@@ -1915,12 +1956,20 @@ def statements_to_source(statements: List[Dict[str, Any]], source_text: str, ind
     return statements
 
 
-def analyze_clinical_report(report_path: Path, file_hash: str) -> Dict[str, Any]:
+from app.services.performance import timed
+
+@timed("extraction")
+def analyze_clinical_report(report_path: Path, file_hash: str, *, verified_text_bytes:Optional[bytes]=None) -> Dict[str, Any]:
     """Read, de-identify, and extract structured evidence from a clinical report."""
     from app.services import derived_text
 
     try:
-        sanitized_text, page_starts, page_meta = derived_text.prepared(report_path, file_hash)
+        if verified_text_bytes is None:sanitized_text,page_starts,page_meta=derived_text.prepared(report_path,file_hash)
+        else:
+            import hashlib
+            if (type(verified_text_bytes) is not bytes or report_path.suffix.lower()!=".txt"
+                    or hashlib.sha256(verified_text_bytes).hexdigest()!=file_hash):raise ValueError("VERIFIED_TEXT_SOURCE_INVALID")
+            sanitized_text,page_starts,page_meta=prepare_report_document(report_path,verified_text_bytes)
     except Exception as e:
         raise ValueError(f"Unable to parse clinical report: {str(e)}") from e
 
@@ -1940,6 +1989,17 @@ def analyze_clinical_report(report_path: Path, file_hash: str) -> Dict[str, Any]
     for measurement in measurements:
         measurement.setdefault("extractor_version", EXTRACTOR_VERSION)
     attributes = extract_documented_attributes(sanitized_text)
+    # Uploaded UI screenshots may display fictional/model-generated diagnoses or
+    # confidence values. Preserve their text for review, never promote them to evidence.
+    screen_pages = {meta["page"] for meta in page_meta if (meta.get("document_type") or {}).get("document_type") == "SOFTWARE_SCREEN_CAPTURE"}
+    def primary_source(items):
+        # A mixed packet can include cropped dashboard pages without visible branding.
+        # Quarantine automatic clinical promotion for the whole packet until primary
+        # report evidence is supplied/reviewed; keep every OCR page available to review.
+        return [] if screen_pages else items
+    statements = primary_source(statements)
+    measurements = primary_source(measurements)
+    attributes = primary_source(attributes)
     multi_page = len(page_starts) > 1
     ocr_pages = {meta["page"] for meta in page_meta if meta.get("method") == "OCR"}
     for item in measurements:
@@ -2026,7 +2086,7 @@ def analyze_clinical_report(report_path: Path, file_hash: str) -> Dict[str, Any]
     model_outputs = model_statements + concept_statements + observation_statements
     readable = [item for item in model_outputs if not UNREADABLE_OCR_RUN.search(item.get("entity") or "")]
     unreadable_count = len(model_outputs) - len(readable)
-    all_statements = statements + readable
+    all_statements = statements + primary_source(readable)
     for statement in all_statements:
         offset = statement.get("source_span_start")
         statement["source_page"] = page_for_offset(page_starts, offset) if offset is not None else None
@@ -2034,7 +2094,7 @@ def analyze_clinical_report(report_path: Path, file_hash: str) -> Dict[str, Any]
     return {
         "modality": "REPORT",
         "category": "Narrative Clinical Report",
-        "label": summarise_statements(statements),
+        "label": "SECONDARY_SOFTWARE_ARTIFACT_REQUIRES_REVIEW" if screen_pages else summarise_statements(statements),
         "raw_confidence": None,
         "calibrated_confidence": None,
         "calibration_status": "NOT_APPLICABLE_RULE_ENGINE",
@@ -2046,7 +2106,7 @@ def analyze_clinical_report(report_path: Path, file_hash: str) -> Dict[str, Any]
         "mapping_status": "L1_GENERIC: Text reports provide symbolic assertions, not 3D spatial coordinates.",
         "model_name": "Rule-Based Clinical Text Baseline",
         "model_version": EXTRACTOR_VERSION,
-        "preprocessing_version": "document-parser-v2+deidentification-v3+page-type-rules-v3+context-rules-v2+ocr-normalisation-v2+lab-panel-context-v1",
+        "preprocessing_version": "document-parser-v2+deidentification-v3+page-type-rules-v4+context-rules-v2+ocr-normalisation-v2+lab-panel-context-v1",
         "evidence_status": "PENDING_HUMAN_REVIEW",
         "is_demo": False,
         "provenance": {
@@ -2064,6 +2124,8 @@ def analyze_clinical_report(report_path: Path, file_hash: str) -> Dict[str, Any]
             "measurement_count": len(measurements),
             "attribute_count": len(attributes),
             "page_count": len(page_starts),
+            "secondary_software_pages_excluded": sorted(screen_pages),
+            "primary_source_scope": "MIXED_SOFTWARE_PACKET_QUARANTINED" if screen_pages else "REPORT_EXTRACTION_REQUIRES_REVIEW",
             "pages": page_meta,
             "ocr_page_count": len(ocr_pages),
             "source_format": report_path.suffix.lower(),

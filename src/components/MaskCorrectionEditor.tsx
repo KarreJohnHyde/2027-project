@@ -197,7 +197,7 @@ export default function MaskCorrectionEditor({ run, output, imageUrl, classNames
 
   return (
     <div className="space-y-2 p-3">
-      <p className="text-[11px] leading-4 text-ink-3">
+      <p className="text-2xs leading-4 text-ink-3">
         Paint to add pixels to the class, erase to remove them, or click polygon corners and fill or cut the enclosed pixels. Edits are made at the image's own {formatNumber(width, 0)} × {formatNumber(height, 0)} pixels.
         Saving stores your correction beside run #{run.id} as a separate layer; the model output is not changed. A correction starts from the model's mask, so it is not independent ground truth.
       </p>
@@ -214,7 +214,7 @@ export default function MaskCorrectionEditor({ run, output, imageUrl, classNames
             <Button size="sm" variant="secondary" disabled={points.length === 0} onClick={() => setPoints([])}>Clear {points.length} point(s)</Button>
           </>
         )}
-        <label className="flex items-center gap-2 text-[11px] text-ink-3">
+        <label className="flex items-center gap-2 text-2xs text-ink-3">
           Size
           <input type="range" min={1} max={Math.max(8, Math.round(Math.max(width, height) / 15))} value={radius} onChange={(event) => setRadius(Number(event.target.value))} aria-label="Brush radius in source pixels" className="accent-[var(--mt-accent)]" />
           <span className="tabular w-10 text-ink-2">{radius} px</span>
@@ -253,9 +253,9 @@ export default function MaskCorrectionEditor({ run, output, imageUrl, classNames
           </svg>
         )}
       </div>
-      <p className="text-[11px] text-ink-3">{formatNumber(changed, 0)} pixel(s) differ from the model's mask for {className}.</p>
+      <p className="text-2xs text-ink-3">{formatNumber(changed, 0)} pixel(s) differ from the model's mask for {className}.</p>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="min-w-48 flex-1 text-[11px] text-ink-3">Note (optional, no patient details)<TextInput value={note} maxLength={160} onChange={(event) => setNote(event.target.value)} className="h-8 text-xs" /></label>
+        <label className="min-w-48 flex-1 text-2xs text-ink-3">Note (optional, no patient details)<TextInput value={note} maxLength={160} onChange={(event) => setNote(event.target.value)} className="h-8 text-xs" /></label>
         <Button size="sm" variant="primary" icon={Save} loading={saving} disabled={changed === 0} onClick={() => void save()}>Save correction</Button>
       </div>
       {error && <ErrorBlock message={error} />}

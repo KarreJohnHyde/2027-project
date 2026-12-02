@@ -154,6 +154,7 @@ def main() -> int:
     parser.add_argument("--smoke-series", type=int, default=0,
                         help="Pipeline check: this many series per split; nothing is registered or written outside the run directory.")
     args = parser.parse_args()
+    single.require_archive_training_rights()
     set_seed(args.seed)
     rows = single.read_samples(args.seed)
     positions = series_positions()

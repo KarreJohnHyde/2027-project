@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "hc18-fetal-head-highres-v9",
+  "prepared_on": "2026-11-24",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "ultrasound_fetal_head_segmenter",
+  "task_id": "hc18-fetal-head-segmentation",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §6 (nearest-to-0.98 program) on 2026-11-24.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~1.5-2.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED. Candidate stays isolated and unpromoted until independent validation and owner approval."
+  },
+  "data": {
+    "dataset_id": "hc18-fetal-head",
+    "licence": "CC BY 4.0",
+    "manifest_path": "_derived/datasets/hc18-fetal-head-segmentation/samples.csv",
+    "manifest_sha256": "7b8113096fd336e5f686ccd5511e573b416aad29e56986ef6dc2e25441f1d2a7",
+    "train_val_diagnostics": "694 train (564 groups) / 150 val (121 groups), 0 train-val group overlap; pixel_size_mm 0.0494-0.3933 (median 0.1288); head_circumference_mm 44.3-346.4.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "155 test images were evaluated once by baseline (Dice 0.976). Validation split only for model/threshold selection; one frozen evaluation on test plus external fetal US cohort required."
+  },
+  "baseline": {
+    "checkpoint_sha256": "5f529e38744405fd54155c4a7b229591df18e5e9310903ea3110d7e325d05a77",
+    "mean_foreground_dice": 0.976,
+    "gap_to_strict_0_98": -0.004001
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["resnet34_unet_pretrained", "convnext_tiny_unetpp_pretrained"],
+    "input_resolution_px": [384, 512],
+    "loss": "DiceCELoss + boundary distance loss",
+    "tta": "val-selected hflip + multi-scale (applied only if it improves val Dice)",
+    "estimated_gpu_hours": 2.0
+  },
+  "targets": {
+    "intermediate_research_gate": "mean_foreground_dice >= 0.980 on n=155 with paired patient-bootstrap CI lower bound > baseline",
+    "v9_strict_objective": "mean_foreground_dice > 0.98 on frozen candidate + external fetal US cohort calibration/HC error <= 2.0 mm MAE",
+    "external_validation_required": true
+  }
+}

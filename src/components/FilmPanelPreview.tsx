@@ -30,6 +30,6 @@ export default function FilmPanelPreview({ uploadId, assessment, pdfPage }: { up
       {preview && <figure><img src={preview} alt={`Source film panel ${(panel ?? 0) + 1}, viewing preview only`} className="h-80 w-full rounded bg-black object-contain" /><figcaption className="mt-1 text-xs text-ink-2">Panel {(panel ?? 0) + 1} · upload #{uploadId} · upright source rectangle {assessment.panels.find((item) => item.panel_id === panel)?.bbox_xyxy.join(", ")}. No spatial calibration.</figcaption></figure>}
     </>}
     {error && <ErrorBlock message={error} />}
-    <details className="text-[11px] text-ink-3"><summary>Applicability limitations</summary><p className="mt-1">{assessment.limitations.join(" ")}</p></details>
+    <details className="text-2xs text-ink-3"><summary>Applicability limitations</summary><p className="mt-1">{assessment.limitations.join(" ")}</p></details>
   </div>;
 }

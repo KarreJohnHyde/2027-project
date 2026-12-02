@@ -152,3 +152,7 @@ Unsupported wording:
 5. Report confidence only after calibration, preserve abstention/rejection rates, and retain held-out predictions for audit.
 6. Treat paired fusion, landmark registration, forecasting, DeepSA, and L3 reconstruction as separate studies with their own data contracts and acceptance criteria.
 7. Complete security, privacy, clinical-safety, human-factors, and regulatory review before any clinical pilot or compliance claim.
+
+## Correction, 28 November 2026 (rows above unchanged)
+
+`src/components/DigitalTwin3D.tsx`, cited above as the Three.js/Blender viewer, is not reachable from the application's entry point. The live viewer is `src/anatomy/AnatomyViewport.tsx`, used by the Anatomy Studio, with its manifest loaded by `src/anatomy/data.ts`. `DigitalTwin3D.tsx` is kept pending this correction; see `docs/implementation/LEGACY_COMPONENT_AUDIT_2026-11-28.md`.

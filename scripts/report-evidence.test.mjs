@@ -186,7 +186,7 @@ test('report UI uses reviewed data, schema v4, and a case/revision export guard'
   assert.match(source, /report\.data\?\.caseId === selected\.id/);
   assert.match(source, /report\.data\.evidenceVersion === evidenceVersion/);
   assert.match(source, /disabled=\{!snapshot\}/);
-  assert.match(source, /medtwin-evidence-export-4\.0\.0/);
+  assert.match(source, /medtwin-evidence-export-4\.1\.0/);
   assert.match(source, /reportEvidenceExport\(snapshot\.view\)/);
   assert.doesNotMatch(source, /distinctMeasurements\(evidence\.measurements\)/);
 });

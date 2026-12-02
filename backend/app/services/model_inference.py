@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterator, Optional
+from typing import Any, Callable, Iterator, Optional
 from weakref import WeakValueDictionary
 
 import numpy as np
@@ -33,7 +33,8 @@ from app.models.entities import (EvidenceStatus, Finding, InferenceRun, Modality
                                  UploadedFile, User)
 from app.services import dicom_raster, echo_inference, ecg_inference, image_ood, upload_store, volume_inference
 from app.services.audit_service import log_audit_event
-from app.services.imaging_readers import open_raster
+from app.services.calibration_artifacts import confidence_contract
+from app.services.imaging_readers import ImagingReadError, open_raster
 from app.services.model_registry import _load_registry, _resolve_artifact_path, _sha256
 
 logger = logging.getLogger(__name__)
@@ -59,6 +60,7 @@ UPLOAD_INPUTS = {"image_2d", "ecg_12lead", "volume_nifti", "echo_video"}
 SERIES_INPUTS = {"head_ct_series"}
 # Inputs whose models never run without a feature-space applicability reference.
 REFERENCE_GATED_INPUTS = {"image_2d", "echo_video", "head_ct_series"}
+_RESNET_UNET_ARCH = "ml_training.pretrained_unet.ResNetUNet"
 # Axial head CT is acquired with a gantry tilt of up to about 30 degrees.
 HEAD_CT_MAX_TILT_DEG = 35.0
 # A series is refused when more than this share of its slices lies outside the model's applicability reference.
@@ -85,7 +87,7 @@ _inference_lock = threading.Lock()
 # Telemetry observes live networks without retaining another copy or extending
 # their lifetime after cache eviction. Worker processes have separate telemetry.
 _resident_lock = threading.Lock()
-_resident_networks = WeakValueDictionary()
+_resident_networks: WeakValueDictionary[tuple[str, str, str], Any] = WeakValueDictionary()
 
 
 def resident_model_ids() -> list[str]:
@@ -96,6 +98,14 @@ def resident_model_ids() -> list[str]:
 
 class InferenceNotPermitted(Exception):
     """The model or input does not pass the research-inference gate."""
+
+
+ABSTAIN_ERROR_PREFIXES = ("MODEL_INPUT_", "IMAGE_QUALITY_")
+
+
+def is_input_abstention(reason: str) -> bool:
+    """Return True for typed input-applicability or image-quality refusals that must persist ABSTAIN."""
+    return reason.startswith(ABSTAIN_ERROR_PREFIXES)
 
 
 def record_abstention(db: Session, upload: UploadedFile, model_id: str, reason: str, actor: Optional[User]) -> InferenceRun:
@@ -127,6 +137,11 @@ def research_gate(model: dict) -> dict:
     report_path = bundle.get("evaluation_report_path")
     if not report_path or not _resolve_artifact_path(report_path).exists():
         blockers.append("EVALUATION_REPORT_MISSING")
+    else:
+        try:
+            _report(model)
+        except InferenceNotPermitted as exc:
+            blockers.append(str(exc))
     checkpoint = bundle.get("checkpoint_path")
     if not checkpoint or not _resolve_artifact_path(checkpoint).exists():
         blockers.append("CHECKPOINT_MISSING")
@@ -153,8 +168,29 @@ def _cached_hash(path: str, size: int, mtime_ns: int) -> str:
 
 
 def _report(model: dict) -> dict:
-    path = _resolve_artifact_path(model["artifact_bundle"]["evaluation_report_path"])
-    return json.loads(path.read_text(encoding="utf-8"))
+    bundle = model["artifact_bundle"]
+    path = _resolve_artifact_path(bundle["evaluation_report_path"])
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, UnicodeError) as exc:
+        raise InferenceNotPermitted("EVALUATION_REPORT_INVALID") from exc
+    if not isinstance(report, dict):
+        raise InferenceNotPermitted("EVALUATION_REPORT_INVALID")
+    # Legacy reference reports can lack binding fields. An explicit declaration
+    # must always agree with the actual model whose results are being shown.
+    for key, expected, reason in (
+        ("model_id", model.get("model_id"), "EVALUATION_MODEL_MISMATCH"),
+        ("dataset_version", bundle.get("dataset_version"), "EVALUATION_DATASET_MISMATCH"),
+    ):
+        if report.get(key) is not None and expected is not None and report[key] != expected:
+            raise InferenceNotPermitted(reason)
+    checkpoint = report.get("checkpoint") or {}
+    if not isinstance(checkpoint, dict):
+        raise InferenceNotPermitted("EVALUATION_REPORT_INVALID")
+    declared_hashes = (report.get("checkpoint_sha256"), checkpoint.get("sha256"))
+    if any(value is not None and value != bundle.get("checkpoint_sha256") for value in declared_hashes):
+        raise InferenceNotPermitted("EVALUATION_CHECKPOINT_MISMATCH")
+    return report
 
 
 def evaluation_summary(model: dict) -> dict:
@@ -318,6 +354,13 @@ def _load(model_id: str, checkpoint: str, sha256: str):
 
         network = fasterrcnn_resnet50_fpn_v2(weights=None, weights_backbone=None, min_size=payload["min_size"], max_size=payload["max_size"])
         network.roi_heads.box_predictor = FastRCNNPredictor(network.roi_heads.box_predictor.cls_score.in_features, 2)
+    elif payload["kind"] == "semantic_segmenter" and payload.get("arch") == _RESNET_UNET_ARCH:
+        from ml_training.pretrained_unet import ResNetUNet
+
+        params = payload["arch_params"]
+        network = ResNetUNet(in_channels=params["in_channels"], out_channels=params["out_channels"], pretrained=False)
+    elif payload["kind"] == "semantic_segmenter" and payload.get("arch") != "monai.networks.nets.UNet":
+        raise InferenceNotPermitted("UNSUPPORTED_SEMANTIC_SEGMENTER_ARCH")
     elif payload["kind"] == "semantic_segmenter":
         from monai.networks.nets import UNet
 
@@ -336,6 +379,9 @@ def _load(model_id: str, checkpoint: str, sha256: str):
         payload.pop("optimizer_state_dict", None)
     elif payload["kind"] == "echo_ef_regressor" and payload.get("arch") == echo_inference.ARCH:
         network = echo_inference.build_network()
+    elif payload["kind"] == "ecg_beat_classifier" and payload.get("arch") == "BeatNet":
+        from app.services.ecg_beat_inference import build_network
+        network=build_network(len(payload["classes"]))
     else:
         raise InferenceNotPermitted(f"Unsupported checkpoint kind {payload['kind']}.")
     # Serving needs the network weights and preprocessing metadata, not a
@@ -348,7 +394,11 @@ def _load(model_id: str, checkpoint: str, sha256: str):
 
 
 def load_model(model: dict):
+    from app.services import torch_runtime
+
     bundle = model["artifact_bundle"]
+    # Every inference path loads its network here, in the thread that then runs it (see torch_runtime).
+    torch_runtime.apply()
     with _load_lock:
         network, payload, device = _load(model["model_id"], str(_resolve_artifact_path(bundle["checkpoint_path"])), bundle["checkpoint_sha256"])
     # The registry states where a checkpoint was evaluated (CPU-trained models of 2026-11-14); serving reproduces it.
@@ -437,6 +487,8 @@ def _feature_stages(network, payload: dict) -> list:
     if payload["kind"] == "object_detector":
         body = network.backbone.body
         return [body.layer1, body.layer2, body.layer3, body.layer4]
+    if payload["kind"] == "semantic_segmenter" and payload.get("arch") == _RESNET_UNET_ARCH:
+        return [network.stem, network.layer1, network.layer2, network.layer3, network.layer4]
     return _unet_encoder(network)
 
 
@@ -499,6 +551,13 @@ def image_features(network, payload: dict, device, image: Image.Image) -> list[n
     return [inputs] + [values.cpu().numpy()[0].astype(np.float64) for values in captured]
 
 
+def _checked_logits(values, classes: int):
+    values = np.asarray(values)
+    if values.shape != (classes,) or classes < 1 or not np.isfinite(values).all():
+        raise InferenceNotPermitted("MODEL_OUTPUT_INVALID: expected finite logits matching the registered class map.")
+    return values
+
+
 def classify(network, payload: dict, device, image: Image.Image, clinical_features: Optional[dict] = None) -> dict:
     import torch
 
@@ -506,8 +565,11 @@ def classify(network, payload: dict, device, image: Image.Image, clinical_featur
     captured = []
     hook = network.avgpool.register_forward_hook(lambda _module, _inputs, output: captured.append(output.detach().float().flatten(1))) if payload.get("frozen_linear_head") else None
     try:
-        with torch.no_grad(), precision:
-            logits = network(classifier_tensor(payload, image).to(device)).float().cpu().numpy()[0]
+        with torch.inference_mode(), precision:
+            batch = network(classifier_tensor(payload, image).to(device))
+            if tuple(batch.shape) != (1, len(payload["classes"])):
+                raise InferenceNotPermitted("CLASSIFICATION_OUTPUT_SHAPE_INVALID")
+            logits = batch.float().cpu().numpy()[0]
     finally:
         if hook is not None:
             hook.remove()
@@ -520,6 +582,8 @@ def classify(network, payload: dict, device, image: Image.Image, clinical_featur
     metadata_note = None
     if schema:
         from app.services.skin_metadata import check_serving_features
+        if not isinstance(clinical_features, dict):  # also refused inside check_serving_features; stated for the checks below
+            raise InferenceNotPermitted("Explicit clinical features are required for the image/tabular model")
         try:
             attributes = check_serving_features(clinical_features, schema)
         except ValueError as exc:
@@ -531,12 +595,18 @@ def classify(network, payload: dict, device, image: Image.Image, clinical_featur
         metadata_note = {"fields": sorted(clinical_features), "values": clinical_features,
                          "source": "explicit user-provided research attributes; pending human review",
                          "preprocessing_version": schema["version"], "imputed_fields": [key for key in ("gender",) if not clinical_features.get(key)]}
-    scaled = logits / payload["temperature"]
+    logits = _checked_logits(logits, len(payload["classes"]))
+    temperature = float(payload["temperature"])
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise InferenceNotPermitted("MODEL_TEMPERATURE_INVALID")
+    scaled = logits / temperature
+    if not np.isfinite(scaled).all(): raise InferenceNotPermitted("MODEL_OUTPUT_NUMERIC_RANGE_UNSUPPORTED")
     probabilities = np.exp(scaled - scaled.max())
     probabilities /= probabilities.sum()
     order = np.argsort(-probabilities)
     return {"type": "classification", "classes": [{"class": payload["classes"][i], "probability": float(probabilities[i])} for i in order],
             "top_class": payload["classes"][order[0]], "top_probability": float(probabilities[order[0]]), "numeric_precision": precision_note,
+            "logits": {name: float(value) for name, value in zip(payload["classes"], logits)},  # raw, before temperature
             "probability_semantics": "Softmax after temperature scaling fitted on the internal validation split; not a calibrated clinical probability.",
             **({"clinical_metadata": metadata_note} if metadata_note else {})}
 
@@ -546,9 +616,18 @@ def classify_multilabel(network, payload: dict, device, image: Image.Image) -> d
     import torch
 
     precision, precision_note = multilabel_precision(device)
-    with torch.no_grad(), precision:
-        logits = network(multilabel_tensor(payload, image).to(device)).float().cpu().numpy()[0]
-    probabilities = 1.0 / (1.0 + np.exp(-logits))
+    with torch.inference_mode(), precision:
+        batch = network(multilabel_tensor(payload, image).to(device))
+        if tuple(batch.shape) != (1, len(payload["classes"])):
+            raise InferenceNotPermitted("CLASSIFICATION_OUTPUT_SHAPE_INVALID")
+        logits = batch.float().cpu().numpy()[0]
+    logits = _checked_logits(logits, len(payload["classes"]))
+    # Algebraically identical sigmoid with no overflow at extreme negative logits.
+    probabilities = np.empty_like(logits)
+    positive = logits >= 0
+    probabilities[positive] = 1.0 / (1.0 + np.exp(-logits[positive]))
+    negative_exp = np.exp(logits[~positive])
+    probabilities[~positive] = negative_exp / (1.0 + negative_exp)
     labels = []
     for key, name, probability in zip(payload["label_keys"], payload["classes"], probabilities):
         threshold = float(payload["thresholds"][key])
@@ -564,17 +643,25 @@ def detect(network, payload: dict, device, image: Image.Image) -> dict:
     import torch
     from torchvision.transforms import functional as F
 
-    with torch.no_grad():
+    with torch.inference_mode():
         result = network([F.to_tensor(image.convert("RGB")).to(device)])[0]
     width, height = image.size
     threshold = float(payload["score_threshold"])
     boxes = []
-    for box, score in zip(result["boxes"].cpu().numpy(), result["scores"].cpu().numpy()):
+    coordinates, scores = result["boxes"].cpu().numpy(), result["scores"].cpu().numpy()
+    if scores.ndim != 1 or coordinates.shape != (scores.shape[0], 4) or not np.isfinite(coordinates).all() or not np.isfinite(scores).all() or ((scores < 0) | (scores > 1)).any():
+        raise InferenceNotPermitted("DETECTION_OUTPUT_INVALID")
+    omitted = 0
+    for box, score in zip(coordinates, scores):
         x1, y1, x2, y2 = (float(v) for v in box)
-        boxes.append({"bbox_xyxy": [max(0.0, x1), max(0.0, y1), min(float(width), x2), min(float(height), y2)], "score": float(score),
+        clipped = [min(float(width), max(0.0, x1)), min(float(height), max(0.0, y1)), min(float(width), max(0.0, x2)), min(float(height), max(0.0, y2))]
+        if clipped[0] >= clipped[2] or clipped[1] >= clipped[3]:
+            omitted += 1
+            continue
+        boxes.append({"bbox_xyxy": clipped, "score": float(score),
                       "above_display_threshold": bool(score >= threshold)})
     return {"type": "detection", "class": payload["classes"][0], "coordinate_space": "source image pixels (x right, y down)",
-            "image_size": [width, height], "display_score_threshold": threshold, "boxes": boxes,
+            "image_size": [width, height], "display_score_threshold": threshold, "boxes": boxes, "degenerate_boxes_omitted": omitted,
             "score_semantics": "Detector confidence score; not a probability and not calibrated."}
 
 
@@ -583,13 +670,32 @@ def mask_to_source(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     return np.asarray(Image.fromarray(mask.astype(np.uint8)).resize(size, Image.Resampling.NEAREST), dtype=np.uint8)
 
 
+def segmentation_foreground_label(payload: dict) -> str:
+    """A single declared class is more precise than a legacy union label."""
+    classes = payload.get("classes") or []
+    if len(classes) == 1 and isinstance(classes[0], str) and classes[0].strip():
+        return classes[0].strip()
+    label = payload.get("foreground_label")
+    return label.strip() if isinstance(label, str) and label.strip() else "foreground"
+
+
 def segment(network, payload: dict, device, image: Image.Image) -> dict:
     import torch
     from pycocotools import mask as coco_mask
 
     precision, precision_note = evaluated_precision(device, payload)
-    with torch.no_grad(), precision:
-        prediction = network(segmenter_tensor(payload, image).to(device)).float().argmax(1).cpu().numpy()[0].astype(np.uint8)
+    augmentation = payload.get("test_time_augmentation")
+    if augmentation not in (None, "hflip"):
+        raise InferenceNotPermitted("UNSUPPORTED_TEST_TIME_AUGMENTATION")
+    with torch.inference_mode(), precision:
+        tensor = segmenter_tensor(payload, image).to(device)
+        logits = network(tensor).float()
+        if augmentation == "hflip":
+            # The same flip averaging the trainer used for validation and the once-only test (ml_training/segment.py).
+            logits = (logits + torch.flip(network(torch.flip(tensor, dims=[3])).float(), dims=[3])) / 2
+        if logits.ndim != 4 or logits.shape[0] != 1 or logits.shape[1] != len(payload["classes"])+1 or len(payload["classes"]) > 255 or min(logits.shape[2:]) <= 0 or not torch.isfinite(logits).all():
+            raise InferenceNotPermitted("SEGMENTATION_OUTPUT_INVALID")
+        prediction = logits.argmax(1).cpu().numpy()[0].astype(np.uint8)
     source = mask_to_source(prediction, image.size)
     segments = []
     for index, name in enumerate(payload["classes"], start=1):
@@ -600,22 +706,31 @@ def segment(network, payload: dict, device, image: Image.Image) -> dict:
         rle = coco_mask.encode(binary)
         segments.append({"class_index": index, "segment": name, "area_px": area, "rle": {"size": rle["size"], "counts": rle["counts"].decode("ascii")}})
     return {"type": "segmentation", "coordinate_space": "source image pixels", "image_size": list(image.size),
-            "segments": segments, "vessel_area_px": int((source > 0).sum()), "foreground_label": payload.get("foreground_label", "vessel"),
+            "segments": segments, "foreground_area_px": int((source > 0).sum()),
+            "vessel_area_px": int((source > 0).sum()), "foreground_label": segmentation_foreground_label(payload),
+            "foreground_classes": list(payload["classes"]),
             "numeric_precision": precision_note, "encoding": "COCO RLE per segment (column-major)"}
 
 
+from app.services.performance import timed
+
+@timed("inference")
 def run_model(model: dict, image_path: Path, options: Optional[dict] = None) -> dict:
     with _inference_lock:
         network, payload, device = load_model(model)
-        image, orientation = open_raster(image_path)
-        if payload["kind"] == "image_classifier":
-            output = classify(network, payload, device, image, (options or {}).get("clinical_features"))
-        elif payload["kind"] == "image_multilabel_classifier":
-            output = classify_multilabel(network, payload, device, image)
-        elif payload["kind"] == "object_detector":
-            output = detect(network, payload, device, image)
-        else:
-            output = segment(network, payload, device, image)
+        try:
+            image, orientation = open_raster(image_path)
+        except ImagingReadError as exc:
+            raise InferenceNotPermitted("MODEL_INPUT_INCOMPATIBLE: the uploaded raster image could not be decoded safely.") from exc
+        with image:
+            if payload["kind"] == "image_classifier":
+                output = classify(network, payload, device, image, (options or {}).get("clinical_features"))
+            elif payload["kind"] == "image_multilabel_classifier":
+                output = classify_multilabel(network, payload, device, image)
+            elif payload["kind"] == "object_detector":
+                output = detect(network, payload, device, image)
+            else:
+                output = segment(network, payload, device, image)
         output["exif_orientation_applied"] = orientation
         return output
 
@@ -683,7 +798,11 @@ def _suffix(name: str) -> str:
 
 
 def _usable(record: UploadedFile) -> bool:
-    return bool(record.is_associated) and record.withdrawn_at is None
+    return (
+        bool(record.is_associated)
+        and record.withdrawn_at is None
+        and getattr(record, "superseded_by_file_id", None) is None
+    )
 
 
 def check_input(model: dict, file_record: UploadedFile, declared_input_type: str, options: Optional[dict] = None,
@@ -780,7 +899,8 @@ def resolve_demographics(file_record: UploadedFile, options: dict, db: Optional[
 
     Nothing is read from OCR or extracted text; without both values the run is refused."""
     age, sex = options.get("age_years"), options.get("sex")
-    sources, warnings = [], []
+    sources: list[str] = []
+    warnings: list[str] = []
     if age is not None or sex is not None:
         sources.append("DECLARED_IN_REQUEST")
     if (age is None or sex is None) and db is not None:
@@ -817,7 +937,7 @@ def resolve_demographics(file_record: UploadedFile, options: dict, db: Optional[
 
 
 def prepare_input(model: dict, file_record: UploadedFile, companion: Optional[UploadedFile], options: Optional[dict] = None,
-                  db: Optional[Session] = None, declared_input_type: str = ""):
+                  db: Optional[Session] = None, declared_input_type: str = "", *, check_inline_distribution: bool = True):
     """Read the upload and check its content against the model's input contract.
 
     Runs in the API before a job is queued (so refusals are typed) and again at execution.
@@ -844,9 +964,15 @@ def prepare_input(model: dict, file_record: UploadedFile, companion: Optional[Up
             with upload_store.materialize(Path(file_record.file_path)) as plain:
                 return reader(plain, envelope)
         if kind == "echo_video":
+            from app.services import job_queue
+
             with upload_store.materialize(Path(file_record.file_path)) as plain:
                 video = echo_inference.read_video(plain)
             echo_inference.check_video(video, model["artifact_bundle"].get("input_envelope") or {})
+            # In inline execution the network runs in this process anyway, so OOD refusals return HTTP 400 + ABSTAIN
+            # before a job is queued (mirroring image_2d); in worker mode check_echo_distribution runs in the worker.
+            if check_inline_distribution and job_queue.execution_mode() == "inline":
+                check_echo_distribution(model, video)
             return video
     except (ecg_inference.EcgInputError, volume_inference.VolumeInputError) as exc:
         raise InferenceNotPermitted(f"MODEL_INPUT_INCOMPATIBLE: {exc}") from exc
@@ -964,21 +1090,25 @@ def series_model_images(model: dict, hounsfield: np.ndarray) -> list[Image.Image
     return images
 
 
-def run_head_ct_series(model: dict, prepared: HeadCtSeries) -> dict:
-    """Per-slice haemorrhage labels for every slice of the series that passes the applicability reference."""
+def run_head_ct_series(model: dict, prepared: HeadCtSeries, progress: Optional[Callable[[int, int], None]] = None) -> dict:
+    """Per-slice haemorrhage labels for every slice of the series that passes the applicability reference.
+
+    ``progress(done, total)`` is called after each slice; a background job uses it to report progress and to stop at
+    the next slice when cancelled (it raises, and no output is recorded)."""
     reference = ood_reference(model)
     window = model["dicom_window"]
     per_slice = head_ct_series_mode(model) == "per_slice"
     slices = []
     with _inference_lock:
         network, payload, device = load_model(model)
-        for index, image in enumerate(series_model_images(model, prepared.hounsfield)):
+        images = series_model_images(model, prepared.hounsfield)
+        for index, image in enumerate(images):
             features = image_features(network, payload, device, image)
             try:
                 value = _combined_score(reference, image_ood.stage_scores(reference, [stage[None] for stage in features])[0])
             except image_ood.OodReferenceError as exc:
                 raise InferenceNotPermitted(f"{exc}: the applicability reference does not match this network's feature stages.") from exc
-            entry = {"slice_index": index, "upload_id": prepared.ordered_upload_ids[index] if index < len(prepared.ordered_upload_ids) else None,
+            entry: dict[str, Any] = {"slice_index": index, "upload_id": prepared.ordered_upload_ids[index] if index < len(prepared.ordered_upload_ids) else None,
                      "applicability_score": round(value, 3)}
             if value > reference["threshold"]:
                 entry["status"] = "REFUSED_OUT_OF_DISTRIBUTION"
@@ -987,6 +1117,8 @@ def run_head_ct_series(model: dict, prepared: HeadCtSeries) -> dict:
                 entry.update(status="ANALYSED", labels=result["labels"], positive_labels=result["positive_labels"])
                 precision = result["numeric_precision"]
             slices.append(entry)
+            if progress is not None:
+                progress(index + 1, len(images))
     analysed = [item for item in slices if item["status"] == "ANALYSED"]
     refused = len(slices) - len(analysed)
     meta = reference["metadata"]
@@ -1113,14 +1245,20 @@ def check_document_photograph(image_path: Path) -> dict:
     document is refused before any image model sees it."""
     from app.services.film_processing import assess_raster
 
-    assessment = assess_raster(image_path)
+    try:
+        assessment = assess_raster(image_path)
+    except ImagingReadError as exc:
+        raise InferenceNotPermitted("MODEL_INPUT_INCOMPATIBLE: the uploaded raster image could not be decoded safely.") from exc
     if assessment["inference_eligibility"] == "ABSTAIN_FILM_INPUT":
         raise InferenceNotPermitted(
-            "MODEL_INPUT_PHOTOGRAPHED_FILM: suspected photographed CT film or montage. "
+            "MODEL_INPUT_PHOTOGRAPHED_FILM: suspected photograph of medical film; modality and panel layout are not established. "
             "Native-image model inference abstained. Use linked film-panel previews and report evidence; "
             "no patient-space geometry or AI lesion mask is available. Source assessment requires review."
         )
-    lines = printed_text_lines(image_path)
+    try:
+        lines = printed_text_lines(image_path)
+    except ImagingReadError as exc:
+        raise InferenceNotPermitted("MODEL_INPUT_INCOMPATIBLE: the uploaded raster image could not be decoded safely.") from exc
     if lines is not None and lines >= DOCUMENT_TEXT_LINE_LIMIT:
         raise InferenceNotPermitted(
             f"MODEL_INPUT_INCOMPATIBLE: this image looks like a photograph or scan of a printed document "
@@ -1150,40 +1288,44 @@ def check_distribution(model: dict, image_path: Path) -> dict:
     """Refuse an image whose features lie outside the model's training distribution, whatever
     modality the user declared (e.g. a phone photograph of an X-ray film sent to an endoscopy model)."""
     reference = ood_reference(model)
-    image = open_raster(image_path)[0]
-    quality = model.get("input_quality")
-    if quality:
-        if min(image.size) < quality["min_dimension"]:
-            raise InferenceNotPermitted("IMAGE_QUALITY_INSUFFICIENT_DIMENSIONS: skin-lesion input is too small")
-        intensity_std = float(np.asarray(image.convert("L").resize((128, 128)), dtype=float).std())
-        if not np.isfinite(intensity_std) or intensity_std < quality["min_intensity_std"]:
-            raise InferenceNotPermitted("IMAGE_QUALITY_INSUFFICIENT_CONTRAST: near-uniform skin-lesion input")
-        if quality.get("min_chroma") is not None:
-            pixels = np.asarray(image.convert("RGB").resize((128, 128)), dtype=np.float32)
-            chroma = float((np.abs(pixels[..., 0] - pixels[..., 1]) + np.abs(pixels[..., 1] - pixels[..., 2])).mean() / 2)
-            if chroma < quality["min_chroma"]:
-                raise InferenceNotPermitted("IMAGE_QUALITY_ACHROMATIC_INPUT: this research model requires a colour clinical skin photograph")
-    with _inference_lock:
-        network, payload, device = load_model(model)
-        features = image_features(network, payload, device, image)
-        try:
-            stages = image_ood.stage_scores(reference, [values[None] for values in features])[0]
-        except image_ood.OodReferenceError as exc:
-            raise InferenceNotPermitted(f"{exc}: the applicability reference does not match this network's feature stages.") from exc
-        value = _combined_score(reference, stages)
-        explanation = refusal_explanation(reference, stages, image, network, payload, device) if value > reference["threshold"] else ""
-    meta = reference["metadata"]
-    result = {"applicability_score": round(value, 3), "applicability_limit": round(reference["threshold"], 3),
-              "score_version": meta["score_version"],
-              "calibration": f"{meta['calibration_quantile']:.3g} quantile of {meta['calibration_n']} validation images",
-              "status": "PASSED"}
-    if value > reference["threshold"]:
-        raise InferenceNotPermitted(
-            f"MODEL_INPUT_OUT_OF_DISTRIBUTION: this image is unlike the images {model['display_name']} was trained on "
-            f"(applicability score {value:,.2f}; limit {reference['threshold']:.2f}, the {meta['calibration_quantile']:.3g} quantile of its "
-            f"validation images). {explanation}The model was not run. Check the modality and upload a native frame of the kind the model was trained on."
-        )
-    return result
+    try:
+        opened = open_raster(image_path)[0]
+    except ImagingReadError as exc:
+        raise InferenceNotPermitted("MODEL_INPUT_INCOMPATIBLE: the uploaded raster image could not be decoded safely.") from exc
+    with opened as image:
+        quality = model.get("input_quality")
+        if quality:
+            if min(image.size) < quality["min_dimension"]:
+                raise InferenceNotPermitted("IMAGE_QUALITY_INSUFFICIENT_DIMENSIONS: skin-lesion input is too small")
+            intensity_std = float(np.asarray(image.convert("L").resize((128, 128)), dtype=float).std())
+            if not np.isfinite(intensity_std) or intensity_std < quality["min_intensity_std"]:
+                raise InferenceNotPermitted("IMAGE_QUALITY_INSUFFICIENT_CONTRAST: near-uniform skin-lesion input")
+            if quality.get("min_chroma") is not None:
+                pixels = np.asarray(image.convert("RGB").resize((128, 128)), dtype=np.float32)
+                chroma = float((np.abs(pixels[..., 0] - pixels[..., 1]) + np.abs(pixels[..., 1] - pixels[..., 2])).mean() / 2)
+                if chroma < quality["min_chroma"]:
+                    raise InferenceNotPermitted("IMAGE_QUALITY_ACHROMATIC_INPUT: this research model requires a colour clinical skin photograph")
+        with _inference_lock:
+            network, payload, device = load_model(model)
+            features = image_features(network, payload, device, image)
+            try:
+                stages = image_ood.stage_scores(reference, [values[None] for values in features])[0]
+            except image_ood.OodReferenceError as exc:
+                raise InferenceNotPermitted(f"{exc}: the applicability reference does not match this network's feature stages.") from exc
+            value = _combined_score(reference, stages)
+            explanation = refusal_explanation(reference, stages, image, network, payload, device) if value > reference["threshold"] else ""
+        meta = reference["metadata"]
+        result = {"applicability_score": round(value, 3), "applicability_limit": round(reference["threshold"], 3),
+                  "score_version": meta["score_version"],
+                  "calibration": f"{meta['calibration_quantile']:.3g} quantile of {meta['calibration_n']} validation images",
+                  "status": "PASSED"}
+        if value > reference["threshold"]:
+            raise InferenceNotPermitted(
+                f"MODEL_INPUT_OUT_OF_DISTRIBUTION: this image is unlike the images {model['display_name']} was trained on "
+                f"(applicability score {value:,.2f}; limit {reference['threshold']:.2f}, the {meta['calibration_quantile']:.3g} quantile of its "
+                f"validation images). {explanation}The model was not run. Check the modality and upload a native frame of the kind the model was trained on."
+            )
+        return result
 
 
 def _combined_score(reference: dict, stages: np.ndarray) -> float:
@@ -1264,15 +1406,19 @@ MAPPING_STATUS = {"image_2d": "NOT_MAPPABLE: RESEARCH_MODEL_OUTPUT_2D_SOURCE_COO
 
 
 def execute_research_inference(db: Session, file_record: UploadedFile, model_id: str, declared_input_type: str,
-                               actor: Optional[User], options: Optional[dict] = None, series: Optional[dict] = None) -> InferenceRun:
+                               actor: Optional[User], options: Optional[dict] = None, series: Optional[dict] = None,
+                               progress: Optional[Callable[[int, int], None]] = None) -> InferenceRun:
     """Run a research model on one upload, or (``series``: the assembled report and its ordered
-    upload records) on a multi-file DICOM series, and record the output pending review."""
+    upload records) on a multi-file DICOM series, and record the output pending review.
+    ``progress`` receives (slices done, slices) during a head CT series; an exception it raises stops the run
+    before anything is recorded."""
     with ExitStack() as stack:
-        return _execute_research_inference(db, file_record, model_id, declared_input_type, actor, options, series, stack)
+        return _execute_research_inference(db, file_record, model_id, declared_input_type, actor, options, series, stack, progress)
 
 
 def _execute_research_inference(db: Session, file_record: UploadedFile, model_id: str, declared_input_type: str,
-                                actor: Optional[User], options: Optional[dict], series: Optional[dict], stack: ExitStack) -> InferenceRun:
+                                actor: Optional[User], options: Optional[dict], series: Optional[dict], stack: ExitStack,
+                                progress: Optional[Callable[[int, int], None]] = None) -> InferenceRun:
     model = get_model(model_id)
     bundle = model["artifact_bundle"]
     kind = model.get("inference_input", "image_2d")
@@ -1299,10 +1445,10 @@ def _execute_research_inference(db: Session, file_record: UploadedFile, model_id
             "spacing_mm": report["spacing_mm"], "assembly_warnings": report["warnings"], "input_warnings": getattr(prepared, "warnings", []),
             **({"cardiac_phase": report["phase"], "phase_trigger_times_ms": report["phase_trigger_times_ms"]} if "phase" in report else {}),
         }
-        content_check = {"status": "PASSED", "checks": CONTENT_CHECKS[check_key], "dicom_series": series_provenance}
+        content_check: dict[str, Any] = {"status": "PASSED", "checks": CONTENT_CHECKS[check_key], "dicom_series": series_provenance}
         if kind == "head_ct_series":
             content_check["series_geometry"] = prepared.checks
-            precomputed_output = run_head_ct_series(model, prepared)
+            precomputed_output = run_head_ct_series(model, prepared, progress=progress)
             content_check["distribution"] = {"status": "PASSED", **precomputed_output["applicability"],
                                              "slices_refused": precomputed_output["slices_refused"]}
         elif declared_input_type == CARDIAC_SERIES_INPUT:
@@ -1319,7 +1465,7 @@ def _execute_research_inference(db: Session, file_record: UploadedFile, model_id
             content_check["dicom_frame"] = dicom_conversion
     else:
         companion = check_input(model, file_record, declared_input_type, options, db)
-        prepared = prepare_input(model, file_record, companion, options, db)
+        prepared = prepare_input(model, file_record, companion, options, db, check_inline_distribution=False)
         content_check = {"status": "PASSED", "checks": CONTENT_CHECKS[check_key]}
         if kind == "echo_video":
             content_check["video"] = echo_inference.check_video(prepared, bundle.get("input_envelope") or {})
@@ -1338,6 +1484,9 @@ def _execute_research_inference(db: Session, file_record: UploadedFile, model_id
         else:
             output = run_prepared(model, prepared)
         output["input_content_check"] = content_check
+        output["confidence_contract"] = confidence_contract(model_id, bundle["checkpoint_sha256"], output)
+    except InferenceNotPermitted:
+        raise
     except Exception as exc:
         logger.exception("Research model %s failed for upload %s", model_id, file_record.id)
         db.rollback()
@@ -1350,6 +1499,9 @@ def _execute_research_inference(db: Session, file_record: UploadedFile, model_id
         db.commit()
         log_audit_event(db=db, action="RESEARCH_INFERENCE_FAILED", resource_type="ANALYSIS_JOB", resource_id=str(run.id), user=actor,
                         details={"case_id": file_record.case_id, "file_id": file_record.id, "model_id": model_id, "error_type": type(exc).__name__})
+        from app.services import job_queue
+
+        job_queue.attach_failure_result_ref(exc, inference_run_id=run.id, run_status=EvidenceStatus.ERROR.value)
         raise
     exec_ms = round((time.perf_counter() - start) * 1000, 2)
     run = InferenceRun(case_id=file_record.case_id, file_id=file_record.id, modality=file_record.modality, model_name=model_id,

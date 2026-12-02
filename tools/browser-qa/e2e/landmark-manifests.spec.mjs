@@ -1,5 +1,6 @@
 // Runs only on the isolated Playwright stack. Coordinates and report are synthetic.
 import { expect, test } from "@playwright/test";
+import { analysisRun } from "./jobs.mjs";
 
 test("landmark UI submits explicit measured pairs and refuses self-approval", async ({ page }) => {
   // The registered account signs this browser in by its HttpOnly cookie; the test's own API calls use a bearer token.
@@ -22,15 +23,32 @@ test("landmark UI submits explicit measured pairs and refuses self-approval", as
   expect(upload.status()).toBe(201);
   const uploadId = (await upload.json()).id;
   const job = await page.request.post(`/api/v1/uploads/${uploadId}/analysis-jobs`, { headers });
-  expect(job.status()).toBe(201);
+  // Queued for the worker (202), then awaited: the stored analysis run must be complete before its findings are used.
+  expect(job.status()).toBe(202);
+  const analysis = await analysisRun(page.request, headers.Authorization.slice("Bearer ".length), job, { label: "landmark report" });
+  expect(analysis.status).toBe("COMPLETED");
   const findings = await (await page.request.get(`/api/v1/cases/${caseId}/findings`, { headers })).json();
   // A report finding's label summarises its statements; the lesion is one of the statements.
   const finding = findings.find(item => (item.report_statements ?? []).some(statement => /lesion/i.test(statement.entity ?? "")));
   expect(finding).toBeTruthy();
+  const source = [[0, 0, 0], [20, 0, 0], [0, 20, 0], [0, 0, 20], [7, 8, 9], [4, 6, 8]];
+  const gate = await page.request.post(`/api/v1/findings/${finding.id}/registration-gate`, {
+    headers, data: { finding_id: finding.id, coordinate_frame: "SYNTHETIC_DECLARED_MM", landmarks_source: source,
+      landmarks_target: source.map(([x, y, z]) => [x + 5, y + 6, z + 7]), threshold_mm: 3 },
+  });
+  expect(gate.status()).toBe(200);
+  const evaluation = await gate.json();
+  expect(evaluation.registration_quality_passed).toBe(true);
+  expect(evaluation.passed_gate).toBe(false);
+  expect(evaluation.representation_level).toBe("L1");
   await page.evaluate(id => localStorage.setItem("medtwin.selectedCase", String(id)), caseId);
   await page.goto("/anatomy-studio");
-  await page.getByText("Case landmark manifests — L2 research gate", { exact: true }).click();
+  await page.getByText("Case landmark manifests — coordinate review", { exact: true }).click();
   await page.locator("#landmark-finding").selectOption(String(finding.id));
+  await page.getByText("Registration evaluation history", { exact: true }).click();
+  await expect(page.getByText(new RegExp(`Evaluation #${evaluation.evaluation_id} — EVALUATED`))).toBeVisible();
+  const evaluationCard = page.getByText(new RegExp(`Evaluation #${evaluation.evaluation_id} — EVALUATED`)).locator("..");
+  await expect(evaluationCard.getByText(/Historical claims remain unvalidated/)).toBeVisible();
   await page.getByText("Propose measured landmark correspondences", { exact: true }).click();
   await expect(page.locator("#landmark-limit")).toHaveValue("");
   await expect(page.locator("#landmark-fit")).toHaveValue("");
@@ -47,14 +65,14 @@ test("landmark UI submits explicit measured pairs and refuses self-approval", as
   await page.locator("#landmark-held-out").fill(JSON.stringify(heldOut));
   await page.getByLabel("These measurements belong to this case/finding", { exact: false }).check();
   await page.getByRole("button", { name: "Submit for independent review" }).click();
-  await expect(page.getByText(/Manifest #\d+ proposed\./)).toBeVisible();
+  await expect(page.getByText(/Manifest #\d+ proposed for coordinate review\./)).toBeVisible();
   const manifests = await (await page.request.get(`/api/v1/findings/${finding.id}/landmark-manifests`, { headers })).json();
   const manifest = manifests.at(-1);
   expect(manifest.status).toBe("PROPOSED");
   expect(manifest.fit_landmarks).toEqual(fit);
   await page.locator("summary").filter({ hasText: `Manifest #${manifest.id}` }).click();
-  await expect(page.getByRole("table").filter({ has: page.getByText("Fitting landmarks — millimetres", { exact: true }) })).toBeVisible();
+  await expect(page.getByRole("table").filter({ has: page.getByText("Fitting landmarks — declared millimetres (source geometry unverified)", { exact: true }) })).toBeVisible();
   await expect(page.getByText(/The proposer cannot approve or reject their own manifest/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve manifest", exact: true })).toHaveCount(0);
-  await expect(page.getByText(/L3 patient-specific reconstruction is unavailable/)).toBeVisible();
+  await expect(page.getByText(/L3 patient-specific reconstruction are unvalidated/)).toBeVisible();
 });

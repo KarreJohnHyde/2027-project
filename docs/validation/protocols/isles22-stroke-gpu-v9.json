@@ -1,0 +1,43 @@
+{
+  "schema_version": "medtwin.v9-training-protocol.v1",
+  "protocol_id": "isles22-stroke-gpu-v9",
+  "prepared_on": "2026-11-26",
+  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
+  "runs_approved": false,
+  "promotion_approved": false,
+  "model_id": "brain_mri_stroke_lesion_segresnet",
+  "task_id": "isles22-dwi-adc",
+  "approvals": {
+    "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
+    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~5.5 h GPU under unchanged 77/70 C guard).",
+    "promotion": "NOT APPROVED."
+  },
+  "data": {
+    "dataset_id": "isles22-dwi-adc",
+    "licence": "CC BY 4.0 (ISLES 2022, multi-centre stroke MRI)",
+    "manifest_path": "_derived/datasets/isles22-dwi-adc/manifest.json",
+    "manifest_sha256": "6555d7a70f0b9eca1e2a893da112800e3a3b20875a0a4d282230b2b57c06d77b",
+    "train_val_diagnostics": "174 train patients / 38 val patients, 0 patient overlap; DWI+ADC multi-channel MRI with slice thickness 2.0-4.8 mm.",
+    "test_split_status": "TEST_EXPOSED_SECONDARY",
+    "test_split_note": "38 test patients previously scored (stroke lesion Dice 0.7521 [0.666, 0.822]). Anisotropic 2-4.8 mm spacing and punctate embolic infarcts cause outliers."
+  },
+  "baseline": {
+    "checkpoint_sha256": "058be494f9b04b603fa47bfc7425707bb6802408eac37d5ce8daa910a86d14ca",
+    "mean_case_macro_dice": 0.7521,
+    "dice_ischaemic_stroke_lesion": 0.7521,
+    "gap_to_strict_0_98": -0.2279
+  },
+  "training": {
+    "device": "gpu",
+    "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
+    "candidates": ["segresnet_ds_dwi_adc_flair_v2", "nnunet_3d_fullres_dwi_adc", "swin_unetr_stroke"],
+    "input_resolution_mm": [1.5, 1.5, 2.0],
+    "regularization": "per-channel z-score normalization within brain foreground, lesion-wise F1 + DiceCE + focal Tversky loss for punctate infarcts",
+    "estimated_gpu_hours": 5.5
+  },
+  "targets": {
+    "intermediate_research_gate": "ischaemic_stroke_lesion Dice >= 0.81 and lesion-wise F1 >= 0.82 on multi-centre splits",
+    "v9_strict_objective": "ischaemic_stroke_lesion Dice > 0.98 and lesion-wise recall > 0.98 (documenting small-embolus inter-rater ceiling if capped)",
+    "external_validation_required": true
+  }
+}

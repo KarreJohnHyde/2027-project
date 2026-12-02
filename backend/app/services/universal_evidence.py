@@ -12,7 +12,7 @@ import json
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models.entities import Case, Examination, UploadedFile, InferenceRun, Finding, ClinicalReportStatement, MedicalMeasurement, HumanReview, ConcordanceRecord
+from app.models.entities import Case, Examination, UploadedFile, InferenceRun, Finding, ClinicalReportStatement, MedicalMeasurement, HumanReview
 from app.schemas.universal_intelligence import EvidenceNode
 from app.services.effective_evidence import correction_index, effective_record, MEASUREMENT_FIELDS, STATEMENT_FIELDS
 from app.services.evidence_synthesis import eligible_upload
@@ -20,9 +20,11 @@ from app.services.measurement_identity import duplicate_map
 from app.services.report_runs import superseded_report_run_ids
 from app.services.anatomy_evidence import SYSTEM_LABELS
 from app.services.terminology import convert
+from app.services.report_alignment import align, native_claims
+from app.services.organ_case_evidence import native_output_labels
 
 NOTICE = "Research evidence navigation only. Source mentions and model outputs are not diagnoses or independently confirmed disease probabilities. Anatomy links are schematic lexical associations, not patient registration. Conflicts require human review."
-LIMITS = {"nodes": 1600, "edges": 3200, "rows_per_kind": 256, "conflicts": 40}
+LIMITS = {"nodes": 1600, "edges": 3200, "rows_per_kind": 256, "conflicts": 40, "report_model_comparisons": 256}
 
 
 def value(item):
@@ -31,6 +33,25 @@ def value(item):
 
 def stamp(item):
     return item.isoformat() if item else None
+
+
+def _input_lineage_current(provenance, uploads, case_id):
+    def current(identifier, digest):
+        upload = uploads.get(identifier) if type(identifier) is int else None
+        return eligible_upload(upload, case_id) and upload.file_hash == digest
+
+    if "companion_file_id" in provenance or "companion_file_sha256" in provenance:
+        if not current(provenance.get("companion_file_id"), provenance.get("companion_file_sha256")):
+            return False
+    if "dicom_series" in provenance:
+        series = provenance["dicom_series"]
+        if not isinstance(series, dict):
+            return False
+        ids, hashes = series.get("ordered_upload_ids"), series.get("file_sha256")
+        if not isinstance(ids, list) or not isinstance(hashes, list) or not ids or len(ids) != len(hashes) or len(ids) > len(uploads):
+            return False
+        return all(current(identifier, digest) for identifier, digest in zip(ids, hashes))
+    return True
 
 
 def build_graph(case: Case, db: Session) -> dict:
@@ -119,18 +140,43 @@ def build_graph(case: Case, db: Session) -> dict:
         truncated |= len(retained) > cap
         reviews = list(retained.values())[:cap]
     for row in findings.values():
+        from app.services.registration_authority import public_mapping_state
+        mapping_state=public_mapping_state(row.representation_level,row.anatomical_region,row.mapping_status)
         run = runs[row.inference_run_id]
+        source = uploads[run.file_id]
+        run_node = nodes.get(f"model_run:{run.id}")
+        if not run_node:
+            continue
         provenance = row.evidence_provenance if isinstance(row.evidence_provenance, dict) else {}
         review = latest.get(row.id)
         status = value(review.review_status if review else row.review_status)
-        active = (nodes[f"model_run:{run.id}"]["details"]["active_evidence"] and not row.failure_reason
+        active = (run_node["details"]["active_evidence"] and not row.failure_reason
                   and status not in {"REJECTED", "REJECT", "ERROR", "ABSTAIN", "NOT_ELIGIBLE"})
+        linked = (value(run.status) == "COMPLETED" and not run.error_message
+                  and source.modality == run.modality == row.modality)
+        checkpoint = provenance.get("checkpoint_sha256")
+        comparable = []
+        native_labels, output_truncated, output_type = [], False, None
+        if (active and linked and value(source.modality) == "IMAGE" and not row.is_demo
+                and provenance.get("source") == "MODEL_INFERENCE" and run.model_name == provenance.get("model_id")
+                and provenance.get("source_file_sha256") == source.file_hash
+                and isinstance(checkpoint, str) and len(checkpoint) == 64 and run.model_version == checkpoint[:16]
+                and isinstance(provenance.get("output"), dict)):
+            comparable = native_claims(run.model_name, provenance["output"])
+            if _input_lineage_current(provenance, uploads, case.id):
+                native_labels, output_truncated = native_output_labels(provenance["output"], comparable)
+                output_type = provenance["output"].get("type")
         key = add("finding", row.id, row.label, source_file_id=run.file_id, finding_id=row.id,
                   examination_id=uploads[run.file_id].examination_id if uploads[run.file_id].examination_id in exams else None,
                   timestamp=stamp(row.created_at), review_status=status,
-                  details={"active_evidence": bool(active), "category": row.category,
+                  details={"active_evidence": bool(active), "category": row.category, "run_id": run.id,
+                      "linked_modality": value(source.modality) if linked else None, "comparable_model_outputs": comparable,
+                      "report_source_consistent": all(provenance[k] == source.file_hash
+                          for k in ("input_hash", "source_file_sha256") if k in provenance),
+                      "native_output_labels": native_labels, "native_output_type": output_type if isinstance(output_type, str) else None,
+                      "native_output_labels_truncated": output_truncated,
                       "failure_reason": row.failure_reason, "source_file_sha256": uploads[run.file_id].file_hash,
-                      "representation_level": value(row.representation_level), "mapping_status": row.mapping_status,
+                      **mapping_state,
                       "raw_confidence": row.raw_confidence, "calibrated_confidence": row.calibrated_confidence,
                       "calibration_status": row.calibration_status, "is_demo": row.is_demo,
                       "model_provenance": {key: provenance[key] for key in ("source", "output_status", "model_id", "checkpoint_sha256", "dataset_version", "dataset_license", "held_out_evaluation", "declared_input_type", "anatomy_system_of_model") if key in provenance}})
@@ -164,6 +210,8 @@ def build_graph(case: Case, db: Session) -> dict:
                   source_span=row.source_span, source_page=row.source_page, source_start=row.source_span_start,
                   source_end=row.source_span_end, assertion=effective["negation"], review_status=finding["review_status"],
                   timestamp=stamp(row.created_at), details={"active_evidence": bool(active), **effective,
+                      "source_file_sha256": upload.file_hash, "source_modality": finding["details"]["linked_modality"],
+                      "anatomy_system": row.anatomy_system if effective["anatomical_site"] == row.anatomical_site and effective["entity"] == row.entity else None,
                       "experiencer": row.experiencer, "category": row.category, "original": original,
                       "correction_state": overlay["correction_state"], "applied_review_id": overlay["applied_review_id"]})
         edge(finding["id"], key, "EXTRACTED_STATEMENT")
@@ -239,19 +287,20 @@ def build_graph(case: Case, db: Session) -> dict:
                 a, b = left["details"], right["details"]
                 if a["unit"] != b["unit"] and convert(a["name"], 0, a["unit"], b["unit"]) is None:
                     conflict("INCOMPATIBLE_UNITS_REVIEW_REQUIRED", left["id"], right["id"], reason="No registered conversion; numeric values were not compared or corrected.")
-    for row in rows(ConcordanceRecord):
-        left, right = nodes.get(f"statement:{row.report_statement_id}"), nodes.get(f"finding:{row.model_finding_id}")
-        if (not row.is_discordant or row.review_flag == "UNCOMPARABLE" or not left or not right
-                or not left["details"].get("active_evidence") or not right["details"].get("active_evidence")
-                or not left.get("examination_id") or left.get("examination_id") != right.get("examination_id")
-                or str(left["details"].get("temporality") or "").upper() != "CURRENT"):
-            continue
-        conflict("RECORDED_REPORT_MODEL_DISCORDANCE", left["id"], right["id"], concordance_record_id=row.id,
-                 review_flag=row.review_flag, reason="Existing recorded comparison; neither source is resolved or overwritten.")
+    comparisons, comparison_truncated = align(nodes, LIMITS["report_model_comparisons"])
+    truncated |= comparison_truncated
+    for comparison in comparisons:
+        left = f"statement:{comparison['report_statement_id']}"
+        right = f"finding:{comparison['model_finding_id']}"
+        edge(left, right, "COMPARED_WITHIN_EXAMINATION")
+        if comparison["is_discordant"]:
+            conflict("REPORT_MODEL_DISCORDANCE", left, right, model_label=comparison["model_label"],
+                     review_flag=comparison["review_flag"], reason=comparison["notes"])
     present = {value(row.modality) for row in uploads.values() if eligible_upload(row, case.id)}
     graph = {"schema_version": "medtwin.evidence-graph.v1", "case_id": case.id,
              "nodes": [EvidenceNode.model_validate(node).model_dump() for node in sorted(nodes.values(), key=lambda n: n["id"])], "edges": sorted({e["id"]: e for e in edges}.values(), key=lambda e: e["id"]),
-             "conflicts": conflicts, "missing_modalities": sorted({"IMAGE", "ECG", "REPORT"} - present),
+             "conflicts": conflicts, "report_model_comparisons": comparisons,
+             "missing_modalities": sorted({"IMAGE", "ECG", "REPORT"} - present),
              "limits": LIMITS.copy(), "truncated": bool(truncated), "notice": NOTICE}
     graph["data_version"] = sha256(json.dumps(graph, sort_keys=True, separators=(",", ":"), default=str).encode()).hexdigest()
     return graph

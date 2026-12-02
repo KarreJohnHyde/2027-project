@@ -1,23 +1,10 @@
-"""Research classifiers on public clinical tables from the UCI Machine Learning Repository (CC BY 4.0).
+"""UCI dataset loaders and historical split helpers, with safe development CLI.
 
-Each cohort is downloaded by scripts/acquire_approved_public_datasets.py (owner approval 2026-11-14; a receipt with the
-SHA-256 and the licence page is kept next to each archive), registered in dataset_registry/tasks.json with that
-evidence, and passes the shared training-rights gate (ml_training.volumetric_manifest.enforce_training_license) before
-any row is read for training.
+The registered original checkpoints, reports and their exposed tests are kept.
+Fixed-path publication is disabled. New fitting uses protected historical-test
+components and grouped training-only selection/calibration in tabular_development.
 
-Method, identical for every cohort:
-- split 70/15/15 into development, validation and test, stratified by outcome; rows of one person (a subject or
-  patient number, where the source has one) never cross splits (sklearn StratifiedGroupKFold, seed 20261024);
-- preprocessing (median/most-frequent imputation, scaling, one-hot encoding) is fitted on the development part only;
-- candidates: L2 logistic regression and histogram gradient boosting, a small fixed grid each; the model with the best
-  validation AUROC is kept (logistic regression on ties);
-- Platt calibration and the operating threshold (Youden's J) are fitted on the validation part only;
-- the test part is scored once: AUROC and AUPRC with group-bootstrap 95% intervals, sensitivity and specificity at the
-  validation threshold, Brier score against the prevalence-only baseline, and expected calibration error (10 bins).
-
-These are research models of the published cohorts; they are not validated for any other population or clinical use.
-
-  python -m ml_training.tabular --cohort heart-disease        (or --all)
+  python -m ml_training.tabular --development-only --exploratory --cohort breast-cancer --output <fresh directory>
 """
 
 from __future__ import annotations
@@ -314,140 +301,12 @@ def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
 
 
 def train_cohort(name: str) -> dict:
-    spec = COHORTS[name]
-    register_dataset(name, spec)
-    gate = enforce_training_license({"dataset_id": spec["dataset_id"]})
-    features, y, groups, target = spec["load"]()
-    person_grouped = groups.astype(str).nunique() < len(groups)
-    duplicates = int(pd.util.hash_pandas_object(pd.concat([features, y], axis=1), index=False).duplicated().sum())
-    groups = merge_duplicate_records(features, y, groups.astype(str))
-    parts = split(y, groups)
-    masks = {part: parts == part for part in ("train", "val", "test")}
-    run = Run(spec["model_id"], name, {"cohort": name, "seed": SEED})
-    validation = {}
-    fitted = {}
-    for candidate, pipeline in candidates(features).items():
-        pipeline.fit(features[masks["train"]], y[masks["train"]])
-        score = roc_auc_score(y[masks["val"]], pipeline.predict_proba(features[masks["val"]])[:, 1])
-        validation[candidate], fitted[candidate] = float(score), pipeline
-    best = max(validation, key=lambda key: (round(validation[key], 6), key.startswith("logistic")))
-    model = fitted[best]
-    raw_val = model.predict_proba(features[masks["val"]])[:, 1]
-    platt = LogisticRegression(C=1e6, max_iter=5000).fit(_logit(raw_val).reshape(-1, 1), y[masks["val"]])
-    calibrate = lambda raw: platt.predict_proba(_logit(raw).reshape(-1, 1))[:, 1]
-    val_p = calibrate(raw_val)
-    candidates_t = np.unique(val_p)
-    youden = [(np.mean(val_p[y[masks["val"]] == 1] >= t) + np.mean(val_p[y[masks["val"]] == 0] < t) - 1, t) for t in candidates_t]
-    threshold = float(max(youden)[1])
-    y_test = y[masks["test"]].to_numpy()
-    p_test = calibrate(model.predict_proba(features[masks["test"]])[:, 1])
-    g_test = groups[masks["test"]].to_numpy()
-    prevalence = float(y[masks["train"]].mean())
-    guess = p_test >= threshold
-    metrics = {
-        "auroc": float(roc_auc_score(y_test, p_test)), "auprc": float(average_precision_score(y_test, p_test)),
-        "sensitivity": float(guess[y_test == 1].mean()), "specificity": float((~guess)[y_test == 0].mean()),
-        "brier": float(brier_score_loss(y_test, p_test)), "brier_prevalence_baseline": float(brier_score_loss(y_test, np.full(len(y_test), prevalence))),
-        "ece_10_bins": ece(y_test, p_test), "threshold": threshold, "test_positive_share": float(y_test.mean()),
-    }
-    metrics["brier_skill"] = 1 - metrics["brier"] / metrics["brier_prevalence_baseline"] if metrics["brier_prevalence_baseline"] else None
-    unit = "person or duplicate-record group" if person_grouped or duplicates else "row"
-    group_array = g_test if unit != "row" else None
-    safe = lambda f: (lambda idx: f(y_test[idx], p_test[idx]) if len(set(y_test[idx])) == 2 else None)
-    intervals = {"auroc": bootstrap_ci(safe(roc_auc_score), len(y_test), group_array, unit=unit),
-                 "auprc": bootstrap_ci(safe(average_precision_score), len(y_test), group_array, unit=unit)}
-    checkpoint = run.directory / "model.joblib"
-    joblib.dump({"kind": "tabular_binary_classifier", "pipeline": model, "platt": platt, "threshold": threshold, "features": list(features.columns),
-                 "target": target, "selected": best}, checkpoint)
-    checkpoint_sha = sha256_file(checkpoint)
-    predictions = run.directory / "predictions_test.csv"
-    with predictions.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["group", "label", "probability_calibrated"])
-        # Full precision (repr), so metrics recomputed from this file reproduce the report exactly.
-        writer.writerows([[g, int(t), repr(float(p))] for g, t, p in zip(g_test, y_test, p_test)])
-    counts = {part: int(mask.sum()) for part, mask in masks.items()}
-    positives = {part: int(y[mask].sum()) for part, mask in masks.items()}
-    limitations = [
-        f"Population: {spec['population']} Results do not transfer to other populations without external evaluation.",
-        "Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.",
-        "Small public cohort: confidence intervals are wide." if counts["test"] < 200 else "Single public cohort; no external test set.",
-        ("Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, "
-         "so it is not an independent final test."),
-        *spec.get("extra_limitations", []),
-        "Research-only output; not validated for clinical use.",
-    ]
-    dataset_version = hashlib.sha256(pd.util.hash_pandas_object(pd.concat([features, y], axis=1), index=False).values.tobytes()).hexdigest()
-    report = {
-        "model_id": spec["model_id"], "run_id": run.run_id, "task_id": name, "task_type": "tabular_binary_classification", "target": target,
-        "dataset": f"UCI {spec['uci']}", "dataset_id": spec["dataset_id"], "dataset_version": dataset_version, "dataset_license": LICENCE,
-        "training_rights": {key: gate.get(key) for key in ("authorization_status", "training_purpose", "license_name")},
-        "split_method": ("StratifiedGroupKFold 70/15/15 by outcome; one person's rows and every exact duplicate record stay in one part"
-                         if unit != "row" else "StratifiedKFold-equivalent 70/15/15 by outcome (one row per person, no duplicate records)"),
-        "duplicate_handling": {"exact_duplicate_records": duplicates, "rule": "identical records (all features and label) are grouped into one part"},
-        "evaluation_status": "RE_EVALUATED_AFTER_TEST_EXPOSURE_NOT_INDEPENDENT_FINAL_TEST",
-        "split_counts": counts, "positives": positives, "features": list(features.columns),
-        "model_selection": {"validation_auroc": validation, "selected": best, "rule": "highest validation AUROC; logistic regression on ties"},
-        "test_n": counts["test"], "metrics": metrics, "confidence_intervals_95": intervals,
-        "calibration": {"method": "Platt scaling on the validation part", "operating_threshold": "Youden's J on the validation part"},
-        "checkpoint": {"path": checkpoint_ref(checkpoint), "sha256": checkpoint_sha}, "held_out_predictions": checkpoint_ref(predictions),
-        "evaluated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "limitations": limitations,
-    }
-    report_path = REPORTS / f"{spec['model_id']}.json"
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    ci = intervals["auroc"]
-    card = [
-        f"# Model card: {spec['display_name']}", "",
-        f"- **Model id:** `{spec['model_id']}` (registry status `READY_UNVALIDATED`; research-only)",
-        f"- **Target:** {target}.", f"- **Data:** UCI dataset {spec['uci']} ({LICENCE}); {spec['population']}",
-        f"- **Split:** {report['split_method']}: {counts['train']} development, {counts['val']} validation, {counts['test']} test "
-        f"({positives['test']} positive).", f"- **Selected model:** `{best}` (validation AUROC {validation[best]:.3f}).",
-        f"- **Checkpoint:** `{checkpoint_ref(checkpoint)}`, SHA-256 `{checkpoint_sha}`.", "", "## Test results (evaluated once)", "",
-        f"- AUROC {metrics['auroc']:.3f}" + (f" (95% CI {ci['low']:.3f}-{ci['high']:.3f})" if ci.get("status") == "COMPUTED" else "") + f"; AUPRC {metrics['auprc']:.3f}.",
-        f"- At the validation threshold {threshold:.3f}: sensitivity {metrics['sensitivity']:.3f}, specificity {metrics['specificity']:.3f}.",
-        f"- Brier {metrics['brier']:.3f} vs {metrics['brier_prevalence_baseline']:.3f} for the prevalence-only baseline; ECE {metrics['ece_10_bins']:.3f}.", "",
-        "## Limitations", "", *[f"- {item}" for item in limitations], "", f"Full report: `{relative(report_path)}`.",
-    ]
-    (MODEL_CARDS / f"{spec['model_id']}.md").write_text("\n".join(card) + "\n", encoding="utf-8")
-    skill = metrics["brier_skill"] or 0
-    # A model judged exploratory on its first evaluation is not promoted by a re-split after its test was inspected.
-    held_back = name in EXPLORATORY_ON_FIRST_EVALUATION
-    if held_back:
-        skill = min(skill, 0.0)
-        limitations.insert(-1, "Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after "
-                               "that test was inspected cannot promote it. An independent final test is required.")
-    register_model({
-        "model_id": spec["model_id"], "display_name": spec["display_name"], "domain": "clinical_tabular", "task": "tabular_classification",
-        "anatomy": spec["anatomy"], "framework": f"scikit-learn ({best.split('_')[0]})", "adapter": "ml_training.tabular", "source_repository": "medtwin",
-        "dependency_environment": ".venv", "weights_path": checkpoint_ref(checkpoint), "device": "cpu",
-        "supported_inputs": [f"tabular features: {', '.join(features.columns)}"], "supported_modalities": ["CLINICAL_TABULAR"],
-        "inference_input": "tabular_classification", "supported_classes": [target], "status": "READY_UNVALIDATED", "validated": False,
-        "processor_only": False, "research_inference": True, "limitations": limitations,
-        "validation_readiness": {"validation_ready": False, "readiness": "INTERNAL_HELD_OUT_ONLY" if skill > 0 else "NO_HELD_OUT_BRIER_SKILL_OVER_PREVALENCE",
-                                 "run_scope": "RESEARCH" if skill > 0 else "EXPLORATORY_ONLY", "evidence": {"auroc": metrics["auroc"], "brier_skill": metrics["brier_skill"]}},
-        "artifact_bundle": {
-            "dataset_version": dataset_version, "dataset_license": LICENCE, "split_manifest_path": relative(report_path),
-            "task_definition": target, "label_definition": {"positive": target}, "preprocessing_version": "tabular-impute-scale-onehot-v1",
-            "checkpoint_path": checkpoint_ref(checkpoint), "checkpoint_sha256": checkpoint_sha, "calibration": {"method": "Platt scaling on validation"},
-            "decision_thresholds": {"positive": threshold}, "abstention_thresholds": None, "held_out_predictions_path": checkpoint_ref(predictions),
-            "evaluation_report_path": relative(report_path), "model_card_path": relative(MODEL_CARDS / f"{spec['model_id']}.md"),
-        },
-    })
-    run.log(event="done", cohort=name, selected=best, auroc=metrics["auroc"], brier_skill=metrics["brier_skill"], checkpoint_sha256=checkpoint_sha)
-    return {"cohort": name, "test_n": counts["test"], "auroc": round(metrics["auroc"], 3), "ci": [round(ci.get("low", float("nan")), 3), round(ci.get("high", float("nan")), 3)],
-            "sensitivity": round(metrics["sensitivity"], 3), "specificity": round(metrics["specificity"], 3), "brier_skill": round(skill, 3), "selected": best}
+    raise RuntimeError("FIXED_PATH_PUBLICATION_DISABLED_USE_DEVELOPMENT_CLI")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--cohort", choices=sorted(COHORTS))
-    parser.add_argument("--all", action="store_true")
-    args = parser.parse_args()
-    names = sorted(COHORTS) if args.all else [args.cohort]
-    if names == [None]:
-        parser.error("choose --cohort or --all")
-    for name in names:
-        print(json.dumps(train_cohort(name)), flush=True)
+    from ml_training.tabular_development import main as development_main
+    development_main()
     return 0
 
 

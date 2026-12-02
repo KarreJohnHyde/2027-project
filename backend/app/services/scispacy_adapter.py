@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 from app.services import wsl_runtime
-from app.services.nlp_processor import _assess, _section_at, _sections, split_sentences
+from app.services.nlp_processor import _assess, _section_at, _sections, ocr_context_review, split_sentences
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +114,7 @@ def entity_statements(text: str, entities: list[dict[str, Any]]) -> list[dict[st
         section = _section_at(sections, sentence_start)
         context = _assess(sentence, entity["start"] - sentence_start, entity["end"] - sentence_start, section)
         context.pop("clause")
+        ocr_context_review(text, sentence_start, entity["start"], context)
         for cue in context["cues"]:
             if cue["start"] is not None:
                 cue["start"] += sentence_start

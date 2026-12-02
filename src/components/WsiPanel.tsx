@@ -48,7 +48,7 @@ export default function WsiPanel({ uploadId, slide }: { uploadId: number; slide:
         {tissue.error && <ErrorBlock message={tissue.error} />}
         {tissue.data && (
           <>
-            <p className="text-[11px] leading-4 text-ink-3">
+            <p className="text-2xs leading-4 text-ink-3">
               {tissue.data.tissue_tile_count} of {tissue.data.total_tiles} tiles of {tissue.data.tile_size_px} px contain tissue ({tissue.data.rule}). {tissue.data.semantics}
               {" "}No pathology model is registered: slide-level labels are needed to train or evaluate one.
             </p>

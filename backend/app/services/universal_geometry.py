@@ -49,7 +49,12 @@ def _dimensions(value: Any) -> list[int]:
 
 def spatial_contract(metadata: dict, source: dict, *, series: bool = False) -> dict:
     """Patient world is available only for an explicitly coded, physically scaled source."""
-    base = {
+    # The two parts that are filled in below keep their own types; the document itself is JSON-shaped.
+    warnings: list[str] = []
+    capabilities: dict[str, bool | str] = {"index_mpr": False, "source_3d_planes": False, "patient_world": False,
+                                           "atlas_overlay": False, "segmentation": "STORED_RUN_REQUIRED"}
+    frame: str | None
+    base: dict[str, object] = {
         "schema_version": "medtwin.spatial.v1", "source": source,
         "status": "REFUSED", "refusal": None, "dimensions_xyz": None,
         "spacing_xyz_mm": None, "affine_voxel_to_world": None,
@@ -60,8 +65,8 @@ def spatial_contract(metadata: dict, source: dict, *, series: bool = False) -> d
         "plane_mapping": {"axial": "(u,v,k)", "coronal": "(u,j,nz-1-v)", "sagittal": "(i,u,nz-1-v)"},
         "non_axial_vertical_flip": not series,
         "registration": {"status": "REGISTRATION_UNAVAILABLE", "atlas_transform": None, "semantics": "No patient-to-atlas transform exists. L1 anatomical context and source-space coordinates are separate."},
-        "capabilities": {"index_mpr": False, "source_3d_planes": False, "patient_world": False, "atlas_overlay": False, "segmentation": "STORED_RUN_REQUIRED"},
-        "warnings": [],
+        "capabilities": capabilities,
+        "warnings": warnings,
         "geometry_provenance": {"container": "DICOM_SERIES" if series else metadata.get("container"), "spatial_units": "mm" if series else metadata.get("spatial_units"), "qform_code": metadata.get("qform_code"), "sform_code": metadata.get("sform_code"), "semantics": "Source-header coordinates; no independent patient registration has been performed."},
     }
     if series:
@@ -93,9 +98,9 @@ def spatial_contract(metadata: dict, source: dict, *, series: bool = False) -> d
                     matrix[:3, :] *= scale
                     spacing = spacing * scale
                 if not coded:
-                    base["warnings"].append("NIfTI qform/sform codes are zero: patient orientation and origin are unverified. Display uses a spacing-only source grid.")
+                    warnings.append("NIfTI qform/sform codes are zero: patient orientation and origin are unverified. Display uses a spacing-only source grid.")
                 if scale is None:
-                    base["warnings"].append("NIfTI spatial units are unspecified: no millimetre or patient-world claim is made.")
+                    warnings.append("NIfTI spatial units are unspecified: no millimetre or patient-world claim is made.")
             else:
                 direction = np.asarray(metadata.get("direction"), dtype=float)
                 origin = np.asarray(metadata.get("origin_mm"), dtype=float)
@@ -110,7 +115,7 @@ def spatial_contract(metadata: dict, source: dict, *, series: bool = False) -> d
         if world:
             affine_spacing = np.linalg.norm(matrix[:3, :3], axis=0)
             if not np.allclose(affine_spacing, spacing, rtol=1e-5, atol=1e-6):
-                base["warnings"].append("Header spacings differ from the selected affine; spatial display uses affine column lengths. Stored mask spacing must match before an overlay is offered.")
+                warnings.append("Header spacings differ from the selected affine; spatial display uses affine column lengths. Stored mask spacing must match before an overlay is offered.")
             spacing = affine_spacing
         display = matrix if world else np.diag([*spacing, 1.])
         base.update(status="AVAILABLE", dimensions_xyz=dims,
@@ -119,7 +124,7 @@ def spatial_contract(metadata: dict, source: dict, *, series: bool = False) -> d
                     coordinate_frame=frame, world_available=world,
                     affine_voxel_to_display=display.tolist(),
                     display_frame=frame if world else ("SOURCE_GRID_MM" if units in {"mm", "meter", "micron"} else "SOURCE_GRID_UNSPECIFIED_UNITS"))
-        base["capabilities"].update(index_mpr=True, source_3d_planes=True, patient_world=world)
+        capabilities.update(index_mpr=True, source_3d_planes=True, patient_world=world)
         if world:
             base["world_refusal"] = None
         if world:

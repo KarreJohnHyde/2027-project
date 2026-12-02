@@ -52,6 +52,90 @@ MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 Split = Literal["test", "external_test", "validation", "development"]
 
 
+@router.post("/document-fields")
+async def document_fields(gold: UploadFile = File(...), predictions: UploadFile = File(...), deidentified: bool = Form(...),
+                          independently_annotated: bool = Form(...), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    from app.services.document_field_evaluation import Artifact, evaluate
+    from pydantic import ValidationError
+    from starlette.concurrency import run_in_threadpool
+    if not deidentified or not independently_annotated: raise HTTPException(400, detail="DEIDENTIFIED_INDEPENDENT_REFERENCE_REQUIRED")
+    reference, candidate = await _read(gold, 5*1024**2), await _read(predictions, 5*1024**2)
+    try:
+        def compute():
+            a, b = Artifact.model_validate_json(reference), Artifact.model_validate_json(candidate)
+            return a, evaluate(a, b)
+        a, result = await run_in_threadpool(compute)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, detail="DOCUMENT_FIELDS_INVALID: Check manifests, finite decimals, source keys, reference provenance and subject/site split separation.") from exc
+    digest = _combined_digest(reference, candidate)
+    context = {"model_id": None, "dataset": a.dataset_id, "dataset_version": a.dataset_version, "split": "test",
+               "reporting_status": "EXPLORATORY", "reporting_blockers": ["independent_reference_and_registry_binding_not_verified"], "checkpoint": None,
+               "evaluation_input_sha256": digest}
+    return _persist(db, current_user, "document_fields", "deidentified-document-fields.json", digest, result, {}, context)
+
+
+@router.post("/paired")
+async def paired_benchmark(file: UploadFile = File(...), deidentified: bool = Form(...),
+                           db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    import json
+    from pydantic import ValidationError
+    from app.services.paired_evaluation import Protocol, evaluate
+    if not deidentified: raise HTTPException(400, detail="DEIDENTIFIED_BENCHMARK_REQUIRED")
+    raw = await _read(file)
+    try:
+        protocol = Protocol.model_validate_json(raw)
+        if protocol.evidence_kind != "SYNTHETIC_SOFTWARE_TEST":
+            try:
+                from ml_training.volumetric_manifest import enforce_training_license
+                enforce_training_license({"dataset_id": protocol.dataset_id})
+            except PermissionError as exc:
+                raise HTTPException(403, detail="DATASET_USE_NOT_AUTHORIZED: Dataset rights must be verified before a new paired research computation.") from exc
+            except ImportError as exc:
+                raise HTTPException(503, detail="RIGHTS_VALIDATOR_UNAVAILABLE") from exc
+        from starlette.concurrency import run_in_threadpool
+        result = await run_in_threadpool(evaluate, protocol)
+    except (ValidationError, ValueError) as exc:
+        # Do not echo potentially identifying uploaded values in validation errors.
+        raise HTTPException(422, detail="PAIRED_PROTOCOL_INVALID: Check patient grouping, time windows, held-out splits, source identities and modality masks.") from exc
+    digest = hashlib.sha256(raw).hexdigest()
+    context = {"model_id": None, "dataset": protocol.dataset_id, "dataset_version": protocol.dataset_version,
+               "split": protocol.split, "reporting_status": "EXPLORATORY", "reporting_blockers": ["independent_pairing_and_artifact_binding_not_verified"],
+               "evaluation_input_sha256": digest, "checkpoint": None}
+    return _persist(db, current_user, "paired_binary", "deidentified-paired-protocol.json", digest, result,
+                    {"protocol_sha256": result["protocol_sha256"]}, context)
+
+
+@router.post("/temporal-baselines")
+async def temporal_benchmark(file: UploadFile = File(...), deidentified: bool = Form(...),
+                             db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    from pydantic import ValidationError
+    from starlette.concurrency import run_in_threadpool
+    from app.services.temporal_evaluation import Protocol, evaluate
+    if not deidentified:
+        raise HTTPException(400, detail="DEIDENTIFIED_BENCHMARK_REQUIRED")
+    raw = await _read(file, 10 * 1024 * 1024)
+    try:
+        protocol = Protocol.model_validate_json(raw)
+        if protocol.evidence_kind != "SYNTHETIC_SOFTWARE_TEST":
+            try:
+                from ml_training.volumetric_manifest import enforce_training_license
+                enforce_training_license({"dataset_id": protocol.dataset_id})
+            except PermissionError as exc:
+                raise HTTPException(403, detail="DATASET_USE_NOT_AUTHORIZED") from exc
+            except ImportError as exc:
+                raise HTTPException(503, detail="RIGHTS_VALIDATOR_UNAVAILABLE") from exc
+        result = await run_in_threadpool(evaluate, protocol)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, detail="TEMPORAL_PROTOCOL_INVALID: Check chronology, held-out patients, source hashes, exact units and quality.") from exc
+    digest = hashlib.sha256(raw).hexdigest()
+    context = {"model_id": None, "dataset": protocol.dataset_id, "dataset_version": protocol.dataset_version,
+               "split": "test", "reporting_status": "EXPLORATORY",
+               "reporting_blockers": ["independent_temporal_source_and_split_binding_not_verified"],
+               "evaluation_input_sha256": digest, "checkpoint": None}
+    return _persist(db, current_user, "temporal_baselines", "deidentified-temporal-protocol.json", digest,
+                    result, {"protocol_sha256": result["protocol_sha256"]}, context)
+
+
 async def _read(upload: UploadFile, limit: int = MAX_PREDICTION_BYTES) -> bytes:
     content = await upload.read(limit + 1)
     if len(content) > limit:
@@ -283,7 +367,7 @@ async def run_tabular_evaluation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """CSV columns: classification y_true,y_score (or score)[,group_id or patient_id]; multiclass y_true,y_pred;
+    """CSV columns: classification y_true,y_score (or score)[,group_id or patient_id]; multiclass y_true,y_pred[,group_id or patient_id];
     regression y_true,y_pred[,lower,upper,group_id]; survival time,event,risk_score[,group_id];
     forecast patient_id,target,horizon,y_true,y_pred; lab_extraction patient_id,source_id,analyte_code,
     reference_value,predicted_value,reference_unit,predicted_unit."""
@@ -294,7 +378,7 @@ async def run_tabular_evaluation(
         if task == "classification":
             result = evaluate_classification(content, threshold=threshold, rounds=bootstrap, seed=seed)
         elif task == "multiclass":
-            result = evaluate_multiclass(content)
+            result = evaluate_multiclass(content, rounds=bootstrap, seed=seed)
         elif task == "regression":
             result = evaluate_regression(content, alpha=alpha, rounds=bootstrap, seed=seed)
         elif task == "forecast":

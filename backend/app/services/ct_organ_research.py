@@ -13,9 +13,11 @@ bone above it) with plausible CT spacing. MRI and other images are refused befor
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import time
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -125,14 +127,32 @@ def check_ct(image) -> dict[str, Any]:
             "rule": f"3-D NIfTI, at most {MAX_VOXELS:,} voxels, spacing 0.2-10 mm, 1st percentile <= -500 and 99th percentile >= 0 (Hounsfield units)"}
 
 
-def check_upload(file_record: UploadedFile) -> dict[str, Any]:
-    """The request-time refusal: a current, case-bound upload whose header and voxel sample pass check_ct."""
+def _load_checked(plain: Path):
     import nibabel as nib
 
+    try:
+        image = nib.load(str(plain))
+        checks = check_ct(image)
+    except (CtNotApplicable, FileNotFoundError, PermissionError):
+        raise
+    except (nib.filebasedimages.ImageFileError, gzip.BadGzipFile, zlib.error, EOFError, OSError, ValueError) as exc:
+        raise CtNotApplicable("the uploaded NIfTI volume could not be decoded safely.") from exc
+    return image, checks
+
+
+def _ensure_usable_upload(file_record: UploadedFile) -> None:
     if not file_record.is_associated or file_record.withdrawn_at is not None:
         raise CtNotApplicable("the upload is withdrawn or not associated with the case.")
+    if getattr(file_record, "superseded_by_file_id", None) is not None:
+        raise CtNotApplicable("the upload is superseded and cannot enter case-level processing.")
+
+
+def check_upload(file_record: UploadedFile) -> dict[str, Any]:
+    """The request-time refusal: a current, case-bound upload whose header and voxel sample pass check_ct."""
+    _ensure_usable_upload(file_record)
     with upload_store.materialize(Path(file_record.file_path)) as plain:
-        return check_ct(nib.load(str(plain)))
+        _image, checks = _load_checked(plain)
+        return checks
 
 
 def prepared_image(image, checks: dict[str, Any]):
@@ -204,12 +224,15 @@ def execute(db: Session, file_record: UploadedFile, actor: Optional[User], fast:
 
     started_at = datetime.now(timezone.utc)
     start = time.perf_counter()
-    if not file_record.is_associated or file_record.withdrawn_at is not None:
-        raise CtNotApplicable("the upload is withdrawn or not associated with the case.")
+    _ensure_usable_upload(file_record)
     with upload_store.materialize(Path(file_record.file_path)) as plain:
-        image = nib.load(str(plain))
-        checks = check_ct(image)  # header and a voxel sample, before the volume is read
-        image = prepared_image(image, checks)  # read while the temporary file exists
+        image, checks = _load_checked(plain)  # header and a voxel sample, before the volume is read
+        try:
+            image = prepared_image(image, checks)  # read while the temporary file exists
+        except (FileNotFoundError, PermissionError):
+            raise
+        except (gzip.BadGzipFile, zlib.error, EOFError, OSError, ValueError) as exc:
+            raise CtNotApplicable("the uploaded NIfTI volume could not be decoded safely.") from exc
     result = (segmenter or _segment)(image, fast)
     labels = np.asanyarray(result.dataobj).astype(np.uint8)
     if labels.shape[:3] != tuple(checks["shape_ijk"]):

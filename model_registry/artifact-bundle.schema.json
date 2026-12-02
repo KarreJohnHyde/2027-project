@@ -21,6 +21,16 @@
     "model_card_path"
   ],
   "properties": {
+    "strict_targets": {
+      "description": "Prospectively frozen scientific protocol and separately pinned evaluation evidence. Historical reports retain their original scope.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol"],
+      "properties": {
+        "protocol": { "$ref": "#/$defs/hashedFile" },
+        "evaluation": { "oneOf": [{ "$ref": "#/$defs/hashedFile" }, { "type": "null" }] }
+      }
+    },
     "dataset_version": { "type": ["string", "null"] },
     "dataset_license": { "type": ["string", "null"] },
     "split_manifest_path": { "type": ["string", "null"] },
@@ -61,6 +71,17 @@
     "ood_reference_sha256": {
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hashedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
     }
   }
 }

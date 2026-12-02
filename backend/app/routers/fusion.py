@@ -24,6 +24,15 @@ def preview_evidence_synthesis(case_id: int, db: Session = Depends(get_db), curr
     return synthesize(case_id, db)
 
 
+@router.get("/cases/{case_id}/evidence-alignment")
+def case_evidence_alignment(case_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """META-05 deterministic evidence alignment per finding: independent lineages, conflicts, exclusions with reasons and
+    raw-versus-calibrated confidence state. No fused prediction; learned fusion is reported as declined."""
+    from app.services.fusion_service import case_evidence_alignment as align_case
+    verify_case_access(case_id, current_user, db, access="read")
+    return align_case(case_id, db)
+
+
 @router.get("/cases/{case_id}/fusion/results/{run_id}", response_model=FusionResponse)
 def get_fusion_result(case_id: int, run_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     verify_case_access(case_id, current_user, db, access="read")

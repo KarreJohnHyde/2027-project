@@ -1,0 +1,510 @@
+{
+  "schema_version": "medtwin.execution-report.v1",
+  "report_date": "2026-11-16",
+  "scope": "Local M1-A / Phase 1 anatomy-publication repair and current-state reconnaissance; downstream gated phases remain incomplete.",
+  "baseline": {
+    "repository_requested": "https://github.com/KarreJohnHyde/2027-project",
+    "workspace": "D:/project",
+    "branch": "feature/medtwin-2-integration",
+    "head": "df8e8054b2fdac2687df85d5fe1acffe8d1993df",
+    "tested_snapshot": "Working tree including pre-existing changes and the local repair; no repair commit created.",
+    "runtime": {
+      "node": "24.22.1",
+      "python": "3.12.10",
+      "shell": "Windows PowerShell",
+      "browser": "Microsoft Edge via Playwright 1.63.0",
+      "docker": "Linux daemon unavailable"
+    },
+    "initial_dirty_paths": [
+      "README.md",
+      "backend/app/database.py",
+      "backend/app/migrations.py",
+      "backend/app/models/entities.py",
+      "backend/app/routers/research_models.py",
+      "backend/app/services/auth.py",
+      "backend/app/services/job_handlers.py",
+      "backend/app/services/job_queue.py",
+      "backend/app/services/model_inference.py",
+      "backend/app/worker.py",
+      "src/pages/MedicalImagingPage.tsx",
+      "tools/browser-qa/e2e/landmark-manifests.spec.mjs",
+      "tools/browser-qa/e2e/new-specialty-models.spec.mjs",
+      "tools/browser-qa/e2e/report-export.spec.mjs",
+      "tools/browser-qa/e2e/workflow.spec.mjs",
+      "tools/browser-qa/playwright.config.mjs",
+      "backend/app/services/torch_runtime.py",
+      "backend/tests/test_series_job_worker.py",
+      "scripts/anatomy_blob_pilot.py",
+      "scripts/bench_head_ct_series.py",
+      "tools/browser-qa/e2e/jobs.mjs"
+    ]
+  },
+  "changes": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "src/anatomy/assetProbe.ts",
+    "src/anatomy/assetProbe.test.ts",
+    "src/anatomy/data.ts",
+    "src/anatomy/AnatomyViewport.tsx",
+    "vite.config.ts",
+    "tools/browser-qa/fixtures/synthetic-glb.mjs",
+    "tools/browser-qa/fixtures/synthetic-glb.test.mjs",
+    "tools/browser-qa/e2e/anatomy-assets.spec.mjs",
+    "docs/implementation/2026-11-16/IMPLEMENTATION_HANDOFF.md",
+    "docs/implementation/2026-11-16/EXECUTION_REPORT.json",
+    "tools/browser-qa/e2e/workflow.spec.mjs",
+    "docs/implementation/2026-11-16/ANATOMY_ASSET_INVENTORY.json",
+    "docs/implementation/2026-11-16/ANATOMY_ASSET_INVENTORY.csv"
+  ],
+  "hosted_ci": {
+    "checked_with": "Connected GitHub read-only actions/runs and run jobs endpoints",
+    "latest_run_id": 43723468411,
+    "url": "https://github.com/KarreJohnHyde/2027-project/actions/runs/43723468411",
+    "head_sha": "388cdedde33b24da01e9b2a2285a4023b8e69ebe",
+    "conclusion": "failure",
+    "jobs": {
+      "Frontend checks": "success",
+      "Core dependency advisories": "success",
+      "Backend tests": "success",
+      "Browser regression": "failure",
+      "Docker Compose build": "success"
+    },
+    "repair_run": "NOT_RUN",
+    "reason": "No sanitized publication or remote workflow authorized/performed; local results do not clear the exact-SHA hosted gate."
+  },
+  "verification": [
+    {
+      "command": "npm run test:anatomy-assets",
+      "status": "PASSED",
+      "exit_code": 0,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "log": ".cache/medtwin-2026-11-16-unit.log"
+    },
+    {
+      "command": "npm run check",
+      "status": "PASSED",
+      "exit_code": 0,
+      "notes": "Typecheck, lint and check build; pre-existing lint warnings remain.",
+      "log": ".cache/medtwin-2026-11-16-frontend-final.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m pytest backend/tests scripts/tests -q --tb=short",
+      "status": "PASSED",
+      "exit_code": 0,
+      "passed": 1323,
+      "skipped": 6,
+      "warnings": 10,
+      "seconds": 528.43,
+      "evidence": "Observed final output from tool session 19594; full raw stdout was not redirected to a file."
+    },
+    {
+      "command": "Targeted optional integration tests -q -rs",
+      "status": "PASSED",
+      "exit_code": 0,
+      "passed": 26,
+      "skipped": 6,
+      "log": ".cache/medtwin-2026-11-16-optional-tests.log"
+    },
+    {
+      "command": "Playwright anatomy-assets.spec.mjs + report-export.spec.mjs (final focused run)",
+      "status": "PASSED",
+      "exit_code": 0,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "log": ".cache/medtwin-2026-11-16-focused-final.log",
+      "artifacts": ".cache/medtwin-2026-11-16-focused-final/results"
+    },
+    {
+      "command": "Playwright full suite with optional anatomy assets unavailable",
+      "status": "FAILED",
+      "exit_code": 1,
+      "log": ".cache/medtwin-2026-11-16-full.log",
+      "machine_results": ".cache/medtwin-2026-11-16-full-results.json",
+      "passed": 38,
+      "failed": 1,
+      "skipped": 0,
+      "reason": "Workflow test expected a renderer error after preflight had correctly refused the missing model. Assertion corrected and uncaught-error exception removed; rerun below."
+    },
+    {
+      "command": "scripts/verify.ps1 -Steps frontend-typecheck,frontend-lint,frontend-build,privacy-scan-tree",
+      "status": "PASSED",
+      "exit_code": 0,
+      "passed_steps": 4,
+      "artifact_directory": "artifacts/medtwin-execution-2026-11-16/verify",
+      "log": ".cache/medtwin-2026-11-16-verify.log",
+      "notes": "Separate from the full pytest run; not represented as a complete verify.ps1 run."
+    },
+    {
+      "command": "npm audit --package-lock-only --audit-level=low",
+      "status": "PASSED",
+      "exit_code": 0,
+      "vulnerabilities": 0
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/privacy_scan.py --tree",
+      "status": "PASSED",
+      "exit_code": 0,
+      "notes": "Tree-only; does not clear known local Git history or binary review.",
+      "log": ".cache/medtwin-2026-11-16-privacy-final.log"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/anatomy_asset_inventory.py --out .cache/medtwin-2026-11-16-anatomy",
+      "status": "PASSED",
+      "exit_code": 0,
+      "artifact_directory": ".cache/medtwin-2026-11-16-anatomy"
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASSED",
+      "exit_code": 0,
+      "notes": "Existing CRLF-to-LF notices only."
+    },
+    {
+      "command": "docker version --format '{{.Server.Version}}'",
+      "status": "BLOCKED",
+      "exit_code": 1,
+      "reason": "Docker Desktop Linux named pipe unavailable; new image builds and container recovery were not run."
+    },
+    {
+      "command": "Fresh hosted CI on repair SHA",
+      "status": "BLOCKED",
+      "exit_code": null,
+      "reason": "Sanitized publication and exact-SHA hosted verification pending."
+    },
+    {
+      "command": "Real TotalSegmentator v2.0.1 data acquisition / training / independent evaluation",
+      "status": "BLOCKED",
+      "exit_code": null,
+      "reason": "Hosted CI and independent review prerequisites not satisfied. Exact dataset rights/identity/storage/compute not established."
+    },
+    {
+      "command": "Playwright full suite final rerun with unavailable optional anatomy assets",
+      "status": "PASSED",
+      "exit_code": 0,
+      "log": ".cache/medtwin-2026-11-16-full-final.log",
+      "machine_results": ".cache/medtwin-2026-11-16-full-final-results.json",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "duration_ms": 421928.682,
+      "artifacts": ".cache/medtwin-2026-11-16-full-final/results"
+    },
+    {
+      "command": "tools/browser-qa: npm audit --package-lock-only --audit-level=low",
+      "status": "PASSED",
+      "exit_code": 0,
+      "vulnerabilities": 0
+    },
+    {
+      "command": "Local backend dependency-advisory audit",
+      "status": "NOT_RUN",
+      "exit_code": null,
+      "reason": "No backend dependency changes; latest hosted core lock audit passed only on the older public SHA, not this repair tree."
+    }
+  ],
+  "skipped_tests": [
+    {
+      "test": "test_clinical_nlp_adapter.py:120",
+      "reason": "MEDTWIN_TEST_WSL not enabled: optional medSpaCy/MedCAT execution"
+    },
+    {
+      "test": "test_radgraph_adapter.py:76",
+      "reason": "MEDTWIN_TEST_RADGRAPH not enabled: optional RadGraph-XL execution"
+    },
+    {
+      "test": "test_scispacy_adapter.py:77",
+      "reason": "MEDTWIN_TEST_WSL not enabled: optional scispaCy execution"
+    },
+    {
+      "test": "test_postgres_smoke.py:48",
+      "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+    },
+    {
+      "test": "test_postgres_smoke.py:81",
+      "reason": "MEDTWIN_TEST_POSTGRES_URL is not set"
+    },
+    {
+      "test": "test_echo_inference.py:65",
+      "reason": "EchoNet model not registered or not runnable here"
+    }
+  ],
+  "discarded_attempts": [
+    "Initial frontend check failed on a new test's Uint8Array return annotation; corrected and final check passed.",
+    "Initial browser run began before rebuilding the changed probe; interrupted, not counted as a passing run.",
+    "Next focused browser run interrupted while correcting a new test's button locator to the existing radio semantics; final focused run passed.",
+    "Ad hoc Node inline fixture validation failed because Windows command-line quoting removed quotes; replaced with a file-based GLTFLoader test that passed.",
+    "First full unavailable-assets run: 38 passed / 1 failed due to stale renderer-error expectation. Its trace and screenshot are preserved; no result reclassified as passing."
+  ],
+  "inventory": {
+    "anatomy": {
+      "referenced_files": 173,
+      "present_locally": 173,
+      "tracked_binaries": 0,
+      "checksum_mismatches": 0,
+      "invalid_glb_containers": 0,
+      "total_bytes": 883736952,
+      "unreferenced_local_glb": 1,
+      "declared_redistribution": {
+        "attribution": 26,
+        "attribution_share_alike": 140,
+        "non_commercial_only": 5,
+        "restricted_no_redistribution": 2
+      },
+      "legal_review": "Declared registry terms only; no new legal clearance.",
+      "current_inventory_files": [
+        "docs/implementation/2026-11-16/ANATOMY_ASSET_INVENTORY.json",
+        "docs/implementation/2026-11-16/ANATOMY_ASSET_INVENTORY.csv"
+      ]
+    },
+    "datasets": {
+      "registry_records": 80,
+      "totalsegmentator_v2_0_1_training_adapter": "NOT_IMPLEMENTED",
+      "source_repository": "TotalSegmentator-master exists locally; source code is not the pinned CT dataset.",
+      "registered_totalsegmentator_source": "totalsegmentator-repository: license UNVERIFIED",
+      "data_storage_budget": "D: free space observed 30,742,913,024 bytes; insufficient evidence of room for compressed dataset, extraction, processing and training artifacts."
+    },
+    "models": {
+      "registry_records": 46,
+      "statuses": {
+        "READY_UNVALIDATED": 40,
+        "WEIGHTS_MISSING": 4,
+        "UNSUPPORTED": 1,
+        "FAILED": 1
+      },
+      "new_models_trained": 0,
+      "new_checkpoints": 0,
+      "clinical_activations": 0
+    },
+    "license": {
+      "medtwin_license": "UNRESOLVED",
+      "ignored_local_license": "Imported upstream Apache-2.0 file excluded by .gitignore:211; not adopted for MedTwin."
+    }
+  },
+  "phases": [
+    {
+      "id": "0",
+      "status": "PARTIAL",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "backend/tests/conftest.py",
+        "docs/security/PHI_RELEASE_BLOCKER.md"
+      ],
+      "remaining": "Live backup not performed; tests are isolated and no persistent state changes were required."
+    },
+    {
+      "id": "1",
+      "status": "PARTIAL",
+      "evidence": [
+        "src/anatomy/assetProbe.ts",
+        "tools/browser-qa/e2e/anatomy-assets.spec.mjs"
+      ],
+      "remaining": "Independent review and exact-SHA hosted CI. Final full local browser rerun passed 39/39."
+    },
+    {
+      "id": "2",
+      "status": "BLOCKED_LICENCE",
+      "evidence": [
+        "backend/app/services/model_usage_policy.py",
+        "model_registry/commercial_review.json",
+        "dataset_registry/release_context.json"
+      ],
+      "remaining": "Ownership/licence decision and structured third-party rights reconciliation after preceding gate/review."
+    },
+    {
+      "id": "3",
+      "status": "BLOCKED_DATA",
+      "evidence": [
+        "ml_training/volumetric_manifest.py",
+        "ml_training/volumetric.py",
+        "backend/app/services/ct_organ_research.py"
+      ],
+      "remaining": "Exact v2.0.1 dataset/rights/identities, adapter, frozen splits and real experiment; hosted gate must pass first."
+    },
+    {
+      "id": "4",
+      "status": "PARTIAL",
+      "evidence": [
+        "backend/app/services/universal_geometry.py",
+        "backend/app/services/universal_spatial_io.py",
+        "src/anatomy/",
+        "backend/app/services/volume_inference.py"
+      ],
+      "remaining": "Existing marching-cubes surfaces use spacing-scaled voxel coordinates with no orientation affine. Native-world labelled GLB derivatives, immutable source masks and independent geometry evaluation remain gated."
+    },
+    {
+      "id": "5",
+      "status": "BLOCKED_DATA",
+      "evidence": [
+        "backend/app/services/fusion_service.py",
+        "backend/app/services/fusion_layer.py",
+        "backend/app/services/research_baselines.py",
+        "backend/tests/test_evidence_and_fusion.py"
+      ],
+      "remaining": "Eligible paired/longitudinal held-out cohorts and independent modality/fusion benefit evaluation."
+    },
+    {
+      "id": "6",
+      "status": "BLOCKED_LICENCE",
+      "evidence": [
+        "docs/security/PHI_RELEASE_BLOCKER.md",
+        "backend/app/services/recovery_bundle.py"
+      ],
+      "remaining": "No release candidate asserted. Sanitized history, ownership/rights, hosted CI, independent review and recovery evidence required."
+    },
+    {
+      "id": "7",
+      "status": "PARTIAL",
+      "evidence": [
+        "backend/tests",
+        "scripts/tests",
+        "tools/browser-qa/e2e"
+      ],
+      "remaining": "Docker, optional external integrations, new real-data validation and hosted checks remain separate."
+    },
+    {
+      "id": "8",
+      "status": "PARTIAL",
+      "evidence": [
+        "docs/implementation/2026-11-16/IMPLEMENTATION_HANDOFF.md"
+      ],
+      "remaining": "Follow the supplied independent-review and staged-execution gates."
+    },
+    {
+      "id": "9-10",
+      "status": "PARTIAL",
+      "evidence": [
+        "docs/implementation/2026-11-16/EXECUTION_REPORT.json"
+      ],
+      "remaining": "Only local first-stage deliverables completed; full programme and release remain incomplete."
+    }
+  ],
+  "safety": {
+    "persistent_database_modified": false,
+    "raw_uploads_modified": false,
+    "user_records_modified": false,
+    "existing_uncommitted_changes_preserved": true,
+    "datasets_downloaded": false,
+    "real_data_training_started": false,
+    "model_registry_promoted": false,
+    "assets_uploaded": false,
+    "commits_created": false,
+    "git_push_performed": false,
+    "remote_workflow_triggered": false,
+    "deployed": false,
+    "published": false,
+    "history_privacy_blocker": "OPEN",
+    "synthetic_fixture": "Original deterministic triangle, CC0-1.0, intercepted only in tests; never represented as patient anatomy."
+  },
+  "next_actions": [
+    "Independently review the first-stage patch, prior uncommitted changes and recorded outputs.",
+    "After authorization, prepare the established sanitized snapshot publication; never push the PHI-bearing local history.",
+    "Verify all required hosted jobs on the exact published repair SHA.",
+    "Resolve code ownership/licence and pinned dataset/weight/asset rights; preserve existing fail-closed controls.",
+    "Only after the preceding gates, implement the remaining adapter, segmentation-to-mesh and paired/temporal evaluation packages with adequate storage and compute."
+  ],
+  "release_decision": "RELEASE_BLOCKED_CI",
+  "additional_blockers": [
+    "Local Git-history privacy blocker",
+    "MedTwin source ownership/licence unresolved",
+    "Independent clinical/paired-data validation absent",
+    "Docker Linux daemon unavailable",
+    "Independent review and off-host recovery pending"
+  ],
+  "snapshot_hashes": {
+    ".github/workflows/ci.yml": "a7f1047b0de6c6c81058b98ce20a5903f2263b390a9720feb5261766dd490607",
+    "README.md": "e4be84f1a550ae1fa21ef45fecf63ad6b1af88d37e9bf848d70a2dc3de9b8404",
+    "backend/app/database.py": "f7300f0838021244d2d23a2ede6b2f47f5dc1b9ff46df747aa72586bfaf9bbb3",
+    "backend/app/migrations.py": "6c5b3c5e92a6d46f8e4ba9b1a8206536f36d1a5a20daff9e4eb4ac519710a0f3",
+    "backend/app/models/entities.py": "05427450454d8bcc84d887dfe086f74cde838def8b20b8a5f3712c0eb01149b0",
+    "backend/app/routers/research_models.py": "12274ea3f9c9b32409bcf1dfc9a640cd4d791347afd06a92c14637c475d08c7e",
+    "backend/app/services/auth.py": "1fee0b54e4e90bc9319c70ff1dcbee57a59d448e06bc538fe8172307338f4f98",
+    "backend/app/services/job_handlers.py": "b9e33dc12ab927ebe8372a146ea227d013a180c651047bf9e8cc5c269441acfd",
+    "backend/app/services/job_queue.py": "cec6cfa8108adab6adec23d4dea82f1ecb33f32357bb2c8d674015e2969b9c1e",
+    "backend/app/services/model_inference.py": "e07e608b5a5746a2cbce6470cd011ca806239a531786f538010fa06d5769bfb2",
+    "backend/app/services/torch_runtime.py": "ebb631bc7cb0cfba49fc78587db2cf21de768524c72d02d3a5bbd5d5e740dac7",
+    "backend/app/worker.py": "78b6b010324359e4593baabe2478210b3221cdf9f2c9d7ec9ac65961a77369f5",
+    "backend/tests/test_series_job_worker.py": "d65fb082bcc0c4d7223092b3b153c4e053aa8bd06cd919216b4dbc64c3eb452e",
+    "dataset_registry/release_context.json": "4fb6aecbf530650d9113563611fb82b4aaa66de83b9465edc6fca71914166d4b",
+    "dataset_registry/tasks.json": "07d95047185bc63dcc87728775520d38b76ab32b4bc75ed3d1d579cdb87aac02",
+    "docs/implementation/2026-11-16/ANATOMY_ASSET_INVENTORY.csv": "2ec9d0b85e56220b216b74de5b13a6c81a5f185a72df007af62e4ca1007a6cba",
+    "docs/implementation/2026-11-16/ANATOMY_ASSET_INVENTORY.json": "0cc4c3441bd8d6f2386fb9973e1dc4a68981744163d5866f4f3352f9cd3eef8c",
+    "docs/implementation/2026-11-16/IMPLEMENTATION_HANDOFF.md": "7484d56e07bfa6cbf24d227543e0093ecef6a8331088232f565a747bc0cf3d19",
+    "model_registry/commercial_review.json": "2a5d49dcbdd9df13cad6f2038f4d15f739c259adbd92e67cb59bd06df3d689d2",
+    "model_registry/models.json": "c1d375bd2c16bedc914367f20b2a1c319c2a871285fb1135e2a51076c330bc9a",
+    "package-lock.json": "b6cfe2c589221acc4204f072ec501c7f026312445a8b3bab809361067f6afcf5",
+    "package.json": "0ca0d8a4816165365fc6902721618dcecf71077cd06eb104f4a93e43e92cbd36",
+    "public/anatomy/atlas-index.json": "9e32eb0e17d7b14f6c6cbf60954c7d6e83cc62d5da254f3be17ad24675c3d564",
+    "public/anatomy/manifest.json": "4e6d1d698298fe72b03eb2fe48bc38af409c707520407407a74f1e305d356ec9",
+    "scripts/anatomy_blob_pilot.py": "3dcc3d1c22aee1837a30ef0531d9257386fcec3a6ee748cf43aad499404ff0ab",
+    "scripts/bench_head_ct_series.py": "87005a311f63f23b9a1b93fe8361294005a22c5909d9b4a26f947a5524415051",
+    "src/anatomy/AnatomyViewport.tsx": "fe84b069b88111a47dce5d2cfdd17234e5db53cf90fd32fce7221f7e7e3c4bdb",
+    "src/anatomy/assetProbe.test.ts": "74abb98202b75932a99340fc9740a99112af7f7879771264091f9bfb29609318",
+    "src/anatomy/assetProbe.ts": "249c312a37d8ac84f4cf7ddb4f2b912849827a3d84e890907c30fd45b29d1389",
+    "src/anatomy/data.ts": "43faa5de53b2e7c5c90005b5463895b04e5ceeae4cc9ab7e362ccb11f01d9411",
+    "src/pages/MedicalImagingPage.tsx": "b4ebaa46a85d97a1cc5bddd74dde873d0d6d0deb449c58f486575928a54f0007",
+    "tools/browser-qa/e2e/anatomy-assets.spec.mjs": "37585cef5f5451ebc6f5704c032fd1b82532fbc44ac4e6366f6db5c3cf3298e3",
+    "tools/browser-qa/e2e/jobs.mjs": "3fd5e80add14b533e06777650bf0687af2a0be39c8986a3e0498ceea33f5fa14",
+    "tools/browser-qa/e2e/landmark-manifests.spec.mjs": "4428917f3735c372e1ab0d06fe1b0b28b149c7a49a83453a86306655b7a365b7",
+    "tools/browser-qa/e2e/new-specialty-models.spec.mjs": "8b3926d3888767b65d8e4681692c8a52515ea934e3051d1e16b95c849c4b90e1",
+    "tools/browser-qa/e2e/report-export.spec.mjs": "80b9e281bfa12e33de26296463d0bb15968148805dad1afe64435bbc70978967",
+    "tools/browser-qa/e2e/workflow.spec.mjs": "1bdb8bfcf92926c9cc84deaf1b6a52f173d99353d09edd526bd1046101714d4b",
+    "tools/browser-qa/fixtures/synthetic-glb.mjs": "7cc3f03d6bc1f383504f00a7666ba6f74330b1ede5091d6ef56d08d7c703ffa1",
+    "tools/browser-qa/fixtures/synthetic-glb.test.mjs": "65841950517bdbc5042ca57f2a31178c8ce34eb2f48a69fb37322ee9ba2fd451",
+    "tools/browser-qa/package-lock.json": "8685722134200e3b2b6a0a008660d6d9eb160fe36a3910f5a537f3256f26f301",
+    "tools/browser-qa/playwright.config.mjs": "a506856205a590c145782f6cb2415c342750f34ebfecd941b74068363161193e",
+    "vite.config.ts": "f1eebd900c8b4f5dd74716f77b79a909461545d231a9535b0deb963a1b19cbb4"
+  },
+  "snapshot_hash_scope": "SHA-256 of current source/evidence files including pre-existing edits; this report excludes its own hash. No commit was created.",
+  "verification_artifact_hashes": {
+    ".cache/medtwin-2026-11-16-focused-final.log": "2f6f3675f81d6aa3c9eba0d141b526e0832ec3a033c03cf583aff3b6858353f5",
+    ".cache/medtwin-2026-11-16-frontend-final.log": "1d4eda12f48b2a95624f2740ac4b04a4e292301ede145ad793360da52ae6a1ae",
+    ".cache/medtwin-2026-11-16-full-final-results.json": "1cc5028628c83d0b9bb20f2eacbaf02dbcdd0964aef2df36b679758d58d9def4",
+    ".cache/medtwin-2026-11-16-full-final.log": "4a2abbb5d34defebcee4e0e701b5c5c7b4944efb6084e860e004e2f1b96d45f6",
+    ".cache/medtwin-2026-11-16-full-results.json": "c8ca364201b8b8163ca5fa5cb4dfbb8dbb9392883dad453d8ea5976241629873",
+    ".cache/medtwin-2026-11-16-full.log": "14ac0ddfdf45196a2d6168a045d2fc29e3d1cf1a9c6f1168d42667b9489fc24e",
+    ".cache/medtwin-2026-11-16-optional-tests.log": "935da51bc8114d266d5b22bef341f57c1da7f9c5944373559e06d05d16c0ec8b",
+    ".cache/medtwin-2026-11-16-privacy-final.log": "001696d610811c9f4e4f3a02e4344f4c17e2bc1eca3760960051882f9e85c123",
+    ".cache/medtwin-2026-11-16-unit.log": "fd1e634831c07ad4895911e8d8e2173f90cb813d66bb230f27ac635761882dfe",
+    ".cache/medtwin-2026-11-16-verify.log": "9b96dd9e3b32ec515fd4c07ee94edf7646ac487a9b39e4d0cb3221ef4754127a",
+    "artifacts/medtwin-execution-2026-11-16/verify/20261116T103528Z.json": "80dfc255b3533465c33a102e0493e797e56f9f112dd63837318750d4b2f82d7e"
+  },
+  "final_working_tree_status": [
+    " M .github/workflows/ci.yml",
+    " M README.md",
+    " M backend/app/database.py",
+    " M backend/app/migrations.py",
+    " M backend/app/models/entities.py",
+    " M backend/app/routers/research_models.py",
+    " M backend/app/services/auth.py",
+    " M backend/app/services/job_handlers.py",
+    " M backend/app/services/job_queue.py",
+    " M backend/app/services/model_inference.py",
+    " M backend/app/worker.py",
+    " M package.json",
+    " M src/anatomy/AnatomyViewport.tsx",
+    " M src/anatomy/data.ts",
+    " M src/pages/MedicalImagingPage.tsx",
+    " M tools/browser-qa/e2e/landmark-manifests.spec.mjs",
+    " M tools/browser-qa/e2e/new-specialty-models.spec.mjs",
+    " M tools/browser-qa/e2e/report-export.spec.mjs",
+    " M tools/browser-qa/e2e/workflow.spec.mjs",
+    " M tools/browser-qa/playwright.config.mjs",
+    " M vite.config.ts",
+    "?? backend/app/services/torch_runtime.py",
+    "?? backend/tests/test_series_job_worker.py",
+    "?? docs/implementation/2026-11-16/",
+    "?? scripts/anatomy_blob_pilot.py",
+    "?? scripts/bench_head_ct_series.py",
+    "?? src/anatomy/assetProbe.test.ts",
+    "?? src/anatomy/assetProbe.ts",
+    "?? tools/browser-qa/e2e/anatomy-assets.spec.mjs",
+    "?? tools/browser-qa/e2e/jobs.mjs",
+    "?? tools/browser-qa/fixtures/"
+  ]
+}

@@ -1,0 +1,952 @@
+{
+  "model_id": "ultrasound_fetal_head_segmenter",
+  "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060",
+  "test_images": 155,
+  "measured": 155,
+  "fit_failures": 0,
+  "numeric_precision": "float32, as in the held-out evaluation (trained and evaluated on CPU)",
+  "mean_absolute_error_mm": 2.4603018077068923,
+  "bias_mm": -0.10015118078892295,
+  "sd_mm": 5.422817166110803,
+  "within_2mm": 0.6258064516129033,
+  "within_3mm": 0.7935483870967742,
+  "method_floor_mm": {
+    "mean_absolute_error": 0.005855579823031239,
+    "p95_absolute_error": 0.015572759900962288,
+    "max_absolute_error": 0.046006412767411575
+  },
+  "reference": "publisher head circumference (HC18 training labels)",
+  "scope": "held-out test subjects of the 70/15/15 subject split; HC18 challenge test labels are not public",
+  "records": [
+    {
+      "image": "002_HC",
+      "measured_mm": 67.794,
+      "reference_mm": 68.75,
+      "error_mm": -0.956
+    },
+    {
+      "image": "013_HC",
+      "measured_mm": 65.596,
+      "reference_mm": 65.7,
+      "error_mm": -0.104
+    },
+    {
+      "image": "019_2HC",
+      "measured_mm": 69.99,
+      "reference_mm": 75.75,
+      "error_mm": -5.76
+    },
+    {
+      "image": "019_HC",
+      "measured_mm": 74.038,
+      "reference_mm": 75.38,
+      "error_mm": -1.342
+    },
+    {
+      "image": "034_HC",
+      "measured_mm": 74.669,
+      "reference_mm": 73.07,
+      "error_mm": 1.599
+    },
+    {
+      "image": "037_HC",
+      "measured_mm": 79.578,
+      "reference_mm": 78.5,
+      "error_mm": 1.078
+    },
+    {
+      "image": "044_HC",
+      "measured_mm": 65.855,
+      "reference_mm": 69.49,
+      "error_mm": -3.635
+    },
+    {
+      "image": "049_HC",
+      "measured_mm": 71.885,
+      "reference_mm": 69.7,
+      "error_mm": 2.185
+    },
+    {
+      "image": "055_HC",
+      "measured_mm": 79.413,
+      "reference_mm": 79.0,
+      "error_mm": 0.413
+    },
+    {
+      "image": "056_HC",
+      "measured_mm": 66.95,
+      "reference_mm": 69.86,
+      "error_mm": -2.91
+    },
+    {
+      "image": "057_HC",
+      "measured_mm": 71.405,
+      "reference_mm": 74.61,
+      "error_mm": -3.205
+    },
+    {
+      "image": "058_HC",
+      "measured_mm": 68.787,
+      "reference_mm": 69.64,
+      "error_mm": -0.853
+    },
+    {
+      "image": "061_2HC",
+      "measured_mm": 76.744,
+      "reference_mm": 75.23,
+      "error_mm": 1.514
+    },
+    {
+      "image": "061_HC",
+      "measured_mm": 70.226,
+      "reference_mm": 70.11,
+      "error_mm": 0.116
+    },
+    {
+      "image": "063_2HC",
+      "measured_mm": 72.38,
+      "reference_mm": 72.96,
+      "error_mm": -0.58
+    },
+    {
+      "image": "063_3HC",
+      "measured_mm": 78.899,
+      "reference_mm": 80.3,
+      "error_mm": -1.401
+    },
+    {
+      "image": "063_HC",
+      "measured_mm": 72.172,
+      "reference_mm": 69.76,
+      "error_mm": 2.412
+    },
+    {
+      "image": "076_HC",
+      "measured_mm": 78.623,
+      "reference_mm": 79.35,
+      "error_mm": -0.727
+    },
+    {
+      "image": "078_HC",
+      "measured_mm": 78.712,
+      "reference_mm": 78.08,
+      "error_mm": 0.632
+    },
+    {
+      "image": "082_2HC",
+      "measured_mm": 66.304,
+      "reference_mm": 65.71,
+      "error_mm": 0.594
+    },
+    {
+      "image": "082_HC",
+      "measured_mm": 109.7,
+      "reference_mm": 73.98,
+      "error_mm": 35.72
+    },
+    {
+      "image": "088_2HC",
+      "measured_mm": 89.05,
+      "reference_mm": 95.71,
+      "error_mm": -6.66
+    },
+    {
+      "image": "088_HC",
+      "measured_mm": 80.124,
+      "reference_mm": 80.72,
+      "error_mm": -0.596
+    },
+    {
+      "image": "089_HC",
+      "measured_mm": 74.198,
+      "reference_mm": 73.7,
+      "error_mm": 0.498
+    },
+    {
+      "image": "110_HC",
+      "measured_mm": 90.583,
+      "reference_mm": 89.8,
+      "error_mm": 0.783
+    },
+    {
+      "image": "119_HC",
+      "measured_mm": 79.515,
+      "reference_mm": 80.32,
+      "error_mm": -0.805
+    },
+    {
+      "image": "128_HC",
+      "measured_mm": 92.552,
+      "reference_mm": 94.31,
+      "error_mm": -1.758
+    },
+    {
+      "image": "136_2HC",
+      "measured_mm": 104.3,
+      "reference_mm": 104.67,
+      "error_mm": -0.37
+    },
+    {
+      "image": "136_HC",
+      "measured_mm": 101.351,
+      "reference_mm": 100.83,
+      "error_mm": 0.521
+    },
+    {
+      "image": "141_2HC",
+      "measured_mm": 95.68,
+      "reference_mm": 95.3,
+      "error_mm": 0.38
+    },
+    {
+      "image": "141_HC",
+      "measured_mm": 92.336,
+      "reference_mm": 92.6,
+      "error_mm": -0.264
+    },
+    {
+      "image": "144_2HC",
+      "measured_mm": 96.328,
+      "reference_mm": 95.63,
+      "error_mm": 0.698
+    },
+    {
+      "image": "144_HC",
+      "measured_mm": 97.161,
+      "reference_mm": 98.67,
+      "error_mm": -1.509
+    },
+    {
+      "image": "149_HC",
+      "measured_mm": 98.298,
+      "reference_mm": 99.4,
+      "error_mm": -1.102
+    },
+    {
+      "image": "163_HC",
+      "measured_mm": 108.324,
+      "reference_mm": 111.5,
+      "error_mm": -3.176
+    },
+    {
+      "image": "166_HC",
+      "measured_mm": 116.64,
+      "reference_mm": 116.75,
+      "error_mm": -0.11
+    },
+    {
+      "image": "174_HC",
+      "measured_mm": 115.46,
+      "reference_mm": 116.6,
+      "error_mm": -1.14
+    },
+    {
+      "image": "177_HC",
+      "measured_mm": 125.878,
+      "reference_mm": 123.32,
+      "error_mm": 2.558
+    },
+    {
+      "image": "178_2HC",
+      "measured_mm": 100.922,
+      "reference_mm": 100.7,
+      "error_mm": 0.222
+    },
+    {
+      "image": "178_HC",
+      "measured_mm": 127.794,
+      "reference_mm": 126.2,
+      "error_mm": 1.594
+    },
+    {
+      "image": "180_HC",
+      "measured_mm": 129.587,
+      "reference_mm": 131.15,
+      "error_mm": -1.563
+    },
+    {
+      "image": "189_HC",
+      "measured_mm": 123.819,
+      "reference_mm": 125.25,
+      "error_mm": -1.431
+    },
+    {
+      "image": "190_HC",
+      "measured_mm": 134.966,
+      "reference_mm": 135.4,
+      "error_mm": -0.434
+    },
+    {
+      "image": "196_HC",
+      "measured_mm": 159.899,
+      "reference_mm": 160.78,
+      "error_mm": -0.881
+    },
+    {
+      "image": "199_HC",
+      "measured_mm": 160.909,
+      "reference_mm": 160.72,
+      "error_mm": 0.189
+    },
+    {
+      "image": "220_2HC",
+      "measured_mm": 162.341,
+      "reference_mm": 158.95,
+      "error_mm": 3.391
+    },
+    {
+      "image": "220_HC",
+      "measured_mm": 162.389,
+      "reference_mm": 162.06,
+      "error_mm": 0.329
+    },
+    {
+      "image": "239_HC",
+      "measured_mm": 168.832,
+      "reference_mm": 168.93,
+      "error_mm": -0.098
+    },
+    {
+      "image": "244_HC",
+      "measured_mm": 170.255,
+      "reference_mm": 174.13,
+      "error_mm": -3.875
+    },
+    {
+      "image": "245_2HC",
+      "measured_mm": 158.462,
+      "reference_mm": 159.47,
+      "error_mm": -1.008
+    },
+    {
+      "image": "245_3HC",
+      "measured_mm": 159.047,
+      "reference_mm": 156.76,
+      "error_mm": 2.287
+    },
+    {
+      "image": "245_HC",
+      "measured_mm": 158.134,
+      "reference_mm": 159.56,
+      "error_mm": -1.426
+    },
+    {
+      "image": "250_HC",
+      "measured_mm": 173.935,
+      "reference_mm": 172.71,
+      "error_mm": 1.225
+    },
+    {
+      "image": "260_2HC",
+      "measured_mm": 158.847,
+      "reference_mm": 158.81,
+      "error_mm": 0.037
+    },
+    {
+      "image": "260_HC",
+      "measured_mm": 161.211,
+      "reference_mm": 163.37,
+      "error_mm": -2.159
+    },
+    {
+      "image": "267_HC",
+      "measured_mm": 167.609,
+      "reference_mm": 168.9,
+      "error_mm": -1.291
+    },
+    {
+      "image": "270_HC",
+      "measured_mm": 177.826,
+      "reference_mm": 178.06,
+      "error_mm": -0.234
+    },
+    {
+      "image": "273_HC",
+      "measured_mm": 169.327,
+      "reference_mm": 170.7,
+      "error_mm": -1.373
+    },
+    {
+      "image": "276_2HC",
+      "measured_mm": 179.944,
+      "reference_mm": 182.93,
+      "error_mm": -2.986
+    },
+    {
+      "image": "276_HC",
+      "measured_mm": 174.182,
+      "reference_mm": 174.15,
+      "error_mm": 0.032
+    },
+    {
+      "image": "288_HC",
+      "measured_mm": 173.8,
+      "reference_mm": 175.0,
+      "error_mm": -1.2
+    },
+    {
+      "image": "292_HC",
+      "measured_mm": 163.107,
+      "reference_mm": 164.4,
+      "error_mm": -1.293
+    },
+    {
+      "image": "295_HC",
+      "measured_mm": 169.105,
+      "reference_mm": 171.26,
+      "error_mm": -2.155
+    },
+    {
+      "image": "306_HC",
+      "measured_mm": 179.997,
+      "reference_mm": 182.41,
+      "error_mm": -2.413
+    },
+    {
+      "image": "315_2HC",
+      "measured_mm": 218.365,
+      "reference_mm": 173.1,
+      "error_mm": 45.265
+    },
+    {
+      "image": "315_HC",
+      "measured_mm": 170.891,
+      "reference_mm": 174.1,
+      "error_mm": -3.209
+    },
+    {
+      "image": "317_HC",
+      "measured_mm": 166.83,
+      "reference_mm": 163.9,
+      "error_mm": 2.93
+    },
+    {
+      "image": "318_HC",
+      "measured_mm": 164.034,
+      "reference_mm": 163.65,
+      "error_mm": 0.384
+    },
+    {
+      "image": "324_HC",
+      "measured_mm": 170.386,
+      "reference_mm": 168.4,
+      "error_mm": 1.986
+    },
+    {
+      "image": "343_HC",
+      "measured_mm": 173.154,
+      "reference_mm": 174.09,
+      "error_mm": -0.936
+    },
+    {
+      "image": "346_HC",
+      "measured_mm": 171.273,
+      "reference_mm": 171.0,
+      "error_mm": 0.273
+    },
+    {
+      "image": "355_HC",
+      "measured_mm": 178.848,
+      "reference_mm": 180.6,
+      "error_mm": -1.752
+    },
+    {
+      "image": "361_2HC",
+      "measured_mm": 179.754,
+      "reference_mm": 180.08,
+      "error_mm": -0.326
+    },
+    {
+      "image": "361_HC",
+      "measured_mm": 185.302,
+      "reference_mm": 184.76,
+      "error_mm": 0.542
+    },
+    {
+      "image": "376_2HC",
+      "measured_mm": 171.128,
+      "reference_mm": 171.8,
+      "error_mm": -0.672
+    },
+    {
+      "image": "376_HC",
+      "measured_mm": 165.41,
+      "reference_mm": 167.43,
+      "error_mm": -2.02
+    },
+    {
+      "image": "377_HC",
+      "measured_mm": 174.283,
+      "reference_mm": 172.26,
+      "error_mm": 2.023
+    },
+    {
+      "image": "408_HC",
+      "measured_mm": 168.357,
+      "reference_mm": 172.0,
+      "error_mm": -3.643
+    },
+    {
+      "image": "412_HC",
+      "measured_mm": 164.666,
+      "reference_mm": 164.41,
+      "error_mm": 0.256
+    },
+    {
+      "image": "417_HC",
+      "measured_mm": 171.949,
+      "reference_mm": 169.84,
+      "error_mm": 2.109
+    },
+    {
+      "image": "419_HC",
+      "measured_mm": 175.226,
+      "reference_mm": 183.5,
+      "error_mm": -8.274
+    },
+    {
+      "image": "422_HC",
+      "measured_mm": 166.015,
+      "reference_mm": 165.75,
+      "error_mm": 0.265
+    },
+    {
+      "image": "429_HC",
+      "measured_mm": 182.921,
+      "reference_mm": 182.87,
+      "error_mm": 0.051
+    },
+    {
+      "image": "445_HC",
+      "measured_mm": 172.409,
+      "reference_mm": 176.2,
+      "error_mm": -3.791
+    },
+    {
+      "image": "460_HC",
+      "measured_mm": 168.291,
+      "reference_mm": 169.9,
+      "error_mm": -1.609
+    },
+    {
+      "image": "468_2HC",
+      "measured_mm": 181.606,
+      "reference_mm": 183.62,
+      "error_mm": -2.014
+    },
+    {
+      "image": "468_HC",
+      "measured_mm": 182.038,
+      "reference_mm": 181.9,
+      "error_mm": 0.138
+    },
+    {
+      "image": "478_HC",
+      "measured_mm": 184.654,
+      "reference_mm": 184.1,
+      "error_mm": 0.554
+    },
+    {
+      "image": "484_HC",
+      "measured_mm": 178.935,
+      "reference_mm": 179.66,
+      "error_mm": -0.725
+    },
+    {
+      "image": "498_HC",
+      "measured_mm": 179.852,
+      "reference_mm": 176.68,
+      "error_mm": 3.172
+    },
+    {
+      "image": "503_HC",
+      "measured_mm": 167.249,
+      "reference_mm": 166.6,
+      "error_mm": 0.649
+    },
+    {
+      "image": "506_HC",
+      "measured_mm": 181.458,
+      "reference_mm": 180.8,
+      "error_mm": 0.658
+    },
+    {
+      "image": "510_HC",
+      "measured_mm": 179.464,
+      "reference_mm": 179.59,
+      "error_mm": -0.126
+    },
+    {
+      "image": "514_HC",
+      "measured_mm": 179.32,
+      "reference_mm": 181.0,
+      "error_mm": -1.68
+    },
+    {
+      "image": "515_HC",
+      "measured_mm": 179.405,
+      "reference_mm": 180.29,
+      "error_mm": -0.885
+    },
+    {
+      "image": "524_HC",
+      "measured_mm": 184.796,
+      "reference_mm": 186.49,
+      "error_mm": -1.694
+    },
+    {
+      "image": "532_2HC",
+      "measured_mm": 183.736,
+      "reference_mm": 185.12,
+      "error_mm": -1.384
+    },
+    {
+      "image": "532_HC",
+      "measured_mm": 175.631,
+      "reference_mm": 177.5,
+      "error_mm": -1.869
+    },
+    {
+      "image": "535_HC",
+      "measured_mm": 177.427,
+      "reference_mm": 179.88,
+      "error_mm": -2.453
+    },
+    {
+      "image": "537_HC",
+      "measured_mm": 180.548,
+      "reference_mm": 184.84,
+      "error_mm": -4.292
+    },
+    {
+      "image": "538_HC",
+      "measured_mm": 177.962,
+      "reference_mm": 179.19,
+      "error_mm": -1.228
+    },
+    {
+      "image": "547_2HC",
+      "measured_mm": 172.841,
+      "reference_mm": 172.3,
+      "error_mm": 0.541
+    },
+    {
+      "image": "547_HC",
+      "measured_mm": 172.697,
+      "reference_mm": 172.7,
+      "error_mm": -0.003
+    },
+    {
+      "image": "551_HC",
+      "measured_mm": 177.215,
+      "reference_mm": 182.0,
+      "error_mm": -4.785
+    },
+    {
+      "image": "558_HC",
+      "measured_mm": 183.934,
+      "reference_mm": 183.13,
+      "error_mm": 0.804
+    },
+    {
+      "image": "560_HC",
+      "measured_mm": 181.665,
+      "reference_mm": 180.78,
+      "error_mm": 0.885
+    },
+    {
+      "image": "568_HC",
+      "measured_mm": 171.591,
+      "reference_mm": 176.44,
+      "error_mm": -4.849
+    },
+    {
+      "image": "570_2HC",
+      "measured_mm": 186.302,
+      "reference_mm": 188.97,
+      "error_mm": -2.668
+    },
+    {
+      "image": "570_3HC",
+      "measured_mm": 189.012,
+      "reference_mm": 192.47,
+      "error_mm": -3.458
+    },
+    {
+      "image": "570_HC",
+      "measured_mm": 187.822,
+      "reference_mm": 189.26,
+      "error_mm": -1.438
+    },
+    {
+      "image": "572_HC",
+      "measured_mm": 174.141,
+      "reference_mm": 171.81,
+      "error_mm": 2.331
+    },
+    {
+      "image": "574_2HC",
+      "measured_mm": 175.791,
+      "reference_mm": 172.92,
+      "error_mm": 2.871
+    },
+    {
+      "image": "574_HC",
+      "measured_mm": 175.589,
+      "reference_mm": 177.91,
+      "error_mm": -2.321
+    },
+    {
+      "image": "575_HC",
+      "measured_mm": 178.402,
+      "reference_mm": 171.79,
+      "error_mm": 6.612
+    },
+    {
+      "image": "592_2HC",
+      "measured_mm": 178.885,
+      "reference_mm": 176.33,
+      "error_mm": 2.555
+    },
+    {
+      "image": "592_HC",
+      "measured_mm": 179.356,
+      "reference_mm": 180.65,
+      "error_mm": -1.294
+    },
+    {
+      "image": "597_HC",
+      "measured_mm": 185.582,
+      "reference_mm": 186.3,
+      "error_mm": -0.718
+    },
+    {
+      "image": "602_HC",
+      "measured_mm": 182.337,
+      "reference_mm": 182.49,
+      "error_mm": -0.153
+    },
+    {
+      "image": "627_HC",
+      "measured_mm": 195.484,
+      "reference_mm": 193.0,
+      "error_mm": 2.484
+    },
+    {
+      "image": "629_HC",
+      "measured_mm": 198.827,
+      "reference_mm": 198.56,
+      "error_mm": 0.267
+    },
+    {
+      "image": "634_HC",
+      "measured_mm": 206.326,
+      "reference_mm": 204.3,
+      "error_mm": 2.026
+    },
+    {
+      "image": "645_HC",
+      "measured_mm": 194.19,
+      "reference_mm": 194.6,
+      "error_mm": -0.41
+    },
+    {
+      "image": "652_2HC",
+      "measured_mm": 219.3,
+      "reference_mm": 222.28,
+      "error_mm": -2.98
+    },
+    {
+      "image": "652_HC",
+      "measured_mm": 215.655,
+      "reference_mm": 219.09,
+      "error_mm": -3.435
+    },
+    {
+      "image": "657_2HC",
+      "measured_mm": 230.098,
+      "reference_mm": 231.2,
+      "error_mm": -1.102
+    },
+    {
+      "image": "657_HC",
+      "measured_mm": 204.446,
+      "reference_mm": 209.2,
+      "error_mm": -4.754
+    },
+    {
+      "image": "664_HC",
+      "measured_mm": 226.737,
+      "reference_mm": 224.8,
+      "error_mm": 1.937
+    },
+    {
+      "image": "666_HC",
+      "measured_mm": 232.064,
+      "reference_mm": 228.17,
+      "error_mm": 3.894
+    },
+    {
+      "image": "670_HC",
+      "measured_mm": 229.86,
+      "reference_mm": 230.6,
+      "error_mm": -0.74
+    },
+    {
+      "image": "677_2HC",
+      "measured_mm": 234.253,
+      "reference_mm": 225.2,
+      "error_mm": 9.053
+    },
+    {
+      "image": "677_HC",
+      "measured_mm": 247.194,
+      "reference_mm": 245.3,
+      "error_mm": 1.894
+    },
+    {
+      "image": "678_HC",
+      "measured_mm": 231.799,
+      "reference_mm": 231.9,
+      "error_mm": -0.101
+    },
+    {
+      "image": "682_HC",
+      "measured_mm": 237.425,
+      "reference_mm": 238.51,
+      "error_mm": -1.085
+    },
+    {
+      "image": "692_2HC",
+      "measured_mm": 245.87,
+      "reference_mm": 251.8,
+      "error_mm": -5.93
+    },
+    {
+      "image": "692_HC",
+      "measured_mm": 257.937,
+      "reference_mm": 258.1,
+      "error_mm": -0.163
+    },
+    {
+      "image": "699_HC",
+      "measured_mm": 260.302,
+      "reference_mm": 259.3,
+      "error_mm": 1.002
+    },
+    {
+      "image": "700_HC",
+      "measured_mm": 258.396,
+      "reference_mm": 259.46,
+      "error_mm": -1.064
+    },
+    {
+      "image": "706_HC",
+      "measured_mm": 267.648,
+      "reference_mm": 269.8,
+      "error_mm": -2.152
+    },
+    {
+      "image": "712_2HC",
+      "measured_mm": 245.634,
+      "reference_mm": 250.6,
+      "error_mm": -4.966
+    },
+    {
+      "image": "712_HC",
+      "measured_mm": 254.77,
+      "reference_mm": 257.6,
+      "error_mm": -2.83
+    },
+    {
+      "image": "713_HC",
+      "measured_mm": 272.186,
+      "reference_mm": 270.8,
+      "error_mm": 1.386
+    },
+    {
+      "image": "716_HC",
+      "measured_mm": 297.126,
+      "reference_mm": 298.8,
+      "error_mm": -1.674
+    },
+    {
+      "image": "723_HC",
+      "measured_mm": 258.958,
+      "reference_mm": 272.1,
+      "error_mm": -13.142
+    },
+    {
+      "image": "743_HC",
+      "measured_mm": 269.434,
+      "reference_mm": 271.0,
+      "error_mm": -1.566
+    },
+    {
+      "image": "760_HC",
+      "measured_mm": 288.621,
+      "reference_mm": 292.12,
+      "error_mm": -3.499
+    },
+    {
+      "image": "770_HC",
+      "measured_mm": 315.873,
+      "reference_mm": 313.22,
+      "error_mm": 2.653
+    },
+    {
+      "image": "775_HC",
+      "measured_mm": 309.574,
+      "reference_mm": 311.4,
+      "error_mm": -1.826
+    },
+    {
+      "image": "780_2HC",
+      "measured_mm": 304.212,
+      "reference_mm": 299.1,
+      "error_mm": 5.112
+    },
+    {
+      "image": "780_HC",
+      "measured_mm": 303.695,
+      "reference_mm": 306.87,
+      "error_mm": -3.175
+    },
+    {
+      "image": "783_2HC",
+      "measured_mm": 319.746,
+      "reference_mm": 314.98,
+      "error_mm": 4.766
+    },
+    {
+      "image": "783_3HC",
+      "measured_mm": 314.482,
+      "reference_mm": 314.32,
+      "error_mm": 0.162
+    },
+    {
+      "image": "783_4HC",
+      "measured_mm": 324.008,
+      "reference_mm": 320.0,
+      "error_mm": 4.008
+    },
+    {
+      "image": "783_HC",
+      "measured_mm": 316.924,
+      "reference_mm": 315.22,
+      "error_mm": 1.704
+    },
+    {
+      "image": "786_HC",
+      "measured_mm": 301.671,
+      "reference_mm": 299.97,
+      "error_mm": 1.701
+    },
+    {
+      "image": "803_HC",
+      "measured_mm": 320.91,
+      "reference_mm": 331.7,
+      "error_mm": -10.79
+    }
+  ]
+}
