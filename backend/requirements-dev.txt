@@ -7,3 +7,15 @@ pytest==9.1.1
 # pre-encoded Pillow tiles. Declare this test-only dependency instead of relying
 # on a workstation's optional packages; the application reader uses Pillow.
 imagecodecs==2026.10.10
+# scripts/tests also exercise the research training and NLP tooling, which imports
+# these at module level. Pinned to the versions of the locally verified environment
+# (as in requirements-learning.txt, requirements-research-cxr.txt,
+# requirements-multimodal.txt and requirements-third-party.txt).
+-r requirements-learning.txt
+pandas==3.1.0
+google-crc32c==1.9.0
+defusedxml==0.7.1
+transformers==5.22.2
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.4.0
