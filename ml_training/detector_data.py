@@ -118,8 +118,12 @@ def strict_targets(rows, label_format, category=None, yolo_classes=None):
                 for annotation in data['annotations']:
                     # Discard protected/test image roles before interpreting any target values.
                     if annotation.get('image_id') not in selected_ids[path]: continue
-                    if annotation['id'] in seen_annotations: raise ValueError('UNIQUE_SELECTED_COCO_ANNOTATION_IDS_REQUIRED')
-                    seen_annotations.add(annotation['id'])
+                    # A record listed twice for one image would double-count its box, so (image, id) must be unique.
+                    # Ids alone need not be: ARCADE's stenosis train.json joins two annotation batches whose ids
+                    # both start at 1, on disjoint images (audited 2 Dec 2026).
+                    key = (annotation['image_id'], annotation['id'])
+                    if key in seen_annotations: raise ValueError('UNIQUE_SELECTED_COCO_ANNOTATION_IDS_REQUIRED')
+                    seen_annotations.add(key)
                     if annotation.get('iscrowd', 0) or annotation.get('ignore', 0): raise ValueError('CROWD_OR_IGNORED_REFERENCE_PROTOCOL_REQUIRED')
                     if annotation['category_id'] not in categories: raise ValueError('COCO_CATEGORY_REFERENCE_MISSING')
                     if category is None or categories[annotation['category_id']] == category:

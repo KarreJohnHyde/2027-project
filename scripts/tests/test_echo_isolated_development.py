@@ -13,6 +13,7 @@ import torch
 from torch import nn
 
 from ml_training import echo_data as data,echo_development as development,echo_ef,development_run
+from scripts.tests.private_artifact_guard import require_private_path
 
 
 def version(rows):
@@ -173,7 +174,9 @@ def test_regression_does_not_clip_or_claim_classification_accuracy():
 def test_historical_helpers_remain_identical():
     root=Path(echo_ef.__file__).resolve().parents[1]
     definitions=lambda p:{n.name:ast.dump(n,include_attributes=False) for n in ast.parse(p.read_text()).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
-    old=definitions(root/'artifacts/development-2026-11-18/echo-ef-before-isolation.py');new=definitions(Path(echo_ef.__file__))
+    backup=root/'artifacts/development-2026-11-18/echo-ef-before-isolation.py'
+    require_private_path(backup)  # artifacts/ stays out of the public repository
+    old=definitions(backup);new=definitions(Path(echo_ef.__file__))
     assert len(old)==7 and all(old[k]==new[k] for k in old if k!='main')
 
 

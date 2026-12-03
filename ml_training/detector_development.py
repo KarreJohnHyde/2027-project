@@ -63,6 +63,35 @@ def build_model(min_size, max_size):
     return model
 
 
+COCO_TRAINABLE_BACKBONE = ('layer2', 'layer3', 'layer4')  # torchvision's default for pretrained weights (3 trainable layers)
+
+
+def cached_coco_detector_weights():
+    """torchvision's COCO-pretrained Faster R-CNN v2 from the local torch cache only, never downloaded here; the file
+    name carries the first eight hex digits of its SHA-256, as torch.hub checks it."""
+    name = Path(detect.FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1.url).name
+    path = Path(torch.hub.get_dir()) / 'checkpoints' / name
+    if not path.is_file(): raise FileNotFoundError('COCO_DETECTOR_WEIGHTS_NOT_IN_LOCAL_CACHE')
+    digest = sha256_file(path)
+    if not digest.startswith(name.rsplit('-', 1)[1].split('.')[0]): raise ValueError('COCO_DETECTOR_WEIGHTS_HASH_MISMATCH')
+    return {'weights': 'torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1', 'path': str(path), 'sha256': digest,
+            'downloads': False, 'replaced': 'roi_heads.box_predictor (91 COCO classes -> background + target)',
+            'trainable_backbone_layers': list(COCO_TRAINABLE_BACKBONE)}
+
+
+def load_coco_initialization(model, path):
+    """Every COCO tensor except the class-specific box predictor, which stays newly initialised; then torchvision's
+    fine-tuning default: the backbone stem and layer1 do not train."""
+    state = {key: value for key, value in torch.load(path, map_location='cpu', weights_only=True).items()
+             if not key.startswith('roi_heads.box_predictor.')}
+    result = model.load_state_dict(state, strict=False)
+    head = {key for key in model.state_dict() if key.startswith('roi_heads.box_predictor.')}
+    if result.unexpected_keys or set(result.missing_keys) != head: raise ValueError('COCO_DETECTOR_INITIALIZATION_KEY_MISMATCH')
+    trainable = tuple(f'backbone.body.{layer}.' for layer in COCO_TRAINABLE_BACKBONE)
+    for name, parameter in model.named_parameters():
+        if name.startswith('backbone.body.') and not name.startswith(trainable): parameter.requires_grad_(False)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('task-id', 'model-id', 'display-name', 'modality', 'anatomy'): parser.add_argument('--' + name, required=True)
@@ -73,7 +102,8 @@ def main(argv=None):
     mode.add_argument('--audit-only', action='store_true')
     parser.add_argument('--content-audit', type=Path)
     parser.add_argument('--split-amendment', type=Path, help='PASSED record from ml_training.coronary_split_audit; the canonical manifest is never edited')
-    parser.add_argument('--initialization', choices=('registered', 'random'), default='registered')
+    parser.add_argument('--initialization', choices=('registered', 'random', 'coco'), default='registered',
+                        help='coco: torchvision COCO-pretrained weights from the local cache only (never downloaded)')
     parser.add_argument('--category')
     parser.add_argument('--yolo-classes')
     parser.add_argument('--class-name')
@@ -111,6 +141,8 @@ def main(argv=None):
     canonical_manifest, amendment = manifest, None
     if args.split_amendment:
         manifest, _, amendment = load_amendment(args.split_amendment, canonical_manifest)
+        if amendment.get('kind') == 'REBUILD' and args.initialization == 'registered':
+            raise ValueError('REGISTERED_INITIALIZATION_INCOMPATIBLE_WITH_REBUILT_SPLIT')
     originals = {str(path): sha256_file(path) for path in (tasks_path, registry_path, manifest)}
     if amendment:
         originals[str(canonical_manifest)] = sha256_file(canonical_manifest); originals[amendment['record']] = amendment['record_sha256']
@@ -132,6 +164,7 @@ def main(argv=None):
     if class_name is None and existing: class_name = (existing.get('supported_classes') or [None])[0]
     class_name = class_name or category or 'target'
     source = {'method': args.initialization, 'network_downloads': False}; source_checkpoint = None
+    if args.initialization == 'coco': source['coco_weights'] = cached_coco_detector_weights()
     blockers = []
     if existing:
         for key in ('checkpoint_path', 'evaluation_report_path', 'model_card_path'):
@@ -188,11 +221,14 @@ def main(argv=None):
                 or checkpoint.get('task_id') != args.task_id or checkpoint.get('dataset_version') != prep['dataset_version']):
             raise ValueError('REGISTERED_DETECTOR_SOURCE_SEMANTICS_MISMATCH')
         model.load_state_dict(checkpoint['state_dict'], strict=True)
+    if args.initialization == 'coco': load_coco_initialization(model, Path(source['coco_weights']['path']))
     parameters = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.SGD(parameters, lr=args.lr, momentum=.9, weight_decay=1e-4)
     batches = math.ceil(len(splits['train']) / args.batch_size); steps = args.epochs * batches
     scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=args.lr, total_steps=steps, pct_start=.1) if steps > 10 else None
-    identity = {'config': {key: value for key, value in vars(args).items() if key not in {'output', 'resume_from', 'stop_after_epoch', 'prepare_only', 'audit_only', 'content_audit'}},
+    # Paths are stored as text: the identity is saved in resume states, which torch.load(weights_only=True) must read.
+    identity = {'config': {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()
+                           if key not in {'output', 'resume_from', 'stop_after_epoch', 'prepare_only', 'audit_only', 'content_audit'}},
                 'source_code_sha256': snapshot['source_code_sha256'], 'data_code_sha256': snapshot['data_code_sha256'],
                 'manifest_sha256': sha256_file(manifest), 'content_audit_sha256': content['sha256'], 'initialization': source, 'label_definition': label_definition}
     best_state, best_ap, best_epoch, start, history = None, -1., -1, 1, []

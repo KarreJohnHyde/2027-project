@@ -2,6 +2,13 @@ import pytest
 from app.services import ecg_beat_inference as beat
 from app.services.model_inference import InferenceNotPermitted
 from app.services.model_registry import _resolve_artifact_path
+from tests.private_artifacts import require_model_artifacts
+
+
+@pytest.fixture(autouse=True)
+def _frozen_checkpoint():
+    # Both tests read the frozen beat checkpoint, which stays out of the public repository.
+    require_model_artifacts(beat.MODEL)
 
 
 def test_actual_beat_checkpoint_loads_without_enabling_failed_class_detection(monkeypatch):

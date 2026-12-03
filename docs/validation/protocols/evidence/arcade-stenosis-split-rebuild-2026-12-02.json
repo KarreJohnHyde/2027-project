@@ -1,0 +1,311 @@
+{
+  "schema_version": "medtwin.arcade-split-rebuild.v1",
+  "status": "PASSED",
+  "canonical_manifest": "D:\\project\\_derived\\datasets\\arcade-stenosis-detection\\samples.csv",
+  "canonical_manifest_sha256": "a5a69415513ed24b11cabb3f8625fb9025899e6142a9d1ea94c795acd9533642",
+  "rebuilt_manifest": "D:\\project\\_derived\\datasets\\arcade-stenosis-detection\\samples.dev-rebuild-2026-12-02.csv",
+  "rebuilt_manifest_sha256": "782568f45ee93f3f83ae2b653f8b0b6e83056047e9535733d2be21fe837dbd49",
+  "rule": "Option B: rebuild train and validation from whole duplicate components. ARCADE has no patient or study identifiers, so the grouping unit is the duplicate component (Option A's relations and thresholds, unchanged). Every component goes whole to train or to validation. A component that contains any test image is quarantined: none of its development images is used, so development stays independent of the test split, whose annotations are never opened. Validation takes whole components in a seeded random order while some lesion-size class is below the publisher's validation count, and only if no class would pass MAX_SIZE_CLASS_OVERSHOOT times its count. Acceptance: Option A's coverage criteria against the publisher's validation split, unchanged; at least MIN_TRAIN_IMAGE_FRACTION of the publisher's training image count; no component on both sides; no development image linked to a test image.",
+  "seed": 20261202,
+  "thresholds": {
+    "phash_max_bits": 6,
+    "structure_ncc_min": 0.35,
+    "ncc_size_px": 128,
+    "dihedral_transforms": 8
+  },
+  "relation_pair_counts": {
+    "R1_group_id": 72,
+    "R2_bytes": 4,
+    "R3_pixels": 4,
+    "R4_phash": 51,
+    "R5_structure": 603
+  },
+  "components": {
+    "eligible": 1062,
+    "validation": 195,
+    "linked_to_test": 292,
+    "largest_eligible_images": 65
+  },
+  "validation_targets_boxes_by_size": {
+    "small": 88,
+    "medium": 273,
+    "large": 45
+  },
+  "max_size_class_overshoot": 1.15,
+  "quarantined_development": [
+    {
+      "entry": "data/stenosis/train/images/112.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/193.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/201.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/294.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/337.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/339.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/355.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/378.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/417.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/44.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/452.png",
+      "canonical_split": "train",
+      "linked_test_images": 3
+    },
+    {
+      "entry": "data/stenosis/train/images/462.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/466.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/518.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/567.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/598.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/6.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/627.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/736.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/84.png",
+      "canonical_split": "train",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/train/images/849.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/train/images/928.png",
+      "canonical_split": "train",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/val/images/106.png",
+      "canonical_split": "val",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/val/images/194.png",
+      "canonical_split": "val",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/val/images/23.png",
+      "canonical_split": "val",
+      "linked_test_images": 4
+    },
+    {
+      "entry": "data/stenosis/val/images/40.png",
+      "canonical_split": "val",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/val/images/57.png",
+      "canonical_split": "val",
+      "linked_test_images": 2
+    },
+    {
+      "entry": "data/stenosis/val/images/78.png",
+      "canonical_split": "val",
+      "linked_test_images": 1
+    },
+    {
+      "entry": "data/stenosis/val/images/85.png",
+      "canonical_split": "val",
+      "linked_test_images": 4
+    }
+  ],
+  "moved": {
+    "train_to_train": 757,
+    "train_to_val": 221,
+    "val_to_train": 146,
+    "val_to_val": 47
+  },
+  "identifier_fields_checked": [
+    "patient_id",
+    "study_id",
+    "series_id",
+    "session_id",
+    "subject_cluster",
+    "date_captured"
+  ],
+  "patient_or_study_identifiers_available": false,
+  "distribution_before": {
+    "train": {
+      "images": 1000,
+      "lesion_positive_images": 997,
+      "stenosis_boxes": 1625,
+      "boxes_by_size": {
+        "large": 221,
+        "medium": 1174,
+        "small": 230
+      },
+      "boxes_per_image": {
+        "0": 3,
+        "1": 583,
+        "2": 279,
+        "3": 84,
+        "4": 32,
+        "5": 12,
+        "6": 5,
+        "7": 2
+      }
+    },
+    "val": {
+      "images": 200,
+      "lesion_positive_images": 200,
+      "stenosis_boxes": 406,
+      "boxes_by_size": {
+        "large": 45,
+        "medium": 273,
+        "small": 88
+      },
+      "boxes_per_image": {
+        "1": 82,
+        "2": 62,
+        "3": 36,
+        "4": 14,
+        "5": 4,
+        "8": 2
+      }
+    }
+  },
+  "distribution_after": {
+    "train": {
+      "images": 903,
+      "lesion_positive_images": 900,
+      "stenosis_boxes": 1539,
+      "boxes_by_size": {
+        "large": 211,
+        "medium": 1104,
+        "small": 224
+      },
+      "boxes_per_image": {
+        "0": 3,
+        "1": 494,
+        "2": 261,
+        "3": 89,
+        "4": 36,
+        "5": 13,
+        "6": 4,
+        "7": 1,
+        "8": 2
+      }
+    },
+    "val": {
+      "images": 268,
+      "lesion_positive_images": 268,
+      "stenosis_boxes": 446,
+      "boxes_by_size": {
+        "medium": 307,
+        "small": 88,
+        "large": 51
+      },
+      "boxes_per_image": {
+        "1": 154,
+        "2": 70,
+        "3": 30,
+        "4": 10,
+        "5": 3,
+        "7": 1
+      }
+    }
+  },
+  "acceptance": {
+    "criteria": {
+      "min_val_image_fraction": 0.9,
+      "min_val_box_fraction": 0.9,
+      "min_size_class_fraction": 0.8,
+      "min_train_image_fraction": 0.9
+    },
+    "checks": {
+      "images": true,
+      "stenosis_boxes": true,
+      "size_large": true,
+      "size_medium": true,
+      "size_small": true,
+      "train_images": true,
+      "no_component_in_train_and_validation": true,
+      "no_development_image_linked_to_test": true
+    },
+    "passed": true
+  },
+  "registered_initialization_permitted": false,
+  "registered_initialization_reason": "The registered checkpoint was fitted on canonical training images, some of which are validation images here.",
+  "test_split": {
+    "status": "PREVIOUSLY_EVALUATED_NOT_AN_INDEPENDENT_FINAL_TEST",
+    "annotations_opened": false,
+    "pixels_used_only_for_duplicate_detection": true
+  },
+  "source_code_sha256": "e36a42506abe04a594412d049502eccffa2e717763a394dd6ff94c7019db8ee2",
+  "limitations": [
+    "Duplicate components stand in for patients and studies, which ARCADE does not identify; patient-level independence is unverifiable.",
+    "Stenosis boxes carry no coronary-segment label, so per-segment coverage cannot be reported for this task.",
+    "Translated or zoomed cine frames are only partly detected by the structural relation.",
+    "The rebuilt validation matches the publisher's validation box counts per size class, not its image count; the publisher's validation is denser than the pool."
+  ]
+}

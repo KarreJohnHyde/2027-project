@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.tests.private_artifact_guard import require_private_path
+
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import verify_multimodal_stack as stack  # noqa: E402
 
@@ -146,6 +148,7 @@ def test_the_historical_result_is_never_overwritten():
 
 
 def test_the_real_historical_inventory_has_182_entries_and_reconciles_without_raising():
+    require_private_path(stack.HISTORICAL_INVENTORY)  # artifacts/ stays out of the public repository
     installed = stack.installed_distributions()
     declared = stack.declared_requirements(installed)
     result = stack.reconcile(installed, declared, {})

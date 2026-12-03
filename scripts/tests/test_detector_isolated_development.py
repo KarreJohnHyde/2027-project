@@ -175,6 +175,19 @@ def test_coco_selected_ids_filter_before_test_target_values_are_interpreted(fixt
     with pytest.raises(ValueError, match='EXACT_COCO_CATEGORY'): data.strict_targets([row], 'COCO', 'nonexistent')
 
 
+def test_coco_annotation_id_reused_on_another_image_is_kept_but_a_repeated_record_is_refused(fixture):
+    f = fixture; coco = f.root / 'coco.json'
+    rows = [{**f.rows[index], 'image_id': str(index + 1), 'annotation_file': str(coco)} for index in (0, 1)]
+    images = [{'id': index + 1, 'file_name': Path(row['path']).name, 'width': 16, 'height': 16} for index, row in enumerate(rows)]
+    annotations = [{'id': 1, 'image_id': 1, 'category_id': 9, 'bbox': [1., 1., 4., 4.]},
+                   {'id': 1, 'image_id': 2, 'category_id': 9, 'bbox': [2., 2., 4., 4.]}]
+    coco.write_text(json.dumps({'categories': [{'id': 9, 'name': 'target'}], 'images': images, 'annotations': annotations}))
+    assert [item['boxes'] for item in data.strict_targets(rows, 'COCO', 'target')] == [[[1, 1, 5, 5]], [[2, 2, 6, 6]]]
+    annotations.append({'id': 1, 'image_id': 2, 'category_id': 9, 'bbox': [8., 8., 4., 4.]})
+    coco.write_text(json.dumps({'categories': [{'id': 9, 'name': 'target'}], 'images': images, 'annotations': annotations}))
+    with pytest.raises(ValueError, match='UNIQUE_SELECTED_COCO_ANNOTATION_IDS_REQUIRED'): data.strict_targets(rows, 'COCO', 'target')
+
+
 def test_score_sweep_preserves_full_precision_and_complete_ties():
     items = [{'width': 20, 'height': 20, 'boxes': [[1., 1., 5., 5.]]}]
     boxes = [{'bbox': [1., 1., 5., 5.], 'score': .91376123456789}, {'bbox': [10., 10., 15., 15.], 'score': .912}]
@@ -273,3 +286,59 @@ def test_registered_target_definition_cannot_silently_change(fixture):
     with pytest.raises(ValueError, match='TARGET_ONTOLOGY_MISMATCH'):
         trainer.main(fixture.args() + ['--class-name', 'different_target'])
     assert not fixture.root.joinpath('artifacts/run').exists()
+
+
+def test_registered_initialization_is_refused_with_a_rebuilt_split(fixture, monkeypatch):
+    """The registered checkpoint saw canonical training images that a rebuilt split may put in validation."""
+    f = fixture
+    monkeypatch.setattr(trainer, 'load_amendment', lambda *a: (f.manifest, [], {'kind': 'REBUILD', 'record': 'r', 'record_sha256': 'x'}))
+    with pytest.raises(ValueError, match='REGISTERED_INITIALIZATION_INCOMPATIBLE_WITH_REBUILT_SPLIT'):
+        trainer.main(f.args() + ['--split-amendment', str(f.root / 'rebuild.json')])
+    assert not f.root.joinpath('artifacts/run').exists()
+
+
+def test_resume_with_a_split_amendment_loads_under_weights_only(fixture, monkeypatch):
+    """The Path-typed --split-amendment once entered the resume identity, so torch.load(weights_only=True) refused it."""
+    f = fixture
+    record = f.root / 'rebuild.json'; record.write_text('{"status": "PASSED"}')
+    monkeypatch.setattr(trainer, 'load_amendment', lambda *a: (f.manifest, [], {'kind': 'REBUILD', 'record': str(record), 'record_sha256': sha256_file(record)}))
+    amendment = ['--split-amendment', str(record), '--initialization', 'random']
+    trainer.main(f.args('partial') + amendment + ['--stop-after-epoch', '1'])
+    source = f.root / 'artifacts/partial/resume-epoch-0001.pt'
+    trainer.main(f.args('resumed') + amendment + ['--resume-from', str(source)])
+    final = torch.load(f.root / 'artifacts/resumed/resume-epoch-0003.pt', weights_only=True)
+    assert final['epoch'] == 3 and final['identity']['config']['split_amendment'] == str(f.root / 'rebuild.json')
+
+
+class MiniDetector(torch.nn.Module):
+    """Parameter names of the torchvision detector, at toy size."""
+    def __init__(self, classes, extra=False):
+        super().__init__()
+        self.backbone = torch.nn.Module(); self.backbone.body = torch.nn.Module()
+        for name in ('conv1', 'layer1', 'layer2', 'layer4'): setattr(self.backbone.body, name, torch.nn.Linear(2, 2))
+        self.roi_heads = torch.nn.Module(); self.roi_heads.box_predictor = torch.nn.Linear(2, classes)
+        if extra: self.unexpected = torch.nn.Linear(1, 1)
+
+
+def test_coco_initialization_comes_only_from_the_hash_checked_local_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch.hub, 'get_dir', lambda: str(tmp_path))
+    with pytest.raises(FileNotFoundError, match='COCO_DETECTOR_WEIGHTS_NOT_IN_LOCAL_CACHE'):
+        trainer.cached_coco_detector_weights()
+    name = Path(detect.FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1.url).name
+    tmp_path.joinpath('checkpoints').mkdir(); tmp_path.joinpath('checkpoints', name).write_bytes(b'not the published weights')
+    with pytest.raises(ValueError, match='COCO_DETECTOR_WEIGHTS_HASH_MISMATCH'):
+        trainer.cached_coco_detector_weights()
+
+
+def test_coco_initialization_replaces_only_the_class_head_and_freezes_the_stem(tmp_path):
+    coco = MiniDetector(91); path = tmp_path / 'coco.pth'; torch.save(coco.state_dict(), path)
+    model = MiniDetector(2); head = copy.deepcopy(model.roi_heads.box_predictor.state_dict())
+    trainer.load_coco_initialization(model, path)
+    assert torch.equal(model.backbone.body.layer2.weight, coco.backbone.body.layer2.weight)
+    assert all(torch.equal(value, head[key]) for key, value in model.roi_heads.box_predictor.state_dict().items())
+    trainable = {name for name, parameter in model.named_parameters() if parameter.requires_grad}
+    assert {'backbone.body.layer2.weight', 'backbone.body.layer4.weight', 'roi_heads.box_predictor.weight'} <= trainable
+    assert not trainable & {'backbone.body.conv1.weight', 'backbone.body.layer1.weight'}
+    torch.save(MiniDetector(91, extra=True).state_dict(), path)
+    with pytest.raises(ValueError, match='COCO_DETECTOR_INITIALIZATION_KEY_MISMATCH'):
+        trainer.load_coco_initialization(MiniDetector(2), path)

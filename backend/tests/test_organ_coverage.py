@@ -1,4 +1,7 @@
 """Coverage must preserve unsupported structures, exact targets, sides and dataset lineage."""
+import os
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -7,6 +10,7 @@ from app.database import get_db
 from app.routers.universal_structures import router
 from app.services import organ_coverage as service
 from conftest import get_auth_headers
+from tests.private_artifacts import REQUIRE_ENV
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +42,17 @@ def test_reference_and_dataset_are_distinct_from_model_support(coverage):
     tasks = {t["label"]: t for t in rows["Gallbladder"]["task_coverage"]}
     assert tasks["Gallbladder segmentation"]["state"] == "MODEL_TARGET_LINKED"
     assert tasks["Gallstone and lesion detection"]["state"] == "NO_MODEL_TARGET_LINK"
-    assert any(r["relation"] == "REFERENCE_ASSET" and r["asset_ids"] for r in rows["Heart"]["references"])
+    heart_assets = [r for r in rows["Heart"]["references"] if r["relation"] == "REFERENCE_ASSET"]
+    assert heart_assets
+    derived = Path(__file__).resolve().parents[2] / "public" / "anatomy" / "derived"
+    if derived.is_dir() or os.environ.get(REQUIRE_ENV) == "1":
+        # Private validation never falls back to the public expectation: the derived meshes must be present and linked.
+        assert derived.is_dir(), f"Private local artifact not present on this host: {derived} ({REQUIRE_ENV}=1)"
+        assert any(r["asset_ids"] for r in heart_assets)
+    else:
+        # Public checkout: the derived binaries are private, so no geometry may be linked and the gap must say so.
+        assert not any(r["asset_ids"] for r in heart_assets)
+        assert "NO_LOCAL_DIRECT_REFERENCE_GEOMETRY" in rows["Heart"]["gaps"]
 
 
 def test_export_links_only_registered_prognosis_systems(coverage):

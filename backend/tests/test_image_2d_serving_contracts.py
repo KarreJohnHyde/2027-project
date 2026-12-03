@@ -31,6 +31,7 @@ from app.services import (  # noqa: E402
     tabular_inference,
 )
 from tests.conftest import get_auth_headers  # noqa: E402
+from tests.private_artifacts import require_model_artifacts
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -487,6 +488,9 @@ def test_memory_admission_defers_2d_inference_without_losing_queued_job(client, 
 
 
 def test_five_evidence_gated_and_three_loadable_but_gated_models_remain_blocked(client, test_users):
+    # The contracts below read each frozen checkpoint, which stays out of the public repository.
+    require_model_artifacts("heart_failure_survival_cox", "tabular_liver_patient_uci", "tabular_cervical_biopsy_uci",
+                            "tabular_parkinsons_voice_uci", "ecg_mitbih_beat_classifier")
     models = _registry_by_id()
     # 5 GATED_BY_EVIDENCE models remain non-runnable for new-value predictions.
     assert not survival_inference.contract("heart_failure_survival_cox")["runnable"]

@@ -159,15 +159,35 @@ def test_a_refused_child_listing_still_pauses_and_releases_the_root():
 
 
 HEARTBEAT = "import sys, time\nwhile True:\n    sys.stdout.write('x'); sys.stdout.flush(); time.sleep(0.02)\n"
+# Bounds for waiting on a heartbeat that should be writing. They only cap how long a loaded machine may take to start
+# or reschedule it; a process that stays suspended never writes again, so a late write cannot hide a frozen job.
+HEARTBEAT_START_S = 60.0
+HEARTBEAT_RESUME_S = 15.0
 
 
-def advancing(path, wait=0.5):
-    # Count bytes actually readable: on Windows the directory size reported by stat() for a file another process is
-    # writing can lag, which made a just-suspended heartbeat look as if it were still advancing.
-    time.sleep(0.1)  # let a write already in flight at the moment of suspension land before the first count
+def grows(path, within):
+    """True as soon as the file grows; False if it does not grow within `within` seconds.
+
+    Counts bytes actually readable: on Windows the directory size reported by stat() for a file another process is
+    writing can lag, which made a just-suspended heartbeat look as if it were still advancing."""
     before = len(path.read_bytes())
-    time.sleep(wait)
-    return len(path.read_bytes()) > before
+    deadline = time.monotonic() + within
+    while time.monotonic() < deadline:
+        time.sleep(0.02)
+        if len(path.read_bytes()) > before:
+            return True
+    return False
+
+
+def frozen(path, window=0.5):
+    time.sleep(0.1)  # let a write already in flight at the moment of suspension land before the first count
+    return not grows(path, window)
+
+
+def resumed(path):
+    # A fixed 0.6 s window failed in a full-suite run on a loaded machine (CI #24 replica, 3 Dec 2026): a resumed
+    # process may need longer to be scheduled or paged back in.
+    return grows(path, HEARTBEAT_RESUME_S)
 
 
 @pytest.fixture
@@ -175,12 +195,19 @@ def heartbeat(tmp_path):
     log = tmp_path / "heartbeat.txt"
     with log.open("w") as handle:
         child = subprocess.Popen([sys.executable, "-c", HEARTBEAT], stdout=handle)
-    time.sleep(0.5)
-    yield psutil.Process(child.pid), log
-    for _ in range(3):
-        signal_tree(psutil.Process(child.pid), "resume") if psutil.pid_exists(child.pid) else None
-    child.kill()
-    child.wait()
+    process = psutil.Process(child.pid)
+    try:
+        # Begin only once the writer demonstrably runs. With a venv launcher the writer is a child process; a fixed
+        # 0.5 s sleep could end before it existed, so the test suspended the launcher alone and the writer only
+        # started after the final resume.
+        if not grows(log, HEARTBEAT_START_S):
+            pytest.fail(f"The heartbeat process wrote nothing within {HEARTBEAT_START_S:.0f} s")
+        yield process, log
+    finally:
+        for _ in range(3):
+            signal_tree(process, "resume") if psutil.pid_exists(child.pid) else None
+        signal_tree(process, "kill")  # the launcher and the writer it started
+        child.wait()
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows suspension counting")
@@ -189,9 +216,9 @@ def test_windows_counts_suspensions_so_the_old_pattern_froze_the_job(heartbeat):
     signal_tree(process, "suspend")
     signal_tree(process, "suspend")  # duty pause, then a heat pause on top: the round-1 guard's overlap
     signal_tree(process, "resume")
-    assert not advancing(log)  # one resume is not enough: the job stays frozen
+    assert frozen(log)  # one resume is not enough: the job stays frozen
     signal_tree(process, "resume")
-    assert advancing(log)
+    assert resumed(log)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows suspension counting")
@@ -201,11 +228,11 @@ def test_the_suspension_controller_never_leaves_a_real_process_frozen(heartbeat)
     suspension.set("duty", True)
     suspension.set("heat", True)
     suspension.reconcile()  # a reconcile while paused must not suspend again
-    assert not advancing(log)
+    assert frozen(log)
     suspension.set("heat", False)
-    assert not advancing(log)  # still paused for duty
+    assert frozen(log)  # still paused for duty
     suspension.set("duty", False)
-    assert advancing(log)
+    assert resumed(log)
 
 
 # ---- StallWatch: explicit fatal-error provenance, opt-in general stall ----

@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.routers import research as research_router
 from tests.conftest import get_auth_headers
+from tests.private_artifacts import require_files
 
 
 def test_fusion_pilot_requires_authentication(client: TestClient):
@@ -14,6 +15,7 @@ def test_fusion_pilot_requires_authentication(client: TestClient):
 
 
 def test_fusion_pilot_returns_verified_workspace_artifact(client: TestClient, test_users):
+    require_files(research_router.FUSION_PILOT_RESULT)  # the pilot's result file stays out of the public repository
     headers = get_auth_headers(test_users["admin"])
     response = client.get("/api/v1/research/fusion-pilot", headers=headers)
     assert response.status_code == 200

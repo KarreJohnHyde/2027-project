@@ -41,6 +41,7 @@ from app.models.entities import (  # noqa: E402
 from app.services import job_queue, model_inference  # noqa: E402
 from app.services.auth import get_password_hash  # noqa: E402
 from tests.conftest import get_auth_headers  # noqa: E402
+from tests.private_artifacts import require_model_artifacts
 from tests.test_head_ct_series import MODEL_ID as SERIES_MODEL_ID, _upload_series, series_registry  # noqa: E402,F401
 
 
@@ -188,6 +189,7 @@ def test_series_preflight_model_input_refusal_persists_abstain(
 
 
 def test_run_model_inference_not_permitted_does_not_record_spurious_error_run(tmp_path, monkeypatch):
+    require_model_artifacts("gi_kvasir_v2_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "inline")
     model_id = "gi_kvasir_v2_classifier"
     monkeypatch.setattr(model_inference, "check_document_photograph", lambda path: {"status": "PASSED"})
@@ -224,6 +226,7 @@ def test_run_model_inference_not_permitted_does_not_record_spurious_error_run(tm
 def test_skin_image_quality_refusal_persists_abstain_in_inline_and_worker_modes(
     tmp_path, monkeypatch, execution_mode
 ):
+    require_model_artifacts("skin_padufes_image_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", execution_mode)
     model_id = "skin_padufes_image_classifier"
     declared_input_type = model_inference.get_model(model_id)["supported_modalities"][0]
@@ -365,6 +368,7 @@ def test_cxr_corrupt_raster_returns_400_and_persists_abstain(tmp_path, monkeypat
 
 
 def test_idempotent_replay_of_inline_abstained_job_returns_400_not_500(tmp_path, monkeypatch):
+    require_model_artifacts("gi_kvasir_v2_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "inline")
     model_id = "gi_kvasir_v2_classifier"
     monkeypatch.setattr(model_inference, "check_document_photograph", lambda path: {"status": "PASSED"})
@@ -397,6 +401,7 @@ def test_idempotent_replay_of_inline_abstained_job_returns_400_not_500(tmp_path,
 
 
 def test_evidence_synthesis_omits_spurious_job_handler_failed_when_abstain_run_exists(tmp_path, monkeypatch):
+    require_model_artifacts("skin_padufes_image_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "worker")
     model_id = "skin_padufes_image_classifier"
     declared_input_type = model_inference.get_model(model_id)["supported_modalities"][0]
@@ -494,6 +499,7 @@ def test_series_preflight_abstention_uses_ordered_first_slice_file_id(
 
 
 def test_video_frame_analysis_corrupt_video_returns_400_and_persists_abstain(tmp_path, monkeypatch):
+    require_model_artifacts("gi_kvasir_v2_classifier")
     cv2 = pytest.importorskip("cv2")
     from app.services import video_frames
 
@@ -537,6 +543,7 @@ def test_video_frame_analysis_corrupt_video_returns_400_and_persists_abstain(tmp
 
 
 def test_overlapping_error_and_abstain_idempotent_replays_do_not_cross_attribute(tmp_path, monkeypatch):
+    require_model_artifacts("gi_kvasir_v2_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "inline")
     model_id = "gi_kvasir_v2_classifier"
     monkeypatch.setattr(model_inference, "check_document_photograph", lambda path: {"status": "PASSED"})
@@ -600,6 +607,7 @@ def test_overlapping_error_and_abstain_idempotent_replays_do_not_cross_attribute
 
 
 def test_evidence_synthesis_keeps_unlinked_prerun_failed_job_alongside_owned_abstain_run(tmp_path, monkeypatch):
+    require_model_artifacts("skin_padufes_image_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "worker")
     model_id = "skin_padufes_image_classifier"
     declared_input_type = model_inference.get_model(model_id)["supported_modalities"][0]
@@ -744,6 +752,7 @@ def test_worker_series_refuses_superseded_slice(
 
 
 def test_legacy_unlinked_error_replay_does_not_steal_claimed_abstain_run(tmp_path, monkeypatch):
+    require_model_artifacts("gi_kvasir_v2_classifier")
     monkeypatch.setenv("MEDTWIN_JOB_EXECUTION", "inline")
     model_id = "gi_kvasir_v2_classifier"
     monkeypatch.setattr(model_inference, "check_document_photograph", lambda path: {"status": "PASSED"})

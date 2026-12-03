@@ -6,6 +6,7 @@ import pytest
 
 from scripts import build_v9_improvement_ledger as v9
 from scripts import diagnose_v9_train_val as diag
+from scripts.tests.private_artifact_guard import require_private_path
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED_V9_ENTRY_FIELDS = (
@@ -51,6 +52,8 @@ V9_PROTOCOLS = (
 
 
 def test_diagnose_v9_train_val_strictly_never_inspects_test_splits():
+    derived = ROOT / "_derived" / "datasets"
+    require_private_path(derived, directory=True)  # prepared manifests stay out of the public repository
     payload = diag.run_diagnostics(ROOT)
     assert payload["leakage_policy"].startswith("ONLY train and val")
     assert len(payload["datasets"]) == 14

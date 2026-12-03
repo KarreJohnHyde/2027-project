@@ -2,9 +2,13 @@ import pytest
 from app.services import model_compatibility as compat, model_inference
 from app.routers import research_models as router
 from tests.conftest import get_auth_headers
+from tests.private_artifacts import require_model_artifacts
 
 
 def test_specialist_resolution_preserves_actual_checkpoint_and_input_scope():
+    # Each upload-handled provider resolved below must pass the research gate, which needs its private checkpoint.
+    require_model_artifacts("brain_ct_rsna_ich_classifier", "brain_mri_glioma_segresnet",
+                            "gi_kvasir_seg_polyp_segmenter", "angiography_stenosis_detector")
     result = compat.resolve("brain_imaging_adapter", "HEAD_CT", "classification")
     assert result["provider_id"] == "brain_ct_rsna_ich_classifier"
     assert "non-contrast" in result["input_contract"]
@@ -28,6 +32,7 @@ def test_research_gate_rechecked_at_dispatch(monkeypatch):
 
 
 def test_authenticated_dispatch_uses_existing_handler_and_requires_attestation(client, db_session, test_users, monkeypatch):
+    require_model_artifacts("brain_ct_rsna_ich_classifier")
     headers = get_auth_headers(test_users["clinician_a"])
     assert client.get("/api/v1/research-models/brain_imaging_adapter/compatibility-contract").status_code == 401
     spec = client.get("/api/v1/research-models/brain_imaging_adapter/compatibility-contract", headers=headers).json()

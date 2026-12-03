@@ -18,9 +18,9 @@ def _image(path, seed, flip=False):
     Image.fromarray(pixels[:, ::-1] if flip else pixels).save(path)
 
 
-def _dataset(tmp_path, extra_val=20, identifier=None):
-    """Train: images 0-2. Val: a flipped copy of train 0, a byte copy of train 1, and `extra_val` distinct images.
-    Test: a copy of train 0 whose annotation file does not exist (opening it would fail)."""
+def _dataset(tmp_path, extra_val=20, identifier=None, extra_train=0):
+    """Train: images 0-2 and `extra_train` distinct images. Val: a flipped copy of train 0, a byte copy of train 1, and
+    `extra_val` distinct images. Test: a copy of train 0 whose annotation file does not exist (opening it would fail)."""
     rows, coco = [], {"train": {"images": [], "annotations": []}, "val": {"images": [], "annotations": []}}
     def add(split, name, make, group):
         path = tmp_path / f"{split}-{name}.png"; make(path)
@@ -35,6 +35,8 @@ def _dataset(tmp_path, extra_val=20, identifier=None):
                      "image_id": str(image_id), "annotations": "1", "width": "96", "height": "96", "group_id": group, "dhash": "0", "cross_split_duplicate": "0"})
     for k in range(3):
         add("train", f"t{k}", lambda p, k=k: _image(p, k), f"g{k}")
+    for k in range(extra_train):
+        add("train", f"x{k}", lambda p, k=k: _image(p, 1000 + k), f"gx{k}")
     add("val", "flip0", lambda p: _image(p, 0, flip=True), "gv0")
     add("val", "copy1", lambda p: shutil.copyfile(tmp_path / "train-t1.png", p), "gv1")
     for k in range(extra_val):
@@ -91,3 +93,48 @@ def test_tampering_with_either_manifest_is_refused(tmp_path):
     manifest.write_text(manifest.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="NOT_BOUND_TO_CANONICAL_MANIFEST"):
         audit.load_amendment(tmp_path / "amendment.json", manifest)
+
+
+def _rebuild(tmp_path, **kwargs):
+    manifest = _dataset(tmp_path, **kwargs)
+    record = audit.rebuild(manifest, tmp_path / "rebuilt.csv", tmp_path / "rebuild.json")
+    return manifest, record
+
+
+def test_rebuild_keeps_components_whole_and_quarantines_everything_linked_to_test(tmp_path):
+    manifest, record = _rebuild(tmp_path, extra_train=60)
+    assert record["status"] == "PASSED" and all(record["acceptance"]["checks"].values())
+    # train 0, its flipped validation copy and the test copy form one component: none of it is used
+    assert {item["entry"] for item in record["quarantined_development"]} == {"train/t0", "val/flip0"}
+    rows = audit.read_rows(tmp_path / "rebuilt.csv")
+    sides = {}
+    for row in rows:
+        sides.setdefault(row["audit_component"], set()).add(row["split"])
+    assert all(len(s) == 1 for s in sides.values())
+    by_entry = {row["entry"]: row for row in rows}
+    assert by_entry["train/t1"]["split"] == by_entry["val/copy1"]["split"]           # byte copies stay together
+    assert record["validation_targets_boxes_by_size"]["medium"] == 22
+    assert 22 <= record["distribution_after"]["val"]["stenosis_boxes"] <= 25
+    assert record["test_split"]["annotations_opened"] is False and record["registered_initialization_permitted"] is False
+    _rebuilt, loaded, info = audit.load_amendment(tmp_path / "rebuild.json", manifest)
+    assert info["kind"] == "REBUILD" and info["quarantined_development"] == 2 and len(loaded) == len(rows)
+    assert info["canonical_train_rows_in_validation"] == record["moved"].get("train_to_val", 0)
+
+
+def test_rebuild_that_starves_training_is_recorded_and_refused(tmp_path):
+    manifest, record = _rebuild(tmp_path)          # 3 training images: validation would take almost all of them
+    assert record["status"] == "REBUILD_CRITERIA_NOT_MET" and record["acceptance"]["checks"]["train_images"] is False
+    with pytest.raises(ValueError, match="PASSED_SPLIT_AMENDMENT_REQUIRED"):
+        audit.load_amendment(tmp_path / "rebuild.json", manifest)
+
+
+def test_a_rebuilt_row_that_differs_from_its_canonical_row_is_refused(tmp_path):
+    manifest, _record = _rebuild(tmp_path, extra_train=60)
+    rebuilt = tmp_path / "rebuilt.csv"
+    text = rebuilt.read_text(encoding="utf-8").replace(",96,96,", ",97,96,", 1)
+    rebuilt.write_text(text, encoding="utf-8")
+    data = json.loads((tmp_path / "rebuild.json").read_text(encoding="utf-8"))
+    data["rebuilt_manifest_sha256"] = audit.sha256_file(rebuilt)      # even with the hash re-recorded
+    (tmp_path / "rebuild.json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="REBUILT_ROW_NOT_A_CANONICAL_DEVELOPMENT_ROW"):
+        audit.load_amendment(tmp_path / "rebuild.json", manifest)

@@ -6,8 +6,15 @@ from pathlib import Path
 from app.services import survival_inference as service
 from app.services.model_inference import InferenceNotPermitted
 from conftest import get_auth_headers
+from tests.private_artifacts import require_files, require_model_artifacts
 
 MODEL="pbc_mayo_survival_cox"
+
+
+@pytest.fixture(autouse=True)
+def _frozen_checkpoints(request):
+    # Every test here loads a frozen Cox checkpoint, which stays out of the public repository.
+    require_model_artifacts("heart_failure_survival_cox" if "poor_heldout" in request.node.name else MODEL)
 
 
 def values():
@@ -25,12 +32,15 @@ def test_pbc_declared_horizons_and_probability_contract():
 
 
 def test_actual_heldout_predictions_reproduced_without_fitting():
-    from ml_training.survival import load_cohort,COHORTS
+    from ml_training.survival import ROOT,load_cohort,COHORTS
     import csv
+    from app.services.model_registry import _resolve_artifact_path
+    from app.services import model_inference
+    registered=next(m for m in model_inference._load_registry()["models"] if m["model_id"]==MODEL)
+    require_files(ROOT/COHORTS["pbc"]["file"],_resolve_artifact_path(registered["artifact_bundle"]["held_out_predictions_path"]))
     X,_,_,_,split,_=load_cohort("pbc")
     c=service.contract(MODEL)
     model=service._model(MODEL)
-    from app.services.model_registry import _resolve_artifact_path
     rows=list(csv.DictReader(_resolve_artifact_path(model["artifact_bundle"]["held_out_predictions_path"]).open()))
     checked=0
     for vector,reference in zip(X[split=="test"],rows):

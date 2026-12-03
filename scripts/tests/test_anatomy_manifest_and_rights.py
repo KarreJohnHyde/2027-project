@@ -5,13 +5,33 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from scripts.tests.private_artifact_guard import require_private_path
+
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = ROOT / "public" / "anatomy" / "manifest.json"
 DERIVATIVES_PATH = ROOT / "docs" / "anatomy" / "derivatives.json"
 RIGHTS_PATH = ROOT / "rights_registry" / "resources.json"
+# Derived GLB binaries are git-ignored and excluded from the public snapshot ("raw/derived anatomy binaries").
+DERIVED_BINARIES = ROOT / "public" / "anatomy" / "derived"
 
 
-def test_anatomy_manifest_assets_headers_and_licensing_invariants():
+def _published_tiers():
+    variants = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))["variants"]
+    return [(variant_id, tier_name, tier["url"]) for variant_id, variant in variants.items()
+            for tier_name, tier in (variant.get("tiers") or {}).items() if tier.get("url")]
+
+
+def test_published_glb_tiers_are_binary_gltf_files():
+    require_private_path(DERIVED_BINARIES, directory=True)
+    for _, _, url in _published_tiers():
+        asset_path = ROOT / "public" / url.lstrip("/")
+        assert asset_path.is_file(), f"Missing published GLB tier: {asset_path}"
+        assert asset_path.stat().st_size > 0
+        with asset_path.open("rb") as handle:
+            assert handle.read(4) == b"glTF", f"Invalid binary glTF header in {asset_path}"
+
+
+def test_anatomy_manifest_derivative_and_licensing_invariants():
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert manifest["representation_level"] == "L1_GENERIC_REFERENCE"
 
@@ -44,12 +64,6 @@ def test_anatomy_manifest_assets_headers_and_licensing_invariants():
             if not url:
                 continue
             tier_url_count += 1
-            asset_path = ROOT / "public" / url.lstrip("/")
-            assert asset_path.is_file(), f"Missing published GLB tier: {asset_path}"
-            assert asset_path.stat().st_size > 0
-            with asset_path.open("rb") as handle:
-                assert handle.read(4) == b"glTF", f"Invalid binary glTF header in {asset_path}"
-
             deriv_tier = derivatives[variant_id]["tiers"][tier_name]
             assert deriv_tier["passed"] is True
             assert deriv_tier["validation"]["errors"] == 0

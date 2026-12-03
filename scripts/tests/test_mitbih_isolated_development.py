@@ -12,6 +12,7 @@ import pytest
 import torch
 
 from ml_training import development_run, mitbih, mitbih_data as data, mitbih_development as development
+from scripts.tests.private_artifact_guard import require_private_path
 
 
 def pack212(digital):
@@ -202,6 +203,7 @@ def test_strict_record_contract_rejects_unsupported_signal_changes(source, chang
 def test_preserved_helpers_and_delegated_entrypoint():
     root = Path(mitbih.__file__).resolve().parents[1]
     backup = root / 'artifacts/development-2026-11-18/mitbih-before-isolation.py'
+    require_private_path(backup)  # artifacts/ stays out of the public repository
     definitions = lambda p: {n.name: ast.dump(n,include_attributes=False) for n in ast.parse(p.read_text()).body if isinstance(n,(ast.ClassDef,ast.FunctionDef))}
     before, after = definitions(backup), definitions(Path(mitbih.__file__))
     assert len(before) == 10

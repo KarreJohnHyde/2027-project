@@ -1,0 +1,211 @@
+{
+  "schema_version": "medtwin.detector-validation-metrics.v1",
+  "status": "DEVELOPMENT_ESTIMATE_REUSED_VALIDATION",
+  "model_id": "angiography_stenosis_detector",
+  "run_id": "angiography_stenosis_detector-8268586c873f-20261203T160112Z",
+  "checkpoint_sha256": "b48efc4788ff29ffbc0bfd854940b4844ab1f6eecccecef6a938f3368b4370be",
+  "inputs_sha256": {
+    "report.json": "a78b2d40306fe016a0436b72528bbc0ace801dfa0fd89ba1f26e39545acd7027",
+    "thresholds.json": "131373febcb730befa04c1588b554b678dc7bf8472c53855c5c09b9512563f27",
+    "predictions-validation.json": "1d2a87a2506d6ea63648e81b5430244d1a1b0f7cb58647ab857e93ed6b35b0c9",
+    "split-manifest.csv": "782568f45ee93f3f83ae2b653f8b0b6e83056047e9535733d2be21fe837dbd49"
+  },
+  "selection": {
+    "criterion": "reused validation AP50",
+    "best_epoch": 3
+  },
+  "operating_point": "maximum reused-validation F1 (thresholds.json)",
+  "images": 268,
+  "reference_boxes": 446,
+  "detections": 7557,
+  "bootstrap": {
+    "unit": "image",
+    "resamples": 2000,
+    "seed": 20261202,
+    "method": "percentile"
+  },
+  "metrics": {
+    "ap_50": {
+      "value": 0.23344230473855399,
+      "ci95": {
+        "low": 0.20668749384864954,
+        "high": 0.27463475291812706
+      }
+    },
+    "ap_75": {
+      "value": 0.023826529086066955,
+      "ci95": {
+        "low": 0.015678761869658255,
+        "high": 0.03936392509437197
+      }
+    },
+    "map_50_95": {
+      "value": 0.07277078104752625,
+      "ci95": {
+        "low": 0.06324783877017078,
+        "high": 0.088046477342543
+      }
+    },
+    "ap_by_size": {
+      "small": {
+        "map_50_95": {
+          "value": 0.047671741032620285,
+          "ci95": {
+            "low": 0.027903628957387645,
+            "high": 0.08122151281278944
+          }
+        },
+        "ap_50": {
+          "value": 0.19619312065463262,
+          "ci95": {
+            "low": 0.12180668716904558,
+            "high": 0.30157943556064565
+          }
+        },
+        "reference_boxes": 88
+      },
+      "medium": {
+        "map_50_95": {
+          "value": 0.0801426531669155,
+          "ci95": {
+            "low": 0.06758046123749391,
+            "high": 0.10175601974432393
+          }
+        },
+        "ap_50": {
+          "value": 0.2487385660856797,
+          "ci95": {
+            "low": 0.2138529512547132,
+            "high": 0.3022146651900089
+          }
+        },
+        "reference_boxes": 307
+      },
+      "large": {
+        "map_50_95": {
+          "value": 0.09538130368555885,
+          "ci95": {
+            "low": 0.06306289925619109,
+            "high": 0.15434771786607407
+          }
+        },
+        "ap_50": {
+          "value": 0.26779327126012065,
+          "ci95": {
+            "low": 0.17825032124577764,
+            "high": 0.3971324856264688
+          }
+        },
+        "reference_boxes": 51
+      }
+    },
+    "region_at_operating_point": {
+      "tp": 152,
+      "fp": 301,
+      "fn": 294,
+      "iou_threshold": 0.5,
+      "score_threshold": 0.6004815101623535,
+      "mean_matched_box_iou": 0.679697147804428,
+      "precision": {
+        "value": 0.3355408388520971,
+        "ci95": {
+          "low": 0.30019880715705766,
+          "high": 0.3735769467928432
+        }
+      },
+      "recall": {
+        "value": 0.34080717488789236,
+        "ci95": {
+          "low": 0.30088401829908507,
+          "high": 0.3803442028985507
+        }
+      },
+      "f1": {
+        "value": 0.33815350389321464,
+        "ci95": {
+          "low": 0.30434782608695654,
+          "high": 0.37098776872966294
+        }
+      },
+      "false_positives_per_image": {
+        "value": 1.123134328358209,
+        "ci95": {
+          "low": 0.9701492537313433,
+          "high": 1.2836753731343278
+        }
+      }
+    },
+    "froc": {
+      "sensitivity_at": {
+        "0.125": 0.07847533632286996,
+        "0.25": 0.11434977578475336,
+        "0.5": 0.21748878923766815,
+        "1.0": 0.32062780269058294,
+        "2.0": 0.4282511210762332,
+        "4.0": 0.5358744394618834,
+        "8.0": 0.625560538116592
+      },
+      "mean_sensitivity": {
+        "value": 0.33151825752722613,
+        "ci95": {
+          "low": 0.3022711534108593,
+          "high": 0.3633921121640145
+        }
+      },
+      "iou_threshold": 0.5
+    },
+    "detection_score_calibration": {
+      "brier": 0.07950663657342319,
+      "ece": 0.166118923299615,
+      "bins": 10,
+      "unit": "each detection; event = true positive at IoU 0.5",
+      "caveat": "Detector scores are not calibrated probabilities; no calibration was fitted."
+    },
+    "image_level": {
+      "positive_images": 268,
+      "negative_images": 0,
+      "sensitivity": {
+        "value": 0.7649253731343284,
+        "ci95": {
+          "low": 0.7126865671641791,
+          "high": 0.8134328358208955
+        }
+      },
+      "confusion_matrix": {
+        "tp": 205,
+        "fp": 0,
+        "fn": 63,
+        "tn": 0
+      },
+      "score_threshold": 0.6004815101623535,
+      "not_estimable": {
+        "specificity": "no negative validation image",
+        "accuracy": "equals sensitivity without negatives",
+        "roc_auc": "no negative validation image",
+        "pr_auc": "trivially 1 without negatives",
+        "brier_and_ece": "no negative validation image"
+      }
+    }
+  },
+  "trainer_pycocotools_check": {
+    "ap_50": 0.23344230473855399,
+    "map_50_95": 0.07277078104752624,
+    "abs_difference_ap_50": 0.0,
+    "abs_difference_map_50_95": 1.3877787807814457e-17
+  },
+  "independent_validation": false,
+  "held_out_test": "NOT_EVALUATED",
+  "registry_mutation": false,
+  "promotion": false,
+  "clinical_use": false,
+  "target_98_percent": {
+    "ap_50_point_estimate_at_or_above": false,
+    "map_50_95_point_estimate_at_or_above": false,
+    "qualified": false,
+    "reason": "reused-validation development estimate; no independent test"
+  },
+  "metric_code_sha256": {
+    "coronary_metrics": "11e3696a6837c1df375cea77b78c5ad94c7e1ca3b303055e80d9ba4f7e01e6d1",
+    "this_script": "c31f7d6ae377a230418be750f5586a72725f28f328789eb3984537b2d5a154b4"
+  }
+}

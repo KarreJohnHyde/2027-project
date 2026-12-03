@@ -10,6 +10,7 @@ import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import csv
+import multiprocessing
 from datetime import datetime, timezone
 import hashlib
 import io
@@ -121,7 +122,9 @@ def audit(manifests: list[Path], byte_audits: list[Path], output: Path, *, root:
               'manifests': [], 'cross_manifest_pixel_identity': [], 'source_modified': False,
               'notice': 'Technical image identity only. No patient identity, annotation adjudication, training rights, independent performance or clinical validity is established.'}
     global_pixels = defaultdict(list)
-    pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
+    # Spawn, not Linux's default fork: forking a process that already runs torch/OpenMP or server threads can
+    # deadlock the child (CI #24 hung for 6 h on the two-worker test). Windows already spawns.
+    pool = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context('spawn')) if workers > 1 else None
     try:
         for index, (path, sha, proof, proof_sha, jobs) in enumerate(prepared):
             records_path = output / f'{index:02d}-{path.parent.name}.jsonl'
