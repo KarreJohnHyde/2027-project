@@ -61,6 +61,13 @@ test("a clean checkout renders original labelled GLB geometry and preserves sele
   const errors = await open(page, (route) => { if (!route.request().headers().range) loads++; return valid(route); });
   const structure = page.getByRole("button", { name: "Synthetic triangle", exact: true });
   await expect(structure).toBeVisible();
+  const pageHeading = page.getByRole("heading", { name: "Live Anatomy Studio", level: 1, exact: true });
+  await expect(pageHeading).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  const inspector = page.locator("main aside").last();
+  const systemHeading = inspector.getByRole("heading", { level: 2 }).first();
+  await expect(systemHeading).toBeVisible();
+  expect((await pageHeading.boundingBox()).y).toBeLessThan((await systemHeading.boundingBox()).y);
   await structure.click();
   await expect(page.getByTestId("anatomy-assets-unavailable")).toHaveCount(0);
   await page.goto("/models");

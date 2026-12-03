@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 const gi = "gi_kvasir_v2_classifier";
+const gastrovision = "gi_gastrovision_27class_classifier";
 const fracture = "bone_fracture_detector";
 const chest = "cxr_torchxrayvision_densenet121";
 const empty = "No comparable report and model output in the available evidence.";
@@ -31,18 +32,20 @@ async function openCase(page) {
 }
 
 function pair(modelId, runId, uploadId) {
-  const label = modelId === chest ? "Pneumothorax" : modelId === fracture ? "fracture" : "polyps";
+  const label = modelId === chest ? "Pneumothorax" : modelId === fracture ? "fracture" : modelId === gastrovision ? "Esophagitis" : "polyps";
   return { model_id: modelId, model_run_id: runId, model_upload_id: uploadId, model_finding_id: 8,
     model_label: label, model_reading: modelId === chest ? "Below operating point" :
-      modelId === gi ? "Highest-scoring image class" : "Detection above display threshold",
+      modelId === fracture ? "Detection above display threshold" : "Highest-scoring image class",
     score: modelId === chest ? 0.1 : 0.91, report_upload_id: 72, report_page: 1, report_statement_id: 41,
     report_entity: label, report_status: modelId === gi ? "AFFIRMED" : "NEGATED", examination_id: 7,
-    report_quote: modelId === gi ? "A polyp is present." : `No ${label.toLowerCase()}.`, is_discordant: modelId === fracture };
+    report_quote: modelId === gi ? "A polyp is present." : `No ${label.toLowerCase()}.`,
+    is_discordant: modelId === fracture || modelId === gastrovision };
 }
 
 function output(modelId, positive) {
-  if (modelId === gi) {
-    const label = positive ? "polyps" : "normal-pylorus";
+  if (modelId === gi || modelId === gastrovision) {
+    const label = modelId === gi ? (positive ? "polyps" : "normal-pylorus")
+      : (positive ? "Esophagitis" : "Normal esophagus");
     return { type: "classification", top_class: label, top_probability: 0.91, classes: [{ class: label, probability: 0.91 }] };
   }
   return { type: "detection", class: "fracture", image_size: [1, 1], display_score_threshold: 0.5,
@@ -50,7 +53,7 @@ function output(modelId, positive) {
 }
 
 // These fixtures exercise the rendering contract without executing an imaging model.
-for (const modelId of [gi, fracture]) {
+for (const modelId of [gi, fracture, gastrovision]) {
   test(`${modelId} discloses the positive-only scope for unpaired and paired runs`, async ({ page }) => {
     const { caseId, uploadId } = await openCase(page);
     const runs = [101, 102].map(id => ({ id, case_id: caseId, upload_id: uploadId, model_name: modelId,
@@ -63,12 +66,13 @@ for (const modelId of [gi, fracture]) {
     const panel = page.getByRole("region", { name: "Report comparison for this run" });
     await expect(panel.getByRole("note")).toContainText("only positive model findings");
     await expect(panel.getByRole("note")).toContainText(limit);
+    if (modelId === gastrovision) await expect(panel.getByRole("note")).toContainText("GastroVision Esophagitis class");
     await expect(panel.getByRole("note")).toContainText("without triggering a disagreement flag");
     await expect(panel.getByText(empty)).toBeVisible();
     await expect(panel.getByRole("row")).toHaveCount(0);
     await page.getByLabel("Stored research run").selectOption("102");
     await expect(panel.getByRole("note")).toContainText(limit);
-    await expect(panel.getByText(modelId === fracture ? "Review disagreement" : "Report and model agree")).toBeVisible();
+    await expect(panel.getByText(items[0].is_discordant ? "Review disagreement" : "Report and model agree")).toBeVisible();
     await expect(panel.getByRole("link", { name: /Report #72/ })).toHaveAttribute("href", /upload=72/);
     await expect(panel.getByRole("link", { name: /run #102/ })).toHaveAttribute("href", `/imaging?upload=${uploadId}`);
     await page.goto("/multimodal");

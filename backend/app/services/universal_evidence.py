@@ -161,11 +161,11 @@ def build_graph(case: Case, db: Session) -> dict:
                 and provenance.get("source") == "MODEL_INFERENCE" and run.model_name == provenance.get("model_id")
                 and provenance.get("source_file_sha256") == source.file_hash
                 and isinstance(checkpoint, str) and len(checkpoint) == 64 and run.model_version == checkpoint[:16]
-                and isinstance(provenance.get("output"), dict)):
+                and isinstance(provenance.get("output"), dict)
+                and _input_lineage_current(provenance, uploads, case.id)):
             comparable = native_claims(run.model_name, provenance["output"])
-            if _input_lineage_current(provenance, uploads, case.id):
-                native_labels, output_truncated = native_output_labels(provenance["output"], comparable)
-                output_type = provenance["output"].get("type")
+            native_labels, output_truncated = native_output_labels(provenance["output"], comparable)
+            output_type = provenance["output"].get("type")
         key = add("finding", row.id, row.label, source_file_id=run.file_id, finding_id=row.id,
                   examination_id=uploads[run.file_id].examination_id if uploads[run.file_id].examination_id in exams else None,
                   timestamp=stamp(row.created_at), review_status=status,

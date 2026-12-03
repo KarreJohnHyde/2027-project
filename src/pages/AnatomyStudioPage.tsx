@@ -273,7 +273,7 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
   const assetStructures = isHybrid ? [] : variant.structures ?? [];
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col xl:h-[calc(100vh-3.5rem)] xl:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col xl:flex-row">
       <aside className="w-full shrink-0 space-y-4 overflow-y-auto border-b border-line bg-sidebar p-3 xl:w-72 xl:border-b-0 xl:border-r">
         <div>
           <SectionTitle>Anatomical systems</SectionTitle>
@@ -388,7 +388,7 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
       <aside className="w-full shrink-0 overflow-y-auto border-t border-line bg-surface p-3 xl:w-80 xl:border-l xl:border-t-0">
         <div className="mb-3">
           <p className="text-xs font-medium text-accent-text">{system.specialty}</p>
-          <h1 className="text-xl font-semibold tracking-tight text-ink">{system.label}</h1>
+          <h2 className="text-base font-semibold tracking-tight text-ink">{system.label}</h2>
           <p className="mt-1 text-xs leading-5 text-ink-2">{system.summary}</p>
         </div>
         {evidence.error && <ErrorBlock message={evidence.error} onRetry={evidence.reload} />}
@@ -414,8 +414,14 @@ function Studio({ manifest, atlas }: { manifest: AnatomyManifest; atlas: AtlasIn
 
 export default function AnatomyStudioPage() {
   const data = useAsync(() => Promise.all([loadManifest(), loadAtlasIndex()]), []);
-  // The page keeps its heading while the anatomy library loads or is unavailable.
-  if (data.error) return <div className="space-y-4 p-6"><PageHeader title="Live Anatomy Studio" /><NoAnatomy message={data.error} /><div className="max-w-2xl"><LandmarkManifestPanel /></div></div>;
-  if (!data.data) return <div className="p-6"><PageHeader title="Live Anatomy Studio" /><LoadingBlock label="Loading anatomy manifest" /></div>;
-  return <Studio manifest={data.data[0]} atlas={data.data[1]} />;
+  return (
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col xl:h-[calc(100vh-3.5rem)]">
+      <header className="shrink-0 border-b border-line px-4 pt-4 sm:px-6">
+        <PageHeader title="Live Anatomy Studio" />
+      </header>
+      {data.error ? <div className="space-y-4 p-6"><NoAnatomy message={data.error} /><div className="max-w-2xl"><LandmarkManifestPanel /></div></div>
+        : data.data ? <Studio manifest={data.data[0]} atlas={data.data[1]} />
+        : <div className="p-6"><LoadingBlock label="Loading anatomy manifest" /></div>}
+    </div>
+  );
 }

@@ -40,9 +40,14 @@ def approved(**overrides):
 @pytest.mark.parametrize("overrides,error", [
     ({"calibration_split": split("calibration", "a" * 64, sealed=True)}, "SEALED_TEST_SPLIT_USED_FOR_FITTING"),
     ({"parameters": {}}, "TEMPERATURE_PARAMETER_REQUIRED"),
+    ({"parameters": {"temperature": float("inf")}}, "TEMPERATURE_PARAMETER_REQUIRED"),
+    ({"threshold_split": split("threshold", "a" * 64)}, "THRESHOLD_SPLIT_REUSES_CALIBRATION_MANIFEST"),
     ({"method": "isotonic", "parameters": {}}, "ISOTONIC_BLOCKS_REQUIRED"),
     ({"abstention": None}, "ABSTENTION_AND_THRESHOLD_SPLIT_GO_TOGETHER"),
     ({"abstention": {"status": "MADE_UP"}}, "ABSTENTION_RECORD_INVALID"),
+    ({"abstention": {"status": "THRESHOLD_SELECTED"}}, "ABSTENTION_THRESHOLD_OUT_OF_RANGE"),
+    ({"abstention": {"status": "THRESHOLD_SELECTED", "threshold": -0.1}}, "ABSTENTION_THRESHOLD_OUT_OF_RANGE"),
+    ({"abstention": {"status": "THRESHOLD_SELECTED", "threshold": True}}, "ABSTENTION_THRESHOLD_OUT_OF_RANGE"),
     ({"evaluation": evaluation()}, "EVALUATION_BEFORE_FREEZE"),
 ])
 def test_development_records_refuse_invalid_lifecycle_states(overrides, error):

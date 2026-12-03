@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Annotated, Any, Literal, Optional
 
@@ -26,6 +27,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 ARTIFACT_DIR = Path(__file__).resolve().parents[3] / "model_registry" / "calibration"
 STATUSES = ("DEVELOPMENT", "FROZEN", "EVALUATED", "APPROVED")
 Sha = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+def _finite_number(value: Any) -> bool:
+    return type(value) in (int, float) and abs(value) <= sys.float_info.max
 
 
 class Split(BaseModel):
@@ -91,8 +96,10 @@ class CalibrationArtifact(BaseModel):
         fitting = [self.calibration_split] + ([self.threshold_split] if self.threshold_split else [])
         if any(s.sealed_test for s in fitting):
             raise ValueError("SEALED_TEST_SPLIT_USED_FOR_FITTING")
-        if self.method == "temperature" and not (isinstance(self.parameters.get("temperature"), (int, float))
-                                                  and self.parameters["temperature"] > 0):
+        if self.threshold_split and self.threshold_split.manifest_sha256 == self.calibration_split.manifest_sha256:
+            raise ValueError("THRESHOLD_SPLIT_REUSES_CALIBRATION_MANIFEST")
+        temperature = self.parameters.get("temperature")
+        if self.method == "temperature" and not (_finite_number(temperature) and temperature > 0):
             raise ValueError("TEMPERATURE_PARAMETER_REQUIRED")
         if self.method == "isotonic" and not self.parameters.get("blocks"):
             raise ValueError("ISOTONIC_BLOCKS_REQUIRED")
@@ -100,6 +107,10 @@ class CalibrationArtifact(BaseModel):
             raise ValueError("ABSTENTION_AND_THRESHOLD_SPLIT_GO_TOGETHER")
         if self.abstention is not None and self.abstention.get("status") not in ("THRESHOLD_SELECTED", "ABSTAIN_ALL"):
             raise ValueError("ABSTENTION_RECORD_INVALID")
+        if self.abstention and self.abstention["status"] == "THRESHOLD_SELECTED":
+            threshold = self.abstention.get("threshold")
+            if not (_finite_number(threshold) and 0 <= threshold <= 1):
+                raise ValueError("ABSTENTION_THRESHOLD_OUT_OF_RANGE")
         stage = STATUSES.index(self.status)
         if stage >= STATUSES.index("EVALUATED"):
             if self.evaluation is None:
@@ -256,7 +267,7 @@ def approved_calibration_for(model_id: str, checkpoint_sha256: str, class_labels
     for path in sorted(directory.glob(f"{model_id}__*.json")):
         try:
             artifact = CalibrationArtifact.model_validate_json(path.read_text(encoding="utf-8"))
-        except ValueError:
+        except (OSError, ValueError):
             return None
         if artifact.model_id == model_id and not serving_refusals(artifact, checkpoint_sha256=checkpoint_sha256,
                                                                   class_labels=class_labels):

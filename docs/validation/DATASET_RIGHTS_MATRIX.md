@@ -44,6 +44,6 @@ Source: `dataset_registry/datasets.json`, SHA-256 `3f678ea76e79080326e861519fcac
 
 Bind source version and cryptographic identity, original publisher/terms, annotations and label rights, pretrained encoders/weights, research/training/commercial/redistribution/deployment scope, privacy/linkage constraints, reviewer/date and hashed review evidence. Review code and anatomy asset rights separately. A licence name does not prove permitted use in the intended context.
 
-The current `rights_registry/resources.json` contains 544 inventory resources, all `REVIEW_REQUIRED`. Existing per-model declared terms and historical evaluations remain in the [model passports](MODEL_CARD_INDEX.md). These preserve historical evidence without granting new training rights.
+As of 3 December 2026, `rights_registry/resources.json` contains 551 inventory resources, all `REVIEW_REQUIRED`. The earlier 544-resource figure describes a prior inventory. Existing per-model declared terms and historical evaluations remain in the [model passports](MODEL_CARD_INDEX.md). These preserve historical evidence without granting new training rights.
 
 KiTS19 replacement: `PENDING_RIGHTS_REVIEW` and `BLOCKED_PENDING_RIGHTS_AND_HARDWARE_REVIEW`. MedCAT: `MEDCAT_MODEL_PACK_UNAVAILABLE`. Longitudinal cohort: `LONGITUDINAL_DATASET_UNAVAILABLE`. Preserve all original records/weights; run only authorized preparation, CPU structural/unit checks and mocked pipeline tests while those holds remain. Hardware telemetry, proposed budgets and synthetic fixtures cannot authorize training.

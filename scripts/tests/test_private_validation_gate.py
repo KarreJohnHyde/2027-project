@@ -14,10 +14,10 @@ JUNIT = """<?xml version="1.0" encoding="utf-8"?>
 <testcase classname="" name="tests.test_monai" time="0.0">
   <skipped message="collection skipped">('D:\\\\t\\\\test_monai.py', 9, "Skipped: could not import 'monai': No module")</skipped>
 </testcase>
-<testcase classname="tests.test_wsl" name="test_medspacy" time="0.0">
+<testcase classname="tests.test_clinical_nlp_adapter" name="test_real_medspacy_without_unverified_medcat_in_wsl" time="0.0">
   <skipped type="pytest.skip" message="set MEDTWIN_TEST_WSL=1 to run medSpaCy in WSL without unverified MedCAT">t</skipped>
 </testcase>
-<testcase classname="tests.test_uploads" name="test_link" time="0.0">
+<testcase classname="backend.tests.test_managed_upload_reads" name="test_symbolic_link_is_refused_even_when_it_points_inside" time="0.0">
   <skipped type="pytest.skip" message="this account cannot create symbolic links">t</skipped>
 </testcase>
 </testsuite></testsuites>
@@ -37,14 +37,14 @@ def test_each_skip_is_recorded_with_its_exact_reason_and_category(tmp_path):
     assert by_test["tests.test_a::test_checkpoint"]["reason"].endswith("D:/x/model.pt")
     assert by_test["tests.test_monai"]["reason"] == "could not import 'monai': No module"
     assert by_test["tests.test_monai"]["category"] == "BLOCKING"
-    assert by_test["tests.test_wsl::test_medspacy"]["category"] == "OWNER_OPT_IN"
-    assert by_test["tests.test_uploads::test_link"]["category"] == "HOST_PRIVILEGE_SYMLINK"
+    assert by_test["tests.test_clinical_nlp_adapter::test_real_medspacy_without_unverified_medcat_in_wsl"]["category"] == "OWNER_OPT_IN"
+    assert by_test["backend.tests.test_managed_upload_reads::test_symbolic_link_is_refused_even_when_it_points_inside"]["category"] == "HOST_PRIVILEGE_SYMLINK"
     assert (result["blocking_skips"], result["permitted_skips"], result["verdict"]) == (2, 2, "BLOCKED")
     assert result["junit"][0]["tests"] == 5 and len(result["junit"][0]["sha256"]) == 64
 
 
 def test_only_permitted_skips_and_no_failures_pass(tmp_path):
-    body = JUNIT.format(failures=0, skipped=2)
+    body = JUNIT.format(failures=0, skipped=2).replace('tests="5"', 'tests="3"')
     for blocked in ("test_checkpoint", "tests.test_monai"):
         start = body.index(f'name="{blocked}"')
         body = body[:body.rindex("<testcase", 0, start)] + body[body.index("</testcase>", start) + len("</testcase>"):]
@@ -52,9 +52,48 @@ def test_only_permitted_skips_and_no_failures_pass(tmp_path):
 
 
 def test_a_failure_blocks_even_without_skips(tmp_path):
-    body = '<testsuite errors="0" failures="1" skipped="0" tests="1"><testcase classname="a" name="b"/></testsuite>'
+    body = ('<testsuite errors="0" failures="1" skipped="0" tests="1">'
+            '<testcase classname="a" name="b"><failure/></testcase></testsuite>')
     result = gate.gate([write(tmp_path, body=body)])
     assert (result["failures_and_errors"], result["verdict"]) == (1, "BLOCKED")
+
+
+@pytest.mark.parametrize("body", [
+    "<testsuites/>",
+    '<testsuite errors="0" failures="0" skipped="0" tests="0"/>',
+    JUNIT.format(failures=0, skipped=0),
+    JUNIT.format(failures=0, skipped=4).replace('failures="0"', 'failures="-1"'),
+    JUNIT.format(failures=0, skipped=4).replace('tests="5"', 'tests="2"'),
+])
+def test_incomplete_or_inconsistent_reports_block(tmp_path, body):
+    result = gate.gate([write(tmp_path, body=body)])
+    assert result["verdict"] == "BLOCKED"
+    assert len(result["invalid_reports"]) == 1
+
+
+def test_permitted_reason_is_scoped_to_the_known_test(tmp_path):
+    body = JUNIT.replace('test_real_medspacy_without_unverified_medcat_in_wsl', 'test_required_checkpoint')
+    result = gate.gate([write(tmp_path, body=body.format(failures=0, skipped=4))])
+    assert result["blocking_skips"] == 3
+    assert result["permitted_skips"] == 1
+
+
+def test_ledger_retains_valid_reports_when_another_report_is_missing(tmp_path):
+    result = gate.gate([write(tmp_path), tmp_path / "missing.xml"])
+    assert result["verdict"] == "BLOCKED"
+    assert len(result["junit"]) == 1
+    assert result["invalid_reports"][0]["file"] == "missing.xml"
+
+
+def test_an_all_skipped_run_is_blocked_and_still_lists_the_skip(tmp_path):
+    body = ('<testsuite errors="0" failures="0" skipped="1" tests="1">'
+            '<testcase classname="tests.test_radgraph_adapter" name="test_real_radgraph_on_the_demo_ct_report">'
+            '<skipped message="set MEDTWIN_TEST_RADGRAPH=1 to run the RadGraph-XL model"/>'
+            '</testcase></testsuite>')
+    result = gate.gate([write(tmp_path, body=body)])
+    assert result["verdict"] == "BLOCKED"
+    assert result["permitted_skips"] == 1
+    assert result["invalid_reports"][0]["reason"] == "no executed testcases in JUnit report"
 
 
 def test_main_returns_1_when_blocked_and_never_overwrites_the_ledger(tmp_path, capsys):

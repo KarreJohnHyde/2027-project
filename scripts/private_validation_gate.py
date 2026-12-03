@@ -14,15 +14,27 @@ import argparse
 import ast
 import hashlib
 import json
-import re
 import sys
 import xml.etree.ElementTree as ET  # reads only junit files this host's own pytest run wrote
 from pathlib import Path
 
-PERMITTED = (
-    ("OWNER_OPT_IN", re.compile(r"set MEDTWIN_TEST_(?:WSL|RADGRAPH)=1 to run")),
-    ("HOST_PRIVILEGE_SYMLINK", re.compile(r"this account cannot create symbolic links")),
-)
+PERMITTED = {
+    "test_clinical_nlp_adapter::test_real_medspacy_without_unverified_medcat_in_wsl": (
+        "OWNER_OPT_IN", "set MEDTWIN_TEST_WSL=1 to run medSpaCy in WSL without unverified MedCAT"
+    ),
+    "test_scispacy_adapter::test_real_scispacy_in_wsl_negates_a_denied_disease": (
+        "OWNER_OPT_IN", "set MEDTWIN_TEST_WSL=1 to run scispaCy in WSL"
+    ),
+    "test_radgraph_adapter::test_real_radgraph_on_the_demo_ct_report": (
+        "OWNER_OPT_IN", "set MEDTWIN_TEST_RADGRAPH=1 to run the RadGraph-XL model"
+    ),
+    "test_managed_upload_reads::test_symbolic_link_is_refused_even_when_it_points_inside": (
+        "HOST_PRIVILEGE_SYMLINK", "this account cannot create symbolic links"
+    ),
+    "test_managed_upload_reads::test_symbolic_link_escaping_the_root_is_refused": (
+        "HOST_PRIVILEGE_SYMLINK", "this account cannot create symbolic links"
+    ),
+}
 
 
 def _reason(skipped: ET.Element) -> str:
@@ -36,33 +48,60 @@ def _reason(skipped: ET.Element) -> str:
 
 
 def read(junit: Path) -> tuple[dict, list[dict]]:
-    root = ET.parse(junit).getroot()
-    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
-    totals = {key: sum(int(suite.get(key, 0)) for suite in suites) for key in ("tests", "failures", "errors", "skipped")}
-    summary = {"file": junit.name, "sha256": hashlib.sha256(junit.read_bytes()).hexdigest(), **totals}
+    raw = junit.read_bytes()
+    root = ET.fromstring(raw)
+    suites = [root] if root.tag == "testsuite" else root.findall("testsuite") if root.tag == "testsuites" else []
+    if not suites:
+        raise ValueError("no JUnit test suites")
+    totals = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0)
+    cases = []
+    for suite in suites:
+        suite_cases = suite.findall("testcase")
+        counts = {key: int(suite.get(key, "-1")) for key in totals}
+        if min(counts.values()) < 0 or counts["tests"] < len(suite_cases):
+            raise ValueError("invalid JUnit suite totals")
+        for key, tag in (("failures", "failure"), ("errors", "error"), ("skipped", "skipped")):
+            if counts[key] != sum(len(case.findall(tag)) for case in suite_cases):
+                raise ValueError(f"JUnit {key} total disagrees with testcase results")
+        for key, count in counts.items():
+            totals[key] += count
+        cases.extend(suite_cases)
+    executed_cases = sum(case.find("skipped") is None for case in cases)
+    summary = {"file": junit.name, "sha256": hashlib.sha256(raw).hexdigest(), "executed_cases": executed_cases, **totals}
     rows = []
-    for case in root.iter("testcase"):
+    for case in cases:
         for skipped in case.findall("skipped"):
             reason = _reason(skipped)
-            category = next((name for name, pattern in PERMITTED if pattern.search(reason)), "BLOCKING")
-            test = "::".join(part for part in (case.get("classname"), case.get("name")) if part)
+            module = case.get("classname", "")
+            name = case.get("name", "")
+            test = "::".join(filter(None, (module, name)))
+            key = f"{module.rsplit('.', 1)[-1]}::{name}"
+            permitted, expected = PERMITTED.get(key, ("BLOCKING", ""))
+            category = permitted if reason == expected else "BLOCKING"
             rows.append({"suite": junit.name, "test": test, "type": skipped.get("type", ""), "reason": reason,
                          "category": category})
     return summary, rows
 
 
 def gate(paths: list[Path]) -> dict:
-    summaries, skips = [], []
+    summaries, skips, invalid = [], [], []
     for path in paths:
-        summary, rows = read(path)
+        try:
+            summary, rows = read(path)
+        except (OSError, ET.ParseError, ValueError) as exc:
+            invalid.append({"file": path.name, "reason": str(exc)})
+            continue
         summaries.append(summary)
         skips.extend(rows)
+        if not summary["executed_cases"]:
+            invalid.append({"file": path.name, "reason": "no executed testcases in JUnit report"})
     blocking = [row for row in skips if row["category"] == "BLOCKING"]
     failing = sum(s["failures"] + s["errors"] for s in summaries)
     return {"junit": summaries, "skips": skips, "blocking_skips": len(blocking), "permitted_skips": len(skips) - len(blocking),
             "failures_and_errors": failing,
-            "verdict": "PASS" if not blocking and not failing else "BLOCKED",
-            "permitted_categories": {name: pattern.pattern for name, pattern in PERMITTED}}
+            "invalid_reports": invalid, "verdict": "PASS" if summaries and not (invalid or blocking or failing) else "BLOCKED",
+            "permitted_skips_by_test": {test: {"category": category, "reason": reason}
+                                        for test, (category, reason) in PERMITTED.items()}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -79,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{row['category']:24} {row['test']}  --  {row['reason']}")
     for s in result["junit"]:
         print(f"{s['file']}: tests {s['tests']}, failures {s['failures']}, errors {s['errors']}, skipped {s['skipped']}")
+    for report in result["invalid_reports"]:
+        print(f"INVALID_REPORT {report['file']}: {report['reason']}")
     print(f"PRIVATE VALIDATION {result['verdict']}: {result['blocking_skips']} blocking skips, "
           f"{result['permitted_skips']} permitted, {result['failures_and_errors']} failures and errors")
     return 0 if result["verdict"] == "PASS" else 1

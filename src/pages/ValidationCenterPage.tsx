@@ -493,7 +493,7 @@ function EvaluateTab({ onResult }: { onResult: (result: EvaluationResult) => voi
 
   return (
     <Card title="Evaluate held-out predictions" eyebrow="Metrics are computed only from files you supply">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-x-3 gap-y-3 md:grid-cols-2 md:[&>label]:row-span-3 md:[&>label]:grid md:[&>label]:grid-rows-subgrid md:[&>label]:gap-y-0 xl:grid-cols-4">
         <Field label="Task">
           <SelectInput data-testid="evaluation-task" value={task} onChange={(event) => chooseTask(event.target.value as Task)}>
             {(Object.keys(COLUMNS) as Task[]).map((key) => <option key={key} value={key}>{TASK_LABEL[key]}</option>)}

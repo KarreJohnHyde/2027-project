@@ -12,6 +12,25 @@ async function open(page, route) {
   return measure(page);
 }
 
+test("Validation Center aligns uploads with its other evaluation controls", async ({ page }) => {
+  await enter(page);
+  await page.goto("/validation");
+  const task = page.getByTestId("evaluation-task");
+  for (const viewport of [VIEWPORTS.desktop, { width: 900, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    await task.selectOption("segmentation");
+    const [select, reference, predicted, spacing] = await Promise.all([
+      task.boundingBox(),
+      page.getByLabel("Reference mask", { exact: true }).boundingBox(),
+      page.getByLabel("Predicted mask", { exact: true }).boundingBox(),
+      page.getByLabel("Spacing x", { exact: true }).boundingBox(),
+    ]);
+    expect(reference.y).toBeCloseTo(select.y, 0);
+    expect(predicted.y).toBeCloseTo(spacing.y, 0);
+    for (const box of [select, reference, predicted, spacing]) expect(box.height).toBeCloseTo(36, 0);
+  }
+});
+
 test("shell: header and brand share one 56 px line, header controls are 32 px, the nav scrolls with an affordance", async ({ page }) => {
   await enter(page);
   await page.setViewportSize(VIEWPORTS.desktop);
