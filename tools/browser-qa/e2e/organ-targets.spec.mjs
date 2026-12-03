@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { analysisRun, authHeaders } from "./jobs.mjs";
+import { missingLocalArtifacts } from "./local-artifacts.mjs";
 
 async function signIn(page) {
   const login = await page.request.post("/api/v1/auth/login", {
@@ -17,6 +18,11 @@ test("open a packaged kidney reference model from its organ profile", async ({ p
   await signIn(page);
   await page.goto("/research/organ-coverage?organ=organ%3Aurinary%3Akidneys");
   const link = page.getByRole("link", { name: "Open Kidney with renal pyramids and vessels in Anatomy Studio", exact: true });
+  if (missingLocalArtifacts(["public/anatomy/derived/kidney-payoman/standard.glb"]).length) {
+    await expect(page.getByText("No local direct reference geometry", { exact: true })).toBeVisible();
+    await expect(link).toHaveCount(0);
+    return;
+  }
   await expect(link).toBeVisible();
   const loaded = page.waitForResponse(response =>
     new URL(response.url()).pathname === "/anatomy/derived/kidney-payoman/standard.glb" &&

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { researchRun } from "./jobs.mjs";
+import { missingLocalArtifacts, modelArtifact } from "./local-artifacts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -35,9 +36,13 @@ test("longitudinal metadata checks run without activating an unavailable cohort"
 });
 
 test("legacy brain entry dispatches real CT inference with the specialist identity", async ({ page }) => {
+  const modelId = "brain_ct_rsna_ich_classifier";
+  const control = process.env.MEDTWIN_E2E_NATIVE_CT_FILE || ".cache/e2e-controls/public-ct-control.png";
+  const missing = missingLocalArtifacts([control, modelArtifact(modelId, "checkpoint_path"), modelArtifact(modelId, "ood_reference_path")]);
+  test.skip(missing.length > 0, `Requires: ${missing.join(", ")}`);
   const { token, headers, caseId } = await session(page);
   const upload = await page.request.post(`/api/v1/cases/${caseId}/uploads`, { headers, multipart: {
-    file: { name: "public-ct-control.png", mimeType: "image/png", buffer: readFileSync(path.join(ROOT, ".cache/e2e-controls/public-ct-control.png")) }, deidentified: "true", is_associated: "true" } });
+    file: { name: "public-ct-control.png", mimeType: "image/png", buffer: readFileSync(path.resolve(ROOT, control)) }, deidentified: "true", is_associated: "true" } });
   expect(upload.ok()).toBeTruthy(); const fileId = (await upload.json()).id;
   await page.goto("/models?search=brain_imaging_adapter");
   await page.getByRole("radio", { name: "Model cards", exact: true }).check();

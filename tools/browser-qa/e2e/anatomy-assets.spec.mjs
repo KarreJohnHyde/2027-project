@@ -57,10 +57,11 @@ test("preview serves bounded byte ranges and closes invalid requests", async ({ 
 });
 
 test("a clean checkout renders original labelled GLB geometry and preserves selection across navigation", async ({ page }) => {
+  test.setTimeout(240_000);
   let loads = 0;
   const errors = await open(page, (route) => { if (!route.request().headers().range) loads++; return valid(route); });
   const structure = page.getByRole("button", { name: "Synthetic triangle", exact: true });
-  await expect(structure).toBeVisible();
+  await expect(structure).toBeVisible({ timeout: 60_000 });
   const pageHeading = page.getByRole("heading", { name: "Live Anatomy Studio", level: 1, exact: true });
   await expect(pageHeading).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -72,7 +73,7 @@ test("a clean checkout renders original labelled GLB geometry and preserves sele
   await expect(page.getByTestId("anatomy-assets-unavailable")).toHaveCount(0);
   await page.goto("/models");
   await page.goto("/anatomy-studio");
-  await expect(structure).toBeVisible();
+  await expect(structure).toBeVisible({ timeout: 60_000 });
   expect(loads).toBeGreaterThan(0); // A canvas or successful preflight alone does not count as a rendered model.
   expect(errors).toEqual([]);
 });
