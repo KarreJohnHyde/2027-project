@@ -209,7 +209,10 @@ def test_single_thread_batches_reproduce_a_dataloader_worker_bit_for_bit(tmp_pat
         Image.fromarray((values > 128).astype(np.uint8)).save(tmp_path / f"mask-{index}.png")
         items.append({"path": str(tmp_path / f"image-{index}.png"), "mask_path": str(tmp_path / f"mask-{index}.png")})
     dataset = segment.SegmentationSet(items, 256, train=False)
-    worker = [(i.clone(), m.clone()) for i, m in torch.utils.data.DataLoader(dataset, batch_size=2, num_workers=1)]
+    # Use the same worker start method on Windows and Linux. Fork can inherit the
+    # OpenMP thread pools initialized by earlier tests and stall before loading a batch.
+    loader = torch.utils.data.DataLoader(dataset, batch_size=2, num_workers=1, multiprocessing_context="spawn", timeout=60)
+    worker = [(i.clone(), m.clone()) for i, m in loader]
     torch.set_num_threads(2)
     built = segment.single_thread_batches(torch.utils.data.DataLoader(dataset, batch_size=2, num_workers=0))
     assert torch.get_num_threads() == 2 and len(built) == len(worker) == 2

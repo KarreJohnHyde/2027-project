@@ -104,24 +104,33 @@ jobs:
           python -m pip install -r backend/requirements-dev.txt
 
       - name: Run backend tests
+        shell: bash
         env:
           ENVIRONMENT: test
           SECRET_KEY: ci-only-secret-key-not-for-deployment
           DEV_SEED_ENABLED: "false"
-        run: python -m pytest backend/tests scripts/tests -q -rs --junitxml=artifacts/core-python-junit.xml
+        run: |
+          mkdir -p artifacts
+          # Leave time for artifact upload if the test command hits its deadline.
+          # GNU timeout preserves a nonzero exit even if pytest writes partial JUnit after SIGINT.
+          timeout --signal=INT --kill-after=60s 84m python -m pytest backend/tests scripts/tests \
+            -v -rs -o faulthandler_timeout=120 --junitxml=artifacts/core-python-junit.xml \
+            2>&1 | tee artifacts/core-python.log
 
       - name: Keep complete Python results including optional integration skips
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: core-python-results
-          path: artifacts/core-python-junit.xml
+          path: |
+            artifacts/core-python-junit.xml
+            artifacts/core-python.log
           retention-days: 7
 
   browser:
     name: Browser regression
     runs-on: ubuntu-latest
-    needs: [frontend, backend]
+    needs: [frontend]
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -208,7 +217,7 @@ jobs:
   docker:
     name: Docker Compose build
     runs-on: ubuntu-latest
-    needs: [frontend, backend]
+    needs: [frontend]
     steps:
       - name: Check out source and LFS assets
         uses: actions/checkout@v5
