@@ -14,7 +14,7 @@ async function signIn(page) {
   return token;
 }
 
-test("open a packaged kidney reference model from its organ profile", async ({ page }) => {
+test("kidney profile reports unavailable geometry or opens the packaged reference", async ({ page }) => {
   await signIn(page);
   await page.goto("/research/organ-coverage?organ=organ%3Aurinary%3Akidneys");
   const link = page.getByRole("link", { name: "Open Kidney with renal pyramids and vessels in Anatomy Studio", exact: true });

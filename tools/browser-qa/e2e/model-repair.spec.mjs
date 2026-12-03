@@ -8,7 +8,7 @@ async function login(page) {
   return {Authorization:`Bearer ${token}`};
 }
 
-test('frozen PBC survival estimates run through reviewed typed inputs and fixed horizons',async({page})=>{
+test('PBC survival respects checkpoint availability and uses reviewed inputs for local inference',async({page})=>{
   const headers=await login(page);
   const modelId = "pbc_mayo_survival_cox";
   const missing = missingLocalArtifacts([modelArtifact(modelId, "checkpoint_path")]);
