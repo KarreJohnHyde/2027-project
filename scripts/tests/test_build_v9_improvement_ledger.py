@@ -77,6 +77,40 @@ def test_fifteen_v9_protocols_are_approval_gated_and_hash_pinned():
         assert data["targets"]["external_validation_required"] is True
 
 
+def _baselines():
+    """Each V9 protocol's file name, baseline model and baseline checkpoint hash."""
+    for fname in V9_PROTOCOLS:
+        protocol = json.loads((ROOT / "docs/validation/protocols" / fname).read_text(encoding="utf-8"))
+        baseline = protocol["baseline"]
+        yield fname, baseline.get("candidate_id", protocol["model_id"]), baseline["checkpoint_sha256"]
+
+
+def _registered_bundles():
+    models = json.loads((ROOT / "model_registry/models.json").read_text(encoding="utf-8"))["models"]
+    return {model["model_id"]: model.get("artifact_bundle") for model in models}
+
+
+def test_v9_protocol_baselines_match_the_registered_checkpoints():
+    bundles = _registered_bundles()
+    unregistered = set()
+    for fname, model_id, digest in _baselines():
+        if model_id in bundles:
+            assert bundles[model_id]["checkpoint_sha256"] == digest, fname
+        else:
+            unregistered.add(model_id)
+    assert unregistered == {"ct_liver_tumour_segresnet_cpu_r1", "ct_pancreas_tumour_segresnet_cpu_r1"}
+
+
+def test_v9_protocol_baseline_hashes_match_the_checkpoint_files():
+    bundles = _registered_bundles()
+    files = [(fname, digest, ROOT / (bundles[model_id]["checkpoint_path"] if model_id in bundles
+                                     else f"artifacts/training/{model_id}/best.pt"))
+             for fname, model_id, digest in _baselines()]
+    require_private_path(*(path for _, _, path in files))
+    for fname, digest, path in files:
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, fname
+
+
 def test_is_lower_is_better_metric_classification():
     for name in ("ece_temperature_scaled", "ece_10_bins", "brier", "brier_multiclass", "mae", "rmse"):
         assert v9.is_lower_is_better_metric(name) is True, name
@@ -235,3 +269,31 @@ def test_build_v9_ledger_covers_all_59_entries_and_honest_checklist():
     md = v9.render_markdown(payload)
     assert "## V9 Final Acceptance Checklist" in md
     assert "Complete 60-Entry Improvement Matrix" in md
+
+
+def test_registered_entries_report_the_metrics_of_the_served_checkpoint():
+    """A superseded checkpoint's report must never be shown beside the hash of the checkpoint that replaced it."""
+    models = json.loads((ROOT / "model_registry/models.json").read_text(encoding="utf-8"))["models"]
+    by_id = {row["entry_id"]: row for row in v9.build_v9_ledger(ROOT, read_val_from_kidney_log=False)["entries"]}
+    checked = 0
+    for model in models:
+        bundle = model.get("artifact_bundle") or {}
+        report = ROOT / (bundle.get("evaluation_report_path") or "missing")
+        metrics = json.loads(report.read_text(encoding="utf-8")).get("metrics") if report.suffix == ".json" and report.is_file() else None
+        shown = by_id[model["model_id"]]["current_candidate_metrics"]
+        for name in {"auroc", "sensitivity", "specificity", "accuracy", "macro_f1"} & set(metrics or {}) & set(shown):
+            assert shown[name] == round(metrics[name], 4), (model["model_id"], name)
+            checked += 1
+    assert checked >= 40
+    assert by_id["tabular_heart_disease_uci"]["current_candidate_metrics"]["auroc"] == 0.8995
+
+
+def test_every_entry_states_feasibility_and_acceptance_criteria():
+    entries = v9.build_v9_ledger(ROOT, read_val_from_kidney_log=False)["entries"]
+    assert all(row["feasibility"] and row["acceptance_criteria"] for row in entries)
+    by_id = {row["entry_id"]: row for row in entries}
+    # An error-free exact 95% interval clears 0.98 only from 183 cases.
+    assert v9.MIN_CASES_FOR_INTERVAL_SUPPORT == 183 and 0.025 ** (1 / 183) > 0.98 > 0.025 ** (1 / 182)
+    assert "57 test cases" in by_id["tabular_ckd_uci"]["feasibility"] and "183" in by_id["tabular_ckd_uci"]["feasibility"]
+    tabular = [row["root_causes"] for row in entries if row["entry_id"].startswith("tabular_")]
+    assert len(set(tabular)) == len(tabular) == 9, "each tabular model needs its own recorded failure"

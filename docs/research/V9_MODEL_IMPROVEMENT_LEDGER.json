@@ -1,6 +1,6 @@
 {
   "schema_version": "medtwin.v9-model-improvement-ledger.v1",
-  "generated_at_utc": "2026-12-02T06:51:28+00:00",
+  "generated_at_utc": "2026-12-04T09:06:58+00:00",
   "historic_immutable_ledger": {
     "source": "docs/research/MODEL_EVALUATION_LEDGER.json",
     "scored_records": 39,
@@ -125,7 +125,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "INDEPENDENT_VALIDATION_PENDING",
       "independent_validation_requirement": "De-identified multi-department external clinical note entity/assertion benchmark.",
-      "remaining_limitations": "Transparent rule baseline, not a trained clinical language model.; No licensed annotated-corpus evaluation has been completed.; Pages without embedded text are read by local OCR (RapidOCR); OCR-derived measurements are marked OCR_RULE_BASELINE and OCR accuracy is not validated.; All extracted statements require human review."
+      "remaining_limitations": "Transparent rule baseline, not a trained clinical language model.; No licensed annotated-corpus evaluation has been completed.; Pages without embedded text are read by local OCR (RapidOCR); OCR-derived measurements are marked OCR_RULE_BASELINE and OCR accuracy is not validated.; All extracted statements require human review.",
+      "feasibility": "Needs an annotated evaluation set first.",
+      "acceptance_criteria": "Span and relation F1 above 0.98, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "monai_runtime",
@@ -149,7 +151,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "INDEPENDENT_VALIDATION_PENDING",
       "independent_validation_requirement": "Verified indirectly via downstream volumetric models & V8-007 determinism tests.",
-      "remaining_limitations": "MONAI 1.6.1 is pinned in the CPU and local GPU dependency locks and integrated into the 2-D and 3-D segmentation pipelines; runtime availability is checked separately.; This entry is a framework, not a trained or clinically validated medical model; its presence does not validate any model using it."
+      "remaining_limitations": "MONAI 1.6.1 is pinned in the CPU and local GPU dependency locks and integrated into the 2-D and 3-D segmentation pipelines; runtime availability is checked separately.; This entry is a framework, not a trained or clinically validated medical model; its presence does not validate any model using it.",
+      "feasibility": "Needs an annotated evaluation set first.",
+      "acceptance_criteria": "Not a predictor: deterministic resume and serving tests pass."
     },
     {
       "entry_id": "medcat_adapter",
@@ -173,7 +177,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "BLOCKED_BY_DEPENDENCY",
       "independent_validation_requirement": "Independent annotated external benchmark matching clinical task.",
-      "remaining_limitations": "MedCAT 2.3.0 is installed in WSL and linked into report analysis; it runs on every report when its environment exists.; The only model pack present is MedCAT's example pack: 2 concepts ('Kidney Failure', 'Failure of Kidneys'), never trained. It demonstrates the integration and is not a clinical vocabulary.; Concept linking needs a UMLS or SNOMED CT model pack (licensed vocabularies); point MEDTWIN_MEDCAT_MODEL_PACK at one. Packs are pickled: load trusted ones only.; Linked mentions are separate statements (MODEL_CONCEPT) with rule context; they never replace rule statements. No annotated clinical corpus evaluation."
+      "remaining_limitations": "MedCAT 2.3.0 is installed in WSL and linked into report analysis; it runs on every report when its environment exists.; The only model pack present is MedCAT's example pack: 2 concepts ('Kidney Failure', 'Failure of Kidneys'), never trained. It demonstrates the integration and is not a clinical vocabulary.; Concept linking needs a UMLS or SNOMED CT model pack (licensed vocabularies); point MEDTWIN_MEDCAT_MODEL_PACK at one. Packs are pickled: load trusted ones only.; Linked mentions are separate statements (MODEL_CONCEPT) with rule context; they never replace rule statements. No annotated clinical corpus evaluation.",
+      "feasibility": "Blocked until licensed weights or an annotated corpus exist.",
+      "acceptance_criteria": "Concept F1 above 0.98, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "scispacy_adapter",
@@ -197,7 +203,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "INDEPENDENT_VALIDATION_PENDING",
       "independent_validation_requirement": "External annotated clinical & biomedical NER corpus (BC5CDR / i2b2 / n2c2).",
-      "remaining_limitations": "Runs in WSL because Windows Smart App Control blocks spaCy's native extensions on this host; on by default wherever its WSL environment is installed (MEDTWIN_SCISPACY=auto; off in tests and on Vercel), about 13-17 s per report.; Secondary statements only: each entity gets the rule extractor's negation/certainty/temporality context and its own extractor_version; the report label and rule statements are unchanged.; Pretrained publisher pipeline (BC5CDR diseases/chemicals); MedTwin has no annotated clinical corpus, so no task-specific evaluation exists."
+      "remaining_limitations": "Runs in WSL because Windows Smart App Control blocks spaCy's native extensions on this host; on by default wherever its WSL environment is installed (MEDTWIN_SCISPACY=auto; off in tests and on Vercel), about 13-17 s per report.; Secondary statements only: each entity gets the rule extractor's negation/certainty/temporality context and its own extractor_version; the report label and rule statements are unchanged.; Pretrained publisher pipeline (BC5CDR diseases/chemicals); MedTwin has no annotated clinical corpus, so no task-specific evaluation exists.",
+      "feasibility": "Needs an annotated evaluation set first.",
+      "acceptance_criteria": "Span F1 above 0.98, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "medspacy_context_adapter",
@@ -221,7 +229,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "INDEPENDENT_VALIDATION_PENDING",
       "independent_validation_requirement": "External multi-institution clinical negation/uncertainty/historical assertion benchmark.",
-      "remaining_limitations": "Rule-based (ConText algorithm with medSpaCy's default rules), not a trained model.; Re-assesses the span of every rule statement; agreement and each disagreement are recorded in the report's provenance. It never changes rule statements or the report label.; No annotated clinical corpus evaluation; agreement between two rule systems is not accuracy."
+      "remaining_limitations": "Rule-based (ConText algorithm with medSpaCy's default rules), not a trained model.; Re-assesses the span of every rule statement; agreement and each disagreement are recorded in the report's provenance. It never changes rule statements or the report label.; No annotated clinical corpus evaluation; agreement between two rule systems is not accuracy.",
+      "feasibility": "Needs an annotated evaluation set first.",
+      "acceptance_criteria": "Assertion F1 above 0.98, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "radgraph_adapter",
@@ -245,7 +255,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "INDEPENDENT_VALIDATION_PENDING",
       "independent_validation_requirement": "Independent multi-institution radiology report RadGraph entity/relation benchmark.",
-      "remaining_limitations": "Third-party model (Stanford AIMI) trained on radiology reports (chest X-ray, and CT/MRI for the XL model); MedTwin did not train it and has no annotated corpus to evaluate it.; Runs only on sentences of pages typed as imaging reports; each observation is a separate statement (MODEL_RADGRAPH_OBSERVATION) and never replaces a rule statement.; Its own presence label gives negation and certainty, and located_at gives the anatomical site; temporality and experiencer come from the rule extractor.; Relations can be odd (for example 'normal' located at 'size'); every output needs review."
+      "remaining_limitations": "Third-party model (Stanford AIMI) trained on radiology reports (chest X-ray, and CT/MRI for the XL model); MedTwin did not train it and has no annotated corpus to evaluate it.; Runs only on sentences of pages typed as imaging reports; each observation is a separate statement (MODEL_RADGRAPH_OBSERVATION) and never replaces a rule statement.; Its own presence label gives negation and certainty, and located_at gives the anatomical site; temporality and experiencer come from the rule extractor.; Relations can be odd (for example 'normal' located at 'size'); every output needs review.",
+      "feasibility": "Needs an annotated evaluation set first.",
+      "acceptance_criteria": "Span and relation F1 above 0.98, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "brain_imaging_adapter",
@@ -269,7 +281,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "BLOCKED_BY_DEPENDENCY",
       "independent_validation_requirement": "Independent annotated external benchmark matching clinical task.",
-      "remaining_limitations": "Generic placeholder. Intracranial haemorrhage on head CT slices is covered by brain_ct_rsna_ich_classifier (RSNA ICH, owner-confirmed licence, 2026-11-04); whole-brain masks on CT by ct_totalsegmentator_v2.; Ischaemic stroke lesions on diffusion MRI are covered by brain_mri_stroke_lesion_segresnet (ISLES 2022) and glioma sub-regions on multi-sequence MRI by brain_mri_glioma_segresnet (Medical Segmentation Decathlon); brain infection has no licensed labelled data."
+      "remaining_limitations": "Generic placeholder. Intracranial haemorrhage on head CT slices is covered by brain_ct_rsna_ich_classifier (RSNA ICH, owner-confirmed licence, 2026-11-04); whole-brain masks on CT by ct_totalsegmentator_v2.; Ischaemic stroke lesions on diffusion MRI are covered by brain_mri_stroke_lesion_segresnet (ISLES 2022) and glioma sub-regions on multi-sequence MRI by brain_mri_glioma_segresnet (Medical Segmentation Decathlon); brain infection has no licensed labelled data.",
+      "feasibility": "Blocked until licensed weights or an annotated corpus exist.",
+      "acceptance_criteria": "Register a task and its metrics before any target can be set."
     },
     {
       "entry_id": "lung_imaging_adapter",
@@ -293,7 +307,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "BLOCKED_BY_DEPENDENCY",
       "independent_validation_requirement": "Independent annotated external benchmark matching clinical task.",
-      "remaining_limitations": "Generic placeholder. Lungs are covered by task models: CT lung lobes by ct_totalsegmentator_v2 (with a local LUNA16 check), chest radiograph findings by cxr_torchxrayvision_densenet121.; No MedTwin-trained lung model is registered; LUNA16 nodule detection would need its own training and evaluation."
+      "remaining_limitations": "Generic placeholder. Lungs are covered by task models: CT lung lobes by ct_totalsegmentator_v2 (with a local LUNA16 check), chest radiograph findings by cxr_torchxrayvision_densenet121.; No MedTwin-trained lung model is registered; LUNA16 nodule detection would need its own training and evaluation.",
+      "feasibility": "Blocked until licensed weights or an annotated corpus exist.",
+      "acceptance_criteria": "Register a task and its metrics before any target can be set."
     },
     {
       "entry_id": "gi_endoscopy_adapter",
@@ -317,7 +333,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "BLOCKED_BY_DEPENDENCY",
       "independent_validation_requirement": "Independent annotated external benchmark matching clinical task.",
-      "remaining_limitations": "Generic placeholder, superseded: GI endoscopy runs on the three trained task models gi_kvasir_v2_classifier, gi_gastrovision_27class_classifier and gi_kvasir_seg_polyp_segmenter."
+      "remaining_limitations": "Generic placeholder, superseded: GI endoscopy runs on the three trained task models gi_kvasir_v2_classifier, gi_gastrovision_27class_classifier and gi_kvasir_seg_polyp_segmenter.",
+      "feasibility": "Blocked until licensed weights or an annotated corpus exist.",
+      "acceptance_criteria": "Register a task and its metrics before any target can be set."
     },
     {
       "entry_id": "deepsa_angiography_adapter",
@@ -341,7 +359,9 @@
       "functional_readiness": "NO_CHECKPOINT",
       "scientific_readiness_v9": "BLOCKED_BY_DEPENDENCY",
       "independent_validation_requirement": "Independent multi-centre invasive coronary angiography cohort.",
-      "remaining_limitations": "No executable, weights, or validated dataset contract is registered.; Sliding-window coverage and severity-threshold inconsistencies require independent reproduction."
+      "remaining_limitations": "No executable, weights, or validated dataset contract is registered.; Sliding-window coverage and severity-threshold inconsistencies require independent reproduction.",
+      "feasibility": "Blocked until licensed weights or an annotated corpus exist.",
+      "acceptance_criteria": "Register a task and its metrics before any target can be set."
     },
     {
       "entry_id": "gi_kvasir_v2_classifier",
@@ -378,7 +398,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Independent multi-centre GI endoscopy classification cohort (outside OSF Kvasir v2).",
-      "remaining_limitations": "The registry found no identifiers in sampled metadata, but the source provides no patient IDs; patient-level separation cannot be verified. Splits keep confirmed near-duplicate groups together.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "The registry found no identifiers in sampled metadata, but the source provides no patient IDs; patient-level separation cannot be verified. Splits keep confirmed near-duplicate groups together.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "angiography_stenosis_detector",
@@ -409,14 +431,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.9182 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "map_50_95=0.062 (n=300); ap_50=0.203 (n=300); ar_100=0.359 (n=300); operating_point_precision=0.215 (n=300); operating_point_recall=0.381 (n=300); operating_point_f1=0.275 (n=300)",
-      "root_causes": "Train/val share 9 duplicate groups; 21.7% of val boxes are COCO small (<1024 px2, min 121.8 px2) with aspect ratios up to 8.33:1.",
-      "candidate_improvements": "Small-anchor FPN Faster R-CNN vs RetinaNet focal loss at 640-768 px on leakage-free select/confirm groups.",
-      "proposed_experiment_and_budget": "docs/validation/protocols/arcade-stenosis-highres-v9.json (docs/validation/protocols/arcade-stenosis-highres-v9.json (~3.0 h GPU, AWAITING_OWNER_APPROVAL))",
+      "root_causes": "Original train/val share 9 duplicate groups. In the leakage-free Option B run, 62% of validation false positives overlap a real stenosis but are badly placed, and 46% of misses were found but scored under the cutoff.",
+      "candidate_improvements": "Regularisation, mask supervision, focal loss and higher resolution, one change per arm (E1-E4 in CORONARY_IMPROVEMENT_PROTOCOL_2026-12-03.md).",
+      "proposed_experiment_and_budget": "docs/validation/protocols/arcade-stenosis-highres-v9.json (now E1-E4 in docs/research/CORONARY_IMPROVEMENT_PROTOCOL_2026-12-03.md (2.6 h GPU, AWAITING_OWNER_APPROVAL))",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC0 1.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Independent coronary angiography stenosis detection cohort with patient IDs & FROC evaluation.",
-      "remaining_limitations": "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Detection scores are not probabilities and are not calibrated.; Research-only output; not validated for clinical use.; The conservative duplicate sensitivity analysis excludes every test image in a transitive near-duplicate component spanning publisher splits; it is a post-hoc subset analysis, while the official publisher test result remains unchanged."
+      "remaining_limitations": "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Detection scores are not probabilities and are not calibrated.; Research-only output; not validated for clinical use.; The conservative duplicate sensitivity analysis excludes every test image in a transitive near-duplicate component spanning publisher splits; it is a post-hoc subset analysis, while the official publisher test result remains unchanged.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "AP50 and AP50-95 above 0.98, with false positives per image, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "kidney_stone_detector",
@@ -454,7 +478,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Multi-scanner non-contrast KUB CT external validation cohort (FROC / sensitivity at 1 FP/scan).",
-      "remaining_limitations": "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Detection scores are not probabilities and are not calibrated.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Detection scores are not probabilities and are not calibrated.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "AP50 and AP50-95 above 0.98, with false positives per image, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "angiography_syntax_segmenter",
@@ -488,7 +514,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Independent X-ray coronary angiography cohort with SYNTAX expert labels.",
-      "remaining_limitations": "Evaluated at the model's 512x512 working resolution; distances are in those pixels, not millimetres.; The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Research-only output; not validated for clinical use.; The conservative duplicate sensitivity analysis excludes every test image in a transitive near-duplicate component spanning publisher splits; it is a post-hoc subset analysis, while the official publisher test result remains unchanged."
+      "remaining_limitations": "Evaluated at the model's 512x512 working resolution; distances are in those pixels, not millimetres.; The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Research-only output; not validated for clinical use.; The conservative duplicate sensitivity analysis excludes every test image in a transitive near-duplicate component spanning publisher splits; it is a post-hoc subset analysis, while the official publisher test result remains unchanged.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "gi_gastrovision_27class_classifier",
@@ -525,7 +553,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-centre GI endoscopy cohort covering rare vascular and mucosal findings.",
-      "remaining_limitations": "INSUFFICIENT_SAMPLES: classes below the declared minimum of 20: Angiectasia (total=17, train=11, val=2, test=4); Erythema (total=15, train=10, val=2, test=3); Esophageal varices (total=7, train=4, val=1, test=2); Ulcer (total=6, train=4, val=1, test=1). This run was explicitly exploratory; rare-class estimates are unstable and are not validation-ready.; Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; The registry found no identifiers in sampled metadata, but the source provides no patient IDs; patient-level separation cannot be verified. Splits keep confirmed near-duplicate groups together.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "INSUFFICIENT_SAMPLES: classes below the declared minimum of 20: Angiectasia (total=17, train=11, val=2, test=4); Erythema (total=15, train=10, val=2, test=3); Esophageal varices (total=7, train=4, val=1, test=2); Ulcer (total=6, train=4, val=1, test=1). This run was explicitly exploratory; rare-class estimates are unstable and are not validation-ready.; Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; The registry found no identifiers in sampled metadata, but the source provides no patient IDs; patient-level separation cannot be verified. Splits keep confirmed near-duplicate groups together.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ptbxl_ecg_baseline",
@@ -550,14 +580,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.2460 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "macro_f1_at_validation_thresholds=0.734 (n=2163); macro_auroc=0.917 (n=2163); macro_auprc=0.805 (n=2163)",
-      "root_causes": "100 Hz input resolution & overlapping multi-label SCP-ECG statements cap macro_f1 at 0.734 (AUROC 0.9174).",
+      "root_causes": "Conduction disturbance (sensitivity 0.655) and hypertrophy (0.665) are missed most, at 100 Hz input and with overlapping SCP-ECG statements (macro_f1 0.734, AUROC 0.9174).",
       "candidate_improvements": "500 Hz multi-scale xResNet1D / InceptionTime with asymmetric focal loss & fold-tuned class thresholds.",
       "proposed_experiment_and_budget": "PROPOSED_AWAITING_OWNER_APPROVAL \u2014 propose PTB-XL 500 Hz InceptionTime protocol (~2.0 h GPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0 (Creative Commons Attribution 4.0 International)",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External 12-lead ECG cohort with cardiologist-adjudicated diagnostic statements.",
-      "remaining_limitations": "Single-source internal evaluation (PTB-XL, Physikalisch-Technische Bundesanstalt, recordings 1989-1996); no external validation.; Superclass labels aggregate cardiologist SCP statements; they are not adjudicated clinical diagnoses.; Only 100 Hz, 10-second, 12-lead resting ECGs in the PTB-XL lead order are in scope; other devices, sampling rates or lead sets are out of distribution.; Platt calibration was fitted on the validation fold of the same source; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Single-source internal evaluation (PTB-XL, Physikalisch-Technische Bundesanstalt, recordings 1989-1996); no external validation.; Superclass labels aggregate cardiologist SCP statements; they are not adjudicated clinical diagnoses.; Only 100 Hz, 10-second, 12-lead resting ECGs in the PTB-XL lead order are in scope; other devices, sampling rates or lead sets are out of distribution.; Platt calibration was fitted on the validation fold of the same source; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "heart_failure_survival_cox",
@@ -578,14 +610,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.3091 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "harrell_c=0.671 (n=90)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "root_causes": "Worse than the Kaplan-Meier reference on 90 test patients (integrated Brier skill -0.065, C 0.671).",
+      "candidate_improvements": "A penalised Cox model on fewer predictors, judged by cross-validated Brier skill on training data. The served model stays blocked.",
+      "proposed_experiment_and_budget": "Cross-validated study on existing training data (~0.2 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (GATED_BY_EVIDENCE)",
       "scientific_readiness_v9": "BLOCKED_BY_DATA",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 299 heart-failure patients with LVEF <= 45% (NYHA III-IV), Faisalabad Institute of Cardiology and Allied Hospital, Pakistan, April-December 2015 (Ahmad et al., PLoS ONE 2017). Predictions do not transfer to other populations without external validation.; Cox proportional-hazards assumption not formally tested; small held-out cohort, so confidence intervals are wide.; Research-only survival estimates; not validated for clinical decision-making."
+      "independent_validation_requirement": "Heart-failure cohort with follow-up from another hospital.",
+      "remaining_limitations": "Population: 299 heart-failure patients with LVEF <= 45% (NYHA III-IV), Faisalabad Institute of Cardiology and Allied Hospital, Pakistan, April-December 2015 (Ahmad et al., PLoS ONE 2017). Predictions do not transfer to other populations without external validation.; Cox proportional-hazards assumption not formally tested; small held-out cohort, so confidence intervals are wide.; Research-only survival estimates; not validated for clinical decision-making.",
+      "feasibility": "Blocked until a larger suitable cohort exists.",
+      "acceptance_criteria": "Harrell's C above 0.98 and a positive integrated Brier skill over Kaplan-Meier, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "pbc_mayo_survival_cox",
@@ -606,14 +640,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.1941 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "harrell_c=0.786 (n=104)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "root_causes": "C 0.786 and integrated Brier skill 0.281 on 104 test patients. Effects are assumed linear on the log-hazard scale.",
+      "candidate_improvements": "Spline terms for the laboratory predictors, judged by cross-validated Brier skill on training data.",
+      "proposed_experiment_and_budget": "Cross-validated study on existing training data (~0.2 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: Mayo Clinic primary biliary cirrhosis patients 1974-1984: 312 randomized trial patients (development) and 106 consenting non-randomized patients (hold-out). Predictions do not transfer to other populations without external validation.; Liver transplantation is a competing risk censored at transplant; mortality risk may be underestimated.; Cox proportional-hazards assumption not formally tested; small held-out cohort, so confidence intervals are wide.; Research-only survival estimates; not validated for clinical decision-making."
+      "independent_validation_requirement": "Primary biliary cholangitis cohort from the ursodeoxycholic acid era.",
+      "remaining_limitations": "Population: Mayo Clinic primary biliary cirrhosis patients 1974-1984: 312 randomized trial patients (development) and 106 consenting non-randomized patients (hold-out). Predictions do not transfer to other populations without external validation.; Liver transplantation is a competing risk censored at transplant; mortality risk may be underestimated.; Cox proportional-hazards assumption not formally tested; small held-out cohort, so confidence intervals are wide.; Research-only survival estimates; not validated for clinical decision-making.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Harrell's C above 0.98 and a positive integrated Brier skill over Kaplan-Meier, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "gi_kvasir_seg_polyp_segmenter",
@@ -634,8 +670,8 @@
       },
       "calibration_or_error_metrics": {},
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
-      "remaining_gap_to_target": "-0.2121 (min primary metric vs >0.98)",
-      "confidence_intervals_and_subgroups": "mean_foreground_dice_per_image=0.768 (n=120); macro_segment_dice=0.768 (n=120); mean_foreground_dice_per_image=0.849 (n=120); macro_segment_dice=0.849 (n=120)",
+      "remaining_gap_to_target": "-0.1306 (min primary metric vs >0.98)",
+      "confidence_intervals_and_subgroups": "mean_foreground_dice_per_image=0.849 (n=120); macro_segment_dice=0.849 (n=120)",
       "root_causes": "ResNet-18 U-Net v1 reached 0.8494 Dice (v2 candidate reached 0.8589); flat/sessile polyp borders plateau near inter-rater bounds.",
       "candidate_improvements": "Upgrade to PVT/Swin-UNet or ConvNeXt-UNet++ with boundary loss after reviewing unpromoted v2 candidate.",
       "proposed_experiment_and_budget": "docs/validation/protocols/kvasir-seg-resnet18-unet-gpu-v1.json (kvasir-seg-resnet18-unet-gpu-v2.json completed (0.8589 unpromoted); v3 transformer-decoder pending (~3 h GPU).)",
@@ -643,7 +679,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-centre colonoscopy polyp cohorts (CVC-ClinicDB, ETIS-Larib, PolypGen).",
-      "remaining_limitations": "Evaluated at the model's 352x352 working resolution; distances are in those pixels, not millimetres.; The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Evaluated at the model's 352x352 working resolution; distances are in those pixels, not millimetres.; The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "hematology_cnmc_all_classifier",
@@ -680,7 +718,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Independent external blood-smear ALL vs normal slide cohort across distinct laboratories.",
-      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Subject ids come from the publisher's file names. Identical images occur under different subject ids, so subjects sharing an image were joined into clusters, training subjects linked to the test set were removed, and the bootstrap resamples clusters; whether an id denotes one patient cannot be verified.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Subject ids come from the publisher's file names. Identical images occur under different subject ids, so subjects sharing an image were joined into clusters, training subjects linked to the test set were removed, and the bootstrap resamples clusters; whether an id denotes one patient cannot be verified.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "acdc_cardiac_mri_3d_unet",
@@ -710,7 +750,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Multi-scanner external cardiac cine MRI cohort measuring ED/ES Dice, HD95 (mm), and EF correlation.",
-      "remaining_limitations": "Internal held-out evaluation on the publisher's test patients from one centre; no external or clinical validation.; Cardiac indices are compared with indices from the publisher's reference masks, not with clinically reported values.; Native acquisition grid without resampling; slice thickness (5-10 mm) limits through-plane accuracy, and HD95 is dominated by it.; No connected-component post-processing was prespecified; predicted regions away from the heart inflate volumes and HD95, so volumes, ejection fractions and myocardial mass carry large biases and wide limits of agreement.; Evaluation and training used float16 autocast on CUDA; CUDA cross-entropy is not deterministic, so a rerun can differ slightly.; Research-only output; upload inference runs only on single 3-D frames inside the recorded development spacing envelope, and nothing here is a patient measurement."
+      "remaining_limitations": "Internal held-out evaluation on the publisher's test patients from one centre; no external or clinical validation.; Cardiac indices are compared with indices from the publisher's reference masks, not with clinically reported values.; Native acquisition grid without resampling; slice thickness (5-10 mm) limits through-plane accuracy, and HD95 is dominated by it.; No connected-component post-processing was prespecified; predicted regions away from the heart inflate volumes and HD95, so volumes, ejection fractions and myocardial mass carry large biases and wide limits of agreement.; Evaluation and training used float16 autocast on CUDA; CUDA cross-entropy is not deterministic, so a rerun can differ slightly.; Research-only output; upload inference runs only on single 3-D frames inside the recorded development spacing envelope, and nothing here is a patient measurement.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "cxr_torchxrayvision_densenet121",
@@ -734,7 +776,9 @@
       "functional_readiness": "LOADABLE_BUT_GATED",
       "scientific_readiness_v9": "INDEPENDENT_VALIDATION_PENDING",
       "independent_validation_requirement": "External multi-hospital frontal CXR cohort with radiologist-consensus labels.",
-      "remaining_limitations": "Third-party pretrained weights (Cohen et al., MIDL 2022) trained on public digital chest radiographs; MedTwin has not evaluated their scores. Their Grad-CAM attention was measured against NIH ChestX-ray14 radiologist boxes (local_evaluation).; Publisher-scaled outputs (0.5 = operating point) are not probabilities and are not calibrated for any local population.; A photograph of a printed film is outside the training data; scores near the operating point are reported as weak.; Grad-CAM attention is shown by lung zone and as a peak with a region (connected area at half the maximum); it shows where a score depends on, not a lesion outline or a detection; nothing is registered to 3-D anatomy.; Runs from Medical Imaging only after the user states the upload is a frontal chest radiograph and both lungs are found on their expected sides."
+      "remaining_limitations": "Third-party pretrained weights (Cohen et al., MIDL 2022) trained on public digital chest radiographs; MedTwin has not evaluated their scores. Their Grad-CAM attention was measured against NIH ChestX-ray14 radiologist boxes (local_evaluation).; Publisher-scaled outputs (0.5 = operating point) are not probabilities and are not calibrated for any local population.; A photograph of a printed film is outside the training data; scores near the operating point are reported as weak.; Grad-CAM attention is shown by lung zone and as a peak with a region (connected area at half the maximum); it shows where a score depends on, not a lesion outline or a detection; nothing is registered to 3-D anatomy.; Runs from Medical Imaging only after the user states the upload is a frontal chest radiograph and both lungs are found on their expected sides.",
+      "feasibility": "Needs an annotated evaluation set first.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ct_totalsegmentator_v2",
@@ -764,7 +808,9 @@
       "functional_readiness": "LOADABLE_BUT_GATED",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Multi-scanner external whole-body CT cohort across all target anatomical organs.",
-      "remaining_limitations": "Third-party published weights (Wasserthal et al., Radiology: AI 2023) trained on 1,559 CT examinations from University Hospital Basel; MedTwin did not train them.; Runs from Medical Imaging on a CT NIfTI after the user states it is CT; volumes whose voxel values are not Hounsfield units (for example MRI) are refused before the network runs.; Local external check on LUNA16 lungs: mean Dice 0.9741 (95% CI 0.9724-0.9754) on 60 scans (fast (3 mm TotalSegmentator 'total' model, five lung lobes merged)); agreement with LUNA16's published masks, lungs only.; Masks are in the scan's own voxel grid and are not registered to the anatomy atlas; volumes are research measurements of the model's masks.; TotalSegmentator's usage statistics are switched off in its own configuration before every run."
+      "remaining_limitations": "Third-party published weights (Wasserthal et al., Radiology: AI 2023) trained on 1,559 CT examinations from University Hospital Basel; MedTwin did not train them.; Runs from Medical Imaging on a CT NIfTI after the user states it is CT; volumes whose voxel values are not Hounsfield units (for example MRI) are refused before the network runs.; Local external check on LUNA16 lungs: mean Dice 0.9741 (95% CI 0.9724-0.9754) on 60 scans (fast (3 mm TotalSegmentator 'total' model, five lung lobes merged)); agreement with LUNA16's published masks, lungs only.; Masks are in the scan's own voxel grid and are not registered to the anatomy atlas; volumes are research measurements of the model's masks.; TotalSegmentator's usage statistics are switched off in its own configuration before every run.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "mura_study_baseline",
@@ -801,7 +847,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Multi-site musculoskeletal radiograph cohort with study-level consensus labels.",
-      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.; MURA labels whole studies; an upload is scored as one image. The held-out study-level result (mean over a study's views) is AUROC 0.898 (95% CI 0.880-0.917), Cohen's kappa 0.677 (0.632-0.718) on 1,199 studies; single views are less reliable.; Applicability gate: refuses GI endoscopy, CT slices and microscopy images, but lets 95% of coronary angiograms through (both are greyscale X-ray projections); the declared input type must be right.; Upper limb only (shoulder, humerus, elbow, forearm, wrist, hand, finger); no lower-limb, spine or chest radiographs."
+      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.; MURA labels whole studies; an upload is scored as one image. The held-out study-level result (mean over a study's views) is AUROC 0.898 (95% CI 0.880-0.917), Cohen's kappa 0.677 (0.632-0.718) on 1,199 studies; single views are less reliable.; Applicability gate: refuses GI endoscopy, CT slices and microscopy images, but lets 95% of coronary angiograms through (both are greyscale X-ray projections); the declared input type must be right.; Upper limb only (shoulder, humerus, elbow, forearm, wrist, hand, finger); no lower-limb, spine or chest radiographs.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "brain_ct_rsna_ich_classifier",
@@ -837,7 +885,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "BLOCKED_BY_RIGHTS",
       "independent_validation_requirement": "Multi-scanner non-contrast head CT cohort (already checked single CQ500 study AUROC 0.980; subtype sensitivity still low).",
-      "remaining_limitations": "Haemorrhage subtypes only (RSNA labels); no ischaemic stroke, tumour, infection or other pathology.; Slice-level model on single-window PNGs; it does not see neighbouring slices or other CT windows.; Internal held-out test on unseen patients of the same RSNA collection; no external validation.; Operating thresholds come from the validation patients (maximum F1); probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Haemorrhage subtypes only (RSNA labels); no ischaemic stroke, tumour, infection or other pathology.; Slice-level model on single-window PNGs; it does not see neighbouring slices or other CT windows.; Internal held-out test on unseen patients of the same RSNA collection; no external validation.; Operating thresholds come from the validation patients (maximum F1); probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "Blocked until the data's terms are cleared.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ptbxl_ecg_demographic_fusion",
@@ -869,7 +919,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-centre 12-lead ECG cohort stratified by age and sex.",
-      "remaining_limitations": "Single-source internal evaluation (PTB-XL, recordings 1989-1996); no external or clinical validation.; On the same held-out records, adding age and sex did not measurably change macro AUROC over the ECG-only network (paired difference in the report).; Age and sex come from the request or the case's reviewed demographics, never from extracted text; without both the run is refused.; Superclass labels aggregate cardiologist SCP statements; they are not adjudicated clinical diagnoses.; Only 100 Hz, 10-second, 12-lead resting ECGs in the PTB-XL lead order are in scope.; Platt calibration was fitted on the validation fold of the same source; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Single-source internal evaluation (PTB-XL, recordings 1989-1996); no external or clinical validation.; On the same held-out records, adding age and sex did not measurably change macro AUROC over the ECG-only network (paired difference in the report).; Age and sex come from the request or the case's reviewed demographics, never from extracted text; without both the run is refused.; Superclass labels aggregate cardiologist SCP statements; they are not adjudicated clinical diagnoses.; Only 100 Hz, 10-second, 12-lead resting ECGs in the PTB-XL lead order are in scope.; Platt calibration was fitted on the validation fold of the same source; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "brain_mri_stroke_lesion_segresnet",
@@ -899,7 +951,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Multi-centre acute stroke MRI cohort stratified by infarct volume (<1 mL, 1-10 mL, >10 mL).",
-      "remaining_limitations": "Internal held-out test on ISLES 2022 patients from the same centres as training; no external or clinical validation.; Input: DWI and ADC on one grid, stacked in one 4-D NIfTI with DWI first, skull-stripped like the development data; FLAIR is not used. One development case was not skull-stripped, so the non-zero-share check cannot refuse a head with skull for this model.; A predicted lesion is a research segmentation of diffusion restriction, not an infarct-core estimate for treatment selection.; Small lesions are segmented less reliably (Dice by reference lesion volume is reported); false-positive components per case are reported.; Trained on ischaemic stroke only: haemorrhage, tumour, infection and other causes of diffusion restriction are out of scope.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly."
+      "remaining_limitations": "Internal held-out test on ISLES 2022 patients from the same centres as training; no external or clinical validation.; Input: DWI and ADC on one grid, stacked in one 4-D NIfTI with DWI first, skull-stripped like the development data; FLAIR is not used. One development case was not skull-stripped, so the non-zero-share check cannot refuse a head with skull for this model.; A predicted lesion is a research segmentation of diffusion restriction, not an infarct-core estimate for treatment selection.; Small lesions are segmented less reliably (Dice by reference lesion volume is reported); false-positive components per case are reported.; Trained on ischaemic stroke only: haemorrhage, tumour, infection and other causes of diffusion restriction are out of scope.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "brain_mri_glioma_segresnet",
@@ -929,7 +983,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-institutional glioma MRI cohort (BraTS 2023+ / clinical PACS) across all 4 sequences.",
-      "remaining_limitations": "Internal held-out test on Medical Segmentation Decathlon cases; no external or clinical validation.; Gliomas only (BraTS): metastases, meningiomas, abscesses, stroke and other lesions are out of scope.; Input must be skull-stripped FLAIR, T1, post-contrast T1 and T2, co-registered on a 1 mm grid like the SRI24 atlas, stacked in that order in one 4-D NIfTI.; BraTS 2016 and 2017 cases are combined; a subject present in both releases cannot be excluded from the case numbers, so split leakage is possible.; Label 2 combines necrosis and non-enhancing tumour (MSD convention); volumes are research estimates, not RANO measurements.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly."
+      "remaining_limitations": "Internal held-out test on Medical Segmentation Decathlon cases; no external or clinical validation.; Gliomas only (BraTS): metastases, meningiomas, abscesses, stroke and other lesions are out of scope.; Input must be skull-stripped FLAIR, T1, post-contrast T1 and T2, co-registered on a 1 mm grid like the SRI24 atlas, stacked in that order in one 4-D NIfTI.; BraTS 2016 and 2017 cases are combined; a subject present in both releases cannot be excluded from the case numbers, so split leakage is possible.; Label 2 combines necrosis and non-enhancing tumour (MSD convention); volumes are research estimates, not RANO measurements.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "skin_padufes_image_classifier",
@@ -963,7 +1019,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External biopsy-proven clinical + dermoscopy skin lesion validation cohort.",
-      "remaining_limitations": "Internal patient-separated holdout from PAD-UFES-20, not independent external or clinical validation.; Six clinical skin-lesion categories; not all skin diseases, dermoscopy, histopathology or whole-slide interpretation.; Training source has variable diagnostic confirmation; a predicted class is not a confirmed diagnosis.; Only five melanoma images are present in the frozen test split; rare-class estimates are unstable.; Frozen ImageNet ResNet18 features; regularization and temperature selected on validation only.; Source age/gender/region can encode cohort bias; no clinical fairness or safety claim.; Research-only; no treatment, exclusion of malignancy or clinical activation."
+      "remaining_limitations": "Internal patient-separated holdout from PAD-UFES-20, not independent external or clinical validation.; Six clinical skin-lesion categories; not all skin diseases, dermoscopy, histopathology or whole-slide interpretation.; Training source has variable diagnostic confirmation; a predicted class is not a confirmed diagnosis.; Only five melanoma images are present in the frozen test split; rare-class estimates are unstable.; Frozen ImageNet ResNet18 features; regularization and temperature selected on validation only.; Source age/gender/region can encode cohort bias; no clinical fairness or safety claim.; Research-only; no treatment, exclusion of malignancy or clinical activation.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "skin_padufes_image_tabular_classifier",
@@ -997,7 +1055,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External biopsy-proven multi-clinic dermatology cohort measuring melanoma sensitivity & ECE.",
-      "remaining_limitations": "Internal patient-separated holdout from PAD-UFES-20, not independent external or clinical validation.; Six clinical skin-lesion categories; not all skin diseases, dermoscopy, histopathology or whole-slide interpretation.; Training source has variable diagnostic confirmation; a predicted class is not a confirmed diagnosis.; Only five melanoma images are present in the frozen test split; rare-class estimates are unstable.; Frozen ImageNet ResNet18 features; regularization and temperature selected on validation only.; Source age/gender/region can encode cohort bias; no clinical fairness or safety claim.; Research-only; no treatment, exclusion of malignancy or clinical activation."
+      "remaining_limitations": "Internal patient-separated holdout from PAD-UFES-20, not independent external or clinical validation.; Six clinical skin-lesion categories; not all skin diseases, dermoscopy, histopathology or whole-slide interpretation.; Training source has variable diagnostic confirmation; a predicted class is not a confirmed diagnosis.; Only five melanoma images are present in the frozen test split; rare-class estimates are unstable.; Frozen ImageNet ResNet18 features; regularization and temperature selected on validation only.; Source age/gender/region can encode cohort bias; no clinical fairness or safety claim.; Research-only; no treatment, exclusion of malignancy or clinical activation.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ct_kidney_tumour_segresnet",
@@ -1021,13 +1081,15 @@
       "remaining_gap_to_target": "-0.9800 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "mean_case_macro_dice=0.416 [0.402,0.429] (n=32); dice_renal_tumour=0.000 [0.000,0.000] (n=32)",
       "root_causes": "Legacy 2,400-step macro-mean baseline predicted 0.000 tumour voxels on all 32 positive test patients despite 146/146 cached labels present.",
-      "candidate_improvements": "Decision 1B replacement r2 (10,000 steps, [0.5,1,3], 67% fg); next cascaded 1.0-1.5 mm kidney-ROI GPU refinement.",
+      "candidate_improvements": "Decision 1B replacement r2 (10,000 steps, [0.5,1,3], 67% fg); next the same configuration on a longer schedule (r2 validation tumour Dice rose from 0.555 at epoch 30 to 0.603 at epoch 45), then a cascaded 1.0-1.5 mm kidney-ROI model.",
       "proposed_experiment_and_budget": "CPU r2 protocol (kits19-tumour-replacement-cpu-v1.json); future GPU cascade pending post-r2 size-stratum analysis.",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY-NC-SA 4.0 (KiTS19 data); local non-commercial research only",
       "functional_readiness": "LOADABLE_BUT_GATED",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-institutional renal CT cohort stratified by <2 mL, 2-4 mL, and >4 mL lesions.",
-      "remaining_limitations": "Internal held-out patients only; no independent external or clinical validation.; Renal-surgery cohort; healthy kidneys and incidental lesions in general populations are not established use cases.; Tumour masks do not determine histology, malignancy, stage or treatment.; One contrast abdominal CT volume in Hounsfield units within the recorded development geometry and intensity envelope.; Initial bounded training experiment; measured results must be assessed before proposing further research use.; FAILED TARGET: zero held-out Dice for renal_tumour. Upload inference is blocked; a zero mask must not imply absence of disease.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly."
+      "remaining_limitations": "Internal held-out patients only; no independent external or clinical validation.; Renal-surgery cohort; healthy kidneys and incidental lesions in general populations are not established use cases.; Tumour masks do not determine histology, malignancy, stage or treatment.; One contrast abdominal CT volume in Hounsfield units within the recorded development geometry and intensity envelope.; Initial bounded training experiment; measured results must be assessed before proposing further research use.; FAILED TARGET: zero held-out Dice for renal_tumour. Upload inference is blocked; a zero mask must not imply absence of disease.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Evaluation and serving use float16 autocast on CUDA with cuDNN autotuning; a rerun of training can differ slightly.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "bone_fracture_detector",
@@ -1065,7 +1127,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Multi-site musculoskeletal trauma radiograph cohort with radiologist consensus boxes.",
-      "remaining_limitations": "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Detection scores are not probabilities and are not calibrated.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Detection scores are not probabilities and are not calibrated.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "AP50 and AP50-95 above 0.98, with false positives per image, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_breast_fna_uci",
@@ -1077,12 +1141,14 @@
       "dataset_and_version": "uci-breast-cancer-wisconsin-diagnostic",
       "split_separation": "test_n=81",
       "baseline_metrics": {
+        "accuracy": 0.9506,
         "sensitivity": 0.9333,
         "specificity": 0.9608,
         "auroc": 0.9856,
         "auprc": 0.9793
       },
       "current_candidate_metrics": {
+        "accuracy": 0.9506,
         "sensitivity": 0.9333,
         "specificity": 0.9608,
         "auroc": 0.9856,
@@ -1094,15 +1160,17 @@
       },
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.0467 (min primary metric vs >0.98)",
-      "confidence_intervals_and_subgroups": "sensitivity=0.933 (n=81); specificity=0.961 (n=81); auroc=0.986 (n=81); auprc=0.979 (n=81)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "confidence_intervals_and_subgroups": "accuracy=0.951 (n=81); sensitivity=0.933 (n=81); specificity=0.961 (n=81); auroc=0.986 (n=81); auprc=0.979 (n=81)",
+      "root_causes": "4 errors in 81 test cases: 2 of 30 malignant samples missed and 2 of 51 benign samples flagged.",
+      "candidate_improvements": "Choose the cutoff by repeated grouped cross-validation on training data. Ranking is already strong (AUROC 0.986), so no new architecture is indicated.",
+      "proposed_experiment_and_budget": "Cross-validated cutoff study on existing training data (~0.2 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 569 breast masses sampled by fine-needle aspiration at the University of Wisconsin (1990s). Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Fine-needle aspirate measurements from another centre.",
+      "remaining_limitations": "Population: 569 breast masses sampled by fine-needle aspiration at the University of Wisconsin (1990s). Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort. Its 81 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_ckd_uci",
@@ -1114,12 +1182,14 @@
       "dataset_and_version": "uci-chronic-kidney-disease",
       "split_separation": "test_n=57",
       "baseline_metrics": {
+        "accuracy": 0.9825,
         "sensitivity": 1.0,
         "specificity": 0.9524,
         "auroc": 0.9974,
         "auprc": 0.9985
       },
       "current_candidate_metrics": {
+        "accuracy": 0.9825,
         "sensitivity": 1.0,
         "specificity": 0.9524,
         "auroc": 0.9974,
@@ -1131,15 +1201,17 @@
       },
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.0276 (min primary metric vs >0.98)",
-      "confidence_intervals_and_subgroups": "sensitivity=1.000 (n=57); specificity=0.952 (n=57); auroc=0.997 (n=57); auprc=0.998 (n=57)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "confidence_intervals_and_subgroups": "accuracy=0.982 (n=57); sensitivity=1.000 (n=57); specificity=0.952 (n=57); auroc=0.997 (n=57); auprc=0.998 (n=57)",
+      "root_causes": "1 error in 57 test cases: 1 of 21 controls flagged and all 36 patients found.",
+      "candidate_improvements": "No modelling change is indicated. A larger cohort decides whether the result holds.",
+      "proposed_experiment_and_budget": "None on existing data.",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 400 hospital patients in India (2015), small and with a high disease share. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Kidney-disease screening cohort with unselected controls.",
+      "remaining_limitations": "Population: 400 hospital patients in India (2015), small and with a high disease share. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort. Its 57 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_diabetes_readmission_uci",
@@ -1149,34 +1221,38 @@
       "architecture_and_source": "scikit-learn (gradient) (ml_training.tabular)",
       "checkpoint_identity": "19bd081a0bbb6dd9 | status=READY_UNVALIDATED",
       "dataset_and_version": "uci-diabetes-130-hospitals",
-      "split_separation": "test_n=14192",
+      "split_separation": "test_n=14191",
       "baseline_metrics": {
-        "sensitivity": 0.6293,
-        "specificity": 0.6031,
-        "auroc": 0.6586,
-        "auprc": 0.2141
+        "accuracy": 0.6477,
+        "sensitivity": 0.5761,
+        "specificity": 0.6569,
+        "auroc": 0.668,
+        "auprc": 0.2322
       },
       "current_candidate_metrics": {
-        "sensitivity": 0.6293,
-        "specificity": 0.6031,
-        "auroc": 0.6586,
-        "auprc": 0.2141
+        "accuracy": 0.6477,
+        "sensitivity": 0.5761,
+        "specificity": 0.6569,
+        "auroc": 0.668,
+        "auprc": 0.2322
       },
       "calibration_or_error_metrics": {
-        "brier": 0.0969,
-        "ece_10_bins": 0.0024
+        "brier": 0.0959,
+        "ece_10_bins": 0.0052
       },
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
-      "remaining_gap_to_target": "-0.7659 (min primary metric vs >0.98)",
-      "confidence_intervals_and_subgroups": "sensitivity=0.629 (n=14192); specificity=0.603 (n=14192); auroc=0.659 (n=14192); auprc=0.214 (n=14192)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "remaining_gap_to_target": "-0.7478 (min primary metric vs >0.98)",
+      "confidence_intervals_and_subgroups": "accuracy=0.648 (n=14191); sensitivity=0.576 (n=14191); specificity=0.657 (n=14191); auroc=0.668 (n=14191); auprc=0.232 (n=14191)",
+      "root_causes": "AUROC 0.668 on 14,191 test encounters: the recorded administrative fields separate readmitted patients only weakly.",
+      "candidate_improvements": "Measure what each field group adds, on train and validation only, with gradient boosting and native missing values. Then decide whether richer records are needed.",
+      "proposed_experiment_and_budget": "Field-group ablation on existing training data (~0.5 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: Diabetic inpatient encounters in 130 US hospitals, 1999-2008. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Single public cohort; no external test set.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Hospital records with prior admissions, laboratory results and discharge details.",
+      "remaining_limitations": "Population: Diabetic inpatient encounters in 130 US hospitals, 1999-2008. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Single public cohort; no external test set.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_heart_disease_uci",
@@ -1188,32 +1264,36 @@
       "dataset_and_version": "uci-heart-disease",
       "split_separation": "test_n=132",
       "baseline_metrics": {
-        "sensitivity": 0.7808,
-        "specificity": 0.7458,
-        "auroc": 0.8273,
-        "auprc": 0.8463
+        "accuracy": 0.8258,
+        "sensitivity": 0.8493,
+        "specificity": 0.7966,
+        "auroc": 0.8995,
+        "auprc": 0.9031
       },
       "current_candidate_metrics": {
-        "sensitivity": 0.7808,
-        "specificity": 0.7458,
-        "auroc": 0.8273,
-        "auprc": 0.8463
+        "accuracy": 0.8258,
+        "sensitivity": 0.8493,
+        "specificity": 0.7966,
+        "auroc": 0.8995,
+        "auprc": 0.9031
       },
       "calibration_or_error_metrics": {
-        "brier": 0.1739,
-        "ece_10_bins": 0.1056
+        "brier": 0.1242,
+        "ece_10_bins": 0.0324
       },
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
-      "remaining_gap_to_target": "-0.2342 (min primary metric vs >0.98)",
-      "confidence_intervals_and_subgroups": "sensitivity=0.781 (n=132); specificity=0.746 (n=132); auroc=0.827 (n=132); auprc=0.846 (n=132)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "remaining_gap_to_target": "-0.1834 (min primary metric vs >0.98)",
+      "confidence_intervals_and_subgroups": "accuracy=0.826 (n=132); sensitivity=0.849 (n=132); specificity=0.797 (n=132); auroc=0.899 (n=132); auprc=0.903 (n=132)",
+      "root_causes": "11 of 73 patients with disease missed and 12 of 59 without it flagged. Four hospitals from the 1980s are pooled.",
+      "candidate_improvements": "Leave-one-hospital-out validation, to separate hospital effects from disease signal before any new model.",
+      "proposed_experiment_and_budget": "Leave-one-hospital-out study on existing training data (~0.3 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: Patients referred for coronary angiography at Cleveland, Budapest, Zurich/Basel and Long Beach VA (1980s). Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Recent angiography referral cohort from other hospitals.",
+      "remaining_limitations": "Population: Patients referred for coronary angiography at Cleveland, Budapest, Zurich/Basel and Long Beach VA (1980s). Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort. Its 132 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_hepatitis_mortality_uci",
@@ -1243,14 +1323,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.1800 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "sensitivity=0.800 (n=22); specificity=0.824 (n=22); auroc=0.941 (n=22); auprc=0.871 (n=22)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "root_causes": "Only 32 deaths in the whole dataset and 5 in the test part, 1 of them missed.",
+      "candidate_improvements": "No modelling change can be judged with 5 test events. More patients are needed.",
+      "proposed_experiment_and_budget": "None on existing data.",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 155 hepatitis patients (1980s); very small, so estimates are uncertain. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Multi-hospital hepatitis cohort with recorded outcomes.",
+      "remaining_limitations": "Population: 155 hepatitis patients (1980s); very small, so estimates are uncertain. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort. Its 22 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_hypothyroid_uci",
@@ -1262,32 +1344,36 @@
       "dataset_and_version": "uci-thyroid-hypothyroid",
       "split_separation": "test_n=452",
       "baseline_metrics": {
-        "sensitivity": 0.8182,
-        "specificity": 0.9907,
-        "auroc": 0.9689,
-        "auprc": 0.8578
+        "accuracy": 0.9934,
+        "sensitivity": 0.8636,
+        "specificity": 1.0,
+        "auroc": 0.9966,
+        "auprc": 0.9606
       },
       "current_candidate_metrics": {
-        "sensitivity": 0.8182,
-        "specificity": 0.9907,
-        "auroc": 0.9689,
-        "auprc": 0.8578
+        "accuracy": 0.9934,
+        "sensitivity": 0.8636,
+        "specificity": 1.0,
+        "auroc": 0.9966,
+        "auprc": 0.9606
       },
       "calibration_or_error_metrics": {
-        "brier": 0.0155,
-        "ece_10_bins": 0.0172
+        "brier": 0.0066,
+        "ece_10_bins": 0.0069
       },
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
-      "remaining_gap_to_target": "-0.1618 (min primary metric vs >0.98)",
-      "confidence_intervals_and_subgroups": "sensitivity=0.818 (n=452); specificity=0.991 (n=452); auroc=0.969 (n=452); auprc=0.858 (n=452)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "remaining_gap_to_target": "-0.1164 (min primary metric vs >0.98)",
+      "confidence_intervals_and_subgroups": "accuracy=0.993 (n=452); sensitivity=0.864 (n=452); specificity=1.000 (n=452); auroc=0.997 (n=452); auprc=0.961 (n=452)",
+      "root_causes": "3 of 22 hypothyroid patients missed and no false alarm in 452 test cases (AUROC 0.997): the cutoff is the limit, not the ranking.",
+      "candidate_improvements": "Sensitivity-first cutoff chosen by cross-validation on training data.",
+      "proposed_experiment_and_budget": "Cross-validated cutoff study on existing training data (~0.2 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: Thyroid referrals to the Garvan Institute, Sydney (1980s). Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Single public cohort; no external test set.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Thyroid-function cohort from another laboratory.",
+      "remaining_limitations": "Population: Thyroid referrals to the Garvan Institute, Sydney (1980s). Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Single public cohort; no external test set.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "blood_smear_malaria_cell_classifier",
@@ -1317,14 +1403,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.0161 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "accuracy=0.965 (n=4390); balanced_accuracy=0.964 (n=4390); macro_f1=0.965 (n=4390); macro_auroc_one_vs_rest=0.987 (n=4390)",
-      "root_causes": "Baseline EfficientNet-B0/ResNet-18 fit at 128 px (0.965 test Acc) limited by NIH smear label noise & crop scale.",
-      "candidate_improvements": "20-epoch 160 px ImageNet GPU rerun candidate (`malaria-imagenet-gpu-v1-rerun1`) + external clinical lab stain validation.",
-      "proposed_experiment_and_budget": "docs/validation/protocols/malaria-imagenet-gpu-v1.json (docs/validation/protocols/malaria-imagenet-gpu-v1.json (completed rerun1 tracked separately as unregistered candidate).)",
+      "root_causes": "119 of 2,048 parasitised cells missed, against 33 of 2,342 uninfected cells flagged. On validation, the unregistered rerun made 80 of its 127 misses on one patient, whose cells are 2.9 SD less green than the training patients; half of all infected training cells come from 10 of 106 patients. Stain shift is therefore the leading hypothesis. Label noise has not been measured.",
+      "candidate_improvements": "Stain augmentation or colour normalisation with patient-balanced sampling, then a sensitivity-first cutoff chosen on validation, and an expert review of the highest-confidence errors to measure label noise. The 160 px ImageNet rerun did not improve accuracy (0.962).",
+      "proposed_experiment_and_budget": "docs/validation/protocols/malaria-imagenet-gpu-v1.json (Rerun completed and tracked as an unregistered candidate. The label review needs an expert reader and no GPU.)",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=NLM public research release (free public use; cite the dataset paper)",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "Independent multi-clinic Giemsa thin-smear external slide cohort with parasitemia stratification.",
-      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_liver_patient_uci",
@@ -1354,14 +1442,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.5393 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "sensitivity=0.441 (n=83); specificity=0.958 (n=83); auroc=0.748 (n=83); auprc=0.879 (n=83)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "root_causes": "33 of 59 liver patients missed at the validation cutoff (0.78), with AUROC 0.748.",
+      "candidate_improvements": "Sensitivity-first cutoff by cross-validation, then nonlinear terms for the enzyme and bilirubin fields.",
+      "proposed_experiment_and_budget": "Cross-validated study on existing training data (~0.3 h CPU).",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (GATED_BY_EVIDENCE)",
       "scientific_readiness_v9": "BLOCKED_BY_DATA",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 583 patients from north-east Andhra Pradesh, India. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.; Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Liver-disease cohort from other hospitals with the same analytes.",
+      "remaining_limitations": "Population: 583 patients from north-east Andhra Pradesh, India. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.; Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.; Research-only output; not validated for clinical use.",
+      "feasibility": "Blocked until a larger suitable cohort exists. Its 83 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_cervical_biopsy_uci",
@@ -1391,14 +1481,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.8115 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "sensitivity=0.500 (n=123); specificity=0.748 (n=123); auroc=0.687 (n=123); auprc=0.169 (n=123)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "root_causes": "Only 55 positive biopsies in the dataset. 4 of the 8 in the test part are missed, and the Brier score is no better than predicting the prevalence (skill -0.003).",
+      "candidate_improvements": "No modelling change can be judged with 8 test events. More positive biopsies are needed.",
+      "proposed_experiment_and_budget": "None on existing data.",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (GATED_BY_EVIDENCE)",
       "scientific_readiness_v9": "BLOCKED_BY_DATA",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 858 patients at Hospital Universitario de Caracas, Venezuela; few positive biopsies. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.; Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Screening cohort with biopsy-confirmed outcomes.",
+      "remaining_limitations": "Population: 858 patients at Hospital Universitario de Caracas, Venezuela; few positive biopsies. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.; Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.; Research-only output; not validated for clinical use.",
+      "feasibility": "Blocked until a larger suitable cohort exists. Its 123 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "tabular_parkinsons_voice_uci",
@@ -1428,14 +1520,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.9800 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "sensitivity=0.895 (n=25); specificity=0.000 (n=25); auroc=0.877 (n=25); auprc=0.969 (n=25)",
-      "root_causes": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-      "candidate_improvements": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-      "proposed_experiment_and_budget": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
+      "root_causes": "All 6 control recordings in the test part were called Parkinson's, and the Brier skill is -0.036.",
+      "candidate_improvements": "More control speakers. Until then, the model stays blocked for new values.",
+      "proposed_experiment_and_budget": "None on existing data.",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (GATED_BY_EVIDENCE)",
       "scientific_readiness_v9": "BLOCKED_BY_DATA",
-      "independent_validation_requirement": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
-      "remaining_limitations": "Population: 31 people (23 with Parkinson's disease), several recordings each; very few people in the test part. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.; Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.; Research-only output; not validated for clinical use."
+      "independent_validation_requirement": "Voice cohort with many more control speakers, split by speaker.",
+      "remaining_limitations": "Population: 31 people (23 with Parkinson's disease), several recordings each; very few people in the test part. Results do not transfer to other populations without external evaluation.; Probabilities are Platt-calibrated on the validation part of this cohort only; they are not calibrated for any clinical population.; Small public cohort: confidence intervals are wide.; Re-evaluated after test exposure (2026-11-14 duplicate audit): this split's test part overlaps the first run's inspected test part, so it is not an independent final test.; Kept exploratory: the first evaluation (2026-11-14) showed no skill over the prevalence baseline; a re-split after that test was inspected cannot promote it. An independent final test is required.; Research-only output; not validated for clinical use.",
+      "feasibility": "Blocked until a larger suitable cohort exists. Its 25 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ecg_mitbih_beat_classifier",
@@ -1458,14 +1552,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.5570 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "accuracy=0.930 (n=49661); macro_f1=0.423 (n=49661)",
-      "root_causes": "Extreme beat-class imbalance (F/Q beats) caps macro_f1 at 0.423 despite 0.9304 accuracy; P1-L1 rights review unresolved.",
+      "root_causes": "Fusion beats are never detected (0 of 388) and supraventricular beats almost never (sensitivity 0.013 of 1,836), against 0.991 for normal beats. Accuracy (0.930) hides this. P1-L1 rights review unresolved.",
       "candidate_improvements": "Patient-grouped 1D-ResNet/Transformer beat classifier with focal loss once MIT-BIH / PhysioNet ODbL rights approved.",
       "proposed_experiment_and_budget": "BLOCKED_BY_RIGHTS (P1-L1) \u2014 clear MIT-BIH / PhysioNet terms before patient-grouped retrain.",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=Open Data Commons Attribution License v1.0",
       "functional_readiness": "INFERENCE_LOADABLE (GATED_BY_EVIDENCE)",
       "scientific_readiness_v9": "BLOCKED_BY_RIGHTS",
       "independent_validation_requirement": "Independent Holter arrhythmia beat cohort under AAMI EC57 inter-patient split.",
-      "remaining_limitations": "Beat positions are the reference annotations; a deployed system needs its own beat detector, whose errors are not part of this evaluation.; MIT-BIH holds 48 half-hour two-lead Holter records from 47 people (Boston, 1975-1979); the test part is 22 people.; Single lead (MLII), 360 Hz only; other leads, sampling rates and devices are outside this model's evidence.; Inter-patient supraventricular (S) beat detection is known to be hard; see the per-class sensitivity and its interval.; Research-only output; not validated for clinical use.; Historical DS1/DS2 evaluation placed records 201 and 202 in opposite partitions although PhysioNet identifies them as the same person. These historical metrics are not strictly patient-independent. Replacement preparation excludes record 201 from development; original weights and results are preserved."
+      "remaining_limitations": "Beat positions are the reference annotations; a deployed system needs its own beat detector, whose errors are not part of this evaluation.; MIT-BIH holds 48 half-hour two-lead Holter records from 47 people (Boston, 1975-1979); the test part is 22 people.; Single lead (MLII), 360 Hz only; other leads, sampling rates and devices are outside this model's evidence.; Inter-patient supraventricular (S) beat detection is known to be hard; see the per-class sensitivity and its interval.; Research-only output; not validated for clinical use.; Historical DS1/DS2 evaluation placed records 201 and 202 in opposite partitions although PhysioNet identifies them as the same person. These historical metrics are not strictly patient-independent. Replacement preparation excludes record 201 from development; original weights and results are preserved.",
+      "feasibility": "Blocked until the data's terms are cleared.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ultrasound_fetal_plane_classifier",
@@ -1502,7 +1598,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-operator fetal screening ultrasound cohort stratified by machine/operator.",
-      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Training used inverse-frequency weighted cross-entropy computed from the training split only. Weighting changes optimisation but does not create rare-class evidence or correct evaluation uncertainty.; Pseudonymous patient ids come from the publisher's folders. The publisher's validation split, used as the test set, shares no patient with its training split; training patients were divided into train and validation, and the bootstrap resamples patients.; Internal held-out test from the same source distribution; no external validation.; Temperature scaling was fitted on the internal validation split; probabilities are not calibrated for any clinical population.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "mri_hippocampus_segresnet",
@@ -1532,7 +1630,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External T1w brain MRI cohort evaluating anterior & posterior subfield Dice and volume MAE.",
-      "remaining_limitations": "Input is a small T1 MRI crop around one hippocampus as in the Decathlon release; whole-brain scans are outside its envelope.; Cohort of healthy adults and adults with a psychotic disorder; hippocampal volume here is a research measurement, not a dementia or epilepsy diagnosis.; Internal held-out test only; no external or clinical validation.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Trained and evaluated on CPU in float32 (GPU training on hold); serving on a CUDA device uses float16 autocast and can differ slightly."
+      "remaining_limitations": "Input is a small T1 MRI crop around one hippocampus as in the Decathlon release; whole-brain scans are outside its envelope.; Cohort of healthy adults and adults with a psychotic disorder; hippocampal volume here is a research measurement, not a dementia or epilepsy diagnosis.; Internal held-out test only; no external or clinical validation.; Research-only output; not clinically validated and not for diagnosis or treatment decisions.; Trained and evaluated on CPU in float32 (GPU training on hold); serving on a CUDA device uses float16 autocast and can differ slightly.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ultrasound_fetal_head_segmenter",
@@ -1555,14 +1655,16 @@
       "target_metric_v9": "Primary task metric > 0.98 (or calibrated error unit if METRIC_NOT_COMPARABLE)",
       "remaining_gap_to_target": "-0.0038 (min primary metric vs >0.98)",
       "confidence_intervals_and_subgroups": "mean_foreground_dice_per_image=0.976 (n=155); macro_segment_dice=0.976 (n=155)",
-      "root_causes": "Only 0.0041 below strict >0.98 (0.976 Dice); limited by 256 px scale across 8x pixel-size variation (0.0494-0.3933 mm/px).",
-      "candidate_improvements": "ResNet-34 U-Net / ConvNeXt-Tiny U-Net++ at 384-512 px with DiceCE + boundary loss and val-selected multi-scale TTA.",
+      "root_causes": "On validation the errors concentrate in small heads: the 28 of 150 under 100 mm average 0.941 Dice and are drawn too large (+3.6 mm circumference), and the other 122 average 0.981. Only 124 of 694 training images show such heads. Whether more of them would close the gap is untested.",
+      "candidate_improvements": "First sample heads under 100 mm more often and add zoom augmentation, at the current size. Then compare 384-512 px input: native-resolution Dice equals the 256 px value, so resolution alone is not supported as the cause.",
       "proposed_experiment_and_budget": "docs/validation/protocols/hc18-fetal-head-highres-v9.json (docs/validation/protocols/hc18-fetal-head-highres-v9.json (~2.0 h GPU, AWAITING_OWNER_APPROVAL))",
       "rights_and_approval_status": "REVIEW_REQUIRED | license=CC BY 4.0",
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-centre fetal head ultrasound cohort measuring Dice & head circumference MAE (mm).",
-      "remaining_limitations": "Evaluated at the model's 256x256 working resolution; distances are in those pixels, not millimetres.; The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Research-only output; not validated for clinical use."
+      "remaining_limitations": "Evaluated at the model's 256x256 working resolution; distances are in those pixels, not millimetres.; The registry found no identifiers in sampled metadata, but source patient IDs are unavailable; patient-level independence cannot be verified. The recorded split and near-duplicate audit are reported above.; Internal test split from the same source; no external validation.; Research-only output; not validated for clinical use.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "echonet_ef_r2plus1d",
@@ -1593,7 +1695,9 @@
       "functional_readiness": "INFERENCE_LOADABLE (E2E PASS/PASS)",
       "scientific_readiness_v9": "METRIC_NOT_COMPARABLE",
       "independent_validation_requirement": "External transthoracic echocardiography laboratory validation cohort.",
-      "remaining_limitations": "Internal test on the publisher's EchoNet-Dynamic split (one centre); no external or clinical validation.; EchoNet-format input only: 112 x 112 apical-4-chamber videos with the sector cropped and masked; other formats are refused, never resized.; One estimate per video from averaged clips; no beat-by-beat segmentation and no end-systolic/end-diastolic frame selection.; Trained from random initialisation (no pretrained video weights); evaluated under float16 autocast on CUDA.; Research-only output; not for diagnosis or treatment decisions.; One-epoch, 16-video development control; negative test R2. Not a reliable EF measurement or clinical model."
+      "remaining_limitations": "Internal test on the publisher's EchoNet-Dynamic split (one centre); no external or clinical validation.; EchoNet-format input only: 112 x 112 apical-4-chamber videos with the sector cropped and masked; other formats are refused, never resized.; One estimate per video from averaged clips; no beat-by-beat segmentation and no end-systolic/end-diastolic frame selection.; Trained from random initialisation (no pretrained video weights); evaluated under float16 autocast on CUDA.; Research-only output; not for diagnosis or treatment decisions.; One-epoch, 16-video development control; negative test R2. Not a reliable EF measurement or clinical model.",
+      "feasibility": "Needs a registered error bound and an independent cohort.",
+      "acceptance_criteria": "Mean absolute error below the bound registered for this endpoint, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "kvasir_polyp_v2_candidate",
@@ -1622,7 +1726,9 @@
       "functional_readiness": "LOADABLE_UNPROMOTED",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-centre colonoscopy polyp dataset (e.g., CVC-ClinicDB, PolypGen).",
-      "remaining_limitations": "Below 0.98; single-centre Kvasir-SEG only."
+      "remaining_limitations": "Below 0.98; single-centre Kvasir-SEG only.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ct_pancreas_tumour_segresnet_cpu_r1",
@@ -1647,14 +1753,16 @@
       "target_metric_v9": "pancreas & tumour Dice > 0.98",
       "remaining_gap_to_target": "-0.6427 (tumour)",
       "confidence_intervals_and_subgroups": "Pancreas 0.6170 [0.5713,0.6661], Tumour 0.3373 [0.2574,0.4185], 0/42 zero-pred, 7/42 zero tumour Dice; <5 mL 0.3205 vs >=5 mL 0.3512.",
-      "root_causes": "Low-contrast small pancreatic lesions resampled at 2 mm CPU patch budget.",
-      "candidate_improvements": "Cascaded 1.0 mm ROI GPU nnU-Net / Swin UNETR + boundary loss.",
+      "root_causes": "The training schedule may be too short: validation tumour Dice rose from 0.275 at epoch 30 to 0.338 at epoch 45 and levelled off only as the learning rate reached zero. Small low-contrast lesions at 2 mm spacing are a second, untested limit.",
+      "candidate_improvements": "First continue the same configuration on a longer schedule, which tests the cheaper cause. Then a cascaded 1.0 mm pancreas-ROI model.",
       "proposed_experiment_and_budget": "docs/validation/protocols/msd-pancreas-cascaded-gpu-v9.json (~8.0 h GPU, AWAITING_OWNER_APPROVAL).",
       "rights_and_approval_status": "REVIEW_REQUIRED (complete Decision 1B, unpromoted)",
       "functional_readiness": "LOADABLE_UNPROMOTED",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External multi-centre pancreatic CT cohort with lesion volume stratification.",
-      "remaining_limitations": "Meets CPU v1 research gate, far below 0.98."
+      "remaining_limitations": "Meets CPU v1 research gate, far below 0.98.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ct_liver_tumour_segresnet_cpu_r1",
@@ -1662,7 +1770,7 @@
       "task": "volumetric_semantic_segmentation",
       "organ_or_domain": "liver (MSD Task03 CT)",
       "architecture_and_source": "MONAI SegResNet 3D CPU r1 (ml_training/volumetric_multichannel.py)",
-      "checkpoint_identity": "54e1d10f7b3a (FAILED_DECLARED_TARGET, UNPROMOTED)",
+      "checkpoint_identity": "fd35868d5fe5 (FAILED_DECLARED_TARGET, UNPROMOTED)",
       "dataset_and_version": "msd-task03-liver (CC BY-SA 4.0; 91/20/20 patients)",
       "split_separation": "Patient-disjoint train/val/test; test n=20 sealed",
       "baseline_metrics": {
@@ -1678,14 +1786,16 @@
       "target_metric_v9": "liver & tumour Dice > 0.98",
       "remaining_gap_to_target": "-0.6300 (tumour)",
       "confidence_intervals_and_subgroups": "Liver 0.9335 [0.9183,0.9465]; Tumour 0.3500 [0.2073,0.4960]; 6/19 zero-Dice mostly <2 mL lesions.",
-      "root_causes": "3 mm isotropic resampling washes out sub-2 mL hepatic tumours.",
-      "candidate_improvements": "Two-stage cascaded 1.0-1.5 mm liver-ROI crop GPU nnU-Net / SegResNet-32.",
+      "root_causes": "The training schedule may be too short: validation tumour Dice rose from 0.341 at epoch 30 to 0.406 at epoch 50 and was still rising at the end. Resampling to 3 mm also limits tumours under 2 mL.",
+      "candidate_improvements": "First continue the same configuration on a longer schedule. Then a cascaded 1.0-1.5 mm liver-ROI model.",
       "proposed_experiment_and_budget": "docs/validation/protocols/msd-liver-cascaded-gpu-v9.json (~8.0 h GPU, AWAITING_OWNER_APPROVAL).",
       "rights_and_approval_status": "REVIEW_REQUIRED (failed CPU gate; GPU v9 AWAITING_OWNER_APPROVAL)",
       "functional_readiness": "LOADABLE_UNPROMOTED",
       "scientific_readiness_v9": "TARGET_NOT_MET",
       "independent_validation_requirement": "External portal-venous liver CT tumour cohort with <2 mL vs >=2 mL strata.",
-      "remaining_limitations": "Failed 0.40 tumour gate; sub-2 mL ceiling at 3 mm."
+      "remaining_limitations": "Failed 0.40 tumour gate; sub-2 mL ceiling at 3 mm.",
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "ct_kidney_tumour_segresnet_cpu_r2",
@@ -1723,7 +1833,9 @@
         "docs/validation/protocols/kits19-tumour-replacement-cpu-v1.json",
         "artifacts/training/ct_kidney_tumour_segresnet_cpu_r2/execution.json",
         "artifacts/training/ct_kidney_tumour_segresnet_cpu_r2/test-started.json"
-      ]
+      ],
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "malaria_imagenet_gpu_v1_candidate",
@@ -1749,7 +1861,7 @@
       "target_metric_v9": "accuracy > 0.98",
       "remaining_gap_to_target": "-0.0176 (test accuracy vs >0.98)",
       "confidence_intervals_and_subgroups": "Held-out patient-bootstrap CIs: Acc [0.9442, 0.9795], Macro-F1 [0.9432, 0.9788] (n=4390, 34 test patients).",
-      "root_causes": "NIH thin-smear dataset carries known human label noise capping asymptotic accuracy.",
+      "root_causes": "160 px ImageNet training did not beat the registered model. Label noise is suspected but has not been measured.",
       "candidate_improvements": "Promote only after multi-site Giemsa smear external validation and owner approval.",
       "proposed_experiment_and_budget": "docs/validation/protocols/malaria-imagenet-gpu-v1.json (completed on RTX 5060 Laptop GPU under gpu_guard).",
       "rights_and_approval_status": "REVIEW_REQUIRED (complete unpromoted GPU candidate; separate approval to promote)",
@@ -1760,7 +1872,9 @@
       "protocol_gate_verdict": "BELOW_DECLARED_0_98_GATE_BASELINE_NOT_EXCEEDED",
       "evidence_sources": [
         "docs/validation/results/malaria-imagenet-gpu-v1-rerun1-2026-12-02.json"
-      ]
+      ],
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "cxr_tb_resnet18_cpu_r1",
@@ -1796,7 +1910,9 @@
       "protocol_gate_verdict": "MET_DECLARED_RESEARCH_GATE",
       "evidence_sources": [
         "docs/validation/results/nlm-tb-cxr-cpu-r1-2026-12-02.json"
-      ]
+      ],
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort. Its 123 test cases cannot support a 95% interval above 0.98; that takes 183 cases without an error.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "muscle_us_unet_cpu_r1",
@@ -1820,7 +1936,9 @@
       "functional_readiness": "PROTOCOL_READY",
       "scientific_readiness_v9": "BLOCKED_BY_COMPUTE",
       "independent_validation_requirement": "External multi-centre muscle ultrasound cohort.",
-      "remaining_limitations": "Not trained or clinically evaluated."
+      "remaining_limitations": "Not trained or clinically evaluated.",
+      "feasibility": "Waits for approved compute time.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "nerve_median_us_unet_cpu_r1",
@@ -1855,7 +1973,9 @@
       "protocol_gate_verdict": "FAILED_PRIMARY_POINT_THRESHOLD_PASSED_CI_AND_STRATUM_GUARDS",
       "evidence_sources": [
         "docs/validation/results/nerve-median-us-cpu-r1-2026-12-02.json"
-      ]
+      ],
+      "feasibility": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+      "acceptance_criteria": "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "kvasir-capsule-small-bowel-v1",
@@ -1879,7 +1999,9 @@
       "functional_readiness": "PROTOCOL_READY",
       "scientific_readiness_v9": "BLOCKED_BY_COMPUTE",
       "independent_validation_requirement": "Procedure-separated external capsule endoscopy validation.",
-      "remaining_limitations": "Not trained or clinically evaluated."
+      "remaining_limitations": "Not trained or clinically evaluated.",
+      "feasibility": "Waits for approved compute time.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "standalone_clinical_bert",
@@ -1903,7 +2025,9 @@
       "functional_readiness": "NOT_IMPLEMENTED",
       "scientific_readiness_v9": "BLOCKED_BY_DEPENDENCY",
       "independent_validation_requirement": "Patient/document-disjoint annotated clinical report benchmark.",
-      "remaining_limitations": "Not trained or clinically evaluated."
+      "remaining_limitations": "Not trained or clinically evaluated.",
+      "feasibility": "Blocked until licensed weights or an annotated corpus exist.",
+      "acceptance_criteria": "Assertion F1 above 0.98, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "eeg_abnormality_classifier",
@@ -1927,7 +2051,9 @@
       "functional_readiness": "NOT_IMPLEMENTED",
       "scientific_readiness_v9": "BLOCKED_BY_DATA",
       "independent_validation_requirement": "Patient-disjoint external routine EEG cohort with false-alarm rate/h.",
-      "remaining_limitations": "Not trained or clinically evaluated."
+      "remaining_limitations": "Not trained or clinically evaluated.",
+      "feasibility": "Blocked until a larger suitable cohort exists.",
+      "acceptance_criteria": "Every registered rate above 0.98, including the weakest class's sensitivity, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "l2_l3_3d_registration",
@@ -1951,7 +2077,9 @@
       "functional_readiness": "NOT_IMPLEMENTED",
       "scientific_readiness_v9": "METRIC_NOT_COMPARABLE",
       "independent_validation_requirement": "Independently annotated landmark TRE (mm) & surface error cohort.",
-      "remaining_limitations": "Not trained or clinically evaluated."
+      "remaining_limitations": "Not trained or clinically evaluated.",
+      "feasibility": "Needs a registered error bound and an independent cohort.",
+      "acceptance_criteria": "Landmark error in mm below a registered bound, by anatomical region, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     },
     {
       "entry_id": "learned_longitudinal_forecasting",
@@ -1975,7 +2103,9 @@
       "functional_readiness": "NOT_IMPLEMENTED",
       "scientific_readiness_v9": "BLOCKED_BY_DATA",
       "independent_validation_requirement": "Temporal external longitudinal validation cohort.",
-      "remaining_limitations": "Not trained or clinically evaluated."
+      "remaining_limitations": "Not trained or clinically evaluated.",
+      "feasibility": "Blocked until a larger suitable cohort exists.",
+      "acceptance_criteria": "Lower error than the last-value and linear-trend baselines at every horizon, with the registered interval coverage, measured once on a cohort no development step has used. Before that, a paired validation gain over the current model whose 95% interval excludes zero."
     }
   ]
 }

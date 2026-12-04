@@ -2,6 +2,9 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "msd-liver-cascaded-gpu-v9",
   "prepared_on": "2026-11-24",
+  "corrections": [
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
+  ],
   "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
   "runs_approved": false,
   "promotion_approved": false,
@@ -22,7 +25,7 @@
   },
   "baseline": {
     "candidate_id": "ct_liver_tumour_segresnet_cpu_r1",
-    "checkpoint_sha256": "54e1d10f7b3a951258e6fb5724964f33d4b58f243a408d37ee11d4200669410a",
+    "checkpoint_sha256": "fd35868d5fe59bf5d2de55653e922ab92b6bd713c00de8a5bed4dea1e5190bc1",
     "liver_dice": 0.9335,
     "tumour_dice_all20": 0.35,
     "tumour_dice_positive19": 0.3684,

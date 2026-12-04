@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app.services.calibration_artifacts import confidence_contract
+from app.services.calibration_artifacts import audit_details, confidence_contract
 from tests.test_calibration_artifacts import CKPT, LABELS, _write, approved, artifact
 
 THRESHOLD = {"status": "THRESHOLD_SELECTED", "threshold": 0.8, "target_risk": 0.05, "confidence_basis": "calibrated_top_label"}
@@ -65,6 +65,10 @@ def test_unapproved_stale_incompatible_or_corrupted_artifacts_are_never_applied(
     ({"type": "ecg_multilabel", "probability_semantics": "Per-class Platt scaling."}, "UNCALIBRATED_PROBABILITY", "classes[].threshold"),
     ({"type": "series_slice_multilabel", "probability_semantics": "Independent sigmoid per slice."}, "UNCALIBRATED_PROBABILITY", "series_level.threshold"),
     ({"type": "regression", "estimate_semantics": "Mean of the clip estimates."}, "POINT_ESTIMATE", None),
+    ({"type": "chest_radiograph_findings"}, "RAW_SCORE", "operating_point"),
+    ({"type": "video_classification"}, "UNCALIBRATED_PROBABILITY", None),
+    ({"type": "video_detection"}, "RAW_SCORE", None),
+    ({"type": "video_segmentation"}, "NONE", None),
     ({"type": "segmentation"}, "NONE", None),
     ({"type": "volume_segmentation"}, "NONE", None),
     ({"type": "something_new"}, "UNKNOWN", None),
@@ -77,7 +81,26 @@ def test_every_output_type_names_its_score_kind_and_thresholds(tmp_path, output,
     assert contract["basis"] == next((output[k] for k in ("probability_semantics", "score_semantics", "estimate_semantics") if k in output), None)
 
 
+def test_the_video_contract_names_every_score_a_frame_result_keeps(tmp_path):
+    from app.services.video_frames import _result_summary
+
+    kept = _result_summary({"type": "classification", "classes": [{"class": "a", "probability": 0.6}, {"class": "b", "probability": 0.4}]})
+    assert {"top_probability", "top_classes"} <= set(kept)
+    contract = confidence_contract("synthetic-model", CKPT, {"type": "video_classification"}, directory=tmp_path)
+    assert contract["score_fields"] == ["frames[].result.top_probability", "frames[].result.top_classes[].probability"]
+
+
 def test_a_classification_without_logits_is_described_but_not_calibrated(tmp_path):
     _write(tmp_path, approved())
     contract = confidence_contract("synthetic-model", CKPT, {"type": "classification", "top_probability": 0.7}, directory=tmp_path)
     assert contract["score_kind"] == "UNCALIBRATED_PROBABILITY" and contract["calibration"]["status"] == "UNAVAILABLE"
+
+
+def test_the_audit_record_states_calibration_and_the_selective_decision(tmp_path):
+    plain = audit_details(confidence_contract("synthetic-model", CKPT, classification([0.0, 2.0]), directory=tmp_path))
+    assert plain == {"score_kind": "UNCALIBRATED_PROBABILITY", "calibration_status": "UNAVAILABLE", "calibration_artifact_sha256": None,
+                     "selective_decision": "NOT_APPLIED"}
+    _write(tmp_path, approved(parameters={"temperature": 2.0}, abstention=THRESHOLD))
+    applied = audit_details(confidence_contract("synthetic-model", CKPT, classification([0.0, 1.0]), directory=tmp_path))
+    assert applied["calibration_status"] == "APPLIED" and len(applied["calibration_artifact_sha256"]) == 64
+    assert applied["selective_decision"] == "ABSTAINED"

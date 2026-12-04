@@ -16,7 +16,7 @@ export default function ConfidenceSemantics({ view, compact = false }: { view: C
       </div>
       {!compact && <p className="mt-1 leading-5">{meaning.text}</p>}
       {view.calibration.status === "APPLIED" && view.calibration.calibrated != null && (
-        <p className="tabular mt-1">Calibrated probability {view.calibration.calibrated.toFixed(3)}{view.calibration.version ? ` · artifact ${view.calibration.version}` : ""} (shown beside the stored score, which is unchanged)</p>
+        <p className="tabular mt-1">Calibrated probability {view.calibration.calibrated.toFixed(3)}{view.calibration.label ? ` for ${view.calibration.label}` : ""}{view.calibration.version ? ` · artifact ${view.calibration.version}` : ""} (shown beside the stored score, which is unchanged)</p>
       )}
       {!compact && view.calibration.status !== "APPLIED" && view.calibration.reason && <p className="mt-1">Calibration: {humanize(view.calibration.reason)}</p>}
       {!compact && view.abstention && (view.abstention.decision || view.abstention.reason) && (

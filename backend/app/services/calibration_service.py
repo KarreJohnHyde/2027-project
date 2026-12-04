@@ -7,6 +7,7 @@ Implemented here:
 - ``apply_temperature_scaling``: applies a GIVEN temperature; it fits nothing.
 - ``fit_temperature``: fits T by minimising multiclass NLL on a reserved development split.
 - ``fit_isotonic`` / ``apply_isotonic``: binary isotonic calibration (pool-adjacent-violators), fitted on development data.
+- ``fit_platt`` / ``apply_platt``: binary Platt scaling of a logit, fitted on development data.
 - ``risk_coverage_curve``: selective risk against coverage, with a tie-aware AURC.
 - ``select_abstention_threshold``: a threshold from a grid fixed in advance, chosen by fixed-sequence (default) or
   Bonferroni testing of one-sided Clopper-Pearson bounds on selective risk against a predeclared target (Learn-then-Test
@@ -14,8 +15,8 @@ Implemented here:
   evaluation data.
 
 Every fitting function is for development data. Fitting a calibrator or choosing a threshold on the evaluation or
-held-out split invalidates that split. The serving path does not import this module (see the META audit, 26 Nov 2026);
-wiring a fitted calibrator into a served model needs that model's own validation evidence.
+held-out split invalidates that split. The serving path uses this module only through ``calibration_artifacts``, which
+applies a calibrator only from an owner-approved artifact for the served checkpoint.
 """
 
 from typing import Dict, Any, List, Optional, Tuple
@@ -223,6 +224,41 @@ def apply_isotonic(model: Dict[str, Any], scores: np.ndarray) -> np.ndarray:
     lows = np.array([block["low"] for block in model["blocks"]])
     values = np.array([block["value"] for block in model["blocks"]])
     return values[np.clip(np.searchsorted(lows, scores, side="right") - 1, 0, len(values) - 1)]
+
+
+def fit_platt(scores: np.ndarray, labels: np.ndarray) -> Dict[str, Any]:
+    """Binary Platt scaling, sigmoid(a * score + b), fitted on DEVELOPMENT data.
+
+    ``scores`` are logits (for two classes: the positive minus the negative logit). Platt's smoothed targets keep the fit
+    finite when the classes separate perfectly.
+    """
+    from scipy.optimize import minimize
+
+    scores, labels = _binary_pair(scores, labels, scores_in_unit=False)
+    positives = float(labels.sum())
+    negatives = len(labels) - positives
+    if not positives or not negatives:
+        raise ValueError("fit_platt needs both outcomes.")
+    targets = np.where(labels == 1, (positives + 1) / (positives + 2), 1 / (negatives + 2))
+
+    def nll(parameters, truth):
+        z = parameters[0] * scores + parameters[1]
+        return float(np.mean(np.logaddexp(0, z) - truth * z))
+
+    def gradient(parameters, truth):
+        error = apply_platt({"a": parameters[0], "b": parameters[1]}, scores) - truth
+        return np.array([np.mean(error * scores), np.mean(error)])
+
+    result = minimize(nll, np.array([1.0, 0.0]), args=(targets,), jac=gradient, method="BFGS")
+    if not result.success:
+        raise ValueError(f"Platt scaling did not converge: {result.message}")
+    a, b = result.x
+    return {"a": float(a), "b": float(b), "n": int(len(labels)), "nll_before": nll((1.0, 0.0), labels), "nll_after": nll((a, b), labels)}
+
+
+def apply_platt(model: Dict[str, Any], scores: np.ndarray) -> np.ndarray:
+    """sigmoid(a * score + b) with the parameters from ``fit_platt``."""
+    return np.exp(-np.logaddexp(0, -(model["a"] * _finite_array(scores, "scores") + model["b"])))
 
 
 def risk_coverage_curve(confidences: np.ndarray, correctness: np.ndarray) -> Dict[str, Any]:

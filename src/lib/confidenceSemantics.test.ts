@@ -28,6 +28,15 @@ test("a calibrated value is shown only when the contract says calibration was ap
   assert.equal(describeScore(applied), "uncalibrated score 0.900; calibrated probability 0.710 beside it");
 });
 
+test("a calibrated probability always names the class it belongs to", () => {
+  const changed = finding(0.731, { score_kind: "UNCALIBRATED_PROBABILITY", calibration: { status: "APPLIED", version: "1", predicted_label: "negative", calibrated_confidence: 0.881 } });
+  assert.equal(confidenceFromFinding(changed).calibration.label, "negative");
+  assert.equal(describeScore(confidenceFromFinding(changed)), "uncalibrated score 0.731; calibrated probability 0.881 for negative beside it");
+  assert.equal(scoreSemanticsRecord(changed).calibrated_label, "negative");
+  const run = confidenceFromResearchRun(researchRun({ type: "classification", top_probability: 0.731, confidence_contract: { calibration: { status: "APPLIED", predicted_label: "negative", calibrated_confidence: 0.881 } } }));
+  assert.equal(run.calibration.label, "negative");
+});
+
 test("no stored score reads as no score, and the export copies the stored score unchanged", () => {
   assert.equal(describeScore(confidenceFromFinding(finding(null))), "no score");
   const record = scoreSemanticsRecord(finding(0.123456, { score_kind: "RAW_SCORE" }));
@@ -37,6 +46,17 @@ test("no stored score reads as no score, and the export copies the stored score 
   assert.equal(record.checkpoint_sha256, "c".repeat(64));
 });
 
+test("a model output with several scores is never reported as having no score", () => {
+  const detector = confidenceFromFinding(finding(null, { score_kind: "RAW_SCORE", calibration: { status: "UNAVAILABLE" } }));
+  assert.equal(detector.kind, "RAW_SCORE");
+  assert.equal(describeScore(detector), "raw score (see the model output); calibration unavailable");
+  const masks = confidenceFromFinding(finding(null, { score_kind: "NONE", calibration: { status: "UNAVAILABLE" } }));
+  assert.equal(describeScore(masks), "no score");
+  // Stored before the contract existed: scores in the output mean "not recorded"; masks carry none.
+  const stored = (type: string) => confidenceFromFinding({ ...(finding(null) as object), evidence_provenance: { output: { type } } } as never).kind;
+  assert.equal(stored("chest_radiograph_findings"), "UNKNOWN");
+  assert.equal(stored("volume_segmentation"), "NONE");
+});
 function researchRun(output: Record<string, unknown>, modelName = "synthetic_model") {
   return {
     id: 11,

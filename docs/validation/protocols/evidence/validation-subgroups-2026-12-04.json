@@ -1,0 +1,212 @@
+{
+  "schema_version": "medtwin.validation-subgroups.v1",
+  "scope": "Development analysis of saved validation predictions. No model run, no test row, no causal claim.",
+  "script_sha256": "caeb9020d9e671020be5ceb977b9ed023b7692a7c9262e579a0afeed72b828d3",
+  "inputs": {
+    "fetal_head_cases": {
+      "path": "artifacts/development-2026-11-18/hc18-postprocessing-v1/development.json",
+      "sha256": "4842ca551f90803ab99745b18f190f18cacca787022246aee188fe374ddf9514"
+    },
+    "fetal_head_samples": {
+      "path": "_derived/datasets/hc18-fetal-head-segmentation/samples.csv",
+      "sha256": "7b8113096fd336e5f686ccd5511e573b416aad29e56986ef6dc2e25441f1d2a7"
+    },
+    "malaria_predictions": {
+      "path": "artifacts/development/malaria-imagenet-gpu-v1-rerun1/run/predictions-validation.csv",
+      "sha256": "afafeba2aa29e1bce78f6e582cbc4b24420710c5135d21aaf5a23fbe807fa0eb"
+    },
+    "malaria_split_manifest": {
+      "path": "artifacts/development/malaria-imagenet-gpu-v1-rerun1/run/split-manifest.csv",
+      "sha256": "0f18f3e0dfb2135cbd3954ae0f31784ceb7bad1c18dccfafcee97ece155ed519"
+    }
+  },
+  "fetal_head": {
+    "model_id": "ultrasound_fetal_head_segmenter",
+    "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060",
+    "bands": [
+      {
+        "head_circumference_mm": "<100",
+        "validation_images": 28,
+        "training_images": 124,
+        "mean_dice": 0.9406688015383677,
+        "mean_precision": 0.9367753866012787,
+        "mean_recall": 0.949147566115525,
+        "mean_circumference_error_mm": 3.6289413213817885
+      },
+      {
+        "head_circumference_mm": "100-150",
+        "validation_images": 7,
+        "training_images": 43,
+        "mean_dice": 0.9757220106468232,
+        "mean_precision": 0.9821894341519223,
+        "mean_recall": 0.9696402088781169,
+        "mean_circumference_error_mm": -1.33453724847085
+      },
+      {
+        "head_circumference_mm": "150-200",
+        "validation_images": 88,
+        "training_images": 372,
+        "mean_dice": 0.9821194455995784,
+        "mean_precision": 0.9819557285338896,
+        "mean_recall": 0.9825387477008168,
+        "mean_circumference_error_mm": -0.33603321505280254
+      },
+      {
+        "head_circumference_mm": "200-250",
+        "validation_images": 7,
+        "training_images": 48,
+        "mean_dice": 0.9838878471636401,
+        "mean_precision": 0.9787364156971446,
+        "mean_recall": 0.9892594901321472,
+        "mean_circumference_error_mm": 0.824686155533178
+      },
+      {
+        "head_circumference_mm": ">=250",
+        "validation_images": 20,
+        "training_images": 107,
+        "mean_dice": 0.9765138846154695,
+        "mean_precision": 0.9772751235766769,
+        "mean_recall": 0.9761242618338454,
+        "mean_circumference_error_mm": -1.088524872166167
+      }
+    ]
+  },
+  "malaria_unregistered_candidate": {
+    "infected_cells": 1959,
+    "missed": 127,
+    "sensitivity": 0.9351710056151098,
+    "sensitivity_without_the_worst_patient": 0.96957928802589,
+    "patients": [
+      {
+        "infected_cells": 414,
+        "missed": 80,
+        "miss_rate": 0.1932367149758454,
+        "green_sd_from_training": -2.8844061374374386
+      },
+      {
+        "infected_cells": 37,
+        "missed": 12,
+        "miss_rate": 0.32432432432432434,
+        "green_sd_from_training": 0.5445020287042037
+      },
+      {
+        "infected_cells": 229,
+        "missed": 6,
+        "miss_rate": 0.026200873362445413,
+        "green_sd_from_training": 0.03450304848639138
+      },
+      {
+        "infected_cells": 283,
+        "missed": 5,
+        "miss_rate": 0.0176678445229682,
+        "green_sd_from_training": -0.62714875358397
+      },
+      {
+        "infected_cells": 21,
+        "missed": 4,
+        "miss_rate": 0.19047619047619047,
+        "green_sd_from_training": -0.2020195949287174
+      },
+      {
+        "infected_cells": 314,
+        "missed": 3,
+        "miss_rate": 0.009554140127388535,
+        "green_sd_from_training": -0.11204203969539411
+      },
+      {
+        "infected_cells": 50,
+        "missed": 3,
+        "miss_rate": 0.06,
+        "green_sd_from_training": 0.20701706778771295
+      },
+      {
+        "infected_cells": 49,
+        "missed": 3,
+        "miss_rate": 0.061224489795918366,
+        "green_sd_from_training": 0.5629796526391695
+      },
+      {
+        "infected_cells": 39,
+        "missed": 3,
+        "miss_rate": 0.07692307692307693,
+        "green_sd_from_training": -1.884797810749408
+      },
+      {
+        "infected_cells": 72,
+        "missed": 2,
+        "miss_rate": 0.027777777777777776,
+        "green_sd_from_training": -0.9904757288815873
+      },
+      {
+        "infected_cells": 46,
+        "missed": 2,
+        "miss_rate": 0.043478260869565216,
+        "green_sd_from_training": 2.5956221484803055
+      },
+      {
+        "infected_cells": 11,
+        "missed": 2,
+        "miss_rate": 0.18181818181818182,
+        "green_sd_from_training": -0.9587626447555153
+      },
+      {
+        "infected_cells": 7,
+        "missed": 1,
+        "miss_rate": 0.14285714285714285,
+        "green_sd_from_training": -1.0261962776198006
+      },
+      {
+        "infected_cells": 7,
+        "missed": 1,
+        "miss_rate": 0.14285714285714285,
+        "green_sd_from_training": -0.471825367935002
+      },
+      {
+        "infected_cells": 73,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": 2.0023184630968123
+      },
+      {
+        "infected_cells": 234,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": -0.08315768661610895
+      },
+      {
+        "infected_cells": 13,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": 0.3236861329307714
+      },
+      {
+        "infected_cells": 31,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": 1.0035029471417718
+      },
+      {
+        "infected_cells": 19,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": 1.2539731186755452
+      },
+      {
+        "infected_cells": 6,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": 0.6997625955662745
+      },
+      {
+        "infected_cells": 4,
+        "missed": 0,
+        "miss_rate": 0.0,
+        "green_sd_from_training": -3.0024506708245484
+      }
+    ],
+    "training": {
+      "patients_with_infected_cells": 106,
+      "share_of_infected_cells_from_the_ten_largest": 0.4969300040933279
+    }
+  }
+}

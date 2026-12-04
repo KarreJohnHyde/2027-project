@@ -33,7 +33,7 @@ from app.models.entities import (EvidenceStatus, Finding, InferenceRun, Modality
                                  UploadedFile, User)
 from app.services import dicom_raster, echo_inference, ecg_inference, image_ood, upload_store, volume_inference
 from app.services.audit_service import log_audit_event
-from app.services.calibration_artifacts import confidence_contract
+from app.services.calibration_artifacts import audit_details, confidence_contract
 from app.services.imaging_readers import ImagingReadError, open_raster
 from app.services.model_registry import _load_registry, _resolve_artifact_path, _sha256
 
@@ -1546,6 +1546,7 @@ def _execute_research_inference(db: Session, file_record: UploadedFile, model_id
     db.commit()
     log_audit_event(db=db, action="RESEARCH_INFERENCE_COMPLETED", resource_type="ANALYSIS_JOB", resource_id=str(run.id), user=actor,
                     details={"case_id": file_record.case_id, "file_id": file_record.id, "finding_id": finding.id, "model_id": model_id,
-                             "declared_input_type": declared_input_type, "exec_time_ms": exec_ms})
+                             "declared_input_type": declared_input_type, "exec_time_ms": exec_ms,
+                             "confidence": audit_details(output["confidence_contract"])})
     db.refresh(run)
     return run

@@ -106,3 +106,21 @@ def test_an_image_without_chest_anatomy_is_refused_before_any_score(client, test
     assert response.status_code == 400 and "No frontal chest anatomy was recognised" in response.json()["detail"]
     findings = client.get(f"/api/v1/cases/{case_id}/findings", headers=headers).json()
     assert not any((item.get("evidence_provenance") or {}).get("model_id") == cxr_research.MODEL_ID for item in findings)
+
+
+def test_a_stored_run_says_what_its_scores_mean_and_audits_the_calibration_state(client, db_session, test_users, monkeypatch):
+    from app.models.entities import AuditEvent, UploadedFile
+
+    headers = get_auth_headers(test_users["clinician_a"])
+    case_id = client.post("/api/v1/cases", json={"pseudonymous_id": "CASE-CXR-CONTRACT"}, headers=headers).json()["id"]
+    image = _upload(client, headers, case_id, "frame.png", Image.new("L", (64, 64), 128))
+    monkeypatch.setattr("app.services.model_usage_policy.registered_model_usage_gate", lambda model_id: {"allowed": True, "blockers": []})
+    monkeypatch.setattr(cxr_research, "analyse", lambda picture: {
+        "type": "chest_radiograph_findings", "operating_point": 0.5, "findings": [_finding("Effusion", 0.74)],
+        "input_checks": {}, "summary": "Above the operating point: Effusion 0.74"})
+    run = cxr_research.execute(db_session, db_session.get(UploadedFile, image["id"]), None)
+    contract = run.findings[0].evidence_provenance["output"]["confidence_contract"]
+    assert contract["score_kind"] == "RAW_SCORE" and contract["score_fields"] == ["findings[].score"]
+    details = db_session.query(AuditEvent).filter_by(action="RESEARCH_INFERENCE_COMPLETED", resource_id=str(run.id)).one().details
+    assert details["confidence"] == {"score_kind": "RAW_SCORE", "calibration_status": "UNAVAILABLE", "calibration_artifact_sha256": None,
+                                     "selective_decision": "NOT_APPLIED"}

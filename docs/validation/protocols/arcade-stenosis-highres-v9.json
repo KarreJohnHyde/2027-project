@@ -2,6 +2,9 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "arcade-stenosis-highres-v9",
   "prepared_on": "2026-11-24",
+  "corrections": [
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
+  ],
   "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
   "runs_approved": false,
   "promotion_approved": false,
@@ -23,7 +26,7 @@
     "test_split_note": "300 test images previously evaluated (mAP 0.062, AP50 0.203). Zero duplicate-group exclusion verified before secondary evaluation."
   },
   "baseline": {
-    "checkpoint_sha256": "d06224b406d7d96c87382829a8a630a0b48d44f08c4481c85fb2e958899ea241",
+    "checkpoint_sha256": "d06224b406d7e9104f25c03921fcbe78c2aedae0752ce74e9bcbfefae49c05b8",
     "map_50_95": 0.062,
     "ap_50": 0.203,
     "f1": 0.275,

@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.models.entities import EvidenceStatus, Finding, InferenceRun, RepresentationLevel, UploadedFile, User
 from app.services import upload_store
 from app.services.audit_service import log_audit_event
+from app.services.calibration_artifacts import audit_details, confidence_contract
 
 VIDEO_EXTENSIONS = (".mp4", ".avi")
 MAX_SAMPLED_FRAMES = 240
@@ -360,6 +361,8 @@ def execute(db: Session, file_record: UploadedFile, model_id: str, interval_s: f
         output["tracking"] = track_regions(frames)
     if scored:
         output["temporal_smoothing"] = temporal_smoothing(frames)
+    frame_kind = scored[0]["result"]["kind"] if scored else "segmentation"  # without a scored frame there is no score to describe
+    output["confidence_contract"] = confidence_contract(model_id, bundle["checkpoint_sha256"], {**output, "type": f"video_{frame_kind}"})
     exec_ms = round((time.perf_counter() - start) * 1000, 2)
     run = InferenceRun(case_id=file_record.case_id, file_id=file_record.id, modality=file_record.modality, model_name=model_id,
                        model_version=bundle["checkpoint_sha256"][:16], preprocessing_version=f"video-frames-v1+{bundle['preprocessing_version']}",
@@ -387,6 +390,7 @@ def execute(db: Session, file_record: UploadedFile, model_id: str, interval_s: f
     db.commit()
     log_audit_event(db=db, action="RESEARCH_VIDEO_FRAMES_COMPLETED", resource_type="ANALYSIS_JOB", resource_id=str(run.id), user=actor,
                     details={"case_id": file_record.case_id, "file_id": file_record.id, "finding_id": finding.id, "model_id": model_id,
-                             "frames": len(frames), "scored": len(scored), "exec_time_ms": exec_ms})
+                             "frames": len(frames), "scored": len(scored), "exec_time_ms": exec_ms,
+                             "confidence": audit_details(output["confidence_contract"])})
     db.refresh(run)
     return run

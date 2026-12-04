@@ -44,6 +44,7 @@ from app.models.entities import (
 )
 from app.services import upload_store
 from app.services.audit_service import log_audit_event
+from app.services.calibration_artifacts import audit_details, confidence_contract
 from app.services.imaging_readers import open_raster
 
 MODEL_ID = "cxr_torchxrayvision_densenet121"
@@ -362,6 +363,7 @@ def execute(db: Session, file_record: UploadedFile, actor: Optional[User], conte
         output = analyse(image)
     output["input_checks"]["printed_document"] = content_check
     output["input_checks"]["exif_orientation_applied"] = orientation
+    output["confidence_contract"] = confidence_contract(MODEL_ID, WEIGHT_SHA256["classifier"], output)
     exec_ms = round((time.perf_counter() - start) * 1000, 2)
     run = InferenceRun(case_id=file_record.case_id, file_id=file_record.id, modality=file_record.modality, model_name=MODEL_ID,
                        model_version=WEIGHT_SHA256["classifier"][:16], preprocessing_version=PREPROCESSING_VERSION,
@@ -388,6 +390,7 @@ def execute(db: Session, file_record: UploadedFile, actor: Optional[User], conte
     db.commit()
     log_audit_event(db=db, action="RESEARCH_INFERENCE_COMPLETED", resource_type="ANALYSIS_JOB", resource_id=str(run.id), user=actor,
                     details={"case_id": file_record.case_id, "file_id": file_record.id, "finding_id": finding.id, "model_id": MODEL_ID,
-                             "declared_input_type": "CHEST_RADIOGRAPH", "exec_time_ms": exec_ms})
+                             "declared_input_type": "CHEST_RADIOGRAPH", "exec_time_ms": exec_ms,
+                             "confidence": audit_details(output["confidence_contract"])})
     db.refresh(run)
     return run

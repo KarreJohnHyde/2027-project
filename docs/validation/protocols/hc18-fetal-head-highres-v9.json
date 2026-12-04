@@ -2,6 +2,10 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "hc18-fetal-head-highres-v9",
   "prepared_on": "2026-11-24",
+  "corrections": [
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change.",
+    "2026-12-04: validation errors concentrate in heads under 100 mm, which the model draws too large; see evidence/validation-subgroups-2026-12-04.json. Before any GPU approval, add an arm that samples these small heads more often. A higher input resolution alone is not supported as the main fix."
+  ],
   "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
   "runs_approved": false,
   "promotion_approved": false,
@@ -22,7 +26,7 @@
     "test_split_note": "155 test images were evaluated once by baseline (Dice 0.976). Validation split only for model/threshold selection; one frozen evaluation on test plus external fetal US cohort required."
   },
   "baseline": {
-    "checkpoint_sha256": "5f529e38744405fd54155c4a7b229591df18e5e9310903ea3110d7e325d05a77",
+    "checkpoint_sha256": "5f529e387444d8c384727f74cc80565013e323c662d85953ef4279fff293d060",
     "mean_foreground_dice": 0.976,
     "gap_to_strict_0_98": -0.004001
   },

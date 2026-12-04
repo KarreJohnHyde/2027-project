@@ -122,6 +122,7 @@ def test_video_frames_are_scored_one_by_one_after_each_applicability_check(clien
     assert [pt["frame_index"] for pt in output["temporal_smoothing"]["points"]] == [0, 20]
     assert all(frame["result"]["area_px"] > 0 for frame in output["frames"] if frame["status"] == "SCORED")
     assert run.json()["research_provenance"]["output_status"] == "RESEARCH_ONLY_NOT_CLINICALLY_VALIDATED"
+    assert output["confidence_contract"]["score_kind"] == "NONE", "a mask timeline carries no score"
 
     stored = client.get(f"/api/v1/research-inference/{run.json()['id']}", headers=headers)
     assert stored.status_code == 200 and stored.json()["research_output"]["frames"] == output["frames"]

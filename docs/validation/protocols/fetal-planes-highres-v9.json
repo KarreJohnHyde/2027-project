@@ -2,6 +2,9 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "fetal-planes-highres-v9",
   "prepared_on": "2026-11-24",
+  "corrections": [
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
+  ],
   "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
   "runs_approved": false,
   "promotion_approved": false,
@@ -22,7 +25,7 @@
     "test_split_note": "5,271 test images previously evaluated (Acc 0.935, Bal. Acc 0.955, Macro F1 0.931, AUROC 0.995). Validate machine/operator subgroup calibration on val only."
   },
   "baseline": {
-    "checkpoint_sha256": "0f1e7ef110923f35853498761bc217a1068d801bf18312fa6d103568cb741c23",
+    "checkpoint_sha256": "0f1e7ef110927c0dadd26319b74bc4d76f1aa844f44c16250a4e79fa482244f7",
     "accuracy": 0.935,
     "balanced_accuracy": 0.955,
     "macro_f1": 0.931,

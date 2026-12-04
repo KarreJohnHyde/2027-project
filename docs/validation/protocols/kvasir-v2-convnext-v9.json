@@ -2,6 +2,9 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "kvasir-v2-convnext-v9",
   "prepared_on": "2026-11-24",
+  "corrections": [
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
+  ],
   "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
   "runs_approved": false,
   "promotion_approved": false,
@@ -22,7 +25,7 @@
     "test_split_note": "1,202 test images previously scored (Acc 0.926, AUROC 0.995). All tuning on val only; external multi-centre GI classification validation required."
   },
   "baseline": {
-    "checkpoint_sha256": "6d7494d19e529d18b4fb7a2df571e4621d202ccfd9137882faeb7fe3a8847949",
+    "checkpoint_sha256": "6d7494d19e52c0b5462f90637e35f474d9db1950217e5a40e95cda4bec27a8e4",
     "accuracy": 0.926,
     "balanced_accuracy": 0.926,
     "macro_f1": 0.926,

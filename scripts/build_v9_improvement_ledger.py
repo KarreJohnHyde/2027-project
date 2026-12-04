@@ -18,12 +18,17 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.build_model_evaluation_ledger import ledger_row  # noqa: E402
+
 V9_TARGET = 0.98
 
 V9_SCIENTIFIC_STATUSES = (
@@ -43,8 +48,8 @@ V9_SCIENTIFIC_STATUSES = (
 # root causes, candidate architectures, validation/acceptance strategy, and compute estimate.
 REMEDIATION_PLANS: dict[str, dict[str, str]] = {
     "ultrasound_fetal_head_segmenter": {
-        "root": "Only 0.0041 below strict >0.98 (0.976 Dice); limited by 256 px scale across 8x pixel-size variation (0.0494-0.3933 mm/px).",
-        "arch": "ResNet-34 U-Net / ConvNeXt-Tiny U-Net++ at 384-512 px with DiceCE + boundary loss and val-selected multi-scale TTA.",
+        "root": "On validation the errors concentrate in small heads: the 28 of 150 under 100 mm average 0.941 Dice and are drawn too large (+3.6 mm circumference), and the other 122 average 0.981. Only 124 of 694 training images show such heads. Whether more of them would close the gap is untested.",
+        "arch": "First sample heads under 100 mm more often and add zoom augmentation, at the current size. Then compare 384-512 px input: native-resolution Dice equals the 256 px value, so resolution alone is not supported as the cause.",
         "protocol": "docs/validation/protocols/hc18-fetal-head-highres-v9.json (~2.0 h GPU, AWAITING_OWNER_APPROVAL)",
         "ext": "External multi-centre fetal head ultrasound cohort measuring Dice & head circumference MAE (mm).",
     },
@@ -60,12 +65,6 @@ REMEDIATION_PLANS: dict[str, dict[str, str]] = {
         "protocol": "docs/validation/protocols/fetal-planes-highres-v9.json (~3.0 h GPU, AWAITING_OWNER_APPROVAL)",
         "ext": "External multi-operator fetal screening ultrasound cohort stratified by machine/operator.",
     },
-    "blood_smear_malaria_cell_classifier": {
-        "root": "128 px / 8-epoch baseline (Acc 0.965, AUROC 0.987); NIH label noise and GPU OOM check pending.",
-        "arch": "160 px ImageNet-initialized EfficientNet-B0 / ResNet-18 with class weighting & temperature scaling (20 ep).",
-        "protocol": "docs/validation/protocols/malaria-imagenet-gpu-v1.json (~1.5 h GPU, Decision D2 AWAITING_OWNER_APPROVAL)",
-        "ext": "Independent blood-smear microscopy laboratory cohort to measure stain/scanner shift.",
-    },
     "angiography_syntax_segmenter": {
         "root": "96.95% background pixels + tiny sample count (21 train imgs seg '10', 31 seg '16c') -> 0.000 Dice; confused with adjacent branches (9, 4).",
         "arch": "Class-weighted DiceCE + class-aware sampling arms (A0-A3 in ml_training/segment.py; next: topological vessel loss / ConvNeXt-UNet).",
@@ -73,9 +72,9 @@ REMEDIATION_PLANS: dict[str, dict[str, str]] = {
         "ext": "Independent X-ray coronary angiography cohort with SYNTAX expert labels.",
     },
     "angiography_stenosis_detector": {
-        "root": "Train/val share 9 duplicate groups; 21.7% of val boxes are COCO small (<1024 px2, min 121.8 px2) with aspect ratios up to 8.33:1.",
-        "arch": "Small-anchor FPN Faster R-CNN vs RetinaNet focal loss at 640-768 px on leakage-free select/confirm groups.",
-        "protocol": "docs/validation/protocols/arcade-stenosis-highres-v9.json (~3.0 h GPU, AWAITING_OWNER_APPROVAL)",
+        "root": "Original train/val share 9 duplicate groups. In the leakage-free Option B run, 62% of validation false positives overlap a real stenosis but are badly placed, and 46% of misses were found but scored under the cutoff.",
+        "arch": "Regularisation, mask supervision, focal loss and higher resolution, one change per arm (E1-E4 in CORONARY_IMPROVEMENT_PROTOCOL_2026-12-03.md).",
+        "protocol": "now E1-E4 in docs/research/CORONARY_IMPROVEMENT_PROTOCOL_2026-12-03.md (2.6 h GPU, AWAITING_OWNER_APPROVAL)",
         "ext": "Independent coronary angiography stenosis detection cohort with patient IDs & FROC evaluation.",
     },
     "bone_fracture_detector": {
@@ -92,7 +91,7 @@ REMEDIATION_PLANS: dict[str, dict[str, str]] = {
     },
     "ct_kidney_tumour_segresnet": {
         "root": "Legacy 2,400-step macro-mean baseline predicted 0.000 tumour voxels on all 32 positive test patients despite 146/146 cached labels present.",
-        "arch": "Decision 1B replacement r2 (10,000 steps, [0.5,1,3], 67% fg); next cascaded 1.0-1.5 mm kidney-ROI GPU refinement.",
+        "arch": "Decision 1B replacement r2 (10,000 steps, [0.5,1,3], 67% fg); next the same configuration on a longer schedule (r2 validation tumour Dice rose from 0.555 at epoch 30 to 0.603 at epoch 45), then a cascaded 1.0-1.5 mm kidney-ROI model.",
         "protocol": "CPU r2 protocol (kits19-tumour-replacement-cpu-v1.json); future GPU cascade pending post-r2 size-stratum analysis.",
         "ext": "External multi-institutional renal CT cohort stratified by <2 mL, 2-4 mL, and >4 mL lesions.",
     },
@@ -187,7 +186,7 @@ REMEDIATION_PLANS: dict[str, dict[str, str]] = {
         "ext": "Multi-scanner non-contrast head CT cohort (already checked single CQ500 study AUROC 0.980; subtype sensitivity still low).",
     },
     "ptbxl_ecg_baseline": {
-        "root": "100 Hz input resolution & overlapping multi-label SCP-ECG statements cap macro_f1 at 0.734 (AUROC 0.9174).",
+        "root": "Conduction disturbance (sensitivity 0.655) and hypertrophy (0.665) are missed most, at 100 Hz input and with overlapping SCP-ECG statements (macro_f1 0.734, AUROC 0.9174).",
         "arch": "500 Hz multi-scale xResNet1D / InceptionTime with asymmetric focal loss & fold-tuned class thresholds.",
         "protocol": "PROPOSED_AWAITING_OWNER_APPROVAL — propose PTB-XL 500 Hz InceptionTime protocol (~2.0 h GPU).",
         "ext": "External 12-lead ECG cohort with cardiologist-adjudicated diagnostic statements.",
@@ -199,7 +198,7 @@ REMEDIATION_PLANS: dict[str, dict[str, str]] = {
         "ext": "External multi-centre 12-lead ECG cohort stratified by age and sex.",
     },
     "ecg_mitbih_beat_classifier": {
-        "root": "Extreme beat-class imbalance (F/Q beats) caps macro_f1 at 0.423 despite 0.9304 accuracy; P1-L1 rights review unresolved.",
+        "root": "Fusion beats are never detected (0 of 388) and supraventricular beats almost never (sensitivity 0.013 of 1,836), against 0.991 for normal beats. Accuracy (0.930) hides this. P1-L1 rights review unresolved.",
         "arch": "Patient-grouped 1D-ResNet/Transformer beat classifier with focal loss once MIT-BIH / PhysioNet ODbL rights approved.",
         "protocol": "BLOCKED_BY_RIGHTS (P1-L1) — clear MIT-BIH / PhysioNet terms before patient-grouped retrain.",
         "ext": "Independent Holter arrhythmia beat cohort under AAMI EC57 inter-patient split.",
@@ -235,12 +234,122 @@ REMEDIATION_PLANS: dict[str, dict[str, str]] = {
         "ext": "Independent multi-institution radiology report RadGraph entity/relation benchmark.",
     },
     "blood_smear_malaria_cell_classifier": {
-        "root": "Baseline EfficientNet-B0/ResNet-18 fit at 128 px (0.965 test Acc) limited by NIH smear label noise & crop scale.",
-        "arch": "20-epoch 160 px ImageNet GPU rerun candidate (`malaria-imagenet-gpu-v1-rerun1`) + external clinical lab stain validation.",
-        "protocol": "docs/validation/protocols/malaria-imagenet-gpu-v1.json (completed rerun1 tracked separately as unregistered candidate).",
+        "root": "119 of 2,048 parasitised cells missed, against 33 of 2,342 uninfected cells flagged. On validation, the unregistered rerun made 80 of its 127 misses on one patient, whose cells are 2.9 SD less green than the training patients; half of all infected training cells come from 10 of 106 patients. Stain shift is therefore the leading hypothesis. Label noise has not been measured.",
+        "arch": "Stain augmentation or colour normalisation with patient-balanced sampling, then a sensitivity-first cutoff chosen on validation, and an expert review of the highest-confidence errors to measure label noise. The 160 px ImageNet rerun did not improve accuracy (0.962).",
+        "protocol": "Rerun completed and tracked as an unregistered candidate. The label review needs an expert reader and no GPU.",
         "ext": "Independent multi-clinic Giemsa thin-smear external slide cohort with parasitemia stratification.",
     },
+    "tabular_breast_fna_uci": {
+        "root": "4 errors in 81 test cases: 2 of 30 malignant samples missed and 2 of 51 benign samples flagged.",
+        "arch": "Choose the cutoff by repeated grouped cross-validation on training data. Ranking is already strong (AUROC 0.986), so no new architecture is indicated.",
+        "protocol": "Cross-validated cutoff study on existing training data (~0.2 h CPU).",
+        "ext": "Fine-needle aspirate measurements from another centre.",
+    },
+    "tabular_ckd_uci": {
+        "root": "1 error in 57 test cases: 1 of 21 controls flagged and all 36 patients found.",
+        "arch": "No modelling change is indicated. A larger cohort decides whether the result holds.",
+        "protocol": "None on existing data.",
+        "ext": "Kidney-disease screening cohort with unselected controls.",
+    },
+    "tabular_diabetes_readmission_uci": {
+        "root": "AUROC 0.668 on 14,191 test encounters: the recorded administrative fields separate readmitted patients only weakly.",
+        "arch": "Measure what each field group adds, on train and validation only, with gradient boosting and native missing values. Then decide whether richer records are needed.",
+        "protocol": "Field-group ablation on existing training data (~0.5 h CPU).",
+        "ext": "Hospital records with prior admissions, laboratory results and discharge details.",
+    },
+    "tabular_heart_disease_uci": {
+        "root": "11 of 73 patients with disease missed and 12 of 59 without it flagged. Four hospitals from the 1980s are pooled.",
+        "arch": "Leave-one-hospital-out validation, to separate hospital effects from disease signal before any new model.",
+        "protocol": "Leave-one-hospital-out study on existing training data (~0.3 h CPU).",
+        "ext": "Recent angiography referral cohort from other hospitals.",
+    },
+    "tabular_hepatitis_mortality_uci": {
+        "root": "Only 32 deaths in the whole dataset and 5 in the test part, 1 of them missed.",
+        "arch": "No modelling change can be judged with 5 test events. More patients are needed.",
+        "protocol": "None on existing data.",
+        "ext": "Multi-hospital hepatitis cohort with recorded outcomes.",
+    },
+    "tabular_hypothyroid_uci": {
+        "root": "3 of 22 hypothyroid patients missed and no false alarm in 452 test cases (AUROC 0.997): the cutoff is the limit, not the ranking.",
+        "arch": "Sensitivity-first cutoff chosen by cross-validation on training data.",
+        "protocol": "Cross-validated cutoff study on existing training data (~0.2 h CPU).",
+        "ext": "Thyroid-function cohort from another laboratory.",
+    },
+    "tabular_liver_patient_uci": {
+        "root": "33 of 59 liver patients missed at the validation cutoff (0.78), with AUROC 0.748.",
+        "arch": "Sensitivity-first cutoff by cross-validation, then nonlinear terms for the enzyme and bilirubin fields.",
+        "protocol": "Cross-validated study on existing training data (~0.3 h CPU).",
+        "ext": "Liver-disease cohort from other hospitals with the same analytes.",
+    },
+    "tabular_cervical_biopsy_uci": {
+        "root": "Only 55 positive biopsies in the dataset. 4 of the 8 in the test part are missed, and the Brier score is no better than predicting the prevalence (skill -0.003).",
+        "arch": "No modelling change can be judged with 8 test events. More positive biopsies are needed.",
+        "protocol": "None on existing data.",
+        "ext": "Screening cohort with biopsy-confirmed outcomes.",
+    },
+    "tabular_parkinsons_voice_uci": {
+        "root": "All 6 control recordings in the test part were called Parkinson's, and the Brier skill is -0.036.",
+        "arch": "More control speakers. Until then, the model stays blocked for new values.",
+        "protocol": "None on existing data.",
+        "ext": "Voice cohort with many more control speakers, split by speaker.",
+    },
+    "heart_failure_survival_cox": {
+        "root": "Worse than the Kaplan-Meier reference on 90 test patients (integrated Brier skill -0.065, C 0.671).",
+        "arch": "A penalised Cox model on fewer predictors, judged by cross-validated Brier skill on training data. The served model stays blocked.",
+        "protocol": "Cross-validated study on existing training data (~0.2 h CPU).",
+        "ext": "Heart-failure cohort with follow-up from another hospital.",
+    },
+    "pbc_mayo_survival_cox": {
+        "root": "C 0.786 and integrated Brier skill 0.281 on 104 test patients. Effects are assumed linear on the log-hazard scale.",
+        "arch": "Spline terms for the laboratory predictors, judged by cross-validated Brier skill on training data.",
+        "protocol": "Cross-validated study on existing training data (~0.2 h CPU).",
+        "ext": "Primary biliary cholangitis cohort from the ursodeoxycholic acid era.",
+    },
 }
+
+# With no errors, the exact two-sided 95% interval clears 0.98 only from this many cases: 0.025 ** (1 / n) > 0.98.
+MIN_CASES_FOR_INTERVAL_SUPPORT = 183
+FEASIBILITY = {
+    "BLOCKED_BY_RIGHTS": "Blocked until the data's terms are cleared.",
+    "BLOCKED_BY_DATA": "Blocked until a larger suitable cohort exists.",
+    "BLOCKED_BY_DEPENDENCY": "Blocked until licensed weights or an annotated corpus exist.",
+    "BLOCKED_BY_COMPUTE": "Waits for approved compute time.",
+    "INDEPENDENT_VALIDATION_PENDING": "Needs an annotated evaluation set first.",
+    "METRIC_NOT_COMPARABLE": "Needs a registered error bound and an independent cohort.",
+    "TARGET_NOT_MET": "An experiment can run on existing data once approved. Nothing yet shows that the target is reachable, and proving it needs a new cohort.",
+}
+# The first matching task name wins.
+ACCEPTANCE = (
+    ("segmentation", "Every structure's Dice above 0.98, with surface distance in mm and results by lesion or structure size"),
+    ("detection", "AP50 and AP50-95 above 0.98, with false positives per image"),
+    ("survival", "Harrell's C above 0.98 and a positive integrated Brier skill over Kaplan-Meier"),
+    ("regression", "Mean absolute error below the bound registered for this endpoint"),
+    ("classification", "Every registered rate above 0.98, including the weakest class's sensitivity"),
+    ("registration", "Landmark error in mm below a registered bound, by anatomical region"),
+    ("forecasting", "Lower error than the last-value and linear-trend baselines at every horizon, with the registered interval coverage"),
+    ("extraction", "Span and relation F1 above 0.98"), ("recognition", "Span F1 above 0.98"),
+    ("annotation", "Concept F1 above 0.98"), ("assertion", "Assertion F1 above 0.98"),
+)
+
+
+def _plan_fields(row: dict[str, Any]) -> dict[str, str]:
+    """Feasibility and acceptance criteria for one entry, from its task, status and recorded test size."""
+    task = row["task"]
+    feasibility = FEASIBILITY[row["scientific_readiness_v9"]]
+    tested = re.search(r"n=(\d+)", row["split_separation"])
+    if tested and "classification" in task and int(tested[1]) < MIN_CASES_FOR_INTERVAL_SUPPORT:
+        feasibility += (f" Its {tested[1]} test cases cannot support a 95% interval above 0.98; that takes "
+                        f"{MIN_CASES_FOR_INTERVAL_SUPPORT} cases without an error.")
+    measure = next((text for key, text in ACCEPTANCE if key in task), None)
+    if task == "training_and_inference_framework":
+        acceptance = "Not a predictor: deterministic resume and serving tests pass."
+    elif measure is None:
+        acceptance = "Register a task and its metrics before any target can be set."
+    else:
+        acceptance = (f"{measure}, measured once on a cohort no development step has used. Before that, a paired validation gain over "
+                      "the current model whose 95% interval excludes zero.")
+    return {"feasibility": feasibility, "acceptance_criteria": acceptance}
+
 
 LOWER_IS_BETTER_METRICS = frozenset({"brier", "brier_multiclass", "ece_10_bins", "ece_temperature_scaled", "mae", "rmse"})
 
@@ -362,13 +471,6 @@ def _default_remediation(model: dict[str, Any], rights_entry: dict[str, Any] | N
             "arch": "Requires permissively licensed coronary segmentation architecture + clean dataset.",
             "protocol": "BLOCKED_BY_RIGHTS — no execution permitted.",
             "ext": "Independent multi-centre invasive coronary angiography cohort.",
-        }
-    if "tabular" in mid or "survival" in mid:
-        return {
-            "root": "Small or noisy legacy UCI clinical table / linear Cox assumption limits discrimination & specificity.",
-            "arch": "Compare calibrated GBDT/CatBoost/MLP/DeepSurv + MICE imputation vs linear baseline with isotonic calibration.",
-            "protocol": "Acquire larger licensed external EHR/biomarker cohort before proposing retrain (~0.5 h CPU).",
-            "ext": "External multi-hospital cohort measuring AUROC, sensitivity/specificity/C-index, ECE & Brier.",
         }
     if "ecg" in mid:
         return {
@@ -555,7 +657,7 @@ def _malaria_gpu_candidate(root: Path) -> dict[str, Any]:
         "target_metric_v9": "accuracy > 0.98",
         "remaining_gap_to_target": "UNMEASURED",
         "confidence_intervals_and_subgroups": "Held-out GPU rerun metrics pending.",
-        "root_causes": "NIH thin-smear dataset carries known human label noise capping asymptotic accuracy.",
+        "root_causes": "160 px ImageNet training did not beat the registered model. Label noise is suspected but has not been measured.",
         "candidate_improvements": "Promote only after multi-site Giemsa smear external validation and owner approval.",
         "proposed_experiment_and_budget": "docs/validation/protocols/malaria-imagenet-gpu-v1.json (completed on RTX 5060 Laptop GPU under gpu_guard).",
         "rights_and_approval_status": "REVIEW_REQUIRED (complete unpromoted GPU candidate; separate approval to promote)",
@@ -760,8 +862,8 @@ def _candidate_entries(root: Path, read_val_from_kidney_log: bool = True) -> lis
         "target_metric_v9": "pancreas & tumour Dice > 0.98",
         "remaining_gap_to_target": f"{0.3373 - V9_TARGET:+.4f} (tumour)",
         "confidence_intervals_and_subgroups": "Pancreas 0.6170 [0.5713,0.6661], Tumour 0.3373 [0.2574,0.4185], 0/42 zero-pred, 7/42 zero tumour Dice; <5 mL 0.3205 vs >=5 mL 0.3512.",
-        "root_causes": "Low-contrast small pancreatic lesions resampled at 2 mm CPU patch budget.",
-        "candidate_improvements": "Cascaded 1.0 mm ROI GPU nnU-Net / Swin UNETR + boundary loss.",
+        "root_causes": "The training schedule may be too short: validation tumour Dice rose from 0.275 at epoch 30 to 0.338 at epoch 45 and levelled off only as the learning rate reached zero. Small low-contrast lesions at 2 mm spacing are a second, untested limit.",
+        "candidate_improvements": "First continue the same configuration on a longer schedule, which tests the cheaper cause. Then a cascaded 1.0 mm pancreas-ROI model.",
         "proposed_experiment_and_budget": "docs/validation/protocols/msd-pancreas-cascaded-gpu-v9.json (~8.0 h GPU, AWAITING_OWNER_APPROVAL).",
         "rights_and_approval_status": "REVIEW_REQUIRED (complete Decision 1B, unpromoted)",
         "functional_readiness": "LOADABLE_UNPROMOTED",
@@ -777,7 +879,7 @@ def _candidate_entries(root: Path, read_val_from_kidney_log: bool = True) -> lis
         "task": "volumetric_semantic_segmentation",
         "organ_or_domain": "liver (MSD Task03 CT)",
         "architecture_and_source": "MONAI SegResNet 3D CPU r1 (ml_training/volumetric_multichannel.py)",
-        "checkpoint_identity": "54e1d10f7b3a (FAILED_DECLARED_TARGET, UNPROMOTED)",
+        "checkpoint_identity": "fd35868d5fe5 (FAILED_DECLARED_TARGET, UNPROMOTED)",
         "dataset_and_version": "msd-task03-liver (CC BY-SA 4.0; 91/20/20 patients)",
         "split_separation": "Patient-disjoint train/val/test; test n=20 sealed",
         "baseline_metrics": {"predeclared_gate_tumour": 0.40, "predeclared_gate_liver": 0.90},
@@ -786,8 +888,8 @@ def _candidate_entries(root: Path, read_val_from_kidney_log: bool = True) -> lis
         "target_metric_v9": "liver & tumour Dice > 0.98",
         "remaining_gap_to_target": f"{0.3500 - V9_TARGET:+.4f} (tumour)",
         "confidence_intervals_and_subgroups": "Liver 0.9335 [0.9183,0.9465]; Tumour 0.3500 [0.2073,0.4960]; 6/19 zero-Dice mostly <2 mL lesions.",
-        "root_causes": "3 mm isotropic resampling washes out sub-2 mL hepatic tumours.",
-        "candidate_improvements": "Two-stage cascaded 1.0-1.5 mm liver-ROI crop GPU nnU-Net / SegResNet-32.",
+        "root_causes": "The training schedule may be too short: validation tumour Dice rose from 0.341 at epoch 30 to 0.406 at epoch 50 and was still rising at the end. Resampling to 3 mm also limits tumours under 2 mL.",
+        "candidate_improvements": "First continue the same configuration on a longer schedule. Then a cascaded 1.0-1.5 mm liver-ROI model.",
         "proposed_experiment_and_budget": "docs/validation/protocols/msd-liver-cascaded-gpu-v9.json (~8.0 h GPU, AWAITING_OWNER_APPROVAL).",
         "rights_and_approval_status": "REVIEW_REQUIRED (failed CPU gate; GPU v9 AWAITING_OWNER_APPROVAL)",
         "functional_readiness": "LOADABLE_UNPROMOTED",
@@ -899,6 +1001,9 @@ def build_v9_ledger(root: Path = ROOT, *, read_val_from_kidney_log: bool = True)
         ra = readiness_by_id.get(mid) or {}
         right = rights_by_id.get(f"{mid}:weights")
         bundle = m.get("artifact_bundle") or {}
+        report = root / (bundle.get("evaluation_report_path") or "")
+        if report.is_file():  # the historical ledger also keeps reports of checkpoints that were later replaced
+            recs = [ledger_row(report)]
         headline, cal_err, ci_text, min_scale, max_scale = _extract_metrics_summary(recs)
         sci = _classify_v9_status(
             model_id=mid,
@@ -949,6 +1054,8 @@ def build_v9_ledger(root: Path = ROOT, *, read_val_from_kidney_log: bool = True)
 
     entries.extend(_candidate_entries(root, read_val_from_kidney_log=read_val_from_kidney_log))
     entries.extend(_queued_and_unbuilt_entries(root))
+    for entry in entries:
+        entry.update(_plan_fields(entry))
 
     status_counts = dict(sorted(Counter(e["scientific_readiness_v9"] for e in entries).items()))
     unregistered_count = sum(1 for e in entries if e["entry_kind"] == "UNREGISTERED_CANDIDATE")
@@ -1003,8 +1110,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "",
         f"## Complete {s['total_entries']}-Entry Improvement Matrix (V9 §§2, 4–10, 13, 17)",
         "",
-        "| ID | Kind | Domain / Task | Checkpoint / Dataset | Current Metrics / CI | Gap vs `>0.98` | Functional | V9 Science Status | Root Cause & Architecture Path | Proposed Experiment / Approval |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| ID | Kind | Domain / Task | Checkpoint / Dataset | Current Metrics / CI | Gap vs `>0.98` | Functional | V9 Science Status | Root Cause & Architecture Path | Proposed Experiment / Approval | Feasibility | Acceptance criteria |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ])
     for e in payload["entries"]:
         m_txt = ", ".join(f"{k}={v}" for k, v in list((e["current_candidate_metrics"] or {}).items())[:4]) or "none"
@@ -1013,7 +1120,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
             source = "../" + KIDNEY_RESULT.relative_to("docs").as_posix()
             m_txt += f"<br>[{e['protocol_gate_verdict']}]({source})"
         lines.append(
-            f"| `{e['entry_id']}` | `{e['entry_kind']}` | {e['organ_or_domain']} / `{e['task']}` | `{e['checkpoint_identity']}`<br>{e['dataset_and_version']} ({e['split_separation']}) | {m_txt}<br>{e['confidence_intervals_and_subgroups']} | `{e['remaining_gap_to_target']}` | {e['functional_readiness']} | **{e['scientific_readiness_v9']}** | **Root:** {e['root_causes']}<br>**Next:** {e['candidate_improvements']} | {e['proposed_experiment_and_budget']}<br>*Ext:* {e['independent_validation_requirement']} |"
+            f"| `{e['entry_id']}` | `{e['entry_kind']}` | {e['organ_or_domain']} / `{e['task']}` | `{e['checkpoint_identity']}`<br>{e['dataset_and_version']} ({e['split_separation']}) | {m_txt}<br>{e['confidence_intervals_and_subgroups']} | `{e['remaining_gap_to_target']}` | {e['functional_readiness']} | **{e['scientific_readiness_v9']}** | **Root:** {e['root_causes']}<br>**Next:** {e['candidate_improvements']} | {e['proposed_experiment_and_budget']}<br>*Ext:* {e['independent_validation_requirement']} | {e['feasibility']} | {e['acceptance_criteria']} |"
         )
     return "\n".join(lines) + "\n"
 

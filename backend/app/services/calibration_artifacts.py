@@ -2,7 +2,7 @@
 
   DEVELOPMENT -> FROZEN -> EVALUATED -> APPROVED
 
-- DEVELOPMENT: a calibrator (temperature or isotonic) fitted on a calibration split, and optionally an abstention threshold
+- DEVELOPMENT: a calibrator (temperature, Platt or isotonic) fitted on a calibration split, and optionally an abstention threshold
   chosen on a threshold split with calibration_service.select_abstention_threshold (Bonferroni over the thresholds tried).
 - FROZEN: parameters, threshold and both split manifests are fixed before any evaluation data is used.
 - EVALUATED: ECE (with its contract fields), Brier, NLL, AURC, coverage and selective risk measured once on an evaluation
@@ -81,7 +81,7 @@ class CalibrationArtifact(BaseModel):
     checkpoint_sha256: Sha
     version: str = Field(min_length=1)
     status: Literal["DEVELOPMENT", "FROZEN", "EVALUATED", "APPROVED"]
-    method: Literal["temperature", "isotonic"]
+    method: Literal["temperature", "platt", "isotonic"]
     class_labels: list[str] = Field(min_length=2)
     parameters: dict[str, Any]
     calibration_split: Split
@@ -101,6 +101,9 @@ class CalibrationArtifact(BaseModel):
         temperature = self.parameters.get("temperature")
         if self.method == "temperature" and not (_finite_number(temperature) and temperature > 0):
             raise ValueError("TEMPERATURE_PARAMETER_REQUIRED")
+        a, b = self.parameters.get("a"), self.parameters.get("b")
+        if self.method == "platt" and not (_finite_number(a) and a > 0 and _finite_number(b)):
+            raise ValueError("PLATT_PARAMETERS_REQUIRED")
         if self.method == "isotonic" and not self.parameters.get("blocks"):
             raise ValueError("ISOTONIC_BLOCKS_REQUIRED")
         if (self.abstention is None) != (self.threshold_split is None):
@@ -157,12 +160,12 @@ def serving_output(model_id: str, checkpoint_sha256: str, class_labels: list[str
     - Approved calibration: CALIBRATED_PROBABILITY from the approved artifact; if the artifact carries an abstention
       record whose confidence basis is the calibrated top-label confidence, the decision is ANSWERED or ABSTAINED
       (ABSTAIN_ALL always abstains).
-    Temperature artifacts need logits; isotonic artifacts are binary only. If an artifact cannot be applied to these
+    Temperature artifacts need logits; Platt and isotonic artifacts are binary only. If an artifact cannot be applied to these
     inputs, the output falls back to the raw score with the reason, rather than guessing.
     """
     import numpy as np
 
-    from app.services.calibration_service import apply_isotonic, apply_temperature_scaling
+    from app.services.calibration_service import apply_isotonic, apply_platt, apply_temperature_scaling
 
     if logits is not None:
         raw = apply_temperature_scaling(np.asarray(logits, dtype=float), 1.0)
@@ -191,8 +194,13 @@ def serving_output(model_id: str, checkpoint_sha256: str, class_labels: list[str
         calibrated = apply_temperature_scaling(np.asarray(logits, dtype=float), float(artifact.parameters["temperature"]))
     else:
         if len(class_labels) != 2:
-            return uncalibrated("ISOTONIC_CALIBRATION_IS_BINARY_ONLY")
-        positive = float(apply_isotonic(artifact.parameters, np.array([raw[1]]))[0])
+            return uncalibrated(f"{artifact.method.upper()}_CALIBRATION_IS_BINARY_ONLY")
+        if artifact.method == "platt":
+            # Positive minus negative logit. Rebuilding it from probabilities is only exact until the softmax saturates.
+            log_odds = np.diff(np.asarray(logits, dtype=float) if logits is not None else np.log(np.maximum(raw, 1e-300)))
+            positive = float(apply_platt(artifact.parameters, log_odds)[0])
+        else:
+            positive = float(apply_isotonic(artifact.parameters, np.array([raw[1]]))[0])
         calibrated = np.array([1 - positive, positive])
     index = int(np.argmax(calibrated))
     confidence = float(calibrated[index])
@@ -229,6 +237,12 @@ SCORE_SEMANTICS: dict[str, tuple[list[str], str, dict[str, str]]] = {
     "regression": (["ef_percent"], "POINT_ESTIMATE", {}),
     "segmentation": ([], "NONE", {}),
     "volume_segmentation": ([], "NONE", {}),
+    "chest_radiograph_findings": (["findings[].score"], "RAW_SCORE",
+                                  {"operating_point": "set by the model's publisher; not a clinical decision threshold"}),
+    "video_classification": (["frames[].result.top_probability", "frames[].result.top_classes[].probability"],
+                             "UNCALIBRATED_PROBABILITY", {}),
+    "video_detection": (["frames[].result.boxes[].score"], "RAW_SCORE", {}),
+    "video_segmentation": ([], "NONE", {}),
 }
 
 
@@ -255,6 +269,14 @@ def confidence_contract(model_id: str, checkpoint_sha256: str, output: dict, *, 
                                    "calibrated_confidence": served["calibrated_confidence"]}
         contract["abstention"] = {**served["selective"], "decision": served["decision"]}
     return contract
+
+
+def audit_details(contract: dict) -> dict:
+    """The calibration state and selective decision of one stored output, for its audit event."""
+    calibration, abstention = contract["calibration"], contract["abstention"]
+    return {"score_kind": contract["score_kind"], "calibration_status": calibration["status"],
+            "calibration_artifact_sha256": calibration.get("artifact_sha256"),
+            "selective_decision": abstention.get("decision", abstention["status"])}
 
 
 def approved_calibration_for(model_id: str, checkpoint_sha256: str, class_labels: list[str], *,

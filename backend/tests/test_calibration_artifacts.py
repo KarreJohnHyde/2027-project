@@ -43,6 +43,8 @@ def approved(**overrides):
     ({"parameters": {"temperature": float("inf")}}, "TEMPERATURE_PARAMETER_REQUIRED"),
     ({"threshold_split": split("threshold", "a" * 64)}, "THRESHOLD_SPLIT_REUSES_CALIBRATION_MANIFEST"),
     ({"method": "isotonic", "parameters": {}}, "ISOTONIC_BLOCKS_REQUIRED"),
+    ({"method": "platt", "parameters": {"a": -1.0, "b": 0.0}}, "PLATT_PARAMETERS_REQUIRED"),
+    ({"method": "platt", "parameters": {"a": 1.0}}, "PLATT_PARAMETERS_REQUIRED"),
     ({"abstention": None}, "ABSTENTION_AND_THRESHOLD_SPLIT_GO_TOGETHER"),
     ({"abstention": {"status": "MADE_UP"}}, "ABSTENTION_RECORD_INVALID"),
     ({"abstention": {"status": "THRESHOLD_SELECTED"}}, "ABSTENTION_THRESHOLD_OUT_OF_RANGE"),
@@ -151,6 +153,26 @@ def test_serving_applies_an_approved_binary_isotonic_artifact(tmp_path):
     result = serving_output("synthetic-model", CKPT, LABELS, probabilities=[0.1, 0.9], directory=tmp_path)
     assert result["calibrated_confidence"] == pytest.approx(0.7) and result["predicted_label"] == "positive"
     assert result["selective"]["reason"] == "NO_ABSTENTION_RECORD" and result["decision"] == "ANSWERED_CALIBRATED"
+
+
+def test_serving_applies_an_approved_binary_platt_artifact(tmp_path):
+    from app.services.calibration_artifacts import serving_output
+
+    _write(tmp_path, approved(method="platt", parameters={"a": 2.0, "b": -1.0}, threshold_split=None, abstention=None))
+    out = serving_output("synthetic-model", CKPT, LABELS, logits=[0.0, 1.0], directory=tmp_path)
+    assert out["calibration"]["method"] == "platt" and out["confidence_kind"] == "CALIBRATED_PROBABILITY"
+    assert out["calibrated_confidence"] == pytest.approx(0.7310586)  # sigmoid(2 * 1 - 1)
+    same = serving_output("synthetic-model", CKPT, LABELS, probabilities=[0.2689414, 0.7310586], directory=tmp_path)
+    assert same["calibrated_confidence"] == pytest.approx(out["calibrated_confidence"], abs=1e-6)
+
+
+def test_platt_serving_uses_the_original_logits_when_the_softmax_saturates(tmp_path):
+    from app.services.calibration_artifacts import serving_output
+
+    _write(tmp_path, approved(method="platt", parameters={"a": 0.001, "b": -0.8}, threshold_split=None, abstention=None))
+    out = serving_output("synthetic-model", CKPT, LABELS, logits=[0.0, 1000.0], directory=tmp_path)
+    assert out["predicted_label"] == "positive"
+    assert out["calibrated_confidence"] == pytest.approx(0.549834)  # sigmoid(0.001 * 1000 - 0.8)
 
 
 def test_no_calibration_artifact_is_registered_today():

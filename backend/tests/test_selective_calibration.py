@@ -116,3 +116,30 @@ def test_selective_outcome_reports_a_fixed_threshold_on_evaluation_data():
                                                                         "selective_risk": None}
     with pytest.raises(ValueError):
         selective_outcome(np.array([1.5]), np.array([1]), 0.5)
+
+
+def test_platt_scaling_recovers_the_generating_parameters_and_stays_finite_on_separable_data():
+    from app.services.calibration_service import apply_platt, fit_platt
+
+    rng = np.random.default_rng(3)
+    scores = rng.normal(size=20000)
+    labels = (rng.random(20000) < 1 / (1 + np.exp(-(1.5 * scores - 0.5)))).astype(float)
+    fit = fit_platt(scores, labels)
+    assert fit["a"] == pytest.approx(1.5, abs=0.08) and fit["b"] == pytest.approx(-0.5, abs=0.06)
+    assert fit["nll_after"] < fit["nll_before"]
+    separable = fit_platt(np.array([-2.0, -1.0, 1.0, 2.0]), np.array([0, 0, 1, 1]))
+    probabilities = apply_platt(separable, np.array([-2.0, 2.0]))
+    assert 0 < probabilities[0] < 0.5 < probabilities[1] < 1
+    with pytest.raises(ValueError, match="both outcomes"):
+        fit_platt(np.array([0.1, 0.2]), np.array([1, 1]))
+
+
+def test_platt_scaling_refuses_a_fit_that_did_not_converge(monkeypatch):
+    import scipy.optimize
+
+    from app.services.calibration_service import fit_platt
+
+    real = scipy.optimize.minimize
+    monkeypatch.setattr(scipy.optimize, "minimize", lambda *args, **kwargs: real(*args, **{**kwargs, "options": {"maxiter": 1}}))
+    with pytest.raises(ValueError, match="did not converge"):
+        fit_platt(np.array([-200.0, -90.0, 10.0, 40.0, 300.0]), np.array([0, 1, 0, 1, 1]))
