@@ -8,9 +8,9 @@ MedTwin is a research prototype. It has no clinical approval and must not be use
 | --- | --- |
 | Implemented | 83 registered datasets and 47 registered model entries. The report reader is `rules-v2.1.3`. |
 | Verified to run | 35 of the 47 model entries ran in a local check: 29 research models, the chest X-ray model (TorchXRayVision), the CT organ model (TotalSegmentator) and four report readers. All are for research use only. Model weights and datasets are not in this repository. |
-| Evaluated | Internal held-out tests only. No model is currently verified as meeting the strict >98% target, and six models stay blocked because they failed their own evaluation. See the [model cards](docs/validation/MODEL_CARD_INDEX.md) and the [improvement ledger](docs/research/V9_MODEL_IMPROVEMENT_LEDGER.md). |
+| Evaluated | Mostly internal held-out tests. The head CT bleeding model was also tested on an external public dataset, [CQ500](docs/validation/models/head_ct_cq500_external.json), for research only. No model is currently verified as meeting the strict >98% target, and six models stay blocked because they failed their own evaluation. See the [model cards](docs/validation/MODEL_CARD_INDEX.md) and the [improvement ledger](docs/research/V9_MODEL_IMPROVEMENT_LEDGER.md). |
 | Clinically validated | None. |
-| Planned, not available | Patient-specific anatomy, validated patient-to-atlas registration, learned forecasting and learned multimodal prediction. |
+| Planned, not available | Patient-specific anatomy, validated patient-to-atlas registration, learned forecasting, and learned fusion of a case's images, reports and laboratory results. |
 | Rights review | 551 entries in `rights_registry/resources.json` still need review. See the [rights matrix](docs/validation/DATASET_RIGHTS_MATRIX.md). |
 
 The dated notes below are historical records. Their figures were correct on the date shown.
@@ -106,7 +106,7 @@ Every patient-facing result traces to an uploaded source and a recorded computat
 
 ## What is not operational
 
-- No image, ECG or clinical-language model is clinically activated; the research models above have internal held-out evaluations only, with no external or clinical validation. Of the manuscript's Section X experiments, the image classification, detection/segmentation and PTB-XL runs were executed as internal evaluations; `X-MURA`, `X-DOC-EXTRACTION`, `X-MIMIC-CXR` and `X-FORECAST` have not been run (`docs/research/IEEE_TRACEABILITY_REPORT.md`).
+- No image, ECG or clinical-language model is clinically activated; the research models above have internal held-out evaluations, and the head CT bleeding model also has an external research evaluation on CQ500. None has clinical validation. Of the manuscript's Section X experiments, the image classification, detection/segmentation and PTB-XL runs were executed as internal evaluations; `X-MURA`, `X-DOC-EXTRACTION`, `X-MIMIC-CXR` and `X-FORECAST` have not been run (`docs/research/IEEE_TRACEABILITY_REPORT.md`).
 - No clinically validated forecast, calibrated diagnostic confidence, patient-specific anatomy (L3), validated registration or learned case-level multimodal prediction is produced. Rule-based report synthesis and research baselines remain distinct from those claims. Validation requires a longitudinal cohort with a defined endpoint, paired multimodal data, or independently reviewed patient landmarks and an observer study, respectively.
 - Clinical validation of any component needs independent, annotated clinical data under an approved protocol; none has been done. No EEG model exists (recordings are read and shown, not interpreted).
 - Docker: a full Compose run (worker profile) has been executed locally: health, migrations, an analysis job run by the worker container, encrypted uploads and database on the volume, non-root containers, frontend security headers, restart persistence and clean shutdown. CI builds both images and runs a Playwright browser regression suite against a throwaway stack (`tools/browser-qa/e2e`).
