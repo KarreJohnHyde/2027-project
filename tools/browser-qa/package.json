@@ -4,7 +4,7 @@
   "type": "module",
   "description": "MedTwin browser checks: the hand-run isolated-stack walkthrough (installed Edge) and the Playwright regression suite run in CI (npx playwright test).",
   "dependencies": {
-    "playwright-core": "1.63.0"
+    "playwright-core": "1.65.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
