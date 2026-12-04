@@ -80,3 +80,16 @@ def test_geometry_counts_border_boxes_overlaps_and_size_classes():
     g = ea.geometry(items)
     assert (g["boxes"], g["images_without_box"], g["touching_image_border"], g["same_image_pairs_iou_at_least_0_5"]) == (3, 1, 2, 1)
     assert g["size_class"] == {"small": 2, "medium": 1}
+
+
+def test_degenerate_geometry_is_recorded_without_infinite_metrics(tmp_path):
+    path = tmp_path / "train.json"
+    path.write_text(json.dumps({"categories": [{"id": 1, "name": "stenosis"}], "annotations": [
+        {"image_id": 1, "category_id": 1, "segmentation": [[0, 0, 1, 1, 2, 2]], "area": 0, "bbox": [0, 0, 2, 2]},
+    ]}), encoding="utf-8")
+    result = ea.annotation_consistency([{"split": "train", "annotation_file": str(path), "image_id": "1"}], "stenosis")
+    assert result["degenerate_polygons"] == 1
+    assert result["stored_area_vs_polygon_area_relative_difference"] is None
+    json.dumps(result, allow_nan=False)
+    with pytest.raises(ValueError, match="INVALID_DEVELOPMENT_BOX_GEOMETRY"):
+        ea.geometry([{"width": 10, "height": 10, "boxes": [[0, 0, 2, 0]]}])

@@ -7,9 +7,6 @@ from math import isfinite
 
 from app.services.cxr_research import MODEL_ID as CHEST_MODEL, REPORT_ENTITIES
 
-GASTROVISION_MODEL = "gi_gastrovision_27class_classifier"
-
-
 def current_comparison_provenance(provenance: dict | None) -> dict | None:
     """Preserve original inference bytes while withholding embedded, case-wide report snapshots in current views."""
     output = provenance.get("output") if provenance else None
@@ -20,33 +17,6 @@ def current_comparison_provenance(provenance: dict | None) -> dict | None:
 
 def _score(value: object) -> bool:
     return type(value) in (int, float) and 0 <= value <= 1 and isfinite(value)
-
-
-def _gastrovision_claim(output: dict) -> list[dict]:
-    if output.get("top_class") != "Esophagitis" or output.get("weak", False) is not False:
-        return []
-    content = output.get("input_content_check")
-    distribution = content.get("distribution") if isinstance(content, dict) else None
-    if not isinstance(distribution, dict) or distribution.get("status") != "PASSED":
-        return []
-    score = output.get("top_probability")
-    classes = output.get("classes")
-    if not _score(score) or not isinstance(classes, list) or len(classes) != 27:
-        return []
-    seen = set()
-    for item in classes:
-        if not isinstance(item, dict):
-            return []
-        label, probability = item.get("class"), item.get("probability")
-        if not isinstance(label, str) or not label or label in seen or not _score(probability):
-            return []
-        if (label == "Esophagitis" and probability != score) or (label != "Esophagitis" and probability >= score):
-            return []
-        seen.add(label)
-    if "Esophagitis" not in seen:
-        return []
-    return [{"label": "Esophagitis", "terms": ["esophagitis"], "systems": ["intestines"], "positive": True,
-             "reading": "Highest-scoring image class", "score": score}]
 
 
 def native_claims(model_id: str, output: dict) -> list[dict]:
@@ -69,9 +39,6 @@ def native_claims(model_id: str, output: dict) -> list[dict]:
             claims.append({"label": name, "terms": terms, "systems": systems, "positive": above,
                            "reading": "Above operating point" if above else "Below operating point", "score": score})
         return claims
-
-    if model_id == GASTROVISION_MODEL and output.get("type") == "classification":
-        return _gastrovision_claim(output)
 
     if model_id == "gi_kvasir_v2_classifier" and output.get("type") == "classification":
         name = output.get("top_class")

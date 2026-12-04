@@ -9,15 +9,17 @@ from app.models.entities import ClinicalReportStatement, ConcordanceRecord, Evid
 from app.routers.research_models import serialize_research_run
 from app.services.cxr_research import MODEL_ID, WEIGHT_SHA256
 from app.services.model_registry import _load_registry
-from app.services.report_alignment import GASTROVISION_MODEL, native_claims
+from app.services.report_alignment import native_claims
 from tests.conftest import get_auth_headers
 
 
-def gastrovision_output():
-    model = next(model for model in _load_registry()["models"] if model["model_id"] == GASTROVISION_MODEL)
+GASTROVISION_MODEL = "gi_gastrovision_27class_classifier"
+
+
+def gastrovision_output(model):
     classes = [{"class": label, "probability": 0.8 if label == "Esophagitis" else 0.2 / 26}
                for label in model["supported_classes"]]
-    return {"type": "classification", "top_class": "Esophagitis", "top_probability": 0.8,
+    return {"type": "classification", "top_class": "Esophagitis", "top_probability": 0.8, "weak": False,
             "classes": classes,
             "input_content_check": {"status": "CLEAR", "distribution": {"status": "PASSED"}}}
 
@@ -48,10 +50,15 @@ def test_source_link_review_and_withdrawal(client, db_session, test_users, model
     assert client.post(f"/api/v1/uploads/{report}/analysis-jobs", headers=headers).status_code == 201
     stmt = db_session.query(ClinicalReportStatement).filter_by(case_id=case_id, entity=entity).one()
     source = db_session.get(UploadedFile, scan)
-    checkpoint = WEIGHT_SHA256["classifier"] if model_id == MODEL_ID else "b" * 64
-    output = {"type": "chest_radiograph_findings",
-              "findings": [{"finding": entity, "above_operating_point": True, "score": 0.8, "weak": False}],
-              "report_comparison": [{"report_quote": "Obsolete snapshot"}]} if model_id == MODEL_ID else gastrovision_output()
+    if model_id == MODEL_ID:
+        checkpoint = WEIGHT_SHA256["classifier"]
+        output = {"type": "chest_radiograph_findings",
+                  "findings": [{"finding": entity, "above_operating_point": True, "score": 0.8, "weak": False}],
+                  "report_comparison": [{"report_quote": "Obsolete snapshot"}]}
+    else:
+        registered = next(model for model in _load_registry()["models"] if model["model_id"] == model_id)
+        checkpoint = registered["artifact_bundle"]["checkpoint_sha256"]
+        output = gastrovision_output(registered)
     run = InferenceRun(case_id=case_id, file_id=scan, modality=ModalityType.IMAGE, model_name=model_id,
                        model_version=checkpoint[:16], preprocessing_version="fixture",
                        status=EvidenceStatus.COMPLETED)
@@ -77,6 +84,12 @@ def test_source_link_review_and_withdrawal(client, db_session, test_users, model
     assert not current()["items"]
     link(scan, exams[0])
     result = current()
+    if model_id == GASTROVISION_MODEL:
+        # The exploratory checkpoint has no approved Esophagitis operating point.
+        assert result["items"] == []
+        assert not client.get(f"{base}/evidence-graph", headers=headers).json()["report_model_comparisons"]
+        assert serialize_research_run(run)["research_output"]["top_class"] == "Esophagitis"
+        return
     assert result["total_comparisons"] == result["discordant_count"] == 1
     row = result["items"][0]
     assert row["report_statement_id"] == stmt.id and row["model_run_id"] == run.id
@@ -96,6 +109,7 @@ def test_source_link_review_and_withdrawal(client, db_session, test_users, model
     finding.evidence_provenance = {**provenance, "companion_file_id": report, "companion_file_sha256": "0" * 64}
     db_session.commit()
     assert current()["items"] == []
+    assert not client.get(f"{base}/evidence-graph", headers=headers).json()["report_model_comparisons"]
     finding.evidence_provenance = provenance
     db_session.commit()
 
@@ -133,24 +147,3 @@ def test_source_link_review_and_withdrawal(client, db_session, test_users, model
 ])
 def test_only_explicit_native_labels_are_comparable(model, output, expected):
     assert [row["label"] for row in native_claims(model, output)] == expected
-
-
-@pytest.mark.parametrize("overrides", [
-    {"top_class": "Normal esophagus"},
-    {"top_class": "Colon polyps"},
-    {"top_probability": True},
-    {"top_probability": float("nan")},
-    {"top_probability": 0.9},
-    {"input_content_check": None},
-    {"input_content_check": {"distribution": {"status": "REFUSED"}}},
-    {"weak": True},
-    {"classes": [{"class": "Normal esophagus", "probability": 1}]},
-])
-def test_gastrovision_abstains_for_unmapped_classes_and_inconsistent_records(overrides):
-    assert native_claims(GASTROVISION_MODEL, {**gastrovision_output(), **overrides}) == []
-
-
-def test_gastrovision_abstains_when_another_native_class_ties():
-    output = gastrovision_output()
-    next(item for item in output["classes"] if item["class"] == "Normal esophagus")["probability"] = 0.8
-    assert native_claims(GASTROVISION_MODEL, output) == []

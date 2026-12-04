@@ -1,4 +1,5 @@
 """The private-validation gate blocks on every skip except the owner-action exceptions, and on any failure."""
+import hashlib
 import json
 
 import pytest
@@ -100,6 +101,48 @@ def test_main_returns_1_when_blocked_and_never_overwrites_the_ledger(tmp_path, c
     junit, ledger = write(tmp_path), tmp_path / "ledger.json"
     assert gate.main([str(junit), "--output", str(ledger)]) == 1
     assert json.loads(ledger.read_text(encoding="utf-8"))["verdict"] == "BLOCKED"
-    assert "PRIVATE VALIDATION BLOCKED: 2 blocking skips" in capsys.readouterr().out
+    assert "PRIVATE SKIP AUDIT BLOCKED: 2 blocking skips" in capsys.readouterr().out
     with pytest.raises(FileExistsError):
         gate.main([str(junit), "--output", str(ledger)])
+
+
+@pytest.fixture
+def candidate_reports(tmp_path):
+    candidate = "a" * 40
+    paths = []
+    for suite, target in gate.SUITES.items():
+        report = write(tmp_path, f"{suite}.xml", body=(
+            '<testsuite tests="1" failures="0" errors="0" skipped="0">'
+            '<testcase name="test_fixture"/></testsuite>'
+        ))
+        paths.append(report)
+        report.with_suffix(".receipt.json").write_text(json.dumps({
+            "candidate": candidate, "suite": suite, "target": target, "exit_code": 0,
+            "collected": 1, "deselected": 0, "private_artifacts_required": True,
+            "postgres_verified": suite == "backend",
+            "junit_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
+        }), encoding="utf-8")
+    return candidate, paths
+
+
+def test_release_acceptance_needs_both_complete_candidate_suites(candidate_reports):
+    candidate, paths = candidate_reports
+    passed = gate.gate(paths, candidate=candidate)
+    assert passed["verdict"] == "PASS"
+    assert passed["verified_suites"] == ["backend", "scripts"]
+    assert gate.gate(paths[:1], candidate=candidate)["verdict"] == "BLOCKED"
+    assert gate.gate([paths[0], paths[0]], candidate=candidate)["verdict"] == "BLOCKED"
+    assert gate.gate(paths, candidate="b" * 40)["verdict"] == "BLOCKED"
+
+
+@pytest.mark.parametrize("change", [
+    {"collected": 2}, {"deselected": 1}, {"exit_code": 2}, {"postgres_verified": False},
+    {"private_artifacts_required": False}, {"junit_sha256": "0" * 64},
+])
+def test_release_acceptance_blocks_partial_or_unbound_reports(candidate_reports, change):
+    candidate, paths = candidate_reports
+    receipt = paths[0].with_suffix(".receipt.json")
+    body = json.loads(receipt.read_text(encoding="utf-8"))
+    receipt.write_text(json.dumps({**body, **change}), encoding="utf-8")
+    result = gate.gate(paths, candidate=candidate)
+    assert result["verdict"] == "BLOCKED" and result["verified_suites"] == ["scripts"]

@@ -57,6 +57,8 @@ def geometry(items: list[dict]) -> dict:
     boxes = [(item, box) for item in items for box in item["boxes"]]
     widths = [b[2] - b[0] for _, b in boxes]
     heights = [b[3] - b[1] for _, b in boxes]
+    if any(not math.isfinite(size) or size <= 0 for size in widths + heights):
+        raise ValueError("INVALID_DEVELOPMENT_BOX_GEOMETRY")
     border = sum(1 for item, b in boxes if b[0] <= 0.5 or b[1] <= 0.5 or b[2] >= item["width"] - 0.5 or b[3] >= item["height"] - 0.5)
     overlapping = sum(1 for item in items for i, a in enumerate(item["boxes"]) for b in item["boxes"][i + 1:] if cm.box_iou(a, b) >= 0.5)
     return {"images": len(items), "boxes": len(boxes), "boxes_per_image": summary(len(item["boxes"]) for item in items),
@@ -86,6 +88,7 @@ def annotation_consistency(rows: list[dict], category: str | None) -> dict:
         selected.setdefault(row["annotation_file"], set()).add(int(row["image_id"]))
     bound_diff, area_rel, fill, vertices = [], [], [], []
     polygons_per_annotation, attributes = Counter(), Counter()
+    degenerate = 0
     for path, image_ids in selected.items():
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         names = {item["id"]: item["name"] for item in data["categories"]}
@@ -103,15 +106,21 @@ def annotation_consistency(rows: list[dict], category: str | None) -> dict:
             points = [float(v) for v in polygons[0]]
             xs, ys = points[0::2], points[1::2]
             x, y, w, h = (float(v) for v in annotation["bbox"])
+            if not all(map(math.isfinite, [x, y, w, h, *points])) or w <= 0 or h <= 0 or len(points) % 2:
+                raise ValueError("INVALID_DEVELOPMENT_ANNOTATION_GEOMETRY")
             bound_diff.append(max(abs(min(xs) - x), abs(min(ys) - y), abs(max(xs) - (x + w)), abs(max(ys) - (y + h))))
             area = polygon_area(points)
-            area_rel.append(abs(float(annotation["area"]) - area) / area if area else math.inf)
+            if area:
+                area_rel.append(abs(float(annotation["area"]) - area) / area)
+            else:
+                degenerate += 1
             fill.append(area / (w * h))
             vertices.append(len(xs))
     diffs = np.asarray(bound_diff)
     return {"annotations": sum(polygons_per_annotation.values()), "polygons_per_annotation": dict(polygons_per_annotation),
             "box_vs_polygon_bounds_max_abs_px": summary(diffs), "boxes_off_polygon_bounds_by_more_than_1px": int((diffs > 1).sum()),
             "stored_area_vs_polygon_area_relative_difference": summary(area_rel),
+            "degenerate_polygons": degenerate,
             "polygon_fill_of_its_box": summary(fill), "polygon_vertices": summary(vertices),
             "attributes": dict(attributes)}
 
@@ -279,9 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         "analysis_code_sha256": {"this_script": sha256_file(Path(__file__)), "coronary_metrics": sha256_file(Path(cm.__file__))},
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    body = json.dumps(payload, indent=2, allow_nan=False)
     with args.output.open("x", encoding="utf-8", newline="\n") as handle:
-        json.dump(payload, handle, indent=2)
-        handle.write("\n")
+        handle.write(body + "\n")
     e = payload["validation_errors_at_operating_point"]
     print(json.dumps({"tp": e["tp"], "fp": e["fp"], "fn": e["fn"], "fp_causes": e["false_positive_causes"],
                       "fn_causes": e["false_negative_causes"]}))

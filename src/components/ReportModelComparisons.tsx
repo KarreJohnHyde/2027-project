@@ -8,7 +8,6 @@ import { ErrorBlock, LoadingBlock, StatusBadge, Table } from "./ui";
 const positiveComparisonSubjects = new Map([
   ["gi_kvasir_v2_classifier", "the Kvasir GI endoscopy classifier"],
   ["bone_fracture_detector", "the bone fracture detector"],
-  ["gi_gastrovision_27class_classifier", "the GastroVision Esophagitis class"],
 ]);
 
 export function SpecialistReportComparisons({ run }: { run: { id: number; case_id: number; model_name: string } }) {
@@ -29,7 +28,7 @@ export default function ReportModelComparisons({ caseId, run }: { caseId: number
   const showLimit = run ? positiveComparisonSubjects.has(run.modelId)
     : (result.data && items.length === 0) || hasLimitedRun || items.some((item) => positiveComparisonSubjects.has(item.model_id));
   const subject = run ? positiveComparisonSubjects.get(run.modelId)
-    : "the Kvasir GI endoscopy classifier, the bone fracture detector and the GastroVision Esophagitis class";
+    : "the Kvasir GI endoscopy classifier and the bone fracture detector";
   const notice = showLimit && <p role="note" className="text-xs leading-5 text-ink-2">
     Report comparison uses only positive model findings from {subject}. Negative findings remain uncorroborated.
     A finding described in the report can be missed by the model without triggering a disagreement flag.

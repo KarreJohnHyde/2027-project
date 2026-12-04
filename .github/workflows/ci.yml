@@ -117,7 +117,7 @@ jobs:
             -v -rs -o faulthandler_timeout=120 --junitxml=artifacts/core-python-junit.xml \
             2>&1 | tee artifacts/core-python.log
 
-      - name: Keep complete Python results including optional integration skips
+      - name: Keep Python results and timeout diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:

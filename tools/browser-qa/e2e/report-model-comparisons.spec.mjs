@@ -32,14 +32,14 @@ async function openCase(page) {
 }
 
 function pair(modelId, runId, uploadId) {
-  const label = modelId === chest ? "Pneumothorax" : modelId === fracture ? "fracture" : modelId === gastrovision ? "Esophagitis" : "polyps";
+  const label = modelId === chest ? "Pneumothorax" : modelId === fracture ? "fracture" : "polyps";
   return { model_id: modelId, model_run_id: runId, model_upload_id: uploadId, model_finding_id: 8,
     model_label: label, model_reading: modelId === chest ? "Below operating point" :
       modelId === fracture ? "Detection above display threshold" : "Highest-scoring image class",
     score: modelId === chest ? 0.1 : 0.91, report_upload_id: 72, report_page: 1, report_statement_id: 41,
     report_entity: label, report_status: modelId === gi ? "AFFIRMED" : "NEGATED", examination_id: 7,
     report_quote: modelId === gi ? "A polyp is present." : `No ${label.toLowerCase()}.`,
-    is_discordant: modelId === fracture || modelId === gastrovision };
+    is_discordant: modelId === fracture };
 }
 
 function output(modelId, positive) {
@@ -53,7 +53,7 @@ function output(modelId, positive) {
 }
 
 // These fixtures exercise the rendering contract without executing an imaging model.
-for (const modelId of [gi, fracture, gastrovision]) {
+for (const modelId of [gi, fracture]) {
   test(`${modelId} discloses the positive-only scope for unpaired and paired runs`, async ({ page }) => {
     const { caseId, uploadId } = await openCase(page);
     const runs = [101, 102].map(id => ({ id, case_id: caseId, upload_id: uploadId, model_name: modelId,
@@ -66,7 +66,6 @@ for (const modelId of [gi, fracture, gastrovision]) {
     const panel = page.getByRole("region", { name: "Report comparison for this run" });
     await expect(panel.getByRole("note")).toContainText("only positive model findings");
     await expect(panel.getByRole("note")).toContainText(limit);
-    if (modelId === gastrovision) await expect(panel.getByRole("note")).toContainText("GastroVision Esophagitis class");
     await expect(panel.getByRole("note")).toContainText("without triggering a disagreement flag");
     await expect(panel.getByText(empty)).toBeVisible();
     await expect(panel.getByRole("row")).toHaveCount(0);
@@ -84,6 +83,16 @@ for (const modelId of [gi, fracture, gastrovision]) {
     await expect(page.getByRole("note").filter({ hasText: limit })).toBeVisible();
   });
 }
+
+test("GastroVision classification remains visible without a report comparison", async ({ page }) => {
+  const { caseId, uploadId } = await openCase(page);
+  const run = { id: 103, case_id: caseId, upload_id: uploadId, model_name: gastrovision, status: "COMPLETED",
+    completed_at: "2026-01-01T10:00:00Z", research_provenance: {}, research_output: output(gastrovision, true) };
+  await page.route(`**/uploads/${uploadId}/research-inference`, route => route.fulfill({ json: { file_id: uploadId, runs: [run] } }));
+  await page.goto(`/imaging?upload=${uploadId}`);
+  await expect(page.getByText("Esophagitis", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Report comparison for this run" })).toHaveCount(0);
+});
 
 test("a chest score below the operating point can agree with a negated report", async ({ page }) => {
   const { caseId, uploadId } = await openCase(page);

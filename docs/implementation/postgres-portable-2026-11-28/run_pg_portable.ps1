@@ -1,11 +1,14 @@
 # Isolated PostgreSQL acceptance on the verified portable PostgreSQL 16.16 (EDB zip, signature-checked binaries).
 # Loopback only, dedicated port and test role, synthetic data only. Never a service; always stopped in finally.
-param([int]$Port = 55432, [string]$Tests = "")
+param([int]$Port = 55432, [string]$Tests = "", [string]$CandidateCommit = "", [string]$EvidenceDirectory = "")
 $ErrorActionPreference = "Stop"
+if ($CandidateCommit -and ($CandidateCommit -cnotmatch '^[0-9a-f]{40}$' -or $Tests -or -not $EvidenceDirectory)) {
+    throw "CANDIDATE_REQUIRES_FULL_SHA_FULL_SUITE_AND_FRESH_EVIDENCE_DIRECTORY"
+}
 $base = "D:\project\.cache\portable-pg16"
 $bin = "$base\dist\pgsql\bin"
 $data = "$base\data"
-$verify = "D:\project\.cache\verify"
+$verify = if ($EvidenceDirectory) { [IO.Path]::GetFullPath($EvidenceDirectory) } else { "D:\project\.cache\verify" }
 $runId = [guid]::NewGuid().ToString()
 $receipt = [ordered]@{ run_id = $runId; started = (Get-Date).ToString("o"); version = $null; port = $Port; data_directory = $data }
 
@@ -54,7 +57,7 @@ try {
     $url = "postgresql+psycopg://medtwin_test:$password@127.0.0.1:$Port/medtwin_acceptance"
     # The test URL must reach this run's server and database, identified by the marker, before any test runs.
     $env:MEDTWIN_CHECK_URL = $url
-    $check = & D:\project\.venv\Scripts\python.exe -I "D:\project\artifacts\acceptance-2026-11-28\pg_identity_check.py" $runId $data
+    $check = & D:\project\.venv\Scripts\python.exe -I "$PSScriptRoot\pg_identity_check.py" $runId $data
     Remove-Item Env:MEDTWIN_CHECK_URL
     if ($LASTEXITCODE -ne 0 -or $check -ne "OK") { throw "TEST_URL_DOES_NOT_REACH_THIS_RUN" }
     $receipt.url_identity_verified = $true
@@ -71,16 +74,25 @@ try {
     $env:CUDA_VISIBLE_DEVICES = "-1"
     $env:PYTHONPATH = "D:\project\.venv-cov-overlay"
     $env:COVERAGE_FILE = "$verify\.coverage-backend-pg"
-    $pyArgs = @("-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", "--cov=app", "--cov-branch", "--cov-report=json:$verify\coverage-backend-pg.json",
-              "--junitxml=$verify\junit-backend-pg.xml")
-    if ($Tests) { $pyArgs += $Tests -split ' ' }
-    $proc = Start-Process -FilePath D:\project\.venv\Scripts\python.exe -ArgumentList $pyArgs -WorkingDirectory D:\project\backend -NoNewWindow -Wait -PassThru `
+    if ($CandidateCommit) {
+        $env:MEDTWIN_PRIVATE_PG_RUN_ID = $runId
+        $env:MEDTWIN_PRIVATE_PG_DATA_DIR = $data
+        $pyArgs = @("-m", "scripts.private_validation_run", "backend", "--candidate", $CandidateCommit,
+                    "--junit", "`"$verify\junit-backend-pg.xml`"")
+        $workingDirectory = "D:\project"
+    } else {
+        $pyArgs = @("-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs", "--cov=app", "--cov-branch", "--cov-report=json:$verify\coverage-backend-pg.json",
+                    "--junitxml=$verify\junit-backend-pg.xml")
+        if ($Tests) { $pyArgs += $Tests -split ' ' }
+        $workingDirectory = "D:\project\backend"
+    }
+    $proc = Start-Process -FilePath D:\project\.venv\Scripts\python.exe -ArgumentList $pyArgs -WorkingDirectory $workingDirectory -NoNewWindow -Wait -PassThru `
         -RedirectStandardOutput "$verify\backend-pg.log" -RedirectStandardError "$verify\backend-pg.err"
     $receipt.pytest_exit = $proc.ExitCode
     $receipt.pytest_tail = [string](Get-Content "$verify\backend-pg.log" -Tail 1)
 }
 finally {
-    Remove-Item Env:MEDTWIN_TEST_POSTGRES_URL -ErrorAction SilentlyContinue
+    Remove-Item Env:MEDTWIN_TEST_POSTGRES_URL, Env:MEDTWIN_PRIVATE_PG_RUN_ID, Env:MEDTWIN_PRIVATE_PG_DATA_DIR -ErrorAction SilentlyContinue
     Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
     if (Test-Path "$base\sampling.flag") { Remove-Item "$base\sampling.flag" }
     if ($sampler) { Wait-Job $sampler -Timeout 60 | Out-Null; Remove-Job $sampler -Force }
