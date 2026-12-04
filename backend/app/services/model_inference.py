@@ -423,6 +423,19 @@ def evaluated_precision(device, payload: Optional[dict] = None):
     return torch.autocast("cpu", enabled=False), "float32 on CPU; differs from the evaluated bfloat16 CUDA configuration"
 
 
+def reference_precision(device, payload: dict):
+    """Precision for the applicability features: the one the reference was fitted in, on a CPU too.
+
+    References of the GPU-evaluated models hold bfloat16 features. In float32 the early stages of the C-NMC blood-cell
+    classifier drift far enough that its gate refused 100 of 100 of its own validation cells (0 of 100 in bfloat16).
+    Predictions keep evaluated_precision, which states the difference in the result."""
+    import torch
+
+    if device.type == "cpu" and payload.get("evaluation_device") != "cpu":
+        return torch.autocast("cpu", dtype=torch.bfloat16)
+    return evaluated_precision(device, payload)[0]
+
+
 def classifier_tensor(payload: dict, image: Image.Image):
     from torchvision import transforms
 
@@ -527,8 +540,7 @@ def image_features(network, payload: dict, device, image: Image.Image) -> list[n
         with torch.no_grad():
             if payload["kind"] == "image_classifier":
                 tensor = classifier_tensor(payload, image).to(device)
-                precision, _ = evaluated_precision(device, payload)
-                with precision:
+                with reference_precision(device, payload):
                     network(tensor)
             elif payload["kind"] == "image_multilabel_classifier":
                 tensor = multilabel_tensor(payload, image).to(device)
@@ -541,8 +553,7 @@ def image_features(network, payload: dict, device, image: Image.Image) -> list[n
                 network.backbone.body(images.tensors)
             else:
                 tensor = segmenter_tensor(payload, image).to(device)
-                precision, _ = evaluated_precision(device, payload)
-                with precision:
+                with reference_precision(device, payload):
                     network(tensor)
             inputs = _input_statistics(tensor)
     finally:

@@ -114,7 +114,8 @@ def test_real_postgres_expiry_keeps_entered_registered_capacity_occupied(pg_queu
 
 
 def test_generation_becomes_stale_during_actual_row_lock_wait(pg_queue, monkeypatch):
-    monkeypatch.setattr(registry, "FRESH_SECONDS", 1)
+    # Wide enough that a slow step before the lock does not make the worker stale too early.
+    monkeypatch.setattr(registry, "FRESH_SECONDS", 10)
     identity = registry.register(pg_queue, ["SYNTHETIC_REGISTRY"])
     with Session(pg_queue) as db:
         row = QueuedJob(kind="SYNTHETIC_REGISTRY", resource="CPU", payload={})
@@ -137,7 +138,7 @@ def test_generation_becomes_stale_during_actual_row_lock_wait(pg_queue, monkeypa
         with ThreadPoolExecutor(max_workers=1) as pool:
             with pg_queue.begin() as blocker:
                 blocker.execute(update(WorkerInstance).where(WorkerInstance.id == identity.instance_id).values(
-                    heartbeat_at=registry._clock(pg_queue)-timedelta(seconds=.6)))
+                    heartbeat_at=registry._clock(pg_queue)-timedelta(seconds=9.6)))
                 future = pool.submit(claim)
                 assert waiting.wait(3)
                 time.sleep(.65)

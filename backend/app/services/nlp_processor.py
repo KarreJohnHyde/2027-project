@@ -24,6 +24,7 @@ been evaluated on an annotated corpus; every output remains PENDING_HUMAN_REVIEW
 from __future__ import annotations
 
 from datetime import date
+from itertools import pairwise
 import math
 import re
 from pathlib import Path
@@ -45,7 +46,7 @@ from app.services.terminology import (
     normalise_unit,
 )
 
-EXTRACTOR_VERSION = "rules-v2.1.2"
+EXTRACTOR_VERSION = "rules-v2.1.3"
 
 # De-identification patterns (PHI sanitisation applied before extraction).
 # Identifier patterns require a digit in the identifier so ordinary prose
@@ -798,8 +799,10 @@ URINE_ROWS: tuple[tuple[str, str, str], ...] = (
     (r"colou?r", "Urine colour", "DESCRIPTIVE"),
     (r"appearance|clarity|turbidity|transparency", "Urine appearance", "DESCRIPTIVE"),
     (r"urobilinogen", "Urine urobilinogen", "DESCRIPTIVE"),
-    (r"(?:urine\s+)?(?:protein|albumin)", "Urine protein", "PRESENCE"),
-    (r"(?:urine\s+)?(?:glucose|sugar)", "Urine glucose", "PRESENCE"),
+    (r"reaction(?:\s*\(\s*ph\s*\))?|(?<=urine[ \t])ph", "Urine pH", "DESCRIPTIVE"),
+    (r"specific\s+gravity", "Urine specific gravity", "DESCRIPTIVE"),
+    (r"protein|albumin", "Urine protein", "PRESENCE"),
+    (r"glucose|sugar", "Urine glucose", "PRESENCE"),
     (r"ketones?(?:\s+bodies)?|acetone", "Urine ketones", "PRESENCE"),
     (r"bile\s+(?:salts?|pigments?)|bilirubin", "Urine bile pigment / bilirubin", "PRESENCE"),
     (r"nitrites?", "Urine nitrite", "PRESENCE"),
@@ -813,17 +816,24 @@ URINE_ROWS: tuple[tuple[str, str, str], ...] = (
     (r"bacteria", "Urine bacteria", "MICROSCOPY"),
     (r"yeast(?:\s+cells)?|fungal\s+elements|budding\s+yeast", "Urine yeast", "MICROSCOPY"),
 )
-URINE_ROW_PATTERNS = [(re.compile(rf"^(?P<indent>[ \t]*)(?P<label>{pattern})\b[ \t]*[:.\-]?[ \t]*(?P<result>\S[^\n]*?)[ \t]*$", re.IGNORECASE | re.MULTILINE), label, kind)
+# These rows need their own number, because a wrapped label has no result beside it. A bare "pH" is not read: it also
+# labels blood gases and telephone lines.
+URINE_NUMBERS = {"Urine pH": re.compile(r"[4-9](?:\.\d{1,2})?(?=[\s*(]|$)"), "Urine specific gravity": re.compile(r"1\.?0\d\d(?=[\s*(]|$)")}
+URINE_ROW_PATTERNS = [(re.compile(rf"^(?P<indent>[ \t]*)(?P<label>(?:urine[ \t]+)?(?:{pattern}))(?!\w)[ \t]*[:.\-]?[ \t]*(?P<result>\S[^\n]*?)[ \t]*$", re.IGNORECASE | re.MULTILINE), label, kind)
                       for pattern, label, kind in URINE_ROWS]
-NEGATIVE_RESULT = re.compile(r"(?:nil|absent|negative|neg\.?|not\s+(?:seen|detected|present|found)|none(?:\s+seen)?|-ve)\b", re.IGNORECASE)
+# A complete count of zero ("0.0 cells/hpf") is an absent finding; "0-1", "0,5" and "0 1" are not.
+NEGATIVE_RESULT = re.compile(r"(?:nil|absent|negative|neg\.?|not\s+(?:seen|detected|present|found)|none(?:\s+seen)?|-ve"
+                             r"|0+(?:\.0+)?(?=\s*(?:/|cells?\b|per\b|$)))\b", re.IGNORECASE)
 POSITIVE_RESULT = re.compile(r"(?:present|positive|pos\.?|\+{1,4}|trace|[1-4]\s*\+|seen|detected|few|occasional|plenty|many|numerous|moderate|"
                              r"\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?)", re.IGNORECASE)
 
 
 def _urine_sections(text: str, page_floors: Optional[list[int]] = None) -> list[tuple[int, int]]:
-    """[start, end) ranges from a urine heading line to the next other-panel heading, the next page or 60 lines."""
-    sections = [(start, min([end] + [floor for floor in (page_floors or []) if floor > start])) for start, end in _urine_spans(text)]
-    return [(start, end) for start, end in sections if end > start]
+    """[start, end) ranges from a urine heading line to the next other-panel heading, the next page or 60 lines.
+
+    Each page is searched on its own, so a heading that repeats on a continued report starts a new range there."""
+    bounds = sorted({0, len(text), *(page_floors or [])})
+    return [(low + start, low + end) for low, high in pairwise(bounds) for start, end in _urine_spans(text[low:high])]
 
 
 def _urine_spans(text: str) -> list[tuple[int, int]]:
@@ -866,12 +876,12 @@ def extract_qualitative_results(report_text: str, page_starts: Optional[list[int
                 if any(match.start("label") < end and start < match.end() for start, end in taken):
                     continue
                 result = match.group("result").strip()
-                if HEADING_RESULT.match(result):
+                if HEADING_RESULT.match(result) or (label in URINE_NUMBERS and not URINE_NUMBERS[label].match(result)):
                     continue
                 negative = NEGATIVE_RESULT.match(result)
                 if kind != "DESCRIPTIVE" and not negative and not POSITIVE_RESULT.match(result):
                     continue
-                if kind != "DESCRIPTIVE" and not negative and re.match(r"\d+(?:\.\d+)?\s*(?:mg|g|mmol|µmol|umol)\b", result, re.IGNORECASE):
+                if kind != "DESCRIPTIVE" and re.match(r"\d+(?:\.\d+)?\s*(?:mg|g|mmol|µmol|umol)\b", result, re.IGNORECASE):
                     continue  # a numeric result with a unit is a measurement, not a qualitative row
                 taken.append((match.start("label"), match.end()))
                 result_start = match.start("result")

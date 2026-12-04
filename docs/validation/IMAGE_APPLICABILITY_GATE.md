@@ -54,6 +54,17 @@ endoscopy thumbnails and a laboratory report page were refused by all seven mode
 X-ray film photograph carries only 5 lines of printed text and passes the document check; the
 applicability gate is what stops it.
 
+## Serving on a CPU (2026-12-04)
+
+The references of the GPU-evaluated models were fitted on bfloat16 features. On a machine without a GPU the gate computed
+float32 features, and the C-NMC classifier refused 100 of 100 of its own validation cells. The gate now computes its features
+in bfloat16 on a CPU too. The references and limits are unchanged, and predictions stay in float32 there, as the result states.
+
+Measured on a CPU with 100 validation images per model, float32 to bfloat16: C-NMC 100 to 0 refused, SYNTAX segmenter 2 to 1,
+the other 13 image models unchanged. With 25 validation images from each other family, C-NMC still refused all 200; the other
+models changed by at most 2 of 25 per family. On 600 C-NMC validation cells, float32 and bfloat16 predictions were correct for
+509 and 510.
+
 ## How the rule was chosen, and what that means for the numbers
 
 Three variants were compared on the cached features of the same sets: the largest stage score

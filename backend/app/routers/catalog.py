@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.entities import LabInvestigationReport, OrderedPackage, UploadedFile, User
+from app.models.entities import LabInvestigationReport, OrderedPackage, UploadedFile, User, latest_local_date
 from app.services.audit_service import log_audit_event
 from app.services.auth import get_current_user, verify_case_access
 from app.services.clinical_catalog import (
@@ -300,7 +300,7 @@ def create_case_lab_report(
     every result must belong to that package's laboratory tests.
     """
     verify_case_access(case_id, current_user, db)
-    if req.collection_date is not None and req.collection_date > date.today():
+    if req.collection_date is not None and req.collection_date > latest_local_date():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Collection date is in the future.")
     if req.source_file_id is not None:
         source = db.query(UploadedFile).filter(UploadedFile.id == req.source_file_id, UploadedFile.case_id == case_id).first()

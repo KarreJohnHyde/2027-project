@@ -78,3 +78,27 @@ def test_withdrawal_is_a_reasoned_tombstone(client, db_session, test_users):
     again = client.request("DELETE", f"/api/v1/uploads/{record['id']}", headers=get_auth_headers(owner), json={"reason": "Twice."})
     assert again.status_code == 409
     assert _new_version(client, record["id"], owner, "Creatinine 1.1 mg/dL\n").status_code == 409
+
+
+def test_the_same_bytes_can_be_uploaded_again_after_withdrawal(client, db_session, test_users):
+    owner = test_users["clinician_a"]
+    case = Case(pseudonymous_id="REUPLOAD-TEST", created_by_id=owner.id)
+    db_session.add(case)
+    db_session.commit()
+
+    withdrawn = _upload(client, case.id, owner, "Sodium 139 mmol/L\n")
+    response = client.request("DELETE", f"/api/v1/uploads/{withdrawn['id']}", headers=get_auth_headers(owner), json={"reason": "Withdrawn by mistake."})
+    assert response.status_code == 200, response.text
+    again = _upload(client, case.id, owner, "Sodium 139 mmol/L\n")
+    assert again["id"] != withdrawn["id"] and again["withdrawn_at"] is None and again["is_associated"] is True
+    assert client.get(f"/api/v1/uploads/{again['id']}/content", headers=get_auth_headers(owner)).content == b"Sodium 139 mmol/L\n"
+    assert client.get(f"/api/v1/uploads/{withdrawn['id']}/content", headers=get_auth_headers(owner)).status_code == 410, "the withdrawal stands"
+    assert _upload(client, case.id, owner, "Sodium 139 mmol/L\n")["id"] == again["id"], "an active copy is still reused"
+
+    first = _upload(client, case.id, owner, "Potassium 4.1 mmol/L\n")
+    second = _new_version(client, first["id"], owner, "Potassium 4.3 mmol/L\n").json()
+    assert _upload(client, case.id, owner, "Potassium 4.1 mmol/L\n")["id"] == first["id"], "replaced values do not return beside the new version"
+    response = client.request("DELETE", f"/api/v1/uploads/{second['id']}", headers=get_auth_headers(owner), json={"reason": "Wrong rescan."})
+    assert response.status_code == 200, response.text
+    restored = _upload(client, case.id, owner, "Potassium 4.1 mmol/L\n")
+    assert restored["id"] not in {first["id"], second["id"]} and restored["is_associated"] is True, "the document has no active version left"

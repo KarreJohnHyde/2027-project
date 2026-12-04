@@ -19,7 +19,7 @@ from app.models.entities import UploadedFile, User, Examination, DocumentedAttri
 from app.schemas.entities import FileUploadResponse, FileWithdrawal
 from app.services.auth import get_current_user, verify_case_access
 from app.services import upload_store
-from app.services.file_storage import RASTER_REPORT_EXTENSIONS, extension_of, save_uploaded_file
+from app.services.file_storage import RASTER_REPORT_EXTENSIONS, extension_of, save_uploaded_file, stored_duplicate
 from app.services.audit_service import log_audit_event
 
 router = APIRouter(tags=["File Ingestion"])
@@ -88,11 +88,7 @@ async def upload_case_file(
     orig_name, stored_name, file_hash, file_size, modality = await save_uploaded_file(file, read_as_report=read_as == "REPORT")
 
     # Idempotency check: see if file hash already stored for this case with this intake
-    existing_file = db.query(UploadedFile).filter(
-        UploadedFile.case_id == case_id,
-        UploadedFile.file_hash == file_hash,
-        UploadedFile.modality == modality,
-    ).first()
+    existing_file = stored_duplicate(db, case_id, file_hash, modality)
     if existing_file:
         log_audit_event(
             db=db,

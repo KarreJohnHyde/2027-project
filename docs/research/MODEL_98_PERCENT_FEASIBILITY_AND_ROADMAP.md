@@ -1,5 +1,7 @@
 # MedTwin 2.0 — Per-Model & Per-Organ Scientific >98% Feasibility Audit and Remediation Roadmap
 
+> **Dated record.** Later figures are in the README's [current status](../../README.md#current-status-5-december-2026): 551 rights entries need review and the report reader is `rules-v2.1.3`.
+
 **Date:** 2026-11-23  
 **Scope:** Complete software, scientific, dataset, and governance audit covering all **47 registered models** in `model_registry/models.json`, the completed unregistered liver run (`ct_liver_tumour_segresnet_cpu_r1`), both paused resumable runs (polyp v2, pancreas r1), all 7 queued/planned organ/imaging protocols, clinical NLP / ClinicalBERT / OCR, EEG, 3D digital-twin registration, and longitudinal forecasting.  
 **Truth boundary:** Passing software serving/contract tests (`INFERENCE_LOADABLE`, `PASS/PASS`) proves engineering execution and fail-closed safety only — it is **never** clinical validation or medical accuracy. Recorded held-out numbers below are copied verbatim from `docs/research/MODEL_EVALUATION_LEDGER.json`, `artifacts/training/ct_liver_tumour_segresnet_cpu_r1/execution.json`, and `docs/validation/protocols/*.json`. No results are fabricated, no held-out test split was opened, and **0 / 39** scored ledger records currently meet `>= 0.98` across all headline metrics.

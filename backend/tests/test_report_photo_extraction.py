@@ -725,3 +725,16 @@ def test_a_wrapped_mchc_label_read_out_of_order_is_mchc_not_mch():
     assert (mchc["name"], mchc["value"], mchc["unit"]) == ("mchc", 29.1, "g/dL")
     [mch] = extract_numeric_measurements("HAEMATOLOGY\nMean Corpuscular Haemoglobin (MCH) 21.0 pg 27-32", [0])
     assert (mch["name"], mch["unit"]) == ("mch", "pg")
+
+
+def test_an_mchc_label_that_wraps_below_its_result_is_mchc():
+    labs = extract_numeric_measurements(
+        "HAEMATOLOGY\nMean Corpuscular Haemoglobin (MCH) 26.0 pg Male:25.7-32.2\n"
+        "Mean Corpuscular Haemoglobin 29.1 g/dL Male:31.5-34.5\nConcentration (MCHC) Female:31.5-34.5\n", [0])
+    assert [(m["name"], m["value"], m["unit"]) for m in labs] == [("mch", 26.0, "pg"), ("mchc", 29.1, "g/dL")]
+    # An MCH row above the wrapped label keeps its own result, and the row above it keeps its own too.
+    labs = extract_numeric_measurements(
+        "Haemoglobin\nMethod:Photometric 13.0 g/dL\nMean Corpuscular Haemoglobin (MCH) 26.0 pg\nConcentration (MCHC)\nMethod:Calculated 33.0 g/dL", [0])
+    assert [(m["name"], m["value"]) for m in labs][:2] == [("hemoglobin", 13.0), ("mch", 26.0)]
+    # Without the rest of the label the row is not named.
+    assert not extract_numeric_measurements("HAEMATOLOGY\nMean Corpuscular Haemoglobin 29.1 g/dL 31.5-34.5\n", [0])

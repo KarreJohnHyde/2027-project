@@ -8,7 +8,7 @@ corpus has been executed**, so no precision, recall or F1 is reported anywhere.
 
 | Extractor | Version | What it produces | Status |
 | --- | --- | --- | --- |
-| Transparent rules (`app/services/nlp_processor.py`) | `rules-v2.0.0` | Entities from a curated lexicon with negation, certainty, temporality, experiencer, comparison, section and atlas-site context; numeric measurements with value, unit, printed reference interval and printed flag; documented dates/age/sex | IMPLEMENTED_UNVALIDATED |
+| Transparent rules (`app/services/nlp_processor.py`) | `rules-v2.1.3` | Entities from a curated lexicon with negation, certainty, temporality, experiencer, comparison, section and atlas-site context; numeric measurements with value, unit, printed reference interval and printed flag; documented dates/age/sex | IMPLEMENTED_UNVALIDATED |
 | Local OCR (`app/services/ocr.py`) | RapidOCR 1.4.4 / ONNX Runtime 1.31.0, 300 DPI | Text for PDF pages without embedded text, per-page engine, line count and mean confidence; measurements from those pages are marked `OCR_RULE_BASELINE` | IMPLEMENTED_TESTED (functional), accuracy unvalidated |
 | scispaCy secondary NER (`app/services/scispacy_adapter.py`) | `en_ner_bc5cdr_md` 0.5.4 on spaCy 3.7.5 / scispaCy 0.5.5 (WSL) | DISEASE / CHEMICAL spans, each given the rule extractor's context assessment, stored as separate statements with `extractor_version = scispacy:...`; off unless `MEDTWIN_SCISPACY=wsl` | IMPLEMENTED_UNVALIDATED (publisher-trained; no MedTwin evaluation) |
 | FHIR R4 import (`app/services/fhir_import.py`) | — | Observations with codes, ranges and dates (structured, not NLP) | IMPLEMENTED_TESTED |

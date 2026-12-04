@@ -1,5 +1,7 @@
 # Capability truth matrix — updated 18 November 2026
 
+> **Dated record.** Later figures are in the README's [current status](../../README.md#current-status-5-december-2026): 551 rights entries need review and the report reader is `rules-v2.1.3`.
+
 **Verdict: research prototype; the full master programme is incomplete.** Software workflows, checkpoint availability, scientific validity and use rights are separate decisions. No model is clinically activated.
 
 This audit uses local HEAD `df8e8054b2fdac2687df85d5fe1acffe8d1993df` with preserved pre-existing dirty changes. The [machine matrix](../../evidence/capability_matrix.json) binds the registry, current checkpoint bytes and aggregate historical reports. It does not claim that loading weights proves prediction accuracy.

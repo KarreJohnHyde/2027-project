@@ -7,6 +7,7 @@ import os
 import secrets
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy import and_, create_engine, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -31,6 +32,7 @@ from app.models.entities import (
     VerificationStatus,
 )
 from app.services.auth import get_password_hash
+from app.services.file_storage import stored_duplicate
 
 POSTGRES_URL = os.getenv("MEDTWIN_TEST_POSTGRES_URL", "").strip()
 pytestmark = pytest.mark.skipif(not POSTGRES_URL, reason="MEDTWIN_TEST_POSTGRES_URL is not set")
@@ -53,6 +55,30 @@ def pg_schema_session():
         with admin.begin() as connection:
             connection.execute(text(f"DROP SCHEMA {schema} CASCADE"))
         admin.dispose()
+
+
+def test_identical_uploads_at_the_same_time_store_one_record(pg_schema_session: Session):
+    user = User(username="same_bytes", email="same-bytes@test.medtwin", hashed_password="unused", role=UserRole.CLINICIAN)
+    case = Case(pseudonymous_id="SAME-BYTES")
+    pg_schema_session.add(user)
+    pg_schema_session.flush()
+    case.created_by_id = user.id
+    pg_schema_session.add(case)
+    pg_schema_session.commit()
+    case_id, digest, engine = case.id, "ab" * 32, pg_schema_session.get_bind()
+
+    with Session(engine) as first, Session(engine) as second:
+        assert stored_duplicate(first, case_id, digest, ModalityType.REPORT) is None
+        record = UploadedFile(case_id=case_id, filename="a.txt", stored_filename="a.txt", file_path="a.txt", file_hash=digest,
+                              file_size_bytes=1, mime_type="text/plain", modality=ModalityType.REPORT)
+        first.add(record)
+        first.flush()
+        with pytest.raises(HTTPException) as refused:  # at once: the upload routes must not wait on their event loop
+            stored_duplicate(second, case_id, digest, ModalityType.REPORT)
+        assert refused.value.status_code == 409
+        second.rollback()
+        first.commit()
+        assert stored_duplicate(second, case_id, digest, ModalityType.REPORT).id == record.id
 
 
 def test_postgres_provenance_query_execution_parity_and_explain(pg_schema_session: Session):

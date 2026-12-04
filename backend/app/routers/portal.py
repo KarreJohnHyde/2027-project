@@ -34,7 +34,7 @@ from app.services import upload_store
 from app.services.audit_service import log_audit_event
 from app.services.auth import get_current_user
 from app.services.effective_evidence import approved_measurement_overrides
-from app.services.file_storage import save_uploaded_file
+from app.services.file_storage import save_uploaded_file, stored_duplicate
 from app.services.measurement_identity import duplicate_map
 
 router = APIRouter(prefix="/portal", tags=["Patient and caregiver portal"])
@@ -211,10 +211,7 @@ async def upload_personal_document(
         )
 
     original_name, stored_name, file_hash, file_size, modality = await save_uploaded_file(file)
-    existing = db.query(UploadedFile).filter(
-        UploadedFile.case_id == case_id,
-        UploadedFile.file_hash == file_hash,
-    ).first()
+    existing = stored_duplicate(db, case_id, file_hash)
     if existing is not None:
         log_audit_event(
             db=db,

@@ -2,6 +2,9 @@
 Unit and integration tests for Clinical Packages, Imaging Services, and Laboratory Investigations.
 """
 
+from datetime import datetime, timezone
+
+from app.models import entities
 from tests.conftest import get_auth_headers
 
 
@@ -265,3 +268,20 @@ def test_transcribed_results_join_trends_without_double_counting(client, test_us
     # A catalog default is not the laboratory's documented interval, so no interval is drawn.
     assert creatinine["points"][1]["reference_low"] is None and creatinine["points"][1]["lab_report_id"] is not None
     assert creatinine["analysis"]["n"] == 2 and creatinine["analysis"]["status"] == "COMPUTED"
+
+
+def test_today_is_accepted_for_users_whose_date_is_ahead_of_the_server(client, test_users, monkeypatch):
+    """01:30 on 2 January in India is still 1 January on a server that runs on UTC."""
+    monkeypatch.setattr(entities, "utc_now", lambda: datetime(2040, 1, 1, 20, 0, tzinfo=timezone.utc))
+    headers = get_auth_headers(test_users["clinician_a"])
+    case = client.post("/api/v1/cases", json={"pseudonymous_id": "CASE-LOCAL-DATE"}, headers=headers).json()
+
+    def lab(day):
+        return client.post(f"/api/v1/cases/{case['id']}/lab-reports", headers=headers, json={"collection_date": day, "results": [{"code": "CREAT", "value": 1.0}]}).status_code
+
+    def born(day, revision):
+        return client.post(f"/api/v1/cases/{case['id']}/demographics", headers=headers, json={
+            "expected_revision": revision, "sex": "F", "date_of_birth": day, "source_file_id": None, "reason": "Synthetic newborn fixture."}).status_code
+
+    assert (lab("2040-01-02"), lab("2040-01-03")) == (201, 400)
+    assert (born("2040-01-02", 0), born("2040-01-03", 1)) == (201, 422)

@@ -13,12 +13,14 @@ import os
 import re
 import secrets
 from pathlib import Path
-from typing import Tuple
+from typing import Optional, Tuple
 from fastapi import HTTPException, UploadFile, status
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.config import UPLOAD_DIR, MAX_UPLOAD_SIZE_BYTES, MAX_IMAGE_UPLOAD_SIZE_BYTES, ALLOWED_EXTENSIONS, ALLOWED_MIME_TYPES
 from app.services import upload_store
-from app.models.entities import ModalityType
+from app.models.entities import ModalityType, UploadedFile
 
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".bmp", ".dcm", ".nii", ".nii.gz", ".nrrd", ".mha", ".mp4", ".avi", ".svs", ".tif", ".tiff", ".ndpi")
 VIDEO_EXTENSIONS = (".mp4", ".avi")
@@ -183,6 +185,27 @@ def validate_complete_content(ext: str, path: Path) -> None:
             json.loads(path.read_text(encoding="utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="JSON upload does not parse as UTF-8 JSON.")
+
+
+def stored_duplicate(db: Session, case_id: int, file_hash: str, modality: Optional[ModalityType] = None) -> Optional[UploadedFile]:
+    """The case's stored copy of these bytes, if the latest version of that document is still active.
+
+    A replaced copy still counts, so uploading it again does not bring superseded values back into the case. After a
+    withdrawal nothing is reused: the withdrawn record stays as it is, and the upload becomes a new record.
+    On PostgreSQL the bytes stay reserved for the case until the caller commits, so two requests cannot both store them."""
+    if db.get_bind().dialect.name == "postgresql" and not db.scalar(
+            text("SELECT pg_try_advisory_xact_lock(hashtextextended(:key, 0))"), {"key": f"upload:{case_id}:{file_hash}"}):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The same file is being uploaded to this case. Try again in a moment.")
+    query = db.query(UploadedFile).filter(UploadedFile.case_id == case_id, UploadedFile.file_hash == file_hash)
+    if modality is not None:
+        query = query.filter(UploadedFile.modality == modality)
+    for copy in query.order_by(UploadedFile.id):
+        latest = copy
+        while latest.superseded_by_file_id is not None:
+            latest = db.get(UploadedFile, latest.superseded_by_file_id)
+        if latest.withdrawn_at is None:
+            return copy
+    return None
 
 
 async def save_uploaded_file(upload_file: UploadFile, *, read_as_report: bool = False) -> Tuple[str, str, str, int, ModalityType]:

@@ -13,7 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db, is_unique_violation
-from app.models.entities import AuditEvent, ReviewedDemographics, UploadedFile, User
+from app.models.entities import AuditEvent, ReviewedDemographics, UploadedFile, User, latest_local_date
 from app.request_context import get_request_id
 from app.services.auth import get_current_user, verify_case_access
 
@@ -36,7 +36,7 @@ class DemographicsInput(BaseModel):
     @field_validator("date_of_birth")
     @classmethod
     def not_future(cls, value):
-        if value is not None and value > date.today():
+        if value is not None and value > latest_local_date():
             raise ValueError("Date of birth cannot be in the future.")
         return value
 

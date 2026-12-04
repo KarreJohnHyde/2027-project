@@ -3,7 +3,7 @@ SQLAlchemy database models for MedTwin Research Framework.
 Implements the entity-relationship schema defined in Section IX (Fig. 5) of the IEEE manuscript.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import enum
 from uuid import uuid4
 from sqlalchemy import (
@@ -17,6 +17,11 @@ from app.database import Base
 
 def utc_now():
     return datetime.now(timezone.utc)
+
+
+def latest_local_date() -> date:
+    """The latest calendar date anywhere (UTC+14). A user's own "today" can be a day ahead of the server's."""
+    return (utc_now() + timedelta(hours=14)).date()
 
 
 class UserRole(str, enum.Enum):

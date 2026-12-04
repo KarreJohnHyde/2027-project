@@ -1,5 +1,7 @@
 # MedTwin 2.0 — Current Capability and Evidence Matrix (2026-11-23)
 
+> **Dated record.** Later figures are in the README's [current status](../../README.md#current-status-5-december-2026): 551 rights entries need review and the report reader is `rules-v2.1.3`.
+
 **Source-grounded truth ledger (WP-0 / V6 Section 1).** Generated from live observed repository artifacts on `2026-11-23` (`feature/medtwin-2-integration`, registry SHA-256 `d79ba8db292f0782…`, readiness audit UTC `2026-11-23T07:34:04+00:00`). See also `docs/research/MODEL_98_PERCENT_FEASIBILITY_AND_ROADMAP.md`.
 
 ## Executive Orthogonal Summary

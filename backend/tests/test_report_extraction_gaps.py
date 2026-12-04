@@ -81,6 +81,43 @@ def test_prefixed_urine_rows_count_and_other_specimens_and_pages_end_the_section
     assert len(extract_qualitative_results(text, page_starts=[0, text.index("PAGE TWO")])) == 1
 
 
+def test_a_urine_report_continued_on_the_next_page_is_read_on_both_pages():
+    text = "URINE ROUTINE\nProtein   Nil\nPAGE TWO\nUrine Deposits\nRBC 1.2 cells/hpf 0-2\nPus cells 0.0 cells/hpf 0-5\nCasts Occasional ABSENT\n"
+    rows = {item["entity"]: item for item in extract_qualitative_results(text, page_starts=[0, text.index("PAGE TWO")])}
+    assert set(rows) == {"Urine protein", "Urine red cells", "Urine pus cells", "Urine casts"}
+    assert rows["Urine red cells"]["negation"] == "AFFIRMED"
+    # A count of zero is an absent finding; a range that starts at zero is not.
+    assert rows["Urine pus cells"]["negation"] == "NEGATED"
+    assert extract_qualitative_results("URINE ROUTINE\nPus cells 0-1 /hpf\n")[0]["negation"] == "AFFIRMED"
+
+
+def test_urine_rows_with_a_urine_prefix_and_ph_and_specific_gravity_are_read():
+    rows = {item["entity"]: item for item in extract_qualitative_results(
+        "URINE ROUTINE\nReaction(pH) 6.0 4.6-8.0\nSpecific Gravity 1.015 1.003-1.030\nUrine Ketone Absent ABSENT\nUrine Bile Salts Absent ABSENT\n"
+        "Method:protein error of pH indicator\n")}
+    assert set(rows) == {"Urine pH", "Urine specific gravity", "Urine ketones", "Urine bile pigment / bilirubin"}
+    assert rows["Urine pH"]["cues"][0]["text"] == "6.0 4.6-8.0" and rows["Urine ketones"]["negation"] == "NEGATED"
+
+
+@pytest.mark.parametrize("result,negation", [
+    ("0 /hpf", "NEGATED"), ("0.0 cells/hpf 0-5", "NEGATED"), ("0,5 cells/hpf", "AFFIRMED"), ("0.5 cells/hpf", "AFFIRMED"),
+    ("0\u20141 /hpf", "AFFIRMED"), ("0 - 1 /hpf", "AFFIRMED"), ("0 to 1 /hpf", "AFFIRMED"), ("0 1 /hpf", "AFFIRMED"),
+])
+def test_only_a_complete_zero_count_is_an_absent_urine_finding(result, negation):
+    [row] = extract_qualitative_results(f"URINE ROUTINE\nPus cells {result}\n")
+    assert row["negation"] == negation
+
+
+@pytest.mark.parametrize("line", ["Ph: [REDACTED_PHONE]", "Ph: 5550100199", "Ph: 6-5550100", "Ph: 6 5550100", "Ph: 6 - 5550100", "Reaction(pH)\n6.0", "Specific Gravity\n1.015"])
+def test_a_urine_ph_or_gravity_row_needs_its_own_number(line):
+    assert extract_qualitative_results(f"URINE ROUTINE\n{line}\n") == []
+
+
+def test_a_ph_that_is_not_labelled_as_urine_is_not_a_urine_result():
+    rows = extract_qualitative_results("URINE ROUTINE\nProtein Nil\nUrine pH 6.0\nBLOOD GAS ANALYSIS\nSample: Arterial blood\npH 7.28 7.35-7.45\n")
+    assert [(row["entity"], row["cues"][0]["text"]) for row in rows] == [("Urine protein", "Nil"), ("Urine pH", "6.0")]
+
+
 def test_a_posterior_wall_outside_the_heart_is_not_an_lv_measurement():
     assert "lvpw_diastole" not in values("Gallbladder posterior wall 3 mm thick.\n")
     assert values("LV posterior wall 1.0 cm\n")["lvpw_diastole"] == (1.0, "cm")

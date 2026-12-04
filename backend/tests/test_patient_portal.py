@@ -1,8 +1,10 @@
 """Patient and caregiver portal: own record only, reviewed results only, never the clinical API.
 All accounts and reports are synthetic test fixtures."""
 
+from datetime import datetime, timezone
+
 import pytest
-from app.models.entities import Finding, User, UserRole, VerificationStatus
+from app.models.entities import Finding, UploadedFile, User, UserRole, VerificationStatus
 from app.services.auth import get_password_hash
 from tests.conftest import get_auth_headers
 
@@ -148,3 +150,21 @@ def test_every_account_can_keep_a_personal_record(client, db_session, test_users
     first = client.post("/api/v1/portal/cases", headers=clinician)
     assert first.status_code == 201, first.text
     assert client.post("/api/v1/portal/cases", headers=clinician).json()["case_id"] == first.json()["case_id"], "one personal record per account"
+
+
+def test_a_patient_can_upload_a_withdrawn_document_again(client, db_session):
+    patient = get_auth_headers(_personal(db_session, "reupload_patient"))
+    case_id = client.post("/api/v1/portal/cases", headers=patient).json()["case_id"]
+
+    def upload():
+        response = client.post(f"/api/v1/portal/cases/{case_id}/documents", files={"file": ("labs.txt", REPORT, "text/plain")},
+                               data={"deidentified": "true"}, headers=patient)
+        assert response.status_code == 201, response.text
+        return response.json()["id"]
+
+    first = upload()
+    db_session.get(UploadedFile, first).withdrawn_at = datetime.now(timezone.utc)
+    db_session.commit()
+    second = upload()
+    documents = client.get(f"/api/v1/portal/cases/{case_id}", headers=patient).json()["documents"]
+    assert second != first and [document["id"] for document in documents] == [second]
