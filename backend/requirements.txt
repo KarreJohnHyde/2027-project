@@ -1,6 +1,8 @@
 # Runtime dependencies imported by backend/app. Keep ML wheels in the separate
 # CPU/GPU-specific requirements file so the deployment target is explicit.
 fastapi==0.159.1
+# FastAPI 0.159.1 calls get_logger() with arguments that opentelemetry-api 1.46.0 rejects.
+opentelemetry-api==1.45.2
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 SQLAlchemy==2.1.6
