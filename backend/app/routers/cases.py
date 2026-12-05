@@ -277,7 +277,7 @@ def get_case_stats(
 
     latest_fusion = db.query(MultimodalFusionRecord).filter(
         MultimodalFusionRecord.case_id == case.id
-    ).order_by(MultimodalFusionRecord.created_at.desc()).first()
+    ).order_by(MultimodalFusionRecord.created_at.desc(), MultimodalFusionRecord.id.desc()).first()
     
     from app.services.concordance_service import evaluate_report_concordance
     concordance_flags = evaluate_report_concordance(case.id, db)["discordant_count"] if reports_count and images_count else 0

@@ -90,7 +90,7 @@ def get_latest_fusion(
 
     latest_record = db.query(MultimodalFusionRecord).filter(
         MultimodalFusionRecord.case_id == case_id
-    ).order_by(MultimodalFusionRecord.created_at.desc()).first()
+    ).order_by(MultimodalFusionRecord.created_at.desc(), MultimodalFusionRecord.id.desc()).first()
 
     if not latest_record:
         return None

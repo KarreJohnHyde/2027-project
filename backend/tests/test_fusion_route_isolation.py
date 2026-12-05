@@ -38,3 +38,30 @@ def test_latest_fusion_is_null_before_any_run_and_then_the_newest_run_of_that_ca
     assert latest["case_id"] == case_a and latest["id"] in (first, second) and latest["id"] == max(first, second)
     assert latest["fused_prediction"] is None
     assert client.get(f"/api/v1/cases/{case_a}/fusion/results/999999", headers=alice).status_code == 404
+
+
+def test_runs_with_the_same_timestamp_resolve_to_the_newest_run(client, test_users, db_session):
+    # created_at comes from the system clock; on Windows two quick runs can get the same value.
+    from app.models.entities import MultimodalFusionRecord
+
+    alice = get_auth_headers(test_users["clinician_a"])
+    case_id = _case(client, alice, "SYNTHETIC-FUSION-TIE")
+    first = client.post(f"/api/v1/cases/{case_id}/fusion", headers=alice).json()["id"]
+    second = client.post(f"/api/v1/cases/{case_id}/fusion", headers=alice).json()["id"]
+    db_session.get(MultimodalFusionRecord, second).created_at = db_session.get(MultimodalFusionRecord, first).created_at
+    db_session.flush()
+    assert client.get(f"/api/v1/cases/{case_id}/fusion", headers=alice).json()["id"] == max(first, second)
+
+
+def test_case_stats_report_the_status_of_the_newest_run_when_timestamps_tie(client, test_users, db_session):
+    from app.models.entities import EvidenceStatus, MultimodalFusionRecord
+
+    alice = get_auth_headers(test_users["clinician_a"])
+    case_id = _case(client, alice, "SYNTHETIC-FUSION-STATS-TIE")
+    first = client.post(f"/api/v1/cases/{case_id}/fusion", headers=alice).json()["id"]
+    second = client.post(f"/api/v1/cases/{case_id}/fusion", headers=alice).json()["id"]
+    older, newer = db_session.get(MultimodalFusionRecord, first), db_session.get(MultimodalFusionRecord, second)
+    assert older.fused_status == EvidenceStatus.ABSTAIN  # an empty case abstains
+    newer.created_at, newer.fused_status = older.created_at, EvidenceStatus.NOT_RUN
+    db_session.flush()
+    assert client.get(f"/api/v1/cases/{case_id}/stats", headers=alice).json()["fusion_status"] == "NOT_RUN"
