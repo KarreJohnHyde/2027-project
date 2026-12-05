@@ -7,6 +7,16 @@ Ordered blocker board. Each row gives its evidence path and current verdict. No 
 - `BLOCKED_*` names the gate that blocks the item.
 - `NOT_VALIDATED` means the item exists, but its quality is not shown.
 
+## Release and list-order fixes · 5 December 2026
+
+Claude Code released `dd45c6c` under the owner's release authorization, then fixed list orderings that depended on how the database returned tied rows. [Baseline and backlog](2026-12-05/REPOSITORY_BASELINE_AND_BACKLOG.md)
+
+| Priority and owner | Work and status | Evidence and next action |
+| --- | --- | --- |
+| P0 · Claude Code | **Released.** Public `main` was fast-forwarded from `ce41ff4` to `dd45c6c` without force. The release adds the fusion tie-breaker (`85aa43bafc`) and cross-spawn 7.1.2 for GHSA-w3gc-668g-rf8f (`69f6acd957`) to the 4 December work. | The privacy scan of the candidate was clean. [CI #42](https://github.com/KarreJohnHyde/2027-project/actions/runs/47482309250) passed all six jobs on the branch and [CI #43](https://github.com/KarreJohnHyde/2027-project/actions/runs/47486179093) passed them on `main`. The private gate passed: 2,979 backend tests with 5 permitted skips, with disposable PostgreSQL 16.16 serving the PostgreSQL-specific tests, and 1,086 scripts tests with 10 subtests. Vercel deployed both services, and live checks with a synthetic guest passed. Guest requests sometimes reach an instance that does not know the session (LIVE-01, owner configuration). The revert reference is `ce41ff4`. |
+| P1 · Claude Code | **Local, not published.** List order no longer depends on how the database returns ties: five newest-first lists, the default comparison pair, the case timeline and workflow, and four pages (ORD-01). | `27fbe4fd10`. Each test failed before its fix: five on SQLite, three on portable PostgreSQL 16.16, where a corrected examination date returned `[2, 1, 3]`, and one frontend test. Codex review: PASS WITH COMMENTS, twice; its findings are fixed. **Next:** include it in the next public candidate. |
+| P2 · Claude Code | Checked every tracked file at `69f6acd957` with an automated check that fits its format. | 2,001 inspected, 26 metadata only, 2 not inspected and no check failures. The findings and the ordered backlog are in the baseline record. |
+
 ## Whole-body integration on 26 November 2026
 
 | Item | Current result | Evidence |
