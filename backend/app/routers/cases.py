@@ -536,7 +536,7 @@ def get_case_timeline(
     case = verify_case_access(case_id, current_user, db, access="read")
     exams = db.query(Examination).filter(
         Examination.case_id == case.id
-    ).order_by(Examination.exam_date.asc()).all()
+    ).order_by(Examination.exam_date.asc(), Examination.id.asc()).all()
 
     timeline = []
     for ex in exams:

@@ -126,7 +126,7 @@ class ComparisonService:
         exams = (
             db.query(Examination)
             .filter(Examination.case_id == case.id)
-            .order_by(Examination.exam_date.asc())
+            .order_by(Examination.exam_date.asc(), Examination.id.asc())
             .all()
         )
         if len(exams) < 2:

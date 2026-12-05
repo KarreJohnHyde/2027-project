@@ -61,7 +61,7 @@ def evaluate_prognosis(payload: ScenarioRequest, db: Session = Depends(get_db), 
 @router.get("/cases/{case_id}/prognosis-evaluations")
 def list_prognosis_evaluations(case_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     verify_case_access(case_id, current_user, db, access="read")
-    rows = db.query(PrognosisEvaluation).filter(PrognosisEvaluation.case_id == case_id).order_by(PrognosisEvaluation.created_at.desc()).limit(100).all()
+    rows = db.query(PrognosisEvaluation).filter(PrognosisEvaluation.case_id == case_id).order_by(PrognosisEvaluation.created_at.desc(), PrognosisEvaluation.id.desc()).limit(100).all()
     return [
         {"id": row.id, "organ_system": row.organ_system, "intervention_id": row.intervention_id, "horizon_days": row.horizon_days, "status": row.status, "created_at": row.created_at.isoformat()}
         for row in rows

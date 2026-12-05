@@ -518,7 +518,7 @@ def list_evaluation_runs(db: Session = Depends(get_db), current_user: User = Dep
     query = db.query(EvaluationRun)
     if (not app_config.SHARED_WORKSPACE or current_user.is_guest) and current_user.role != UserRole.ADMIN:
         query = query.filter(EvaluationRun.created_by_id == current_user.id)
-    runs = query.order_by(EvaluationRun.created_at.desc()).limit(100).all()
+    runs = query.order_by(EvaluationRun.created_at.desc(), EvaluationRun.id.desc()).limit(100).all()
     response = []
     for run in runs:
         context = _stored_context(run)

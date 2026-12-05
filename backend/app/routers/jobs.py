@@ -71,7 +71,7 @@ def list_case_jobs(
     jobs = (
         db.query(InferenceRun)
         .filter(InferenceRun.case_id == case_id)
-        .order_by(InferenceRun.started_at.desc())
+        .order_by(InferenceRun.started_at.desc(), InferenceRun.id.desc())
         .limit(limit)
         .all()
     )

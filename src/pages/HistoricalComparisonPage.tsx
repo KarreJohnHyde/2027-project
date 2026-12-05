@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { GitCompareArrows } from "lucide-react";
 import { Button, Card, EmptyState, ErrorBlock, Field, PageHeader, SelectInput, SourceExcerpt, StatusBadge, Table, Unavailable } from "../components/ui";
 import { api, type LongitudinalComparisonResponse } from "../services/api";
+import { chronologicalExaminations } from "../lib/examinationOrder";
 import { errorMessage, formatDate, formatNumber, humanize } from "../lib/format";
 import { useSelectedCase, useWorkspace } from "../state/workspace";
 
@@ -21,7 +22,7 @@ function Comparison() {
   const selected = useSelectedCase()!;
   const uploads = useWorkspace((state) => state.evidence.uploads);
   const loadEvidence = useWorkspace((state) => state.loadEvidence);
-  const exams = useMemo(() => [...selected.examinations].sort((left, right) => left.exam_date.localeCompare(right.exam_date)), [selected.examinations]);
+  const exams = useMemo(() => chronologicalExaminations(selected.examinations), [selected.examinations]);
   const [priorId, setPriorId] = useState<number | null>(exams[0]?.id ?? null);
   const [currentId, setCurrentId] = useState<number | null>(exams.length > 1 ? exams[exams.length - 1].id : null);
   const [result, setResult] = useState<LongitudinalComparisonResponse | null>(null);

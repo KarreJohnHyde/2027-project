@@ -9,6 +9,7 @@ import ExaminationEvidenceLinker from "../components/ExaminationEvidenceLinker";
 import CaseWorkflowPanel from "../components/CaseWorkflowPanel";
 import { Button, Card, ErrorBlock, Hash, PageHeader, SelectInput, StatusBadge, Table, TextInput } from "../components/ui";
 import { api, type CaseMemberRole } from "../services/api";
+import { chronologicalExaminations } from "../lib/examinationOrder";
 import { errorMessage, formatBytes, formatDate, humanize } from "../lib/format";
 import { navigate } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
@@ -80,7 +81,7 @@ export default function CaseWorkspacePage() {
   const [versionReason, setVersionReason] = useState("");
   const [withdrawTarget, setWithdrawTarget] = useState<number | null>(null);
   const [withdrawReason, setWithdrawReason] = useState("");
-  const examinations = [...selected.examinations].sort((left, right) => left.exam_date.localeCompare(right.exam_date));
+  const examinations = chronologicalExaminations(selected.examinations);
   const jobsByUpload = new Map<number, number>();
   evidence.jobs.forEach((job) => jobsByUpload.set(job.upload_id, (jobsByUpload.get(job.upload_id) ?? 0) + 1));
   const modelVersions = [...new Map(evidence.jobs.map((job) => [`${job.model_name}|${job.model_version}|${job.preprocessing_version}`, job])).values()];

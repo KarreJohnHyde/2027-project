@@ -46,7 +46,7 @@ def snapshot(case: Case, db: Session) -> dict:
     findings = [f for r in runs if r.id not in superseded for f in r.findings if not f.failure_reason]
     reviews = _latest_reviews(db, {f.id for f in findings})
     pending_reviews = [f.id for f in findings if not reviews.get(f.id) or reviews[f.id].review_status not in {"CONFIRMED", "REJECTED"}]
-    exams = sorted(case.examinations, key=lambda e: e.exam_date)
+    exams = sorted(case.examinations, key=lambda e: (e.exam_date, e.id))
     linked_exam_ids = {u.examination_id for u in uploads if u.examination_id}
     history = db.query(ForecastRecord).filter(ForecastRecord.case_id == case.id).order_by(ForecastRecord.id.desc()).limit(100).all()
     estimates = [r.id for r in history if r.predicted_value is not None]

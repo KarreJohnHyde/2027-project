@@ -191,7 +191,7 @@ def anatomy_charts() -> list[dict[str, Any]]:
 def model_charts(db: Session) -> list[dict[str, Any]]:
     registry = list_models()
     statuses = Counter(model["status"] for model in registry["models"])
-    runs = db.query(EvaluationRun).order_by(EvaluationRun.created_at.desc()).limit(50).all()
+    runs = db.query(EvaluationRun).order_by(EvaluationRun.created_at.desc(), EvaluationRun.id.desc()).limit(50).all()
     run_rows = [{
         "run_id": run.id, "task_type": run.task_type, "model_id": run.model_id, "dataset": run.dataset_label, "n": run.n_samples,
         "headline": {key: value for key, value in (run.metrics.get("metrics") or {}).items() if isinstance(value, (int, float))},

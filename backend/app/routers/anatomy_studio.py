@@ -99,7 +99,7 @@ def list_registration_reviews(layer_id: Optional[str] = None, db: Session = Depe
     query = db.query(AnatomyRegistrationReview)
     if layer_id:
         query = query.filter(AnatomyRegistrationReview.layer_id == layer_id)
-    return [_serialize_review(row, db) for row in query.order_by(AnatomyRegistrationReview.created_at.desc()).all()]
+    return [_serialize_review(row, db) for row in query.order_by(AnatomyRegistrationReview.created_at.desc(), AnatomyRegistrationReview.id.desc()).all()]
 
 
 @router.post("/anatomy/registration-reviews", status_code=status.HTTP_201_CREATED)

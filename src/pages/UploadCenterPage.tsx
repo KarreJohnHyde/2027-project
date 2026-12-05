@@ -3,6 +3,7 @@ import { CheckCircle2, FileUp, Plus, Trash2, XCircle } from "lucide-react";
 import { CreateExaminationDialog } from "../components/CaseDialogs";
 import { Badge, Button, Card, Field, PageHeader, SelectInput, StatusBadge, Table } from "../components/ui";
 import { api, type Case, type UploadedFile } from "../services/api";
+import { chronologicalExaminations } from "../lib/examinationOrder";
 import { errorMessage, formatBytes, formatDate, humanize } from "../lib/format";
 import { Link } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
@@ -33,7 +34,7 @@ function UploadWorkspace({ selected }: { selected: Case }) {
   const [busy, setBusy] = useState(false);
   const [examDialog, setExamDialog] = useState(false);
   const [intakeMode, setIntakeMode] = useState<IntakeMode>("COMBINED");
-  const examinations = useMemo(() => [...selected.examinations].sort((left, right) => left.exam_date.localeCompare(right.exam_date)), [selected.examinations]);
+  const examinations = useMemo(() => chronologicalExaminations(selected.examinations), [selected.examinations]);
 
   function addFiles(list: FileList | null) {
     if (!list) return;

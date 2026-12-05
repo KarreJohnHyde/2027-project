@@ -9,6 +9,7 @@ import FusionStackingPilotPanel from "../components/FusionStackingPilotPanel";
 import { Button, Card, ErrorBlock, KeyValue, Metric, PageHeader, StatusBadge, Table, Unavailable } from "../components/ui";
 import { api } from "../services/api";
 import { Link } from "../lib/router";
+import { chronologicalExaminations } from "../lib/examinationOrder";
 import { errorMessage, formatDate, humanize } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import { useSelectedCase, useWorkspace } from "../state/workspace";
@@ -23,7 +24,7 @@ export default function MultimodalPage() {
   const synthesis = useAsync(() => api.getEvidenceSynthesis(selected.id), [selected.id, evidenceVersion]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const exams = [...selected.examinations].sort((left, right) => left.exam_date.localeCompare(right.exam_date));
+  const exams = chronologicalExaminations(selected.examinations);
   const shown = fusion.loading ? null : fusion.data;
 
   async function run() {
