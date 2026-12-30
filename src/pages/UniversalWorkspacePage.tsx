@@ -54,7 +54,7 @@ function SourcePreview({ upload, node }: { upload: UploadedFile | undefined; nod
     {preview && <figure><Suspense fallback={<LoadingBlock label="Loading source word review" />}><WordReview key={`${upload.id}:${page}`} uploadId={upload.id} sha256={upload.file_hash} image={preview} /></Suspense><figcaption className="mt-1 text-xs text-ink-3">Original page {page}; use source verification to inspect boxes and submit a human correction.</figcaption></figure>}
     {upload.modality === "IMAGE" && /\.(png|jpe?g|bmp)$/i.test(upload.filename) && <Suspense fallback={<LoadingBlock label="Loading selected image evidence" />}><SourceResearch uploadId={upload.id} findingId={node?.finding_id ?? null} /></Suspense>}
     {failure && <ErrorBlock message={failure} />}
-    <Link to={upload.modality === "REPORT" ? `/documents/verify?upload=${upload.id}` : "/imaging"} className="inline-flex items-center gap-1 text-sm text-accent-text hover:underline">Open source and reviewer controls <ArrowUpRight size={14} /></Link>
+    <Link to={upload.modality === "REPORT" ? `/documents/verify?upload=${upload.id}` : `/imaging?upload=${upload.id}`} className="inline-flex items-center gap-1 text-sm text-accent-text hover:underline">Open source and reviewer controls <ArrowUpRight size={14} /></Link>
   </div>;
 }
 

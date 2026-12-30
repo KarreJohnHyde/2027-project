@@ -5,14 +5,14 @@
   "corrections": [
     "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
   ],
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "gi_kvasir_v2_classifier",
   "task_id": "kvasir-v2-8class",
   "approvals": {
     "design": "Proposed under MedTwin V9 §6 (nearest-to-0.98 program) on 2026-11-24.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~1.5-3.0 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 within the 70-hour aggregate GPU ceiling (all 15 V9 protocols); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Development runs of convnext_tiny and efficientnet_b2 only; selection and calibration on validation; no test access.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -22,7 +22,14 @@
     "manifest_sha256": "fbbeacd0b46d0b11a16cbbf26e639090318302f1d9ec558660c620781d45f44d",
     "train_val_diagnostics": "5,599 train (5,580 groups) / 1,199 val (1,197 groups), 0 group overlap; balanced 699-700 train and 149-150 val per class across 8 classes.",
     "test_split_status": "TEST_EXPOSED_SECONDARY",
-    "test_split_note": "1,202 test images previously scored (Acc 0.926, AUROC 0.995). All tuning on val only; external multi-centre GI classification validation required."
+    "test_split_note": "1,202 test images previously scored (Acc 0.926, AUROC 0.995). All tuning on val only; external multi-centre GI classification validation required.",
+    "curated_manifest": {
+      "path": "_derived/datasets/kvasir-v2-8class/samples.pixel-curated-2026-12-10.csv",
+      "sha256": "2e30308a9094486492c861d2fe7b7a8f9ea00b0e5526735b762d24ff1993fa52",
+      "pixel_audit": "artifacts/development/kvasir-v2-pixel-curation-20261210/report.json",
+      "pixel_audit_sha256": "d106c9cc3f7700417fcd3ca000bd1b95cd683dd95cbeb4d1c822875dfdb02bfc",
+      "rule": "owner's standing approval of 2026-12-09 for leakage and duplicate corrections; test rows unchanged"
+    }
   },
   "baseline": {
     "checkpoint_sha256": "6d7494d19e52c0b5462f90637e35f474d9db1950217e5a40e95cda4bec27a8e4",
@@ -35,8 +42,15 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["convnext_tiny", "efficientnet_b2", "swin_tiny_patch4_window7_224"],
-    "input_resolution_px": [288, 384],
+    "candidates": [
+      "convnext_tiny",
+      "efficientnet_b2",
+      "swin_tiny_patch4_window7_224"
+    ],
+    "input_resolution_px": [
+      288,
+      384
+    ],
     "regularization": "label smoothing 0.05, cosine schedule, RandAugment, MixUp ablation on val",
     "estimated_gpu_hours": 2.5
   },
@@ -44,5 +58,30 @@
     "intermediate_research_gate": "accuracy >= 0.955 and macro_f1 >= 0.955 with ECE <= 0.02 and esophagitis/z-line confusion reduction",
     "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 (documenting irreducible inter-rater z-line vs grade-A esophagitis boundary ceiling if capped)",
     "external_validation_required": true
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-10",
+    "training_code_commit": "aa5094a049457512aa3d2720cb14257aa87d7c71",
+    "training_code_sha256": {
+      "ml_training/classification_development.py": "3b8276e0a3dd668b29d58c159606708f2d0d21a3535edd77b915cf3d6873beb2",
+      "ml_training/classify.py": "06651b3af2c27e293052b85e6e9776b956b8ac0e6dc5c420d7b4d3d341b69628",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.curated_manifest; canonical manifest fbbeacd0... unchanged; 2 train rows removed (identical pixels, conflicting labels), test rows unchanged",
+    "starting_weights": {
+      "convnext_tiny": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 convnext_tiny-983f1562.pth, sha256 983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+      "efficientnet_b2": "torchvision EfficientNet_B2_Weights.IMAGENET1K_V1 efficientnet_b2_rwightman-c35c1473.pth, sha256 c35c147384e385a5bab5a8eabdabbe5a3df0487ee4a554108626ae474a5bf755"
+    },
+    "implementation": "288 px, inverse-frequency class weights (training split only), AdamW with a one-cycle schedule, temperature calibration on validation. Label smoothing, RandAugment, MixUp and the swin_tiny arm are not in this run; recorded as not done.",
+    "rights": "Kvasir v2 terms of use: research and educational purposes, citation required (dataset_registry VERIFIED, non-commercial research); torchvision ImageNet weights, non-commercial research use only",
+    "prepare_only_check": "artifacts/development/v9-kvasir-v2-8class-prepare-20261210: PREPARED_NOT_TRAINED, no fit blockers, 0 images opened",
+    "supersedes": {
+      "training_code_commit": "4a47aca03835f91ade3dcecd07a1f5e14a7bd4e1",
+      "changed": [
+        "ml_training/classification_development.py"
+      ],
+      "reason": "pinned training code changed before this run launched: classification_development.py now reloads the source snapshot when a run resumes (aa5094a049); receipts refreshed to the code that will run"
+    },
+    "refreshed_on": "2026-12-11"
   }
 }

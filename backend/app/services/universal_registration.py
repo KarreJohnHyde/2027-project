@@ -10,6 +10,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from app.services.universal_geometry import GeometryRefusal, validate_affine
+from app.services.landmark_integrity import has_duplicate_coordinates
 from app.services.universal_spatial_io import _ras_affine
 
 MAX_REGISTRATION_VOXELS = 32_000_000
@@ -51,8 +52,10 @@ def landmark_tre(matrix_moving_to_fixed: list[list[float]], landmarks: list[dict
         raise GeometryRefusal("LANDMARK_COUNT_INVALID", "Provide 3–100 paired held-out physical landmarks, or none. Landmarks are not used by the optimizer.")
     fixed = np.asarray([p["fixed_ras_mm"] for p in landmarks], dtype=float)
     moving = np.asarray([p["moving_ras_mm"] for p in landmarks], dtype=float)
-    if fixed.shape != (len(landmarks), 3) or not np.isfinite(fixed).all() or not np.isfinite(moving).all():
+    if fixed.shape != (len(landmarks), 3) or moving.shape != fixed.shape or not np.isfinite(fixed).all() or not np.isfinite(moving).all():
         raise GeometryRefusal("LANDMARK_COORDINATES_INVALID", "Landmarks must contain finite RAS-mm coordinates.")
+    if has_duplicate_coordinates(fixed) or has_duplicate_coordinates(moving):
+        raise GeometryRefusal("DUPLICATE_LANDMARK_COORDINATES", "Each held-out location must be unique in both source frames.")
     if np.linalg.matrix_rank(fixed-fixed.mean(axis=0)) < 2 or np.linalg.matrix_rank(moving-moving.mean(axis=0)) < 2:
         raise GeometryRefusal("LANDMARK_GEOMETRY_DEGENERATE", "Landmarks must include at least three noncollinear locations.")
     matrix = validate_affine(matrix_moving_to_fixed)
@@ -63,6 +66,7 @@ def landmark_tre(matrix_moving_to_fixed: list[list[float]], landmarks: list[dict
             "used_for_optimization": False, "independent_clinical_validation": False,
             "before_mm": before_mm.tolist(), "after_mm": after_mm.tolist(),
             "before_mean_mm": float(before_mm.mean()), "after_mean_mm": float(after_mm.mean()),
+            "after_median_mm": float(np.median(after_mm)), "after_rms_mm": float(np.sqrt(np.mean(after_mm ** 2))),
             "after_max_mm": float(after_mm.max()), "after_p95_mm": float(np.percentile(after_mm, 95)),
             "semantics": "TRE on the supplied correspondences only. A low error here does not establish clinical accuracy, disease localization or independent annotator agreement."}
 

@@ -1,0 +1,47 @@
+{
+ "schema": "medtwin.checkpoint-reproduction.v1",
+ "model_id": "tabular_breast_fna_uci",
+ "checkpoint_sha256": "49fdb2adbfa5b076e176b8d6ea4a4ff298d4ad37584b9263121002964d6edd3a",
+ "dataset_version": "698f9064cb3927973dd96ee9f3950e3103f64ff87b0e84898a09b567e792fd02",
+ "method": "REFIT",
+ "initial_state": "NEW_ESTIMATOR",
+ "code": {
+  "commit": "0b7edccfe59c69114652b23e8e3f116b76ab0723",
+  "files_sha256": {
+   "ml_training/tabular.py": "283d2cface073a19beb7aab3e98c9d050b478350f2bffc841e8c23fe20900622"
+  }
+ },
+ "source_files_sha256": {
+  "uci-17-breast.zip": "bc154869ef13f753f9e2b5a17e248cfe1ba4b6721db7c4da9f4880e40b05d3af"
+ },
+ "rebuilt": {
+  "validation_auroc": {
+   "logistic_C0.01": 1.0,
+   "logistic_C0.1": 1.0,
+   "logistic_C1.0": 0.9968374446552815,
+   "logistic_C10.0": 0.9765970904490828,
+   "gradient_boosting_depth3_lr0.05": 0.9974699557242253,
+   "gradient_boosting_depth3_lr0.1": 0.9968374446552815,
+   "gradient_boosting_depthNone_lr0.05": 0.9974699557242253,
+   "gradient_boosting_depthNone_lr0.1": 0.9974699557242253
+  },
+  "rows_fitted": {
+   "train": 406,
+   "val": 82
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "numpy": "2.5.2",
+  "pandas": "3.1.0",
+  "scikit-learn": "1.9.1",
+  "torch": "2.14.1+cu130",
+  "monai": "1.6.1"
+ },
+ "parameters_compared": 167,
+ "max_absolute_difference": 0.0,
+ "settings_differing": [
+  ".pipeline.steps[0][1].transformers[1][1].steps[1][1].sparse_output"
+ ],
+ "held_out_test_evaluated": false
+}

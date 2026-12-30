@@ -27,20 +27,25 @@ def world_surfaces(output: dict, contract: dict, provenance: dict) -> dict:
         matrix = np.asarray(lps_to_ras(matrix))
     elif contract.get("coordinate_frame") != "RAS_MM":
         raise GeometryRefusal("SOURCE_FRAME_UNAVAILABLE", "Only explicit RAS/LPS millimetre source frames are supported.")
-    result = structure_surfaces(output)
+    result = structure_surfaces(output, round_for_display=False)
     if not result["surfaces"]:
         raise GeometryRefusal("EMPTY_MASK", "No nonempty structure large enough for surface extraction exists.")
+    determinant = float(np.linalg.det(matrix[:3, :3]))
+    voxel_ml = abs(determinant) / 1000
     count = 0
     for surface in result["surfaces"]:
         voxels = np.asarray(surface["vertices_mm"], dtype=float).reshape(-1, 3) / spacing
         points = (np.c_[voxels, np.ones(len(voxels))] @ matrix.T)[:, :3]
         faces = np.asarray(surface["faces"], dtype=np.uint32).reshape(-1, 3)
-        if np.linalg.det(matrix[:3, :3]) < 0:
+        # The binary-mask mesher's descent ordering is inward for right-handed
+        # cross products. A reflected source affine already reverses that winding.
+        if determinant > 0:
             faces = faces[:, [0, 2, 1]]
         count += len(faces)
         if count > 2_000_000 or not np.isfinite(points).all():
             raise GeometryRefusal("MESH_RESOURCE_LIMIT", "Mesh exceeds the bounded finite geometry budget.")
         surface.update(vertices_mm=points.ravel().tolist(), faces=faces.ravel().tolist(),
+                       stored_volume_ml=surface["volume_ml"], volume_ml=surface["voxels"] * voxel_ml,
                        bounds_ras_mm=[points.min(axis=0).tolist(), points.max(axis=0).tolist()],
                        label_status="MODEL_PREDICTED_LABEL_NOT_CLINICIAN_CONFIRMED")
     all_bounds = np.array([s["bounds_ras_mm"] for s in result["surfaces"]])
@@ -51,7 +56,7 @@ def world_surfaces(output: dict, contract: dict, provenance: dict) -> dict:
                   registration_status="REGISTRATION_UNAVAILABLE", source=provenance,
                   voxel_to_ras_mm=matrix.tolist(), ras_mm_to_gltf_metres=RAS_MM_TO_GLTF_METRES.tolist(),
                   native_shape_ijk=output["volume_shape_ijk"],
-                  semantics="Predicted mask surfaces in the coded source frame; not registered to a reference atlas. Surface vertices retain the existing mesher's 0.01 mm spacing-grid rounding. Not clinically validated.")
+                  semantics="Research surfaces of the predicted mask in its native scan frame. Volume is the mask voxel count multiplied by the source affine voxel volume. Atlas registration and clinical validation are unavailable.")
     return result
 
 
@@ -59,7 +64,7 @@ def glb(surfaces: dict) -> bytes:
     if surfaces.get("frame") != "RAS_MM" or surfaces.get("source_frame_status") != "SOURCE_FRAME_VERIFIED":
         raise GeometryRefusal("SOURCE_FRAME_UNAVAILABLE", "A verified native-frame surface is required.")
     binary = bytearray()
-    document = {"asset": {"version": "2.0", "generator": "MedTwin source-bound research mesher v1"},
+    document = {"asset": {"version": "2.0", "generator": "MedTwin source-bound research mesher v2"},
                 "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [], "buffers": [], "bufferViews": [], "accessors": [],
                 "extras": {k: surfaces[k] for k in ("representation_status", "source_frame_status", "registration_status", "source", "voxel_to_ras_mm", "ras_mm_to_gltf_metres", "structures_without_surface", "marching_cubes_step_voxels", "semantics")}}
     def accessor(array, kind, component, target):
@@ -81,7 +86,8 @@ def glb(surfaces: dict) -> bytes:
         index = len(document["nodes"])
         document["scenes"][0]["nodes"].append(index)
         document["nodes"].append({"name": surface["structure"], "mesh": index,
-            "extras": {"source_label_id": surface["class_index"], "label_status": surface["label_status"], "bounds_ras_mm": surface["bounds_ras_mm"]}})
+            "extras": {"source_label_id": surface["class_index"], "label_status": surface["label_status"],
+                       "bounds_ras_mm": surface["bounds_ras_mm"], "source_mask_volume_ml": surface["volume_ml"]}})
         document["meshes"].append({"primitives": [{"attributes": {"POSITION": a}, "indices": b}]})
     document["buffers"] = [{"byteLength": len(binary)}]
     raw = json.dumps(document, separators=(",", ":"), allow_nan=False).encode()

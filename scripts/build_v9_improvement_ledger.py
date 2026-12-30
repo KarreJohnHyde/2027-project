@@ -1,10 +1,10 @@
-"""Build the complete V9 59-entry model-by-model improvement ledger & 11-item acceptance checklist.
+"""Build the V9 model-by-model improvement ledger and 11-item acceptance checklist.
 
 Strictly read-only over:
   - model_registry/models.json (47 entries)
   - docs/research/MODEL_EVALUATION_LEDGER.json (39 immutable historical records)
   - artifacts/ops-staging/model-readiness-20261123.json
-  - dataset_registry/tasks.json (83) & rights_registry/resources.json (544)
+  - rights_registry/resources.json
   - docs/validation/protocols/*.json
   - artifacts/audits/v9-train-val-diagnostics-2026-11-24.json (train/val only)
   - unregistered candidate progress logs, completed aggregate reports and checkpoint digests
@@ -909,7 +909,7 @@ def _queued_and_unbuilt_entries(root: Path = ROOT) -> list[dict[str, Any]]:
         ("muscle_us_unet_cpu_r1", "QUEUED_PROTOCOL", "semantic_segmentation", "skeletal muscle (US)", "U-Net CPU (muscle-ultrasound-cpu-v1.json)", "Marzola CC BY 4.0 (5676/1225/1268)", "Mean Dice > 0.98", "BLOCKED_BY_COMPUTE", "Decision D1 (~2 h CPU, AWAITING_OWNER_APPROVAL)", "External multi-centre muscle ultrasound cohort."),
         ("nerve_median_us_unet_cpu_r1", "QUEUED_PROTOCOL", "semantic_segmentation", "median nerve (US)", "U-Net CPU (nerve-median-ultrasound-cpu-v1.json)", "BiElast-CTS CC BY 4.0 (87/30/30)", "Mean Dice > 0.98", "BLOCKED_BY_COMPUTE", "Decision D1 (~1 h CPU, AWAITING_OWNER_APPROVAL)", "Patient-ID-grouped external CTS nerve US cohort."),
         ("kvasir-capsule-small-bowel-v1", "QUEUED_PROTOCOL", "image_classification", "small bowel (Kvasir-Capsule)", "Image classifier CPU (kvasir-capsule-small-bowel-v1.json)", "Kvasir-Capsule (43 videos, 11 classes)", "Bal. Acc & Macro F1 > 0.98", "BLOCKED_BY_COMPUTE", "Decision D1 (~4-6 h CPU, AWAITING_OWNER_APPROVAL)", "Procedure-separated external capsule endoscopy validation."),
-        ("standalone_clinical_bert", "UNBUILT_PATHWAY", "clinical_nlp_ner_assertion", "clinical text (BERT)", "BertClinicalTagger (ml_training/clinical_bert.py)", "NONE (0 standalone BERT weights, 0 annotated corpus)", "Span & Assertion F1 > 0.98", "BLOCKED_BY_DEPENDENCY", "Decision 4A: BiomedNLP-BiomedBERT (~440 MB) + licensed annotated corpus", "Patient/document-disjoint annotated clinical report benchmark."),
+        ("standalone_clinical_bert", "UNBUILT_PATHWAY", "clinical_nlp_ner_assertion", "clinical text (BERT)", "BertClinicalTagger (ml_training/clinical_bert.py)", "NONE (no approved clinical-report checkpoint)", "Span & Assertion F1 > 0.98", "BLOCKED_BY_DEPENDENCY", "Decision 4A: BiomedNLP-BiomedBERT (~440 MB) + licensed annotated corpus", "Patient/document-disjoint annotated clinical report benchmark."),
         ("eeg_abnormality_classifier", "UNBUILT_PATHWAY", "eeg_classification", "neurophysiology (EEG)", "EDF reader only (backend/app/services/edf_reader.py)", "NONE (epileptic-seizure-csv deleted unlicensed 2026-11-06)", "Patient-disjoint AUROC/F1 > 0.98", "BLOCKED_BY_DATA", "Decision 4C: Licensed TUH Abnormal EEG Corpus + bounded protocol", "Patient-disjoint external routine EEG cohort with false-alarm rate/h."),
         ("l2_l3_3d_registration", "UNBUILT_PATHWAY", "3d_registration", "whole-body 3D digital twin", "L1 Blender/GLB + native surfaces only (ThreeCanvas.tsx)", "10 systems, 43 variants, 3,898 structures; no L2/L3 landmarks", "TRE (mm) <= threshold [METRIC_NOT_COMPARABLE to %]", "METRIC_NOT_COMPARABLE", "Acquire landmark-annotated paired CT/MRI cohort before L2/L3 code", "Independently annotated landmark TRE (mm) & surface error cohort."),
         ("learned_longitudinal_forecasting", "UNBUILT_PATHWAY", "disease_progression_forecasting", "multi-system longitudinal", "Descriptive persistence/linear baselines (forecast.py)", "LONGITUDINAL_DATASET_UNAVAILABLE", "Horizon MAE/C-index/Brier [METRIC_NOT_COMPARABLE to %]", "BLOCKED_BY_DATA", "Acquire multi-visit longitudinal outcomes dataset + temporal split", "Temporal external longitudinal validation cohort."),
@@ -955,22 +955,34 @@ def _queued_and_unbuilt_entries(root: Path = ROOT) -> list[dict[str, Any]]:
 
 
 def build_acceptance_checklist(
-    asset_audit: dict[str, Any] | None,
-    readiness: dict[str, Any] | None,
     entries: list[dict[str, Any]],
+    rights_records: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     held_out_met = sum(1 for e in entries if e["scientific_readiness_v9"] in {"TARGET_MET_ON_HELD_OUT_TEST", "TARGET_MET_WITH_EXTERNAL_VALIDATION"})
     ext_validated = sum(1 for e in entries if e["scientific_readiness_v9"] == "TARGET_MET_WITH_EXTERNAL_VALIDATION")
+    rights_review_required = sum(record.get("approval_status") == "REVIEW_REQUIRED" for record in rights_records)
     return [
-        {"id": 1, "item": "Every required medical dataset and annotation verified", "status": "PARTIAL", "evidence": "tasks.json 83 entries reconciled (40 VERIFIED_PRESENT, 43 INTENTIONALLY_ABSENT post-2026-11-06; rsna-ich-25d EMPTY_DEFERRED; brain-ct-hemorrhage-binary deleted).", "blocker": "Missing licensed EEG, BERT annotated corpus, and longitudinal datasets."},
+        {"id": 1, "item": "Every required medical dataset and annotation verified", "status": "PARTIAL", "evidence": "tasks.json 83 entries reconciled (40 VERIFIED_PRESENT, 43 INTENTIONALLY_ABSENT post-2026-11-06; rsna-ich-25d EMPTY_DEFERRED; brain-ct-hemorrhage-binary deleted).", "blocker": "Missing licensed EEG, an independently annotated clinical-report corpus for BERT, and longitudinal datasets."},
         {"id": 2, "item": "All canonical checkpoints present and loadable", "status": "CONFIRMED", "evidence": "37/37 canonical SHA-256 checkpoints verified intact; 34/34 loadable serving models + 3/3 third-party gated bundles load without error (4 WEIGHTS_MISSING + 1 UNSUPPORTED adapters by design).", "blocker": None},
         {"id": 3, "item": "Every supported inference pathway tested end to end", "status": "CONFIRMED", "evidence": "29 PASS/PASS E2E + 8 gated/restricted contracts; 0/47 registry entries untested (test_image_2d_serving_contracts.py, test_non_2d_serving_contracts.py, test_abstention_and_series_refusal_contracts.py).", "blocker": None},
-        {"id": 4, "item": "All required NLP, BERT and OCR components implemented", "status": "PARTIAL", "evidence": "RapidOCR 3 ONNX sessions, clinical_rules_v1, WSL scispaCy/medSpaCy, and RadGraph-XL verified on CPU; clinical_bert.py unit-tested.", "blocker": "0 standalone BERT weights/corpus; medcat_adapter WEIGHTS_MISSING; BiomedCLIP KNOWN_UNAVAILABLE on transformers 5.22.2."},
-        {"id": 5, "item": "Every medical model independently evaluated", "status": "NOT_CONFIRMED", "evidence": f"0/{len(entries)} entries externally validated ({ext_validated} TARGET_MET_WITH_EXTERNAL_VALIDATION); only single-cohort CQ500 & LUNA16 external checks exist.", "blocker": "Requires multi-site external clinical cohorts across all 59 entries."},
+        {
+            "id": 4, "item": "All required NLP, BERT and OCR components implemented", "status": "PARTIAL",
+            "evidence": (
+                "RapidOCR, clinical_rules_v1, WSL scispaCy/medSpaCy and RadGraph-XL were verified on CPU. "
+                "Four frozen BiomedBERT Phase 1 heads completed their registered held-out literature evaluations below target. "
+                "The experimental pathway remains opt-in. "
+                "[Phase 1 evidence](../validation/protocols/evidence/biomedbert-phase1-held-out-2026-11-27.md)"
+            ),
+            "blocker": (
+                "Clinical-report NLP needs a rights-cleared independent annotated cohort and separate evaluation. "
+                "MedCAT weights and BiomedCLIP remain unavailable in the audited configuration."
+            ),
+        },
+        {"id": 5, "item": "Every medical model independently evaluated", "status": "NOT_CONFIRMED", "evidence": f"{ext_validated}/{len(entries)} entries meet the strict target with external validation. CQ500 and LUNA16 have single-cohort external checks.", "blocker": "Eligible models require independent, task-appropriate cohorts under their registered protocols."},
         {"id": 6, "item": "Greater than 98% achieved on applicable registered target metrics", "status": "NOT_CONFIRMED", "evidence": f"{held_out_met}/{len(entries)} entries meet strict >0.98 across all primary metrics (historical 0/39 immutable ledger).", "blocker": "Active V9 optimization; biological/noise ceilings prevent >0.98 on several tasks without new clinical cohorts."},
         {"id": 7, "item": "All 2D and 3D anatomical workflows validated", "status": "PARTIAL", "evidence": "L1 Blender/GLB (10 systems, 43 variants, 3,898 structures, 182 public GLBs) & native voxel surfaces tested end-to-end.", "blocker": "L2/L3 patient-to-atlas registration TRE (mm) UNVALIDATED (no landmark cohort)."},
         {"id": 8, "item": "All mandatory frontend and backend tests passing", "status": "PARTIAL", "evidence": "2026-11-26 live Edge 26/26 routes (0 console/page/HTTP errors), npm run check 0 errors, 19/19 runtime, 3/3 anatomy, 65/65 Playwright Edge E2E + 1/1 inline admission passed; latest WP-V8-003 168/168 & WP-V8-004 135/135 backend suites passed.", "blocker": "Full verification requires a committed revision, a reachable owned disposable PostgreSQL instance and at least 6.0 GiB available RAM."},
-        {"id": 9, "item": "Security, privacy, licensing and recovery checks passing", "status": "NOT_CONFIRMED", "evidence": "privacy_scan.py --tree 0 findings; 10/10 UniqueViolation guards; idx_audit_details_case_id indexed.", "blocker": "544/544 rights_registry REVIEW_REQUIRED; plaintext SQLite in dev; independent penetration test & off-host DR restore drill pending."},
+        {"id": 9, "item": "Security, privacy, licensing and recovery checks passing", "status": "NOT_CONFIRMED", "evidence": "privacy_scan.py --tree 0 findings; 10/10 UniqueViolation guards; idx_audit_details_case_id indexed.", "blocker": f"{rights_review_required}/{len(rights_records)} rights registry records require review. Plaintext SQLite is used in development. Independent security testing and an off-host restore drill are pending."},
         {"id": 10, "item": "Controlled self-update and rollback tested", "status": "CONFIRMED", "evidence": "model_lifecycle.py & model_monitoring.py disabled by default (enabled=false, auto_promote=false), rollback & hash-chain tested (110+ tests).", "blocker": "Monitoring privacy limits L3, L5-L9 still gate real-data activation by design."},
         {"id": 11, "item": "Independent scientific validation completed", "status": "NOT_CONFIRMED", "evidence": "Zero clinically activated models; external Codex review quota pending.", "blocker": "Requires independent software review + domain-expert external clinical studies."},
     ]
@@ -982,8 +994,6 @@ def build_v9_ledger(root: Path = ROOT, *, read_val_from_kidney_log: bool = True)
     rights_raw = json.loads((root / "rights_registry/resources.json").read_text(encoding="utf-8")).get("resources", [])
     readiness_path = root / "artifacts/ops-staging/model-readiness-20261123.json"
     readiness_raw = json.loads(readiness_path.read_text(encoding="utf-8")) if readiness_path.is_file() else {}
-    asset_path = root / "artifacts/audits/v8-asset-inventory-2026-11-24.json"
-    asset_raw = json.loads(asset_path.read_text(encoding="utf-8")) if asset_path.is_file() else {}
 
     records_by_id: dict[str, list[dict[str, Any]]] = {}
     for rec in ledger_raw.get("records", []):
@@ -1060,7 +1070,7 @@ def build_v9_ledger(root: Path = ROOT, *, read_val_from_kidney_log: bool = True)
     status_counts = dict(sorted(Counter(e["scientific_readiness_v9"] for e in entries).items()))
     unregistered_count = sum(1 for e in entries if e["entry_kind"] == "UNREGISTERED_CANDIDATE")
     queued_unbuilt_count = sum(1 for e in entries if e["entry_kind"] in {"QUEUED_PROTOCOL", "UNBUILT_PATHWAY"})
-    checklist = build_acceptance_checklist(asset_raw, readiness_raw, entries)
+    checklist = build_acceptance_checklist(entries, rights_raw)
     confirmed_count = sum(1 for item in checklist if item["status"] == "CONFIRMED")
 
     return {

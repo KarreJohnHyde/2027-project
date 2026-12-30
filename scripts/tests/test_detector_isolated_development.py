@@ -342,3 +342,10 @@ def test_coco_initialization_replaces_only_the_class_head_and_freezes_the_stem(t
     torch.save(MiniDetector(91, extra=True).state_dict(), path)
     with pytest.raises(ValueError, match='COCO_DETECTOR_INITIALIZATION_KEY_MISMATCH'):
         trainer.load_coco_initialization(MiniDetector(2), path)
+
+
+def test_non_default_detector_arm_needs_a_protocol(fixture):
+    f = fixture
+    for extra in (['--arch', 'retinanet_v2'], ['--anchor-profile', 'v9-small']):
+        with pytest.raises(ValueError, match='V9_ARM_REQUIRES_APPROVED_PROTOCOL'):
+            trainer.main(f.args('arm-' + extra[1]) + extra + ['--initialization', 'random'])

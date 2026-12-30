@@ -616,28 +616,39 @@ def get_volume_surfaces(run_id: int, space: Literal["voxel", "world"] = "voxel",
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found.")
     verify_case_access(run.case_id, current_user, db, access="read")
-    output = ((run.findings[0].evidence_provenance or {}).get("output")) if run.findings else None
+    provenance = (run.findings[0].evidence_provenance or {}) if run.findings else {}
+    output = provenance.get("output")
     if not output or output.get("type") != "volume_segmentation":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="VOLUME_RUN_REQUIRED: surfaces exist only for volumetric segmentation runs.")
+    from app.services.evidence_synthesis import eligible_upload
+    if not eligible_upload(run.file, run.case_id):
+        raise HTTPException(422, detail="SOURCE_WITHDRAWN_OR_SUPERSEDED: An active associated source is required.")
     try:
+        records = []
+        if "dicom_series" in provenance:
+            from app.routers.modalities import series_records
+            series = provenance["dicom_series"]
+            ids = series.get("ordered_upload_ids") if isinstance(series, dict) else None
+            if (not isinstance(ids, list) or not 2 <= len(ids) <= 2000
+                    or any(type(i) is not int or i < 1 for i in ids) or len(set(ids)) != len(ids)
+                    or ids[0] != run.file_id):
+                raise HTTPException(422, detail="SOURCE_BINDING_UNVERIFIED: The run must bind a distinct, ordered set of source slices.")
+            records = series_records(run.case_id, ids, db)
         if space == "world":
-            return native_run_surfaces(run, output, db, current_user)
+            return native_run_surfaces(run, output, provenance, records)
         return {"run_id": run.id, **volume_inference.structure_surfaces(output)}
     except ImportError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                             detail=f"DEPENDENCY_MISSING: {exc.name or 'scikit-image'} is needed for surfaces (backend/requirements-ml.txt).")
 
 
-def native_run_surfaces(run, output, db, user):
+def native_run_surfaces(run, output, provenance, records):
     from app.services import patient_mesh
     from app.services.universal_geometry import GeometryRefusal, spatial_contract
     from app.services.universal_spatial_io import source_metadata
-    from app.services.evidence_synthesis import eligible_upload
     from app.services.imaging_readers import ImagingReadError
-    if not eligible_upload(run.file, run.case_id):
-        raise HTTPException(422, detail="SOURCE_WITHDRAWN_OR_SUPERSEDED: An active associated source is required.")
-    provenance = run.findings[0].evidence_provenance or {}
-    if provenance.get("source_file_sha256") != run.file.file_hash and not provenance.get("dicom_series"):
+    if provenance.get("source_file_sha256") != run.file.file_hash and (
+            "source_file_sha256" in provenance or not provenance.get("dicom_series")):
         raise HTTPException(422, detail="SOURCE_BINDING_UNVERIFIED: The stored output must bind the original source hash.")
     source = {"case_id": run.case_id, "run_id": run.id, "upload_id": run.file_id,
               "source_file_sha256": run.file.file_hash, "mask_output_sha256": patient_mesh.mask_digest(output),
@@ -645,11 +656,15 @@ def native_run_surfaces(run, output, db, user):
     try:
         series = provenance.get("dicom_series")
         if series:
-            from app.routers.modalities import load_series, series_records
-            records = series_records(run.case_id, series["ordered_upload_ids"], db)
-            if any(not eligible_upload(record, run.case_id) for record in records):
-                raise GeometryRefusal("SOURCE_WITHDRAWN_OR_SUPERSEDED", "Every series source must be active and associated.")
-            if sorted(r.file_hash for r in records) != sorted(series["file_sha256"]):
+            from app.routers.modalities import load_series
+            ordered_hashes = [r.file_hash for r in records]
+            # Historical workers stored hashes in ascending upload ID order. Accept
+            # that encoding only for unversioned evidence, then reassemble and
+            # verify the actual bytes and geometry before exporting ordered pairs.
+            legacy_upload_order = "file_sha256_order" not in series and (
+                series["file_sha256"] == [r.file_hash for r in sorted(records, key=lambda r: r.id)])
+            if series.get("file_sha256_order", "NATIVE_SLICE_ORDER") != "NATIVE_SLICE_ORDER" or (
+                    series["file_sha256"] != ordered_hashes and not legacy_upload_order):
                 raise GeometryRefusal("SOURCE_HASH_MISMATCH", "Source series changed since inference.")
             for record in records:
                 with upload_store.materialize(Path(record.file_path)) as plain:
@@ -660,7 +675,7 @@ def native_run_surfaces(run, output, db, user):
             if report.get("ordered_upload_ids") != series["ordered_upload_ids"]:
                 raise GeometryRefusal("SOURCE_ORDER_MISMATCH", "The source series grid changed.")
             contract = spatial_contract(report, source, series=True)
-            source["series_file_sha256"] = series["file_sha256"]
+            source["series_file_sha256"] = ordered_hashes
             source["ordered_upload_ids"] = series["ordered_upload_ids"]
         else:
             with upload_store.materialize(Path(run.file.file_path)) as plain:

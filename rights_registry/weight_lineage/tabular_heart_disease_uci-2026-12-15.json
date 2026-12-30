@@ -1,0 +1,23 @@
+{
+ "schema": "medtwin.weight-lineage-record.v2",
+ "model_id": "tabular_heart_disease_uci",
+ "checkpoint_sha256": "0bd7617a0da40ff1671b9b821b77b4238d301085706a49f89982051290ee5f52",
+ "dataset_version": "1c1dfde5e192b797bb6e721f13036b3ec502f3abf0028696341c923b48ff6626",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "CHECKPOINT_REPRODUCED_FROM_REGISTERED_DATA",
+ "reproduction": {
+  "path": "rights_registry/weight_lineage/reproduction/tabular_heart_disease_uci.json",
+  "sha256": "dfbf860c416c97aea1c7c28abe622d65578052e06bdfb7a778fe40a98ea8d598"
+ },
+ "framework": "scikit-learn (logistic)",
+ "checkpoint_verified_on": "2026-12-15",
+ "run": {
+  "folder": "tabular_heart_disease_uci-20261114T071519Z",
+  "record_file": "config.json",
+  "record_sha256": "5fba42ad46c566173853ba0d0159da2704fa1504d0b2ab922805b3257c8b0090",
+  "git_commit": "111aa5324ce361ea2df782f5dd87b5201e34df59",
+  "working_tree_clean": false,
+  "resumed_from_epoch": null
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "schema_version": "medtwin.dataset-lineage-aliases.v1",
+ "notice": "Links derived training manifests and registered models whose names differ from dataset_registry/tasks.json to the registered source dataset. scripts/open_resource_audit.py rejects an alias whose target licence differs from the licence the model or protocol records (LINEAGE_ALIAS_LICENCE_MISMATCH).",
+ "derived_manifests": {
+  "msd-hippocampus": "msd-task04-hippocampus",
+  "msd-brain-tumour": "msd-task01-brain-tumour",
+  "isles22-dwi-adc": "isles-2022",
+  "pad-clinical-image": "pad-ufes-20",
+  "kits19-segmentation": "kits19-labels",
+  "rsna-ich": "rsna-ich-2019-png",
+  "nih-malaria-cell-classification": "nih-malaria-cell-images",
+  "msd-liver": "msd-task03-liver"
+ },
+ "models": {
+  "ptbxl_ecg_baseline": "ptb-xl-1.0.1",
+  "ptbxl_ecg_demographic_fusion": "ptb-xl-1.0.1",
+  "heart_failure_survival_cox": "uci-heart-failure-clinical-records",
+  "pbc_mayo_survival_cox": "uci-cirrhosis-mayo-pbc",
+  "tabular_breast_fna_uci": "uci-breast-cancer-wisconsin-diagnostic",
+  "tabular_ckd_uci": "uci-chronic-kidney-disease",
+  "tabular_diabetes_readmission_uci": "uci-diabetes-130-hospitals",
+  "tabular_heart_disease_uci": "uci-heart-disease",
+  "tabular_hepatitis_mortality_uci": "uci-hepatitis",
+  "tabular_hypothyroid_uci": "uci-thyroid-hypothyroid",
+  "tabular_liver_patient_uci": "uci-indian-liver-patient",
+  "tabular_cervical_biopsy_uci": "uci-cervical-cancer-risk-factors",
+  "tabular_parkinsons_voice_uci": "uci-parkinsons",
+  "ecg_mitbih_beat_classifier": "mitbih-arrhythmia-1.0.0"
+ }
+}

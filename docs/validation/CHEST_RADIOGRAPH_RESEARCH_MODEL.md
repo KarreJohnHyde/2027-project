@@ -15,11 +15,9 @@ Status: `READY_UNVALIDATED` when the optional package and weights are present; o
 | Anatomy | ChestX-Det PSPNet | 14 structures; lungs, heart and diaphragm are outlined |
 | Input similarity | ResNet-101 autoencoder | reconstruction error, reported only |
 
-The weights were trained by their publisher on public digital radiographs (NIH ChestX-ray14,
-PadChest, CheXpert, MIMIC-CXR, Google, OpenI, RSNA/Kaggle). MedTwin has no labelled chest
-radiographs and has not evaluated them. `scripts/fetch_cxr_weights.py` fetches them once into
-`artifacts/third_party/torchxrayvision` (not in Git); their SHA-256 are checked before loading and the
-service never downloads while serving. Install with `backend/requirements-research-cxr.txt`.
+The historical v1 bundle has three pinned SHA-256 digests. Run `python scripts/fetch_cxr_weights.py --verify-only` to check existing local bytes. Use `--weights-dir` to check an existing approved storage location in place. The command reads the files without deserializing any models. The serving adapter also verifies each digest before loading. The optional environment is defined in `backend/requirements-research-cxr.txt`.
+
+Strict-open acquisition is blocked for this bundle. The classifier and autoencoder include PadChest in their training data. BIMCV restricts the dataset to research use and requires approval for non-academic research. The exact PSPNet weight grant and training-data rights still require evidence. The project has no qualified replacement for the combined 18 findings, 14 structures and reconstruction outputs. [Upstream model identities](https://github.com/mlmed/torchxrayvision) ? [PadChest agreement](https://bimcv.cipf.es/bimcv-projects/padchest/padchest-dataset-research-use-agreement/) ? [PhysioNet MIMIC-CXR-JPG access](https://physionet.org/content/mimic-cxr-jpg/2.1.0/)
 
 ## How it runs
 

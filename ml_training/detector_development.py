@@ -10,6 +10,7 @@ if __name__ == "__main__":
 import argparse
 from collections import defaultdict
 import copy
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -57,39 +58,135 @@ def threshold_sweep(items, predictions):
             'criterion': 'maximum reused-validation F1, higher cutoff breaks equal F1', 'calibrated_probability': False}
 
 
-def build_model(min_size, max_size):
+def fixed_operating_point(items, predictions, threshold):
+    """Counts at one cutoff chosen elsewhere: only boxes scoring at or above it, matched as in threshold_sweep."""
+    kept = [[box for box in boxes if box['score'] >= threshold] for boxes in predictions]
+    return {**threshold_sweep(items, kept)['candidates'][-1], 'threshold': threshold}
+
+
+# Anchor profiles. 'v9-small' is the anchor set registered in
+# docs/validation/protocols/arcade-stenosis-highres-v9.json (training.anchor_sizes_px, training.anchor_aspect_ratios).
+ANCHOR_PROFILES = {'default': None,
+                   'v9-small': {'sizes': (8, 16, 32, 64, 128), 'aspect_ratios': (0.25, 0.5, 1.0, 2.0, 4.0)}}
+# RPN layers whose shape depends on the number of anchors per location; they cannot take COCO values when it changes.
+ANCHOR_SHAPED_RPN = ('rpn.head.cls_logits.', 'rpn.head.bbox_pred.')
+# Detector architectures; the checkpoint records the name, and serving refuses any it cannot rebuild.
+ARCHS = {'fasterrcnn_v2': 'fasterrcnn_resnet50_fpn_v2', 'retinanet_v2': 'retinanet_resnet50_fpn_v2'}
+# V9 protocol candidate each (architecture, anchor profile) runs as.
+PROTOCOL_CANDIDATES = {('fasterrcnn_v2', 'v9-small'): 'fasterrcnn_resnet50_fpn_v2_small_anchors',
+                       ('retinanet_v2', 'default'): 'retinanet_resnet50_fpn_v2_focal'}
+RETINANET_CLASS_LOGITS = ('head.classification_head.cls_logits.',)
+
+
+def build_retinanet(min_size, max_size):
+    """torchvision RetinaNet v2 (focal loss built in) with a background + target classification output."""
+    from functools import partial
+
+    from torchvision.models.detection import retinanet_resnet50_fpn_v2
+    from torchvision.models.detection.retinanet import RetinaNetClassificationHead
+
+    model = retinanet_resnet50_fpn_v2(weights=None, weights_backbone=None, min_size=min_size, max_size=max_size)
+    anchors = model.head.classification_head.num_anchors
+    model.head.classification_head = RetinaNetClassificationHead(model.backbone.out_channels, anchors, 2,
+                                                                 norm_layer=partial(torch.nn.GroupNorm, 32))
+    return model
+
+
+def build_model(min_size, max_size, anchor_profile='default', arch='fasterrcnn_v2'):
+    if anchor_profile not in ANCHOR_PROFILES: raise ValueError('UNKNOWN_ANCHOR_PROFILE')
+    if arch not in ARCHS: raise ValueError('UNKNOWN_DETECTOR_ARCH')
+    if arch == 'retinanet_v2':
+        if anchor_profile != 'default': raise ValueError('RETINANET_USES_DEFAULT_ANCHORS')
+        return build_retinanet(min_size, max_size)
     model = detect.fasterrcnn_resnet50_fpn_v2(weights=None, weights_backbone=None, min_size=min_size, max_size=max_size)
     model.roi_heads.box_predictor = detect.FastRCNNPredictor(model.roi_heads.box_predictor.cls_score.in_features, 2)
+    anchors = ANCHOR_PROFILES[anchor_profile]
+    if anchors:
+        from torchvision.models.detection.anchor_utils import AnchorGenerator
+        from torchvision.models.detection.rpn import RPNHead
+        model.rpn.anchor_generator = AnchorGenerator(tuple((size,) for size in anchors['sizes']),
+                                                     (anchors['aspect_ratios'],) * len(anchors['sizes']))
+        # torchvision's v2 RPN head uses two 3x3 convolutions; only the anchor count changes.
+        model.rpn.head = RPNHead(model.backbone.out_channels, len(anchors['aspect_ratios']), conv_depth=2)
     return model
+
+
+def validation_halves(rows, salt, *, group_field='group_id'):
+    """Use the frozen hash rule and refuse leakage across any known duplicate component."""
+    if group_field not in {'group_id', 'audit_component'}:
+        raise ValueError('INVALID_VALIDATION_GROUP_FIELD')
+    select, confirm = [], []
+    sides = {}
+    has_components = any('audit_component' in row for row in rows if row['split'] == 'val')
+    for row in rows:
+        if row['split'] != 'val': continue
+        group = str(row.get(group_field) or '').strip()
+        if not group: raise ValueError('VALIDATION_GROUP_REQUIRED')
+        even = int(hashlib.sha256(f'{salt}{group}'.encode()).hexdigest(), 16) % 2 == 0
+        for key in (('group_id', 'audit_component') if has_components else ('group_id',)):
+            identity = str(row.get(key) or '').strip()
+            if not identity:
+                raise ValueError('COMPLETE_VALIDATION_GROUP_IDENTITIES_REQUIRED')
+            if sides.setdefault((key, identity), even) != even:
+                raise ValueError(f'SELECT_CONFIRM_IDENTITY_OVERLAP:{key}')
+        (select if even else confirm).append(row)
+    return select, confirm
 
 
 COCO_TRAINABLE_BACKBONE = ('layer2', 'layer3', 'layer4')  # torchvision's default for pretrained weights (3 trainable layers)
 
 
-def cached_coco_detector_weights():
-    """torchvision's COCO-pretrained Faster R-CNN v2 from the local torch cache only, never downloaded here; the file
-    name carries the first eight hex digits of its SHA-256, as torch.hub checks it."""
-    name = Path(detect.FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1.url).name
+def cached_coco_detector_weights(arch='fasterrcnn_v2'):
+    """torchvision's COCO-pretrained detector (Faster R-CNN v2 or RetinaNet v2) from the local torch cache only, never
+    downloaded here; the file name carries the first eight hex digits of its SHA-256, as torch.hub checks it."""
+    if arch == 'retinanet_v2':
+        from torchvision.models.detection import RetinaNet_ResNet50_FPN_V2_Weights as weights
+        label, replaced = 'torchvision RetinaNet_ResNet50_FPN_V2_Weights.COCO_V1', 'head.classification_head.cls_logits (91 COCO classes -> background + target)'
+    else:
+        weights = detect.FasterRCNN_ResNet50_FPN_V2_Weights
+        label, replaced = 'torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1', 'roi_heads.box_predictor (91 COCO classes -> background + target)'
+    name = Path(weights.COCO_V1.url).name
     path = Path(torch.hub.get_dir()) / 'checkpoints' / name
     if not path.is_file(): raise FileNotFoundError('COCO_DETECTOR_WEIGHTS_NOT_IN_LOCAL_CACHE')
     digest = sha256_file(path)
     if not digest.startswith(name.rsplit('-', 1)[1].split('.')[0]): raise ValueError('COCO_DETECTOR_WEIGHTS_HASH_MISMATCH')
-    return {'weights': 'torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1', 'path': str(path), 'sha256': digest,
-            'downloads': False, 'replaced': 'roi_heads.box_predictor (91 COCO classes -> background + target)',
+    return {'weights': label, 'path': str(path), 'sha256': digest, 'downloads': False, 'replaced': replaced,
             'trainable_backbone_layers': list(COCO_TRAINABLE_BACKBONE)}
 
 
-def load_coco_initialization(model, path):
-    """Every COCO tensor except the class-specific box predictor, which stays newly initialised; then torchvision's
-    fine-tuning default: the backbone stem and layer1 do not train."""
+def load_coco_initialization(model, path, anchor_profile='default', arch='fasterrcnn_v2'):
+    """Every COCO tensor except the class-specific output layer (Faster R-CNN box predictor, RetinaNet class logits),
+    which stays newly initialised; with a non-default anchor profile the anchor-shaped RPN output layers stay newly
+    initialised too. Then torchvision's fine-tuning default: the backbone stem and layer1 do not train."""
+    if arch == 'retinanet_v2': fresh = RETINANET_CLASS_LOGITS
+    else: fresh = ('roi_heads.box_predictor.',) + (ANCHOR_SHAPED_RPN if ANCHOR_PROFILES.get(anchor_profile) else ())
     state = {key: value for key, value in torch.load(path, map_location='cpu', weights_only=True).items()
-             if not key.startswith('roi_heads.box_predictor.')}
-    result = model.load_state_dict(state, strict=False)
-    head = {key for key in model.state_dict() if key.startswith('roi_heads.box_predictor.')}
+             if not key.startswith(fresh)}
+    try: result = model.load_state_dict(state, strict=False)
+    except RuntimeError as error: raise ValueError('COCO_DETECTOR_INITIALIZATION_KEY_MISMATCH') from error
+    head = {key for key in model.state_dict() if key.startswith(fresh)}
     if result.unexpected_keys or set(result.missing_keys) != head: raise ValueError('COCO_DETECTOR_INITIALIZATION_KEY_MISMATCH')
     trainable = tuple(f'backbone.body.{layer}.' for layer in COCO_TRAINABLE_BACKBONE)
     for name, parameter in model.named_parameters():
         if name.startswith('backbone.body.') and not name.startswith(trainable): parameter.requires_grad_(False)
+
+
+def check_protocol(protocol, *, task_id, model_id, amendment_sha256, salt, anchor_profile, training, arch='fasterrcnn_v2'):
+    """A run under a registered protocol must match it; training also needs the owner's run approval recorded in it.
+    The registered anchor profile binds the Faster R-CNN arm; a protocol that names candidates must name this arm's."""
+    if protocol.get('task_id') != task_id or protocol.get('model_id') != model_id: raise ValueError('PROTOCOL_TASK_OR_MODEL_MISMATCH')
+    candidates = protocol.get('training', {}).get('candidates')
+    candidate = PROTOCOL_CANDIDATES.get((arch, anchor_profile))
+    if candidates is not None and candidate not in candidates: raise ValueError('PROTOCOL_CANDIDATE_MISMATCH')
+    split = protocol.get('data', {}).get('corrected_split')
+    if split:
+        if amendment_sha256 != split.get('amendment_record_sha256'): raise ValueError('PROTOCOL_SPLIT_AMENDMENT_MISMATCH')
+        if salt != split.get('validation_select_salt'): raise ValueError('PROTOCOL_VALIDATION_SALT_MISMATCH')
+    if arch == 'fasterrcnn_v2' and anchor_profile != protocol.get('training', {}).get('detector_anchor_profile', anchor_profile):
+        raise ValueError('PROTOCOL_ANCHOR_PROFILE_MISMATCH')
+    if training and (protocol.get('state') != 'RUNS_APPROVED' or protocol.get('runs_approved') is not True):
+        raise PermissionError(f"PROTOCOL_RUNS_NOT_APPROVED: state is {protocol.get('state')!r}; use --prepare-only to check the setup")
+    return {'protocol_id': protocol.get('protocol_id'), 'state': protocol.get('state'), 'candidate': candidate}
 
 
 def main(argv=None):
@@ -122,7 +219,19 @@ def main(argv=None):
     parser.add_argument('--max-val-samples', type=int, default=0)
     parser.add_argument('--resume-from', type=Path, help='Read an isolated prior epoch state; never overwrite it')
     parser.add_argument('--stop-after-epoch', type=int, help='Controlled interruption; planned epochs remain unchanged')
+    parser.add_argument('--anchor-profile', choices=tuple(ANCHOR_PROFILES), default='default')
+    parser.add_argument('--arch', choices=tuple(ARCHS), default='fasterrcnn_v2',
+                        help='retinanet_v2: torchvision RetinaNet v2 (focal loss, default anchors); needs --initialization coco or random')
+    parser.add_argument('--validation-select-salt', help="Select on the validation half where sha256(salt + group_id) "
+                        "is even; score the other half once, at the cutoff chosen on the select half")
+    parser.add_argument('--protocol', type=Path, help='Registered training protocol JSON; training needs its recorded run approval')
     args = parser.parse_args(argv)
+    if args.anchor_profile != 'default' and args.initialization == 'registered':
+        parser.error('A registered checkpoint uses the default anchors; use --initialization coco or random')
+    if args.arch != 'fasterrcnn_v2' and args.initialization == 'registered':
+        parser.error('The registered checkpoint is a Faster R-CNN; use --initialization coco or random')
+    if args.arch == 'retinanet_v2' and args.anchor_profile != 'default':
+        parser.error('RetinaNet uses its default anchors')
     if (min(args.epochs, args.batch_size, args.min_size, args.max_size, args.threads) < 1 or args.min_size > args.max_size
             or min(args.workers, args.max_train_samples, args.max_val_samples) < 0 or not math.isfinite(args.lr) or args.lr <= 0
             or args.stop_after_epoch is not None and not 1 <= args.stop_after_epoch <= args.epochs): parser.error('Valid positive detector settings and nonnegative sample caps required')
@@ -146,9 +255,27 @@ def main(argv=None):
     originals = {str(path): sha256_file(path) for path in (tasks_path, registry_path, manifest)}
     if amendment:
         originals[str(canonical_manifest)] = sha256_file(canonical_manifest); originals[amendment['record']] = amendment['record_sha256']
+    protocol_record = None
+    if (args.arch != 'fasterrcnn_v2' or args.anchor_profile != 'default') and not args.protocol and not args.prepare_only and not args.audit_only:
+        raise ValueError('V9_ARM_REQUIRES_APPROVED_PROTOCOL: --arch/--anchor-profile other than the default need --protocol')
+    if args.protocol:
+        protocol = json.loads(args.protocol.read_text(encoding='utf-8'))
+        protocol_record = {**check_protocol(protocol, task_id=args.task_id, model_id=args.model_id,
+            amendment_sha256=amendment and amendment['record_sha256'], salt=args.validation_select_salt,
+            anchor_profile=args.anchor_profile, training=not args.prepare_only and not args.audit_only, arch=args.arch),
+            'path': str(args.protocol), 'sha256': sha256_file(args.protocol)}
     all_rows = read_samples(manifest); check_manifest(all_rows)
     rows = detect.development_rows(all_rows, enabled=True, seed=args.seed, max_train=args.max_train_samples, max_val=args.max_val_samples)
     if not all(any(row['split'] == split for row in rows) for split in ('train', 'val')): raise ValueError('NONEMPTY_DETECTOR_DEVELOPMENT_PARTITIONS_REQUIRED')
+    confirm_entries = set()
+    if args.validation_select_salt:
+        split_rule = protocol.get('data', {}).get('corrected_split', {}) if args.protocol else {}
+        _, confirm_rows = validation_halves(all_rows, args.validation_select_salt,
+                                           group_field=split_rule.get('validation_group_field', 'group_id'))
+        validation_entries = {row['entry'] for row in rows if row['split'] == 'val'}
+        confirm_entries = validation_entries.intersection(row['entry'] for row in confirm_rows)
+        if not confirm_entries or confirm_entries == validation_entries:
+            raise ValueError('NONEMPTY_SELECT_AND_CONFIRM_HALVES_REQUIRED')
     registry = json.loads(registry_path.read_text(encoding='utf-8'))
     existing = next((row for row in registry['models'] if row['model_id'] == args.model_id), None)
     bundle = existing.get('artifact_bundle', {}) if existing else {}
@@ -164,7 +291,7 @@ def main(argv=None):
     if class_name is None and existing: class_name = (existing.get('supported_classes') or [None])[0]
     class_name = class_name or category or 'target'
     source = {'method': args.initialization, 'network_downloads': False}; source_checkpoint = None
-    if args.initialization == 'coco': source['coco_weights'] = cached_coco_detector_weights()
+    if args.initialization == 'coco': source['coco_weights'] = cached_coco_detector_weights(args.arch)
     blockers = []
     if existing:
         for key in ('checkpoint_path', 'evaluation_report_path', 'model_card_path'):
@@ -196,6 +323,7 @@ def main(argv=None):
     snapshot = {'originals': originals, 'rights': rights, 'initialization': source, 'content_audit': content,
         'dataset_id': dataset['id'], 'dataset_version': prep['dataset_version'], 'label_definition': label_definition,
         'split_counts_used': {split: sum(row['split'] == split for row in rows) for split in ('train', 'val')},
+        'validation_confirm_half_images': len(confirm_entries), 'anchor_profile': args.anchor_profile, 'arch': ARCHS[args.arch], 'protocol': protocol_record,
         'protected_test_rows': sum(row['split'] == 'test' for row in all_rows), 'fit_blockers': sorted(set(blockers)),
         'split_amendment': amendment, 'canonical_manifest_sha256': sha256_file(canonical_manifest),
         'source_code_sha256': sha256_file(Path(__file__)), 'data_code_sha256': sha256_file(Path(__import__('ml_training.detector_data', fromlist=['x']).__file__)),
@@ -209,19 +337,21 @@ def main(argv=None):
         audit_content(all_rows, manifest, run.child('source-content-audit'))
         return 0
     items = strict_targets(rows, dataset['labels'], category, yolo_classes)
-    splits = {split: [item for item in items if item['split'] == split] for split in ('train', 'val')}
+    splits = {split: [item for item in items if item['split'] == split and item['entry'] not in confirm_entries] for split in ('train', 'val')}
+    confirm = [item for item in items if item['entry'] in confirm_entries]
     if not all(any(item['boxes'] for item in values) for values in splits.values()): raise ValueError('TARGET_BOX_SUPPORT_REQUIRED_IN_TRAIN_AND_VALIDATION')
+    if confirm_entries and not any(item['boxes'] for item in confirm): raise ValueError('TARGET_BOX_SUPPORT_REQUIRED_IN_CONFIRM_HALF')
     torch.set_num_threads(args.threads); set_seed(args.seed)
     if args.device == 'cuda' and (not torch.cuda.is_available() or not torch.cuda.device_count()): raise RuntimeError('EXPLICIT_DETECTOR_CUDA_UNAVAILABLE')
     dev = torch.device(args.device)
-    model = build_model(args.min_size, args.max_size).to(dev)
+    model = build_model(args.min_size, args.max_size, args.anchor_profile, args.arch).to(dev)
     if source_checkpoint:
         checkpoint = torch.load(source_checkpoint, map_location='cpu', weights_only=True)
         if (checkpoint.get('kind') != 'object_detector' or checkpoint.get('classes') != [class_name]
                 or checkpoint.get('task_id') != args.task_id or checkpoint.get('dataset_version') != prep['dataset_version']):
             raise ValueError('REGISTERED_DETECTOR_SOURCE_SEMANTICS_MISMATCH')
         model.load_state_dict(checkpoint['state_dict'], strict=True)
-    if args.initialization == 'coco': load_coco_initialization(model, Path(source['coco_weights']['path']))
+    if args.initialization == 'coco': load_coco_initialization(model, Path(source['coco_weights']['path']), args.anchor_profile, args.arch)
     parameters = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.SGD(parameters, lr=args.lr, momentum=.9, weight_decay=1e-4)
     batches = math.ceil(len(splits['train']) / args.batch_size); steps = args.epochs * batches
@@ -276,13 +406,22 @@ def main(argv=None):
     model.load_state_dict(best_state)
     predicted = detect.predict(model, splits['val'], dev, batch_size=args.batch_size)
     sweep = threshold_sweep(splits['val'], predicted); validation = detect.score(splits['val'], predicted)
-    weights, weight_sha = run.save_checkpoint({'kind': 'object_detector', 'arch': 'fasterrcnn_resnet50_fpn_v2', 'state_dict': best_state,
+    confirmation = {'status': 'NOT_PARTITIONED'}
+    if confirm:
+        # Scored once, after epoch and cutoff selection on the select half; nothing here feeds back into selection.
+        confirm_predicted = detect.predict(model, confirm, dev, batch_size=args.batch_size)
+        confirmation = {'status': 'SCORED_ONCE_AFTER_SELECTION', 'salt': args.validation_select_salt, 'images': len(confirm),
+                        'metrics': detect.score(confirm, confirm_predicted)['metrics'],
+                        'operating_point': fixed_operating_point(confirm, confirm_predicted, sweep['chosen']['threshold'])}
+    weights, weight_sha = run.save_checkpoint({'kind': 'object_detector', 'arch': ARCHS[args.arch],
+        'anchor_profile': args.anchor_profile, 'anchors': ANCHOR_PROFILES[args.anchor_profile], 'state_dict': best_state,
         'classes': [class_name], 'min_size': args.min_size, 'max_size': args.max_size, 'score_threshold': sweep['chosen']['threshold'],
         'task_id': args.task_id, 'dataset_version': prep['dataset_version'], 'development_only': True, 'evaluation_device': dev.type,
         'label_definition': label_definition, 'preprocessing': 'RGB tensor [0,1]; internal resize; source-pixel boxes'})
     predictions_path = run.write_json('predictions-validation.json', [{'entry': item['entry'], 'boxes': boxes} for item, boxes in zip(splits['val'], predicted)])
     report = run.write_json('report.json', {'model_id': args.model_id, 'run_id': run.run_id, **snapshot,
         'validation': validation, 'validation_operating_point': sweep['chosen'], 'selection': {'criterion': 'reused validation AP50', 'best_epoch': best_epoch},
+        'validation_confirm_half': confirmation,
         'history': history, 'checkpoint_sha256': weight_sha, 'validation_predictions': str(predictions_path),
         'confidence_intervals_95': {'status': 'WITHHELD_REUSED_MODEL_AND_THRESHOLD_SELECTION_VALIDATION'},
         'not_applicable': {'accuracy_specificity_auroc': 'No image-level binary endpoint/negative denominator defined; object detection uses AP, precision and recall at stated IoU.',

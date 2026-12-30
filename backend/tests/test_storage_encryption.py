@@ -2,6 +2,7 @@
 
 All payloads are synthetic test fixtures."""
 
+import hashlib
 import io
 import os
 import secrets
@@ -235,6 +236,242 @@ def test_encrypted_dicom_still_renders(client, test_users, encrypted_storage):
     assert upload.status_code == 201, upload.text
     rendered = client.get(f"/api/v1/uploads/{upload.json()['id']}/imaging/render", headers=headers)
     assert rendered.status_code == 200 and rendered.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_a_download_under_another_key_is_refused_with_the_error_contract_before_any_byte_is_sent(client, test_users, encrypted_storage, monkeypatch):
+    headers = get_auth_headers(test_users["clinician_a"])
+    case_id = client.post("/api/v1/cases", json={"pseudonymous_id": "CASE-ENC-OTHER-KEY"}, headers=headers).json()["id"]
+    marker = f"FIXTURE-{secrets.token_hex(6)}"
+    upload = client.post(f"/api/v1/cases/{case_id}/uploads",
+                         files={"file": (f"{secrets.token_hex(4)}.txt", f"Synthetic test report {marker}.".encode(), "text/plain")},
+                         data={"deidentified": "true"}, headers=headers)
+    assert upload.status_code == 201, upload.text
+    monkeypatch.setenv("MEDTWIN_STORAGE_KEYS", generate_key())
+    upload_store.reset()
+    old = client._transport.raise_server_exceptions
+    client._transport.raise_server_exceptions = False
+    try:
+        response = client.get(f"/api/v1/uploads/{upload.json()['id']}/content", headers=headers)
+    finally:
+        client._transport.raise_server_exceptions = old
+    assert response.status_code == 500, (response.status_code, response.headers.get("content-length"), len(response.content))
+    assert set(response.json()) == {"error", "error_code", "message", "request_id"}
+    assert response.json()["error_code"] == "INTERNAL_ERROR" and marker not in response.text
+    assert response.json()["message"] == "The request could not be completed."
+
+
+def _refused_before_any_byte(client, path, headers, marker):
+    old = client._transport.raise_server_exceptions
+    client._transport.raise_server_exceptions = False
+    try:
+        response = client.get(path, headers=headers)
+    finally:
+        client._transport.raise_server_exceptions = old
+    assert response.status_code == 500, (response.status_code, response.headers.get("content-length"), len(response.content))
+    assert set(response.json()) == {"error", "error_code", "message", "request_id"}
+    assert response.json()["error_code"] == "INTERNAL_ERROR" and marker not in response.text
+    assert response.json()["message"] == "The request could not be completed."
+
+
+def _stored_upload(client, db_session, headers, content, name="enc.txt"):
+    from app.models.entities import UploadedFile
+
+    case_id = client.post("/api/v1/cases", json={"pseudonymous_id": f"CASE-ENC-{secrets.token_hex(3)}"}, headers=headers).json()["id"]
+    upload = client.post(f"/api/v1/cases/{case_id}/uploads", files={"file": (name, content, "text/plain")},
+                         data={"deidentified": "true"}, headers=headers)
+    assert upload.status_code == 201, upload.text
+    return case_id, upload.json()["id"], Path(db_session.get(UploadedFile, upload.json()["id"]).file_path)
+
+
+def _flip(path: Path, offset: int) -> None:
+    data = bytearray(path.read_bytes())
+    data[offset] ^= 0x01
+    path.write_bytes(bytes(data))
+
+
+def test_a_later_damaged_chunk_is_refused_before_the_first_chunk_is_sent(client, test_users, db_session, encrypted_storage):
+    """The first 1 MiB chunk is intact; only the second fails authentication. Nothing may be sent under a 200."""
+    from app.services.storage_crypto import DEFAULT_CHUNK
+
+    headers = get_auth_headers(test_users["clinician_a"])
+    marker = f"FIXTURE-{secrets.token_hex(6)}"
+    line = f"Synthetic test report line {marker}. No evidence of pneumothorax.\n".encode()
+    content = line * (DEFAULT_CHUNK // len(line) + 200)
+    assert DEFAULT_CHUNK < len(content) < 2 * DEFAULT_CHUNK
+    _case, upload_id, stored = _stored_upload(client, db_session, headers, content)
+    _flip(stored, HEADER.size + DEFAULT_CHUNK + 16 + 10)
+    _refused_before_any_byte(client, f"/api/v1/uploads/{upload_id}/content", headers, marker)
+
+
+def test_a_damaged_encryption_marker_is_not_served_as_a_legacy_plaintext_file(client, test_users, db_session, encrypted_storage):
+    headers = get_auth_headers(test_users["clinician_a"])
+    marker = f"FIXTURE-{secrets.token_hex(6)}"
+    _case, upload_id, stored = _stored_upload(client, db_session, headers, f"Synthetic test report {marker}.".encode())
+    _flip(stored, 0)
+    assert not is_encrypted(stored)
+    _refused_before_any_byte(client, f"/api/v1/uploads/{upload_id}/content", headers, marker)
+
+
+def test_a_changed_legacy_plaintext_file_is_refused(client, test_users, db_session, monkeypatch):
+    monkeypatch.delenv("MEDTWIN_STORAGE_KEYS", raising=False)
+    monkeypatch.delenv("MEDTWIN_STORAGE_KEY_FILE", raising=False)
+    monkeypatch.setenv("MEDTWIN_STORAGE_ENCRYPTION", "off")
+    upload_store.reset()
+    try:
+        headers = get_auth_headers(test_users["clinician_a"])
+        marker = f"FIXTURE-{secrets.token_hex(6)}"
+        _case, upload_id, stored = _stored_upload(client, db_session, headers, f"Synthetic test report {marker}.".encode())
+        assert not is_encrypted(stored)
+        _flip(stored, 3)
+        _refused_before_any_byte(client, f"/api/v1/uploads/{upload_id}/content", headers, marker)
+    finally:
+        upload_store.reset()
+
+
+def _seal_into(path: Path, data: bytes) -> None:
+    plain = path.with_name(f"{path.name}.plain")
+    plain.write_bytes(data)
+    encrypt_file(plain, path, upload_store.keyring())
+    plain.unlink()
+
+
+def test_a_verified_download_sends_the_bytes_it_checked_even_if_the_file_is_replaced_before_sending(managed_upload_dir, encrypted_storage):
+    """A writer that replaces the stored object between the check and the send (key rotation and durable-copy fetches
+    both use os.replace) must not change what is sent. The replacement is valid ciphertext under the same key and the
+    same size, so a second read from the path would authenticate and serve it under the 200 already sent."""
+    original, replacement = b"Synthetic fixture A. " * 4000, b"Synthetic fixture B. " * 4000
+    target = managed_upload_dir / f"{secrets.token_hex(8)}.txt"
+    _seal_into(target, original)
+    body = upload_store.verified_stream(target, sha256=hashlib.sha256(original).hexdigest(), size=len(original))
+    swap = managed_upload_dir / f"{target.name}.swap"
+    _seal_into(swap, replacement)
+    try:
+        os.replace(swap, target)
+    except PermissionError:  # Windows refuses to replace a file that is open; POSIX replaces the name, not the open file
+        swap.unlink()
+    assert b"".join(body) == original
+
+
+def test_a_legacy_file_larger_than_its_record_is_refused_at_the_recorded_size(managed_upload_dir, monkeypatch):
+    """A small upload whose stored file was replaced by a much larger one is refused once the recorded size is
+    passed, not after reading and hashing the whole file."""
+    monkeypatch.setenv("MEDTWIN_STORAGE_ENCRYPTION", "off")
+    upload_store.reset()
+    try:
+        target = managed_upload_dir / f"{secrets.token_hex(8)}.txt"
+        target.write_bytes(b"x" * (3 * 1024 * 1024))
+        with pytest.raises(StorageLimitError):
+            upload_store.verified_stream(target, sha256=hashlib.sha256(b"x" * 10).hexdigest(), size=10)
+    finally:
+        upload_store.reset()
+
+
+def test_an_encrypted_file_declaring_more_than_its_record_is_refused_before_decryption(managed_upload_dir, encrypted_storage):
+    target = managed_upload_dir / f"{secrets.token_hex(8)}.txt"
+    _seal_into(target, b"Synthetic fixture. " * 50)
+    with pytest.raises(StorageLimitError):
+        upload_store.verified_stream(target, sha256=hashlib.sha256(b"Synthetic fixture. ").hexdigest(), size=19)
+
+
+def _tracked_opens(monkeypatch) -> list:
+    """Every file upload_store opens, so a test can check that each was closed."""
+    handles = []
+
+    def tracking_open(*args, **kwargs):
+        handle = open(*args, **kwargs)  # noqa: SIM115 - returned to the code under test, which must close it
+        handles.append(handle)
+        return handle
+
+    monkeypatch.setattr(upload_store, "open", tracking_open, raising=False)
+    return handles
+
+
+def test_a_verified_body_closed_before_it_is_read_releases_the_file(managed_upload_dir, encrypted_storage, monkeypatch):
+    handles = _tracked_opens(monkeypatch)
+    target = managed_upload_dir / f"{secrets.token_hex(8)}.txt"
+    _seal_into(target, b"Synthetic fixture. ")
+    body = upload_store.verified_stream(target, sha256=hashlib.sha256(b"Synthetic fixture. ").hexdigest(), size=19)
+    body.close()
+    assert handles and all(handle.closed for handle in handles)
+
+
+@pytest.mark.private_workspace
+def test_a_portal_download_whose_audit_record_fails_releases_the_checked_file(client, test_users, db_session, encrypted_storage, monkeypatch):
+    from app.routers import portal
+    from tests.test_patient_portal import _personal
+
+    clinician = get_auth_headers(test_users["clinician_a"])
+    patient = get_auth_headers(_personal(db_session, "portal_audit_patient"))
+    case_id, upload_id, _stored = _stored_upload(client, db_session, clinician, b"Synthetic test report.")
+    granted = client.post(f"/api/v1/cases/{case_id}/members", json={"username": "portal_audit_patient", "role": "PATIENT"}, headers=clinician)
+    assert granted.status_code == 201, granted.text
+    handles = _tracked_opens(monkeypatch)
+
+    def failing_audit(**_):
+        raise RuntimeError("synthetic audit failure")
+
+    monkeypatch.setattr(portal, "log_audit_event", failing_audit)
+    with pytest.raises(RuntimeError, match="synthetic audit failure"):
+        client.get(f"/api/v1/portal/cases/{case_id}/documents/{upload_id}", headers=patient)
+    assert handles and all(handle.closed for handle in handles)
+
+
+def _unencodable_content_type(db_session, upload_id) -> None:
+    """A stored media type outside Latin-1 cannot become a response header, so building the response fails."""
+    from app.models.entities import UploadedFile
+
+    db_session.get(UploadedFile, upload_id).mime_type = "text/plain; name=synthetic-☃"
+    db_session.commit()
+
+
+def test_a_download_whose_response_cannot_be_built_releases_the_checked_file(client, test_users, db_session, encrypted_storage, monkeypatch):
+    clinician = get_auth_headers(test_users["clinician_a"])
+    # Stored files are named by content, so unique bytes keep this file from being one stored under another test's key.
+    _case_id, upload_id, _stored = _stored_upload(client, db_session, clinician, f"Synthetic test report {secrets.token_hex(4)}.".encode())
+    _unencodable_content_type(db_session, upload_id)
+    handles = _tracked_opens(monkeypatch)
+    with pytest.raises(UnicodeEncodeError):
+        client.get(f"/api/v1/uploads/{upload_id}/content", headers=clinician)
+    assert handles and all(handle.closed for handle in handles)
+
+
+@pytest.mark.private_workspace
+def test_a_portal_download_whose_response_cannot_be_built_releases_the_checked_file(client, test_users, db_session, encrypted_storage, monkeypatch):
+    from tests.test_patient_portal import _personal
+
+    clinician = get_auth_headers(test_users["clinician_a"])
+    patient = get_auth_headers(_personal(db_session, "portal_header_patient"))
+    case_id, upload_id, _stored = _stored_upload(client, db_session, clinician, f"Synthetic test report {secrets.token_hex(4)}.".encode())
+    granted = client.post(f"/api/v1/cases/{case_id}/members", json={"username": "portal_header_patient", "role": "PATIENT"}, headers=clinician)
+    assert granted.status_code == 201, granted.text
+    _unencodable_content_type(db_session, upload_id)
+    handles = _tracked_opens(monkeypatch)
+    with pytest.raises(UnicodeEncodeError):
+        client.get(f"/api/v1/portal/cases/{case_id}/documents/{upload_id}", headers=patient)
+    assert handles and all(handle.closed for handle in handles)
+
+
+def test_an_empty_stored_upload_downloads_as_an_empty_body(managed_upload_dir, encrypted_storage):
+    target = managed_upload_dir / f"{secrets.token_hex(8)}.txt"
+    _seal_into(target, b"")
+    assert b"".join(upload_store.verified_stream(target, sha256=hashlib.sha256(b"").hexdigest(), size=0)) == b""
+
+
+@pytest.mark.private_workspace
+def test_a_portal_download_under_another_key_is_refused_and_not_recorded_as_downloaded(client, test_users, db_session, encrypted_storage, monkeypatch):
+    from app.models.entities import AuditEvent
+    from tests.test_patient_portal import _personal
+
+    clinician = get_auth_headers(test_users["clinician_a"])
+    patient = get_auth_headers(_personal(db_session, "portal_key_patient"))
+    marker = f"FIXTURE-{secrets.token_hex(6)}"
+    case_id, upload_id, _stored = _stored_upload(client, db_session, clinician, f"Synthetic test report {marker}.".encode())
+    granted = client.post(f"/api/v1/cases/{case_id}/members", json={"username": "portal_key_patient", "role": "PATIENT"}, headers=clinician)
+    assert granted.status_code == 201, granted.text
+    monkeypatch.setenv("MEDTWIN_STORAGE_KEYS", generate_key())
+    upload_store.reset()
+    _refused_before_any_byte(client, f"/api/v1/portal/cases/{case_id}/documents/{upload_id}", patient, marker)
+    assert db_session.query(AuditEvent).filter(AuditEvent.action == "PORTAL_DOCUMENT_DOWNLOADED").count() == 0
 
 
 def test_required_mode_without_a_key_refuses_to_store(client, test_users, monkeypatch):

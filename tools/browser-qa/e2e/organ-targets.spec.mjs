@@ -150,3 +150,27 @@ test("follow mapped and unmapped kidney datasets to their exact audit records", 
   await page.goto("/datasets?dataset=kidney-disease-csv&task=unregistered-task");
   await expect(page.getByText("Requested audit record unavailable", { exact: true })).toBeVisible();
 });
+
+test("a missing scan citation never displays another scan in the same case", async ({ page }) => {
+  const headers = authHeaders(await signIn(page));
+  const created = await page.request.post("/api/v1/cases", { headers, data: { pseudonymous_id: `scan-link-${randomUUID()}` } });
+  expect(created.status()).toBe(201);
+  const caseId = (await created.json()).id;
+  const uploaded = await page.request.post(`/api/v1/cases/${caseId}/uploads`, { headers, multipart: {
+    file: { name: "synthetic-scan.png", mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2xkAAAAASUVORK5CYII=", "base64") },
+    deidentified: "true",
+  } });
+  expect(uploaded.status()).toBe(201);
+  const fileId = (await uploaded.json()).id;
+  await page.addInitScript(id => localStorage.setItem("medtwin.selectedCase", String(id)), caseId);
+  await page.goto("/imaging?upload=999999999");
+  await expect(page.getByText("Requested scan unavailable", { exact: true })).toBeVisible();
+  const picker = page.getByLabel("Imaging upload", { exact: true });
+  await expect(picker).toHaveValue("");
+  await picker.selectOption(String(fileId));
+  await expect(page).toHaveURL(new RegExp(`/imaging\\?upload=${fileId}$`));
+  await expect(picker).toHaveValue(String(fileId));
+  await page.goBack();
+  await expect(page.getByText("Requested scan unavailable", { exact: true })).toBeVisible();
+});

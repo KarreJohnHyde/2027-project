@@ -2,14 +2,14 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "mura-study-convnext-v9",
   "prepared_on": "2026-11-26",
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "mura_study_baseline",
   "task_id": "mura-study-abnormality",
   "approvals": {
     "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval under Stanford AIMI RUA (~6.0 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 (70-hour aggregate ceiling, all 15 V9 protocols authorized); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Licence check passed: the owner accepted the Stanford AIMI Research Use Agreement for MURA (recorded 2026-10-31; personal, non-commercial research training and evaluation). Candidates convnext_small_mil_study_pool and densenet169_study_pool; swin_small_384 not run. Selection and temperature on validation; the test split is not evaluated by this run.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -34,8 +34,15 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["convnext_small_mil_study_pool", "densenet169_study_pool", "swin_small_384"],
-    "input_resolution_px": [384, 512],
+    "candidates": [
+      "convnext_small_mil_study_pool",
+      "densenet169_study_pool",
+      "swin_small_384"
+    ],
+    "input_resolution_px": [
+      384,
+      512
+    ],
     "regularization": "multi-instance study-level attention pooling + body-part conditioned head, CLAHE/window ablation on val, cosine schedule",
     "estimated_gpu_hours": 6.0
   },
@@ -43,5 +50,38 @@
     "intermediate_research_gate": "study-level accuracy >= 0.88, macro_f1 >= 0.88, AUROC >= 0.93 across all 7 body parts",
     "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 (documenting MURA inter-radiologist kappa agreement ceiling if capped)",
     "external_validation_required": true
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-11",
+    "training_code_commit": "f5023708f05a74789ab4b99e73febd4713143487",
+    "training_code_sha256": {
+      "ml_training/mura_study_development.py": "09e4129b41702427a2ecfb75c76005ec706af7051bc5289b779bad8413ded8b6",
+      "ml_training/classify.py": "06651b3af2c27e293052b85e6e9776b956b8ac0e6dc5c420d7b4d3d341b69628",
+      "ml_training/refit_classification_head.py": "06ecf13d9be6ad0fc7fb214d2161b9286f0d7dbf2dd9aca8401de317e8028bbd",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.manifest_path unchanged (f61a8da7...); patient-grouped, 11,102 train / 2,355 validation studies; test rows discarded while the manifest is read",
+    "starting_weights": {
+      "convnext_small": "torchvision ConvNeXt_Small_Weights.IMAGENET1K_V1 convnext_small-0c510722.pth, sha256 0c510722adfd92966a2bd72b92f785ca05966bbac03cafe2f7a90b1f54bfab9a",
+      "densenet169": "torchvision DenseNet169_Weights.IMAGENET1K_V1 densenet169-b2777c0a.pth, sha256 b2777c0a1f2af846bfb2cf1aa0a8985ad5fdb0baf04b1eb3671d3287558e748e"
+    },
+    "rights": "MURA v1.1 under the owner's Stanford AIMI Research Use Agreement; torchvision ImageNet weights, research use; no images redistributed",
+    "implementation": "gated attention pooling over at most 3 views per study, body-part embedding, BCE with training positive weight; CLAHE/window ablation not run",
+    "prepare_only_check": "artifacts/development/v9-mura-prepare-20261211: PREPARED_NOT_TRAINED, 0 images opened",
+    "real_data_smoke": "2 real training studies (3 views each) through both candidates on CPU with ImageNet weights at 384 px: finite study logits",
+    "launcher": "artifacts/training/resumable/gpu_mura_v9_2026-12-11.cmd",
+    "launch_settings": {
+      "image_size": 384,
+      "max_views": 3,
+      "epochs": 12,
+      "batch_size": 4,
+      "lr": 0.0001,
+      "head_lr_multiplier": 10,
+      "weight_decay": 0.05,
+      "amp": true,
+      "seed": 20261211,
+      "workers": 2
+    },
+    "budget": "6.0 estimated GPU hours (protocol estimate) for both candidates within the 70-hour aggregate"
   }
 }

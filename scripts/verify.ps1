@@ -110,7 +110,14 @@ try {
     if ($unknown.Count) { throw "unknown step name(s): $($unknown -join ', '); known: $($known -join ', ')" }
     if (-not (Test-Path -LiteralPath $Python)) { throw "project virtual environment not found: $Python" }
     $targets = ($PytestTargets | ForEach-Object { "`"$_`"" }) -join " "
-    if ($selected -contains "backend-pytest") { Invoke-Step "backend-pytest" $Root "`"$Python`" -m pytest $targets -q -p no:cacheprovider" }
+    if ($selected -contains "backend-pytest") {
+        # The regression suite is CPU-only, as in CI and portable_postgres_run.py: serving picks CUDA whenever it is
+        # visible, and a test run must not compete with a GPU trainer. The caller's value is restored afterwards.
+        $callerCuda = $env:CUDA_VISIBLE_DEVICES
+        $env:CUDA_VISIBLE_DEVICES = "-1"
+        try { Invoke-Step "backend-pytest" $Root "`"$Python`" -m pytest $targets -q -p no:cacheprovider" }
+        finally { $env:CUDA_VISIBLE_DEVICES = $callerCuda }
+    }
     if ($selected -contains "frontend-typecheck") { Invoke-Step "frontend-typecheck" $Root "npm run -s typecheck" }
     if ($selected -contains "frontend-lint") { Invoke-Step "frontend-lint" $Root "npm run -s lint" }
     if ($selected -contains "frontend-build") { Invoke-Step "frontend-build" $Root "npm run -s build" }

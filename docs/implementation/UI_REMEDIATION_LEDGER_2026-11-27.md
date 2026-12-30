@@ -1,5 +1,9 @@
 # UI/UX remediation ledger · 27 November 2026
 
+## Follow-up · 2 December 2026
+
+Codex owns the two pages deferred in the November audit. Validation Center field labels, controls and hints now align across the responsive evaluation grid. Edge measured 36 px for the file, task and spacing controls and confirmed aligned control rows at desktop and 900 px. Anatomy Studio now keeps one page-level heading available through loading and errors. The selected anatomy system is an inspector heading. The browser regression verifies both heading levels while rendering the synthetic GLB. [Evaluation form regression](../../tools/browser-qa/e2e/ui-layout.spec.mjs) · [Anatomy regression](../../tools/browser-qa/e2e/anatomy-assets.spec.mjs)
+
 ## How it was measured
 
 **Browser:** installed Microsoft Edge 158.0.4370.33 (Chromium), driven by Playwright.

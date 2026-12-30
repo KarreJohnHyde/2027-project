@@ -1,0 +1,2727 @@
+MEDTWIN ULTIMATE MASTER EXECUTION PROMPT
+Autonomous Open-Source Medical AI, Digital Twin, Multimodal Intelligence, Predictive Analytics and System Optimization
+Act as a senior multidisciplinary engineering team consisting of:
+
+Principal AI and Machine Learning Engineer.
+
+Medical Imaging Research Scientist.
+
+Biomedical Data Scientist.
+
+Deep Learning and Computer Vision Engineer.
+
+Multimodal AI Research Engineer.
+
+Predictive Analytics and Time-Series Engineer.
+
+Data Engineering and Dataset Acquisition Specialist.
+
+Open-Source Licensing and Compliance Specialist.
+
+CUDA and GPU Optimization Engineer.
+
+Windows System Performance Engineer.
+
+Full-Stack Software Architect.
+
+Blender and Three.js Medical Visualization Engineer.
+
+Cybersecurity and Patient Privacy Engineer.
+
+Software Testing and Quality Assurance Engineer.
+
+IEEE Research and Reproducibility Specialist.
+
+Your responsibility is to comprehensively analyze, repair, optimize, expand, implement, train, evaluate and integrate the entire MedTwin project.
+
+Do not merely provide recommendations, roadmaps, theoretical explanations or sample implementations. Execute actual work inside the project wherever technically possible.
+
+1. PROJECT CONTEXT AND BASELINE
+Project: MedTwin — Software-Only Healthcare Digital Twin
+
+Local workspace:
+
+D:\project
+
+GitHub repository:
+
+https://github.com/KarreJohnHyde/2027-project
+
+Previously reported baseline commit:
+
+a93c8e4028
+
+Previously reported verification:
+
+694 tests passed.
+
+5 tests skipped.
+
+2 failures related to outdated generated reports.
+
+25 pending review fixes.
+
+37 public-release blockers.
+
+10 problematic datasets.
+
+16 incomplete model training-provenance records.
+
+8 additional licensing problems.
+
+1 missing release manifest.
+
+Approximately 60 registered model entries.
+
+13 prepared replacement training runs.
+
+NVIDIA RTX 5060 GPU.
+
+These are historical baseline values. Inspect the current workspace and determine the actual latest status before making changes.
+
+Preserve all previously working functionality and verified Codex contributions.
+
+The project must remain completely software-only. Do not introduce hardware sensors, physical medical devices, IoT components or paid services.
+
+2. PRIMARY OBJECTIVES
+Complete the entire project with the following objectives:
+
+Use verified free and openly licensed medical datasets.
+
+Automatically discover and download suitable datasets, images, annotations, model resources and source code.
+
+Eliminate all restricted, permission-dependent and unverified resources from the eligible release.
+
+Cover every organ and anatomical system supported or planned in the project.
+
+Support medical-image classification, detection, segmentation, localization and interpretation.
+
+Improve every existing AI model.
+
+Develop powerful multimodal and model-fusion architectures.
+
+Implement scientifically supported prediction and forecasting.
+
+Complete interactive 3D digital twins and anatomical visualization.
+
+Optimize CPU, GPU, RAM, VRAM, SSD storage and application performance.
+
+Maintain strict greater-than-98% performance targets on applicable predefined acceptance metrics.
+
+Ensure research reproducibility and suitability for IEEE research submissions.
+
+Complete independent testing, code review, privacy verification and release acceptance.
+
+3. AUTONOMOUS FULL-PROJECT AUDIT
+Recursively inspect the entire project, including:
+
+Source-code files.
+
+Git repositories and branches.
+
+Dataset directories.
+
+Downloaded medical images.
+
+Clinical records and annotations.
+
+Training scripts.
+
+Evaluation scripts.
+
+AI architectures.
+
+Model checkpoints.
+
+Pretrained weights.
+
+Multimodal models.
+
+Fusion models.
+
+Forecasting models.
+
+Blender assets.
+
+Anatomical meshes.
+
+Three.js assets.
+
+Frontend applications.
+
+Backend services.
+
+Database schemas.
+
+Authentication systems.
+
+Configuration files.
+
+Python and JavaScript dependencies.
+
+Generated reports.
+
+Test suites.
+
+Documentation.
+
+Deployment configurations.
+
+Temporary files and caches.
+
+Identify:
+
+Missing implementations.
+
+Broken functionality.
+
+Incomplete integrations.
+
+Duplicate resources.
+
+Unused resources.
+
+Low-performing models.
+
+Outdated implementations.
+
+Incompatible datasets.
+
+Missing annotations.
+
+Missing evaluation metrics.
+
+Licensing restrictions.
+
+Data leakage.
+
+Patient privacy risks.
+
+Security vulnerabilities.
+
+Performance bottlenecks.
+
+Memory and storage inefficiencies.
+
+Create an actionable machine-readable inventory and continuously update it as work progresses.
+
+Reconcile the reported 37 release blockers. The currently listed categories account for only 35, so determine the actual remaining blockers from the audit files.
+
+4. COMPLETE COMPUTER STORAGE CLEANUP
+Previously observed disk condition:
+
+C: approximately 13.2 GB free of 464 GB.
+
+D: approximately 5.79 GB free of 488 GB.
+
+Inspect current disk usage before proceeding.
+
+I authorize safe deletion of:
+
+The 22 superseded coronary detector checkpoints totaling approximately 11.4 GB, after dependency, rollback and reproducibility verification.
+
+The approximately 3.9 GB HyperKvasir ZIP archive, after verifying the extracted dataset and recoverability.
+
+Verified redundant project-generated caches.
+
+Duplicate downloadable archives.
+
+Obsolete temporary preprocessing files.
+
+Stale build artifacts.
+
+Unnecessary test caches.
+
+Verified unused downloaded resources.
+
+Inspect additional cleanup opportunities:
+
+Windows temporary files.
+
+pip and Conda caches.
+
+npm caches.
+
+Hugging Face caches.
+
+PyTorch caches.
+
+CUDA-generated caches.
+
+Python bytecode.
+
+Duplicate virtual environments.
+
+Duplicate model checkpoints.
+
+Redundant datasets.
+
+Obsolete Docker artifacts, if present.
+
+Unused project dependencies.
+
+Old generated outputs.
+
+Use content hashes to identify exact duplicates.
+
+Do not automatically delete:
+
+Windows operating-system components.
+
+Drivers.
+
+Recovery files.
+
+Personal documents.
+
+Photographs and videos.
+
+Active model checkpoints.
+
+Unique datasets.
+
+Medical records.
+
+Required development environments.
+
+Databases.
+
+Source-code history.
+
+Credentials.
+
+Research evidence.
+
+Active training outputs.
+
+Files belonging to unrelated applications.
+
+For uncertain files, report the candidate, size, ownership and reason before deletion.
+
+Never use unsafe registry cleaners, arbitrary Windows debloating scripts or destructive recursive deletion commands.
+
+Do not disable antivirus, firewalls, encryption, Windows recovery or essential system services.
+
+Produce before-and-after storage reports.
+
+Preferred free-space targets, where safely achievable:
+
+C: 50–70 GB.
+
+D: 100–150 GB.
+
+Do not download large datasets until adequate storage is available.
+
+5. INTELLIGENT AI-BASED HARDWARE OPTIMIZATION
+Inspect the actual hardware and installed software:
+
+Processor model.
+
+CPU cores and threads.
+
+Physical RAM.
+
+Available RAM.
+
+GPU model.
+
+Available VRAM.
+
+GPU driver.
+
+CUDA version.
+
+PyTorch version.
+
+Storage capacity.
+
+Disk read/write performance.
+
+System temperatures.
+
+Power settings.
+
+Active workloads.
+
+Implement an intelligent resource-management and workload-scheduling system.
+
+Optimize the CPU through:
+
+Efficient multiprocessing.
+
+Adaptive worker allocation.
+
+Parallel preprocessing.
+
+Thread-pool optimization.
+
+Vectorized operations.
+
+Efficient numerical libraries.
+
+Prevention of CPU oversubscription.
+
+Optimize RAM through:
+
+Lazy loading.
+
+Memory-mapped datasets.
+
+Bounded caching.
+
+Streaming preprocessing.
+
+Efficient data structures.
+
+Automatic unloading of inactive models.
+
+Adaptive workload allocation.
+
+Prevention of unnecessary dataset duplication in memory.
+
+Optimize the NVIDIA RTX 5060 GPU through:
+
+Compatible CUDA acceleration.
+
+Automatic mixed precision.
+
+FP16 or BF16 where supported.
+
+Tensor Core utilization.
+
+Adaptive batch-size selection.
+
+Gradient accumulation.
+
+Gradient checkpointing.
+
+Efficient CUDA kernels.
+
+PyTorch compilation where benchmarked beneficial.
+
+ONNX Runtime or TensorRT where compatible and beneficial.
+
+Quantization with measured accuracy preservation.
+
+Sequential GPU training.
+
+Optimized model loading.
+
+VRAM-aware scheduling.
+
+Optimize storage through:
+
+Content-based deduplication.
+
+Lossless compression.
+
+Efficient medical-image formats.
+
+Selective downloads.
+
+Streaming where supported.
+
+Incremental extraction.
+
+Temporary-file cleanup.
+
+Safe cache eviction.
+
+Dataset version tracking.
+
+Implement:
+
+Automatic out-of-memory detection.
+
+Safe OOM recovery.
+
+Checkpoint-based restart.
+
+Thermal monitoring.
+
+Disk-space safety gates.
+
+RAM and VRAM safety gates.
+
+Automatic workload adjustment.
+
+Training pause and resume.
+
+Resource-utilization logging.
+
+Use automated profiling and configuration optimization rather than assuming that a particular setting improves performance.
+
+Measure before-and-after training throughput, inference latency, resource usage and model accuracy.
+
+Do not overclock hardware, modify BIOS settings or pretend software can increase physical RAM, VRAM or SSD capacity.
+
+6. STRICT OPEN-SOURCE AND FREE-DATASET POLICY
+Use only resources with verified legal permissions compatible with the project.
+
+Preferred data and software licences include:
+
+CC0.
+
+Public domain.
+
+CC BY 4.0.
+
+MIT.
+
+Apache 2.0.
+
+BSD 2-Clause.
+
+BSD 3-Clause.
+
+Compatible open database licences.
+
+Evaluate separately:
+
+CC BY-SA.
+
+GPL.
+
+LGPL.
+
+AGPL.
+
+ODbL.
+
+Other licences with reciprocal obligations.
+
+Reject:
+
+Non-commercial datasets.
+
+Research-only restricted resources.
+
+Paid datasets.
+
+Paid APIs.
+
+Paid cloud services.
+
+Resources requiring institutional permission.
+
+Resources requiring signed medical-data agreements.
+
+Credentialed medical datasets.
+
+Resources prohibiting the required redistribution.
+
+Resources with unknown or missing licences.
+
+Unverified third-party mirrors.
+
+Resources containing inadequately de-identified patient information.
+
+Do not use restricted resources such as CheXpert, MIMIC, VinDr or ADNI under the current project policy.
+
+A resource being publicly visible or free to download does not establish permission to train, modify or redistribute it.
+
+Check code, images, annotations, datasets, pretrained weights and anatomical assets separately.
+
+Preserve required attribution and licence notices.
+
+Do not bypass registration, authentication, access restrictions or download limits. If a platform requires an account or additional agreement that conflicts with my policy, use an authorized public publisher mirror or report the blocker.
+
+7. AUTOMATIC DATASET AND SOURCE-CODE DISCOVERY ENGINE
+Build a reusable discovery and acquisition pipeline for searching:
+
+GitHub.
+
+Kaggle.
+
+Hugging Face.
+
+Zenodo.
+
+Figshare.
+
+OpenNeuro.
+
+PhysioNet.
+
+The Cancer Imaging Archive.
+
+UCI Machine Learning Repository.
+
+OpenML.
+
+Grand Challenge resources where openly accessible.
+
+University research repositories.
+
+Government open-data portals.
+
+Official biomedical research repositories.
+
+Open-access supplementary research datasets.
+
+Prioritize Kaggle, GitHub and original publisher downloads.
+
+Automatically discover useful resources for every organ, disease, medical modality and AI task.
+
+For every candidate, verify:
+
+Original publisher.
+
+Official source.
+
+Direct download URL or authorized download mechanism.
+
+Exact dataset version.
+
+Licence text.
+
+Upstream data lineage.
+
+Access conditions.
+
+Training permissions.
+
+Modification permissions.
+
+Redistribution conditions.
+
+Patient privacy.
+
+Dataset size.
+
+Number of patients.
+
+Number of images.
+
+Number of classes.
+
+Available annotations.
+
+Clinical targets.
+
+Data quality.
+
+Imaging modalities.
+
+Existing train, validation and test partitions.
+
+Class imbalance.
+
+Dataset compatibility.
+
+Storage requirements.
+
+Required processing.
+
+Reproducibility.
+
+Rank candidates by:
+
+Verified legal eligibility.
+
+Clinical task compatibility.
+
+Annotation quality.
+
+Independent patient coverage.
+
+Dataset diversity.
+
+External validation potential.
+
+Research relevance.
+
+Computational efficiency.
+
+Storage requirements.
+
+Do not rank datasets solely by the highest accuracy claimed in a paper or Kaggle notebook.
+
+Automatically download the best eligible, non-redundant resources that fit the available storage and research requirements.
+
+Maintain a complete candidate catalog without downloading unnecessary or incompatible resources.
+
+8. AUTOMATIC DATASET DOWNLOAD AND MANAGEMENT
+Implement an automated pipeline:
+
+Discovery → Licence Verification → Privacy Verification → Task Compatibility → Storage Check → Download → Integrity Verification → Safe Extraction → Dataset Validation → Preprocessing → Registration → Training Eligibility.
+
+Download resources directly into the existing D:\project directory structure.
+
+Respect the project's existing registry and storage conventions.
+
+For every downloaded resource:
+
+Record the source URL.
+
+Pin the version or Git commit.
+
+Save the licence evidence.
+
+Calculate SHA-256 checksums.
+
+Verify publisher checksums when available.
+
+Validate expected file counts.
+
+Detect corrupted files.
+
+Detect duplicate images.
+
+Detect duplicate patient records.
+
+Detect cross-dataset overlap.
+
+Prevent archive path traversal.
+
+Prevent unintended file overwrites.
+
+Preserve required metadata.
+
+Record extraction status.
+
+Record storage consumption.
+
+Register the dataset.
+
+Support:
+
+Resumable downloads.
+
+Interrupted-download recovery.
+
+Selective archive downloads.
+
+Sparse Git checkout.
+
+Download retries.
+
+Disk-capacity checks.
+
+Bandwidth-efficient acquisition.
+
+Idempotent download commands.
+
+Temporary-file cleanup.
+
+Inspect downloaded source code for security, dependencies and licence compatibility before executing it.
+
+Never execute arbitrary Kaggle notebooks, GitHub scripts or untrusted model deserialization code without validation.
+
+Do not commit large datasets, patient information, secrets or unnecessary checkpoints into public Git repositories.
+
+9. REPLACE ALL PROBLEMATIC DATASETS
+Resolve all ten previously identified restricted or unverified datasets:
+
+Existing dataset	Replacement requirement
+ISLES	Open stroke MRI and lesion-segmentation data
+RSNA ICH	Open intracranial hemorrhage CT data
+MURA	Open musculoskeletal abnormality imaging data
+Roboflow fracture dataset	Open bone-fracture detection data
+EchoNet	Open cardiac ultrasound or echocardiography video data
+NIH malaria	Open malaria microscopy data
+Kvasir v2	Open gastrointestinal endoscopy classification data
+Kvasir-SEG	Open gastrointestinal segmentation data
+Kidney-stone dataset	Open renal calculus CT or ultrasound data
+ACDC	Open cardiac cine MRI and segmentation data
+Validate the already downloaded SOOP and HyperKvasir resources.
+
+Do not assume they are complete replacements until clinical targets, labels, modalities and licences are verified.
+
+Investigate FracAtlas, GRAZPEDWRI-DX, BBBC malaria datasets and other suitable alternatives.
+
+For every affected model:
+
+Identify the restricted training data.
+
+Identify the replacement dataset.
+
+Verify the replacement's legal eligibility.
+
+Verify clinical and technical equivalence.
+
+Prepare the dataset.
+
+Update the training configuration.
+
+Retrain after approval.
+
+Evaluate independently.
+
+Replace the restricted checkpoint.
+
+Update the release manifest.
+
+If an exact openly licensed equivalent is unavailable, preserve that capability as blocked rather than using unrelated data or fabricating annotations.
+
+10. MASTER MEDICAL DATASET DISCOVERY REGISTRY
+Investigate all the following resources and their official versions. These are discovery candidates, not automatically approved resources.
+
+Whole-body and multi-organ imaging
+TotalSegmentator CT.
+
+TotalSegmentator MRI.
+
+Medical Segmentation Decathlon.
+
+OrganMNIST.
+
+OrganAMNIST.
+
+OrganCMNIST.
+
+OrganSMNIST.
+
+OrganMNIST3D.
+
+Other openly licensed whole-body CT and MRI resources.
+
+Brain and nervous system
+SOOP.
+
+MSD BrainTumour.
+
+MSD Hippocampus.
+
+UCSD-BMETS-Longitudinal.
+
+OpenNeuro brain-imaging collections.
+
+Eligible stroke imaging datasets.
+
+Eligible hemorrhage CT datasets.
+
+Eligible neurological disease datasets.
+
+EEG Motor Movement/Imagery.
+
+Cardiovascular system
+PTB-XL.
+
+MIT-BIH Arrhythmia Database.
+
+ARCADE.
+
+MSD Heart.
+
+Eligible cardiac MRI datasets.
+
+Eligible coronary angiography datasets.
+
+Eligible echocardiography datasets.
+
+Open ECG classification and arrhythmia datasets.
+
+Open cardiac longitudinal datasets.
+
+Respiratory system
+MSD Lung.
+
+LIDC-IDRI and eligible TCIA collections.
+
+Eligible chest X-ray datasets.
+
+Eligible lung-nodule CT datasets.
+
+Eligible pneumonia datasets.
+
+Eligible pulmonary disease segmentation datasets.
+
+Open lung-function datasets.
+
+Digestive system
+HyperKvasir.
+
+GastroVision.
+
+MSD Liver.
+
+MSD Pancreas.
+
+MSD Colon.
+
+MSD HepaticVessel.
+
+MSD Spleen.
+
+WAW-TACE.
+
+Eligible gastrointestinal disease datasets.
+
+Eligible liver MRI and lesion datasets.
+
+Musculoskeletal system
+FracAtlas.
+
+GRAZPEDWRI-DX.
+
+Eligible fracture imaging datasets.
+
+Open spinal imaging datasets.
+
+Open muscle segmentation datasets.
+
+Open bone abnormality datasets.
+
+Open orthopedic imaging collections.
+
+Renal and urinary system
+Eligible kidney CT datasets.
+
+Eligible renal tumour datasets.
+
+Open kidney segmentation datasets.
+
+Eligible kidney-stone imaging datasets.
+
+Open bladder imaging datasets.
+
+Open renal ultrasound collections.
+
+Integumentary system
+PAD-UFES-20.
+
+Eligible skin-lesion imaging datasets.
+
+Open dermatology collections.
+
+Open clinical skin-image datasets.
+
+Exclude restricted subsets even if they are distributed through a broader open benchmark.
+
+Hematology and microscopy
+BloodMNIST.
+
+BBBC microscopy collections.
+
+Eligible malaria microscopy datasets.
+
+Open blood-cell classification datasets.
+
+Open histopathology datasets.
+
+Open biomedical microscopy collections.
+
+Ophthalmology and sensory organs
+OCTMNIST.
+
+RetinaMNIST.
+
+Eligible retinal OCT datasets.
+
+Open fundus imaging datasets.
+
+Open optic-disc segmentation datasets.
+
+Open diabetic-retinopathy datasets.
+
+Eligible ear, nose and throat imaging datasets.
+
+Reproductive and maternal health
+MSD Prostate.
+
+HC18.
+
+Fetal Planes.
+
+CMMD.
+
+Eligible breast MRI datasets.
+
+Eligible mammography datasets.
+
+Open fetal ultrasound collections.
+
+Open reproductive-organ segmentation datasets.
+
+Endocrine, immune and lymphatic systems
+Eligible thyroid ultrasound datasets.
+
+Open adrenal imaging resources.
+
+Eligible lymph-node imaging datasets.
+
+Open endocrine clinical datasets.
+
+Suitable TCIA collections.
+
+Open immune-related biomedical datasets.
+
+Search beyond this list.
+
+Discover every suitable organ-specific and disease-specific resource available under the verified open-resource policy.
+
+Use the project's actual organ registry as the authoritative coverage requirement.
+
+11. COMPLETE ORGAN AND ANATOMICAL SYSTEM COVERAGE
+Cover every organ already present in MedTwin and investigate eligible additions across:
+
+Cardiovascular system.
+
+Respiratory system.
+
+Digestive system.
+
+Nervous system.
+
+Muscular system.
+
+Skeletal system.
+
+Urinary system.
+
+Endocrine system.
+
+Reproductive system.
+
+Integumentary system.
+
+Immune and lymphatic systems.
+
+Hematological structures.
+
+Sensory organs.
+
+Maternal and fetal anatomy.
+
+Include relevant structures such as:
+
+Brain, heart, lungs, liver, kidneys, pancreas, spleen, stomach, esophagus, small intestine, colon, rectum, gallbladder, urinary bladder, prostate, uterus, ovaries, thyroid, adrenal glands, pituitary gland, spinal cord, vertebrae, muscles, bones, blood vessels, coronary arteries, lymph nodes, eyes, skin and additional registered anatomical structures.
+
+For each organ, maintain:
+
+Normal anatomy coverage.
+
+Abnormal anatomy coverage.
+
+Supported diseases.
+
+Medical-image modalities.
+
+Classification capability.
+
+Detection capability.
+
+Segmentation capability.
+
+ROI localization.
+
+Anatomical labeling.
+
+Image highlighting.
+
+Key clinical findings.
+
+Prediction capability.
+
+Forecasting capability.
+
+Multimodal compatibility.
+
+3D anatomy availability.
+
+Patient-specific reconstruction capability.
+
+Training dataset availability.
+
+Independent testing availability.
+
+Licence eligibility.
+
+Model qualification status.
+
+Generate a complete organ-by-organ capability matrix.
+
+Do not claim complete anatomical or disease coverage when supporting evidence is missing.
+
+12. COMPLETE MEDICAL MODALITY COVERAGE
+Support and optimize the project's relevant modalities:
+
+CT.
+
+MRI.
+
+X-ray.
+
+Ultrasound.
+
+Echocardiography.
+
+Mammography.
+
+Angiography.
+
+Endoscopy.
+
+Histopathology.
+
+Microscopy.
+
+Dermatology images.
+
+Retinal fundus images.
+
+Optical coherence tomography.
+
+ECG.
+
+EEG.
+
+Clinical reports.
+
+Laboratory results.
+
+Structured clinical data.
+
+Longitudinal medical records.
+
+Medical video.
+
+Support appropriate file formats:
+
+DICOM.
+
+NIfTI.
+
+NRRD.
+
+MHA/MHD.
+
+EDF.
+
+WFDB.
+
+PNG.
+
+JPEG.
+
+TIFF.
+
+Supported medical-video formats.
+
+PDF.
+
+DOCX.
+
+XLSX.
+
+CSV.
+
+JSON.
+
+Implement modality identification, input validation, orientation handling, image normalization, resolution management, quality assessment and appropriate inference routing.
+
+Never process an incompatible modality through an unrelated model merely to generate an output.
+
+13. POWERFUL OPEN-SOURCE AI FRAMEWORKS AND SOURCE CODE
+Investigate and use suitable, verified compatible open-source implementations from:
+
+Medical AI:
+
+MONAI.
+
+nnU-Net.
+
+MedicalTorch where maintained and suitable.
+
+TotalSegmentator.
+
+SimpleITK.
+
+ITK.
+
+NiBabel.
+
+pydicom.
+
+TorchIO.
+
+OpenCV.
+
+scikit-image.
+
+Machine learning:
+
+PyTorch.
+
+torchvision.
+
+scikit-learn.
+
+XGBoost.
+
+LightGBM.
+
+SciPy.
+
+NumPy.
+
+pandas.
+
+Computer vision:
+
+OpenMMLab resources.
+
+MMDetection.
+
+MMSegmentation.
+
+Detectron2.
+
+Hugging Face Transformers.
+
+timm.
+
+Compatible detection and segmentation implementations.
+
+Clinical NLP:
+
+spaCy.
+
+scispaCy.
+
+medSpaCy.
+
+Compatible MedCAT resources.
+
+Open clinical terminology and entity-extraction tools.
+
+Tesseract.
+
+PaddleOCR.
+
+Suitable document-parsing libraries.
+
+Medical signals:
+
+WFDB.
+
+MNE-Python.
+
+NeuroKit2.
+
+SciPy signal-processing tools.
+
+3D visualization:
+
+Blender.
+
+Three.js.
+
+VTK.
+
+PyVista.
+
+trimesh.
+
+Open3D.
+
+Optimization:
+
+ONNX.
+
+ONNX Runtime.
+
+TensorRT where legally and technically compatible.
+
+Optuna.
+
+MLflow.
+
+TensorBoard.
+
+Verify each project's current licence, dependencies and release conditions.
+
+A permissively licensed framework does not automatically make its pretrained weights or training datasets openly usable.
+
+Do not download every framework unnecessarily. Select resources based on actual project compatibility and measurable benefits.
+
+14. AUTOMATIC DATA PREPROCESSING AND QUALITY ENGINEERING
+Implement reusable preprocessing pipelines for every relevant modality.
+
+Include:
+
+Corrupted-file detection.
+
+Exact and near-duplicate detection.
+
+Patient-level deduplication.
+
+Image-quality assessment.
+
+Label validation.
+
+Missing-value analysis.
+
+Annotation consistency.
+
+Image orientation correction.
+
+DICOM metadata processing.
+
+Intensity normalization.
+
+Voxel-spacing normalization.
+
+Image resizing with clinically appropriate methods.
+
+ROI extraction.
+
+Background removal where justified.
+
+Noise reduction.
+
+Contrast enhancement.
+
+Class-imbalance correction.
+
+Clinically appropriate augmentation.
+
+Signal filtering.
+
+Signal resampling.
+
+Time-series alignment.
+
+Clinical-text normalization.
+
+Laboratory-unit normalization.
+
+Privacy-preserving de-identification.
+
+Preserve clinically relevant image information.
+
+Do not apply transformations that remove subtle lesions, distort measurements or produce medically misleading samples.
+
+Perform preprocessing consistently across training, validation and testing.
+
+Fit data-dependent preprocessing parameters using training data only.
+
+15. TRAINING, VALIDATION, TESTING AND EXTERNAL EVALUATION
+Prepare datasets specifically for:
+
+Model training.
+
+Validation.
+
+Hyperparameter optimization.
+
+Independent testing.
+
+External generalization evaluation.
+
+Robustness testing.
+
+Multimodal evaluation.
+
+Fusion evaluation.
+
+Longitudinal forecasting evaluation.
+
+Use patient-level, study-level, institution-level or temporal splits as appropriate.
+
+Prefer official published splits when they are valid and leakage-free.
+
+Where appropriate, use:
+
+Stratified group splitting.
+
+Group cross-validation.
+
+Nested cross-validation.
+
+External dataset testing.
+
+Leave-one-site-out evaluation.
+
+Temporal holdout evaluation.
+
+Never allow the same patient, duplicate image or overlapping medical examination to appear across incompatible training and test partitions.
+
+Maintain a locked independent test set.
+
+Do not repeatedly tune architectures, thresholds or hyperparameters using final test results.
+
+Record dataset overlap checks and split hashes.
+
+Ensure evaluation covers:
+
+Normal and abnormal cases.
+
+Common and rare disease classes.
+
+Different ages and populations where supported.
+
+Different imaging devices.
+
+Different resolutions.
+
+Different institutions.
+
+Image artifacts.
+
+Difficult examples.
+
+Out-of-distribution inputs.
+
+Missing modalities.
+
+16. IMPROVE EVERY AI MODEL AND ARCHITECTURE
+Analyze every registered model and choose appropriate architectures based on the task.
+
+Classification
+CNN.
+
+ResNet.
+
+DenseNet.
+
+EfficientNet.
+
+ConvNeXt.
+
+MobileNet.
+
+Vision Transformer.
+
+Swin Transformer.
+
+Suitable hybrid CNN-transformer architectures.
+
+Object detection
+Faster R-CNN.
+
+RetinaNet.
+
+DETR.
+
+Compatible YOLO implementations.
+
+Feature Pyramid Networks.
+
+Appropriate medical lesion detectors.
+
+Segmentation
+U-Net.
+
+U-Net++.
+
+Attention U-Net.
+
+nnU-Net.
+
+3D U-Net.
+
+V-Net.
+
+UNETR.
+
+Swin UNETR.
+
+DeepLabV3+.
+
+Suitable hybrid CNN-transformer segmentation models.
+
+Medical signals
+1D CNN.
+
+1D ResNet.
+
+LSTM.
+
+GRU.
+
+Temporal Convolutional Networks.
+
+ECG and EEG transformers.
+
+Predictive analytics
+XGBoost.
+
+LightGBM.
+
+Random Forest.
+
+Temporal transformers.
+
+Time-series neural networks.
+
+Appropriate survival-analysis models.
+
+Statistical forecasting baselines.
+
+Multimodal architectures
+Feature-fusion networks.
+
+Multimodal transformers.
+
+Cross-attention networks.
+
+Gated fusion.
+
+Hierarchical fusion.
+
+Mixture-of-experts architectures.
+
+Missing-modality-aware systems.
+
+Task-specific ensembles.
+
+Do not increase model complexity unnecessarily.
+
+Select architectures based on accuracy, robustness, calibration, clinical suitability, computational cost and reproducibility.
+
+Use a strong baseline before introducing advanced models.
+
+17. INTELLIGENT MODEL TRAINING AND OPTIMIZATION
+Implement adaptive model training using:
+
+Automated learning-rate selection.
+
+Learning-rate scheduling.
+
+Warm-up.
+
+Early stopping.
+
+Mixed precision.
+
+Gradient accumulation.
+
+Gradient clipping where appropriate.
+
+Hyperparameter optimization.
+
+Weight decay.
+
+Dropout.
+
+Class-weighted losses.
+
+Focal loss.
+
+Dice loss.
+
+Tversky loss.
+
+Combined task-appropriate losses.
+
+Hard-example mining using training data.
+
+Transfer learning using verified compatible weights.
+
+From-scratch training.
+
+Knowledge distillation.
+
+Ensemble evaluation.
+
+Calibration.
+
+Error-driven model improvement.
+
+Use automated hyperparameter search with explicit compute limits.
+
+Prefer efficient experiments that provide measurable performance gains.
+
+For each training run, record:
+
+Model architecture.
+
+Dataset version.
+
+Dataset licence.
+
+Initialization method.
+
+Configuration.
+
+Random seed.
+
+Patient splits.
+
+Optimizer.
+
+Loss function.
+
+Learning rate.
+
+Epoch count.
+
+Batch size.
+
+Training duration.
+
+GPU hours.
+
+RAM and VRAM consumption.
+
+Training and validation metrics.
+
+Checkpoint hashes.
+
+Code commit.
+
+Evaluation outputs.
+
+Do not replace a better model with a worse model merely because it uses a newer architecture.
+
+18. STRICT GREATER-THAN-98% MODEL PERFORMANCE PROGRAM
+My target is strictly greater than 98% on all applicable, predefined higher-is-better model acceptance metrics.
+
+Evaluate classification models using:
+
+Accuracy.
+
+Balanced accuracy.
+
+Precision.
+
+Recall.
+
+Sensitivity.
+
+Specificity.
+
+Macro-F1.
+
+Weighted F1.
+
+AUROC.
+
+AUPRC.
+
+Per-class results.
+
+Confusion matrices.
+
+Matthews correlation coefficient.
+
+Evaluate detection models using:
+
+AP50.
+
+AP75.
+
+mAP50–95.
+
+Precision.
+
+Recall.
+
+Lesion-level sensitivity.
+
+FROC.
+
+False positives per image.
+
+Missed-lesion rates.
+
+Evaluate segmentation models using:
+
+Dice coefficient.
+
+IoU.
+
+Surface Dice.
+
+Sensitivity.
+
+Specificity.
+
+Hausdorff distance.
+
+HD95.
+
+Boundary accuracy.
+
+Volumetric error.
+
+Evaluate clinical NLP using:
+
+Entity-level precision.
+
+Entity-level recall.
+
+Entity-level F1.
+
+Extraction accuracy.
+
+Negation accuracy.
+
+Clinical reconciliation accuracy.
+
+Identifier-masking performance.
+
+Evaluate forecasting and regression using:
+
+MAE.
+
+MSE.
+
+RMSE.
+
+Appropriate relative-error metrics.
+
+R².
+
+Temporal validation.
+
+Prediction intervals.
+
+Calibration.
+
+Survival-analysis metrics where applicable.
+
+Evaluate system performance using:
+
+Inference latency.
+
+Training throughput.
+
+Memory consumption.
+
+VRAM consumption.
+
+Storage usage.
+
+Failure recovery.
+
+API reliability.
+
+Browser rendering performance.
+
+Use meaningful thresholds appropriate to each metric.
+
+Apply greater-than-98% qualification thresholds only to appropriate higher-is-better metrics designated in advance. Error metrics, latency and false-positive rates require lower-is-better thresholds.
+
+Do not create a misleading overall accuracy by averaging unrelated metrics.
+
+Report confidence intervals and sample sizes.
+
+When a model is below target:
+
+Analyze the failure cases.
+
+Investigate data quality and class imbalance.
+
+Review preprocessing.
+
+Compare architectures.
+
+Optimize training.
+
+Evaluate calibration.
+
+Investigate additional eligible datasets.
+
+Retrain within approved resources.
+
+Re-evaluate honestly.
+
+Never fabricate results, introduce leakage, hide failed models or weaken the qualification criteria.
+
+If a task cannot reach the target, retain its actual measured performance and classify it as unqualified research functionality.
+
+19. RESOLVE MODEL TRAINING PROVENANCE
+Resolve all 16 reported incomplete training-provenance records.
+
+Recover reliable evidence for:
+
+Original training datasets.
+
+Dataset licences.
+
+Model initialization.
+
+Pretrained-weight lineage.
+
+Source-code versions.
+
+Training configurations.
+
+Random seeds.
+
+Training logs.
+
+Checkpoint hashes.
+
+Evaluation records.
+
+Where reliable evidence does not exist, retrain the model under a verified reproducible protocol.
+
+Re-running training does not prove the provenance of an older checkpoint.
+
+Replace unverified checkpoints with newly verified checkpoints when necessary.
+
+Do not certify unknown or restricted pretrained weights as openly licensed.
+
+20. COMPLETE MULTIMODAL AI AND MODEL FUSION
+Investigate and implement scientifically valid multimodal combinations:
+
+CT + MRI.
+
+X-ray + clinical information.
+
+Medical image + clinical report.
+
+Medical image + laboratory results.
+
+Medical image + patient metadata.
+
+ECG + clinical metadata.
+
+EEG + clinical information.
+
+Ultrasound + clinical information.
+
+Imaging + physiological signals.
+
+Multiple MRI sequences.
+
+Multiple CT phases.
+
+Longitudinal multimodal observations.
+
+Investigate patient-linked collections including:
+
+PTB-XL.
+
+PAD-UFES-20.
+
+SOOP.
+
+WAW-TACE.
+
+CMMD.
+
+Eligible I-SPY collections.
+
+Additional verified openly licensed multimodal datasets.
+
+Implement:
+
+Early fusion.
+
+Intermediate fusion.
+
+Late fusion.
+
+Feature-level fusion.
+
+Decision-level fusion.
+
+Attention-based fusion.
+
+Cross-attention fusion.
+
+Gated multimodal fusion.
+
+Hierarchical fusion.
+
+Multimodal transformers.
+
+Ensemble fusion.
+
+Missing-modality-aware fusion.
+
+Use genuine same-patient and same-examination relationships.
+
+Do not create artificial patient matches between unrelated datasets.
+
+For every fusion system, compare:
+
+Individual unimodal models.
+
+Combined multimodal models.
+
+Modality contribution.
+
+Ablation results.
+
+Missing-modality robustness.
+
+External generalization.
+
+Calibration.
+
+Inference efficiency.
+
+Accept fusion improvements only when independently measured results support them.
+
+21. ADVANCED PREDICTION AND FORECASTING
+Search for verified openly licensed longitudinal datasets containing repeated observations from the same patients.
+
+Investigate:
+
+UCSD-BMETS-Longitudinal.
+
+Eligible I-SPY collections.
+
+Longitudinal brain MRI.
+
+Repeated CT imaging.
+
+Tumour progression studies.
+
+Treatment-response datasets.
+
+Repeated ECG measurements.
+
+Repeated laboratory measurements.
+
+Neurological progression data.
+
+Cardiac-function follow-up.
+
+Clinical survival datasets.
+
+Open disease-recurrence datasets.
+
+Verify exact access conditions and licences before downloading.
+
+Develop evidence-supported capabilities for:
+
+Disease-risk estimation.
+
+Disease progression prediction.
+
+Tumour growth analysis.
+
+Treatment-response prediction.
+
+Organ-volume trend analysis.
+
+Longitudinal imaging analysis.
+
+Laboratory forecasting.
+
+Cardiac trend analysis.
+
+Survival analysis.
+
+Disease-recurrence research.
+
+Longitudinal digital-twin updates.
+
+Use temporal splits and avoid future-data leakage.
+
+Distinguish:
+
+Observed medical findings.
+
+Statistically estimated future outcomes.
+
+Hypothetical simulations.
+
+Uncertainty intervals.
+
+Never fabricate future medical images, unsupported diagnoses or patient outcomes.
+
+Keep unsupported organ-specific forecasting capabilities explicitly disabled until suitable evidence becomes available.
+
+22. COMPLETE MEDICAL IMAGE INSIGHTS AND EXPLAINABILITY
+For every eligible medical-image model, implement:
+
+Anatomical identification.
+
+Disease classification.
+
+Abnormality localization.
+
+Bounding boxes.
+
+Segmentation masks.
+
+ROI highlighting.
+
+Anatomical labels.
+
+Lesion measurements.
+
+Organ measurements.
+
+Structured clinical findings.
+
+Confidence scores.
+
+Uncertainty estimates.
+
+Evidence-linked explanations.
+
+Investigate suitable explainability techniques:
+
+Grad-CAM.
+
+Grad-CAM++.
+
+Integrated Gradients.
+
+SHAP.
+
+Occlusion sensitivity.
+
+Attention visualization.
+
+Feature attribution.
+
+Do not present saliency maps as independently verified lesion boundaries.
+
+Ensure explanations are associated with the actual model prediction and input image.
+
+Include clear warnings for uncertain, unsupported and out-of-distribution inputs.
+
+23. COMPLETE THE 3D DIGITAL TWIN
+Audit and expand all Blender and Three.js anatomical resources.
+
+Investigate:
+
+BodyParts3D.
+
+Z-Anatomy.
+
+Eligible open anatomical repositories.
+
+Open medical mesh collections.
+
+Segmentation-derived meshes.
+
+TotalSegmentator-based reconstruction.
+
+Suitable anatomical atlas resources.
+
+Verify every asset's licence and attribution obligations.
+
+Implement:
+
+Whole-body 3D anatomical navigation.
+
+Interactive organ selection.
+
+Anatomical labeling.
+
+Rotation and zoom.
+
+Transparency.
+
+Cross-sectional visualization.
+
+Disease-region highlighting.
+
+Tumour visualization.
+
+Segmentation overlays.
+
+Organ-volume measurements.
+
+Mesh generation.
+
+Scan-to-anatomy registration.
+
+Patient-specific reconstruction where supported.
+
+Longitudinal visualization where supported.
+
+Use appropriate algorithms such as:
+
+Marching Cubes.
+
+Surface extraction.
+
+Mesh decimation.
+
+Mesh smoothing with geometric validation.
+
+Coordinate transformation.
+
+Image registration.
+
+Optimize browser rendering through:
+
+Progressive loading.
+
+Appropriate mesh compression.
+
+Level-of-detail rendering.
+
+Efficient textures.
+
+Lazy loading.
+
+Memory-aware scene management.
+
+Clearly distinguish generic reference anatomy from patient-specific reconstruction.
+
+Do not attach arbitrary disease locations to generic anatomy and present them as patient-specific findings.
+
+24. COMPLETE THE CLINICAL REPORT PROCESSING ARCHITECTURE
+Implement the entire pending report-processing workflow.
+
+Support:
+
+PDF.
+
+Microsoft Word.
+
+Microsoft Excel.
+
+CSV.
+
+Structured clinical reports.
+
+Scanned reports.
+
+Embedded document images.
+
+Clinical tables.
+
+Implement:
+
+OCR.
+
+Text extraction.
+
+Table extraction.
+
+Document-layout detection.
+
+Patient-identifier detection.
+
+Privacy-preserving masking.
+
+Medical entity recognition.
+
+Clinical terminology normalization.
+
+Negation detection.
+
+Laboratory-value extraction.
+
+Unit normalization.
+
+Reference-range handling.
+
+Reconciliation.
+
+Contradiction detection.
+
+Confidence scoring.
+
+Uncertainty reporting.
+
+Evidence traceability.
+
+Final safety gates.
+
+Mask identifiers in text, tables, embedded images and relevant metadata.
+
+Never invent missing clinical findings, reference ranges or patient information.
+
+25. COMPLETE THE CORONARY ANALYSIS ARCHITECTURE
+Implement the two-stage ARCADE coronary pipeline.
+
+Stage 1:
+
+Coronary vessel segmentation.
+
+Vessel topology extraction.
+
+Anatomical segment localization.
+
+Region identification.
+
+Vessel visualization.
+
+Stage 2:
+
+Stenosis detection.
+
+Abnormality localization.
+
+Supported severity estimation.
+
+ROI highlighting.
+
+Confidence scoring.
+
+Structured findings.
+
+False-positive reduction.
+
+Preserve the previously corrected duplicate-aware data partition.
+
+Evaluate both stages independently and as an integrated pipeline.
+
+Compare the new pipeline against existing coronary model performance.
+
+Do not release unqualified diagnostic functionality.
+
+26. GPU TRAINING BUDGET AND AUTOMATIC SCHEDULING
+I approve increasing the total GPU budget from 70 to 100 GPU-hours, including previously consumed hours.
+
+Determine the actual remaining budget from the training ledger.
+
+Prepare all 13 replacement runs, additional replacement training, required provenance retraining and coronary model training.
+
+Create one consolidated training matrix containing:
+
+Model identifier.
+
+Organ.
+
+Disease or clinical task.
+
+Dataset.
+
+Verified licence.
+
+Dataset size.
+
+Architecture.
+
+Training configuration.
+
+Current performance.
+
+Performance target.
+
+Expected GPU consumption.
+
+Expected RAM and VRAM.
+
+Disk requirements.
+
+Independent evaluation plan.
+
+Priority.
+
+Dependencies.
+
+Present this exact consolidated matrix for my approval before launching new training runs.
+
+Continue all safe non-training work while approval is pending.
+
+Once approved:
+
+Run GPU jobs sequentially.
+
+Use resource-aware scheduling.
+
+Record actual GPU consumption.
+
+Resume interrupted jobs from verified checkpoints.
+
+Prioritize the most clinically relevant and promising improvements.
+
+Stop safely when the approved budget is reached.
+
+Do not automatically exceed 100 total GPU-hours.
+
+27. COMPLETE FULL-STACK APPLICATION INTEGRATION
+Integrate every eligible implementation into the existing architecture:
+
+React.
+
+TypeScript.
+
+Vite.
+
+Three.js.
+
+Node gateway.
+
+Python.
+
+FastAPI.
+
+PostgreSQL.
+
+Existing Supabase authentication.
+
+Local medical-file storage.
+
+Model registry.
+
+Dataset registry.
+
+Inference orchestration.
+
+Background jobs.
+
+Audit logging.
+
+Verify:
+
+Anonymous guest access.
+
+Registered-user access.
+
+Session persistence.
+
+User and case isolation.
+
+Upload validation.
+
+Medical-image processing.
+
+Model selection.
+
+Inference routing.
+
+Progress reporting.
+
+Image insights.
+
+ROI highlighting.
+
+Clinical findings.
+
+Uncertainty display.
+
+3D anatomy.
+
+Multimodal analysis.
+
+Forecasting.
+
+Report export.
+
+Error recovery.
+
+Authentication.
+
+Authorization.
+
+Patient privacy.
+
+Ensure unsupported inputs fail safely.
+
+Preserve working features and prevent regressions.
+
+28. INTELLIGENT PROJECT MONITORING DASHBOARD
+Implement an internal resource and research-monitoring dashboard.
+
+Display measured values for:
+
+CPU utilization.
+
+RAM usage.
+
+GPU utilization.
+
+VRAM usage.
+
+GPU temperature.
+
+C: drive capacity.
+
+D: drive capacity.
+
+Dataset downloads.
+
+Dataset validation.
+
+Active training runs.
+
+Current epoch.
+
+Training loss.
+
+Validation loss.
+
+Model metrics.
+
+Best checkpoints.
+
+GPU hours consumed.
+
+Remaining GPU budget.
+
+Dataset licence status.
+
+Model qualification.
+
+Organ coverage.
+
+Modality coverage.
+
+Fusion coverage.
+
+Forecasting coverage.
+
+Outstanding release blockers.
+
+Test results.
+
+Use real system measurements and actual research results.
+
+Do not generate simulated progress statistics.
+
+29. COMPLETE SOFTWARE TESTING AND CODEX REVIEW
+Complete all 25 previously reported review fixes.
+
+Regenerate both outdated generated reports.
+
+Execute all relevant:
+
+Unit tests.
+
+Integration tests.
+
+Regression tests.
+
+API tests.
+
+Database tests.
+
+Browser tests.
+
+End-to-end tests.
+
+Security tests.
+
+Privacy tests.
+
+Performance tests.
+
+Data-quality tests.
+
+Data-leakage tests.
+
+Dataset-integrity tests.
+
+Licence audits.
+
+Checkpoint-verification tests.
+
+Training-provenance tests.
+
+Model-output tests.
+
+Multimodal-fusion tests.
+
+Forecasting tests.
+
+3D-rendering tests.
+
+Deployment checks.
+
+Use independent Codex review where available.
+
+Resolve every confirmed review issue.
+
+Do not skip failing tests merely to obtain a passing result.
+
+Do not modify acceptance thresholds simply to qualify failed models.
+
+30. IEEE RESEARCH QUALITY AND REPRODUCIBILITY
+Prepare a complete research evidence package containing:
+
+Research objectives.
+
+System architecture.
+
+Dataset inventory.
+
+Original dataset citations.
+
+Licence evidence.
+
+Model architectures.
+
+Data preprocessing.
+
+Training methodology.
+
+Evaluation methodology.
+
+Dataset partitioning.
+
+Patient-leakage prevention.
+
+Independent testing.
+
+External validation.
+
+Model comparison tables.
+
+Baseline comparisons.
+
+Ablation studies.
+
+Confidence intervals.
+
+Error analysis.
+
+Statistical analysis.
+
+Computational complexity.
+
+Hardware configuration.
+
+Training duration.
+
+Inference latency.
+
+Resource consumption.
+
+Privacy safeguards.
+
+Research limitations.
+
+Reproducibility instructions.
+
+Git commit references.
+
+Investigate related peer-reviewed research and compare results only when dataset definitions, splits, tasks and metrics are comparable.
+
+Do not fabricate citations, publications, results or IEEE acceptance.
+
+Do not claim clinical readiness without appropriate independent clinical validation.
+
+31. FINAL PUBLIC RELEASE MANIFEST
+Create a comprehensive release manifest for every included resource.
+
+Include:
+
+Source-code licences.
+
+Dataset licences.
+
+Annotation licences.
+
+Model-weight licences.
+
+Training provenance.
+
+Checkpoint hashes.
+
+Dependency versions.
+
+Anatomical-asset licences.
+
+Attribution notices.
+
+Evaluation evidence.
+
+Known limitations.
+
+Supported organs.
+
+Supported modalities.
+
+Qualified models.
+
+Unqualified models.
+
+Restricted capabilities.
+
+Clinical validation status.
+
+Resolve all applicable public-release blockers.
+
+Keep restricted datasets, unverified checkpoints and unsupported clinical capabilities out of the public release.
+
+Maintain fail-closed licence, privacy and model-qualification gates.
+
+Do not mark the project fully released until all applicable acceptance requirements have genuinely passed.
+
+32. MANDATORY DELIVERABLES
+Produce or update the following logical reports and machine-readable registries using the project's existing naming conventions:
+
+Complete project audit.
+
+Hardware and software inventory.
+
+Storage cleanup report.
+
+Dataset candidate catalog.
+
+Verified open-dataset registry.
+
+Restricted-resource registry.
+
+Dataset replacement matrix.
+
+Automated download manifest.
+
+Dataset quality report.
+
+Patient-level leakage report.
+
+Organ coverage matrix.
+
+Medical modality coverage matrix.
+
+Complete model inventory.
+
+Training approval matrix.
+
+GPU-hour ledger.
+
+Training provenance registry.
+
+Model evaluation report.
+
+Multimodal fusion evaluation.
+
+Forecasting evaluation.
+
+3D anatomy coverage report.
+
+Resource optimization benchmarks.
+
+Complete test report.
+
+Codex review findings.
+
+Release blocker ledger.
+
+Public release manifest.
+
+IEEE research reproducibility package.
+
+Update these artifacts from actual measurements and implementation evidence.
+
+Avoid creating redundant documentation that duplicates existing authoritative project files.
+
+33. AUTONOMOUS EXECUTION ORDER
+Execute in dependency order:
+
+Phase 1: Verify the current workspace, baseline, hardware and actual project status.
+
+Phase 2: Perform authorized storage cleanup and establish resource-safety limits.
+
+Phase 3: Resolve review findings, regenerate reports and stabilize the existing application.
+
+Phase 4: Audit every resource licence and reconcile release blockers.
+
+Phase 5: Discover eligible datasets, images, annotations and source code.
+
+Phase 6: Automatically download, validate, preprocess and register selected resources.
+
+Phase 7: Implement intelligent resource management and optimize training pipelines.
+
+Phase 8: Prepare the consolidated training matrix and obtain training approval.
+
+Phase 9: Continue report processing, coronary architecture, 3D visualization and independent integrations.
+
+Phase 10: Execute approved training, provenance retraining and model optimization.
+
+Phase 11: Evaluate every model using independent testing and task-specific metrics.
+
+Phase 12: Complete multimodal fusion and supported forecasting.
+
+Phase 13: Integrate qualified capabilities into the complete application.
+
+Phase 14: Execute full testing and independent Codex review.
+
+Phase 15: Resolve remaining verified issues.
+
+Phase 16: Complete the release manifest and research evidence package.
+
+Continue independent work when a particular task is blocked.
+
+Do not repeatedly restart the audit or produce another general roadmap.
+
+34. CONTINUOUS EXECUTION AND REPORTING RULES
+For every completed implementation batch, report:
+
+Actual tasks completed.
+
+Source-code files modified.
+
+Files safely deleted.
+
+Storage recovered.
+
+Current RAM and VRAM availability.
+
+Resources downloaded.
+
+Dataset licences.
+
+New and improved models.
+
+Training results.
+
+Evaluation results.
+
+Performance improvements.
+
+GPU hours consumed.
+
+Remaining GPU budget.
+
+Test results.
+
+Review findings.
+
+Blockers resolved.
+
+Outstanding blockers.
+
+Git commit hashes.
+
+Next executable tasks.
+
+Commit verified changes incrementally with descriptive commit messages.
+
+Preserve existing working implementations.
+
+Maintain a recoverable execution ledger so work can resume after an interrupted Claude session or system restart.
+
+Never report planned work as completed work.
+
+Continue authorized safe work without repeatedly asking for permission.
+
+Only stop for an explicit required training approval, resource-budget increase, uncertain destructive operation, restricted-data decision or genuinely unavoidable dependency.
+
+35. FINAL NON-NEGOTIABLE ACCEPTANCE CONDITIONS
+The project must satisfy the following wherever scientifically and technically achievable:
+
+Zero unresolved restricted resources in the eligible public release.
+
+Zero fabricated datasets or medical images.
+
+Zero fabricated model results.
+
+Zero known patient-level data leakage.
+
+Zero unauthorized medical-data access.
+
+Zero paid services.
+
+Zero unnecessary hardware or IoT dependencies.
+
+Complete reproducibility evidence.
+
+Complete applicable licence evidence.
+
+Complete applicable training provenance.
+
+Complete model evaluation.
+
+Complete relevant software testing.
+
+Complete supported organ and modality coverage documentation.
+
+Scientifically valid multimodal fusion.
+
+Evidence-supported forecasting.
+
+Efficient and responsive 3D visualization.
+
+Optimized CPU, RAM, GPU, VRAM and storage utilization.
+
+Strictly greater-than-98% performance qualification where predefined applicable metrics genuinely satisfy the threshold.
+
+Do not compromise scientific integrity to achieve a numerical target.
+
+The final objective is to transform MedTwin into the most powerful, efficient, accurate, comprehensive, openly licensed, reproducible and scientifically credible software-only medical digital-twin research platform achievable with the available resources.
+
+START ACTUAL IMPLEMENTATION NOW.
+
+Begin by inspecting the entire project and current hardware, performing authorized safe cleanup, completing existing fixes, auditing licences, discovering eligible datasets and implementing the automated resource acquisition pipeline.
+
+Do not respond with another general roadmap. Execute actual work and provide verifiable results.

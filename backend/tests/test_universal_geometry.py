@@ -1,4 +1,5 @@
 """Coordinate proof uses labelled synthetic voxels, not claims of diagnostic accuracy."""
+import hashlib
 import io
 from datetime import datetime, timezone
 
@@ -103,7 +104,7 @@ def _upload(db, owner, path, case=None, **overrides):
     if case is None:
         case = Case(pseudonymous_id="SYNTHETIC-COORDINATE-PROOF", created_by_id=owner.id)
         db.add(case); db.flush()
-    record = UploadedFile(case_id=case.id, filename=path.name, stored_filename=path.name, file_path=str(path), file_hash="a"*64, file_size_bytes=path.stat().st_size, mime_type="application/octet-stream", modality=ModalityType.IMAGE, is_associated=True, **overrides)
+    record = UploadedFile(case_id=case.id, filename=path.name, stored_filename=path.name, file_path=str(path), file_hash=hashlib.sha256(path.read_bytes()).hexdigest(), file_size_bytes=path.stat().st_size, mime_type="application/octet-stream", modality=ModalityType.IMAGE, is_associated=True, **overrides)
     db.add(record); db.commit()
     return record
 

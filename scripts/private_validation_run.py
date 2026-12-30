@@ -62,6 +62,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.suite == "backend":
         verify_postgres()
 
+    # Acceptance runs on CPU, like CI and portable_postgres_run.py; set before any test imports torch.
+    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+
     import pytest
 
     collection = Collection()
@@ -72,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         return exit_code or 1
     receipt = {"candidate": args.candidate, "suite": args.suite, "target": target, "exit_code": exit_code,
                "collected": collection.collected, "deselected": collection.deselected,
-               "private_artifacts_required": True, "postgres_verified": args.suite == "backend",
+               "private_artifacts_required": True, "cuda_hidden": True, "postgres_verified": args.suite == "backend",
                "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest()}
     with receipt_path.open("x", encoding="utf-8") as handle:
         json.dump(receipt, handle, indent=2)

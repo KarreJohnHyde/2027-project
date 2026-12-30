@@ -276,3 +276,22 @@ def test_audit_compatibility_allows_only_annotation_summary_changes(source):
     audit['source_code_sha256']=hashlib.sha256(path.read_bytes()).hexdigest();source[3].write_text(json.dumps(audit))
     with pytest.raises(ValueError,match='CORE_CHANGED'):
         source_context(source[3],source[1],Path(source[2]['preparation']['sample_manifest']),path)
+
+
+@pytest.mark.parametrize('extra',[('--device','cuda'),('--initialization','kinetics400')])
+def test_gpu_or_pretrained_arm_requires_an_approved_protocol(source,extra):
+    """V9 arms (CUDA training, Kinetics initialisation) run only under a bound protocol (11 December 2026)."""
+    with pytest.raises(ValueError,match='V9_ARM_REQUIRES_APPROVED_PROTOCOL'):development.main(args(source,'arm',*extra))
+
+
+def test_kinetics_initialisation_keeps_the_serving_head():
+    from backend.app.services import echo_inference as echo
+    model=echo.build_network();own={k:v.clone() for k,v in model.state_dict().items() if k.startswith('fc.')}
+    import unittest.mock as um
+    fake={k:(v+1 if not k.startswith('fc.') else v) for k,v in model.state_dict().items()}
+    fake['fc.weight']=__import__('torch').zeros(400,512);fake['fc.bias']=__import__('torch').zeros(400)
+    with um.patch('torchvision.models.video.R2Plus1D_18_Weights') as weights:
+        weights.KINETICS400_V1.get_state_dict.return_value=fake
+        state=development.kinetics_initial_state(model)
+    model.load_state_dict(state,strict=True)
+    assert all((model.state_dict()[k]==v).all() for k,v in own.items())

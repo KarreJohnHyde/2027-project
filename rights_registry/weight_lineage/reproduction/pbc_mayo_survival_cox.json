@@ -1,0 +1,34 @@
+{
+ "schema": "medtwin.checkpoint-reproduction.v1",
+ "model_id": "pbc_mayo_survival_cox",
+ "checkpoint_sha256": "3d86d29f24382b8d1cac71361eebbbf66ee90237d8b0261fc95077bfcc281af9",
+ "dataset_version": "24ae2d5bedbc59898e536b98b152da35bbbb0ed70a2afef0adac8b7c5c8c6d54",
+ "method": "REFIT",
+ "initial_state": "NEW_ESTIMATOR",
+ "code": {
+  "commit": "1aedb231dc8a4638cdf1622fe0c82fba8a915c68",
+  "files_sha256": {
+   "ml_training/survival.py": "acf1a3dbe7d094931e8a6f18b0edc109fb78cc4a0ca78b359d3488d8c5fb40b3"
+  }
+ },
+ "source_files_sha256": {
+  "cirrhosis.csv": "24ae2d5bedbc59898e536b98b152da35bbbb0ed70a2afef0adac8b7c5c8c6d54"
+ },
+ "rebuilt": {
+  "rows_fitted": {
+   "train": 312
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "numpy": "2.5.2",
+  "pandas": "3.1.0",
+  "scikit-learn": "1.9.1",
+  "torch": "2.14.1+cu130",
+  "monai": "1.6.1"
+ },
+ "parameters_compared": 269,
+ "max_absolute_difference": 0.0,
+ "settings_differing": [],
+ "held_out_test_evaluated": false
+}

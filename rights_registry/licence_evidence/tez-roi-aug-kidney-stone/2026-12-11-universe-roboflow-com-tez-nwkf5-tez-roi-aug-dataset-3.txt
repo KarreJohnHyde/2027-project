@@ -1,0 +1,4 @@
+TEZ_ROI_AUG
+TEZ ? Roboflow Universe
+Dataset version v3
+License:CC BY 4.0

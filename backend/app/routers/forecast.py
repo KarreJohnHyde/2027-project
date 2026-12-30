@@ -73,7 +73,10 @@ def supervise_case_forecast(case_id: int, body: ForecastSupervisionRequest, db: 
                                             endpoint_id=body.endpoint_id, unit=body.unit,
                                             requested_kind=body.requested_kind, index_date=index_date,
                                             horizon_days=body.horizon_days, model_id=body.model_id)
-    observations = supervisor.observations_from_case(case_id, db, body.endpoint_id, body.unit, test_name=body.test_name)
+    try:
+        observations = supervisor.observations_from_case(case_id, db, body.endpoint_id, body.unit, test_name=body.test_name)
+    except supervisor.ForecastSourceMismatch as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     result = supervisor.supervise(request, observations)
     log_audit_event(db=db, action="FORECAST_SUPERVISED", resource_type="FORECAST", user=current_user,
                     details={"case_id": case_id, "endpoint": body.endpoint_id, "requested": body.requested_kind,

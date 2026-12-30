@@ -1,0 +1,45 @@
+{
+ "schema": "medtwin.checkpoint-reproduction.v1",
+ "model_id": "tabular_liver_patient_uci",
+ "checkpoint_sha256": "a00edd71be141945dcf07d6232155952b98f6bd9e89bf43db040d99b4f49b7b6",
+ "dataset_version": "4be6a726d443a4e35bedab0f309947962a47aeffd199022d7b604ab1bc0fd446",
+ "method": "REFIT",
+ "initial_state": "NEW_ESTIMATOR",
+ "code": {
+  "commit": "c64fe16ff068c17f2d0f6284b27ffd2e0e9474fc",
+  "files_sha256": {
+   "ml_training/tabular.py": "746833cfc5ed5b3d30f41ec498b8dd3b51300a1d42baadf5bd1d85d42c4017f4"
+  }
+ },
+ "source_files_sha256": {
+  "uci-225-ilpd.zip": "60e18fbfe7f84daf58c178ea280ba5fe8db7e2507aabce01b57425b3b822cf0b"
+ },
+ "rebuilt": {
+  "validation_auroc": {
+   "logistic_C0.01": 0.6555555555555556,
+   "logistic_C0.1": 0.695138888888889,
+   "logistic_C1.0": 0.6951388888888889,
+   "logistic_C10.0": 0.6979166666666667,
+   "gradient_boosting_depth3_lr0.05": 0.6486111111111111,
+   "gradient_boosting_depth3_lr0.1": 0.6361111111111111,
+   "gradient_boosting_depthNone_lr0.05": 0.6354166666666667,
+   "gradient_boosting_depthNone_lr0.1": 0.6222222222222222
+  },
+  "rows_fitted": {
+   "train": 416,
+   "val": 84
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "numpy": "2.5.2",
+  "pandas": "3.1.0",
+  "scikit-learn": "1.9.1",
+  "torch": "2.14.1+cu130",
+  "monai": "1.6.1"
+ },
+ "parameters_compared": 100,
+ "max_absolute_difference": 0.0,
+ "settings_differing": [],
+ "held_out_test_evaluated": false
+}

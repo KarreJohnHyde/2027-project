@@ -53,3 +53,19 @@ Aspirational architecture diagram items that remain **`PLANNED`** or **`BLOCKED`
 - Standalone fine-tuned Clinical BERT NER (`ml_training/clinical_bert.py` ready; initial `BiomedNLP-BiomedBERT` candidate & annotated corpus approval-gated), licensed UMLS/SNOMED `MedCAT` pack (`BLOCKED`), and bounded TUH Abnormal EEG classifier (`PLANNED`).
 - Live DICOMweb / PACS / HL7 / FHIR hospital endpoints (`PLANNED` — synthetic sandbox interfaces first, zero real hospital endpoints without authorization).
 - Landmark-validated `L2`/`L3` 3D registration (`TRE` in mm `UNVALIDATED`) and multi-visit longitudinal forecasting (`BLOCKED` — `LONGITUDINAL_DATASET_UNAVAILABLE`).
+
+---
+
+## 4. Addendum, 5 December 2026: persistent hosted mode (LIVE-01)
+
+This addendum does not change the dated tables above. It records what was added for hosted persistence since then.
+
+| Component | Built and tested | Status |
+| --- | --- | --- |
+| Shared PostgreSQL | `DATABASE_URL` selects PostgreSQL. Start-up schema creation and migrations run under a session-level advisory lock. Each instance checks a pooled connection before use (`pool_pre_ping`). | `PARTIAL`: tested on a disposable local PostgreSQL 16.16 only; no hosted database configured |
+| Durable upload copies | `app/services/object_store.py` writes every stored upload to a private Vercel Blob store (`BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN`); an instance without the file fetches it. Stored uploads are AES-256-GCM encrypted with `MEDTWIN_STORAGE_KEYS`. | `PARTIAL`: tested with a file-backed stand-in for Blob; no real Blob store connected |
+| Browser sessions | Database rows holding only a SHA-256 of the cookie value, so a session, its sign-out and its expiry apply on every instance that shares the database. | `AS_BUILT` (sign-out and expiry tested across separate API processes) |
+| Download integrity | `upload_store.verified_stream` decrypts the whole stored file and compares its size and SHA-256 with the upload record before either download route (`/uploads/{id}/content`, patient portal) responds, then sends from the same open file. A missing or wrong key, a damaged file or a changed legacy file gets the generic 500 `INTERNAL_ERROR` and no byte of the file. A change written into the same file after the check is found only while sending. A damaged encrypted chunk ends the response at that chunk. Bytes appended to an encrypted file are found only after the last recorded byte has been sent. For a legacy plaintext file, growth ends the response before its last block, and a shorter file or a same-length change is found only after its last byte has been sent. | `AS_BUILT` (SQLite suite; portable PostgreSQL 16.16 with separate API processes on `deb2440e6e`, 76 passed, receipt `437a0a4a`) |
+| Guest data retention | None. Guest accounts, cases and uploads are kept after the guest session ends. | Owner decision pending |
+
+Evidence: `backend/tests/test_postgres_serverless_instances.py`, run with `scripts/portable_postgres_run.py`; the settings, limits and environment variables are in [VERCEL_SERVICES.md](../deployment/VERCEL_SERVICES.md). The public site still runs in demonstration mode (temporary storage per instance) until the owner approves and configures the hosted services. In that mode a guest session exists only in the database of the instance that created it. On 5 December 2026 a probe of the live site saw `/health` report different databases (one active case, then none) and the session check answer 401 `NO_SESSION` in 7 of 15 attempts after a successful guest sign-in.

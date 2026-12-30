@@ -146,3 +146,21 @@ def test_release_acceptance_blocks_partial_or_unbound_reports(candidate_reports,
     receipt.write_text(json.dumps({**body, **change}), encoding="utf-8")
     result = gate.gate(paths, candidate=candidate)
     assert result["verdict"] == "BLOCKED" and result["verified_suites"] == ["scripts"]
+
+
+def test_strict_open_check_runs_as_a_plain_script_and_fails_closed(tmp_path):
+    """Run as documented (no PYTHONPATH): an unusable root must give a BLOCKED finding, not an import crash."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(gate.__file__).resolve().parents[1]
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    junit = write(tmp_path)
+    result = subprocess.run([sys.executable, "-I", str(root / "scripts" / "private_validation_gate.py"), str(junit),
+                             "--candidate", "0" * 40, "--strict-open-root", str(tmp_path)],
+                            cwd=root, env=env, capture_output=True, text=True, timeout=300, check=False)
+    assert "ModuleNotFoundError" not in result.stderr
+    assert result.returncode == 1
+    assert "STRICT_OPEN OPEN_RESOURCE_" in result.stdout

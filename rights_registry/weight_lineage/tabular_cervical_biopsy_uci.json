@@ -1,0 +1,19 @@
+{
+ "schema": "medtwin.weight-lineage-record.v1",
+ "model_id": "tabular_cervical_biopsy_uci",
+ "checkpoint_sha256": "6f0cb2f124c97bbe2571540282ebf49b187342d88c39b8100661f7fb079e1b7a",
+ "dataset_version": "ff46cce0121de03eddae755349e2af38c4bd126db29ca03daa3194e57cf35781",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "MODEL_FAMILY_HAS_NO_EXTERNAL_WEIGHTS",
+ "framework": "scikit-learn (logistic)",
+ "checkpoint_verified_on": "2026-12-11",
+ "run": {
+  "folder": "tabular_cervical_biopsy_uci-20261114T091254Z",
+  "record_file": "config.json",
+  "record_sha256": "71733def81b4fc62fe4d45a43c7f14507cfc12b14b73c9de475e409177ad4609",
+  "git_commit": "8b2497963333f400aacdc96f7558bdf66e0c7ff2",
+  "working_tree_clean": false
+ },
+ "review": "Claude Code self-review; independent review pending. The framework fits every parameter from the registered training data, so no pretrained artifact can be part of this checkpoint's lineage."
+}

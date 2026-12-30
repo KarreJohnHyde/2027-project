@@ -1,0 +1,19 @@
+{
+ "schema": "medtwin.weight-lineage-record.v1",
+ "model_id": "pbc_mayo_survival_cox",
+ "checkpoint_sha256": "3d86d29f24382b8d1cac71361eebbbf66ee90237d8b0261fc95077bfcc281af9",
+ "dataset_version": "24ae2d5bedbc59898e536b98b152da35bbbb0ed70a2afef0adac8b7c5c8c6d54",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "MODEL_FAMILY_HAS_NO_EXTERNAL_WEIGHTS",
+ "framework": "numpy (ml_training/survival.py)",
+ "checkpoint_verified_on": "2026-12-11",
+ "run": {
+  "folder": "pbc_mayo_survival_cox-20261025T072517Z",
+  "record_file": "config.json",
+  "record_sha256": "53afde65de49b9f4dbd29df6e1d07809beffd766f193196ccf7eb6d6f46ce891",
+  "git_commit": "c67342f4503db735c7cde91cb10c2f838c086d6e",
+  "working_tree_clean": false
+ },
+ "review": "Claude Code self-review; independent review pending. The framework fits every parameter from the registered training data, so no pretrained artifact can be part of this checkpoint's lineage."
+}

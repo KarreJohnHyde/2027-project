@@ -10,7 +10,8 @@ import MultimodelPanel from "../components/MultimodelPanel";
 import { Badge, Button, Card, Disclosure, EmptyState, ErrorBlock, KeyValue, LoadingBlock, PageHeader, Segmented, SelectInput, StatusBadge, Table, TextInput } from "../components/ui";
 import { api, type DicomSeriesReport, type ImagingMetadata, type QueuedJob, type RenderInfo, type ResearchRun, type SeriesRenderInfo, type UploadedFile } from "../services/api";
 import { errorMessage, formatDate, formatNumber, humanize } from "../lib/format";
-import { Link, useLocation } from "../lib/router";
+import { matchesSeriesSource } from "../lib/dicomSeries";
+import { Link, navigate, useLocation } from "../lib/router";
 import { useAsync } from "../lib/useAsync";
 import { useNonPassiveWheel } from "../lib/useNonPassiveWheel";
 import { JobContactLostError } from "../lib/jobPolling";
@@ -269,14 +270,8 @@ function SeriesViewer({ caseId, uploads }: { caseId: number; uploads: UploadedFi
       const ids = assembled.status === "ASSEMBLED" ? assembled.ordered_upload_ids : null;
       if (ids?.length) {
         const history = await api.listResearchRuns(ids[0]);
-        const expectedHashes = uploads.filter(u => ids.includes(u.id)).map(u => u.file_hash).sort();
-        const saved = history.runs.find(candidate => {
-          const frame = candidate.research_provenance.dicom_series as { ordered_upload_ids?: number[]; file_sha256?: string[]; cardiac_phase?: number } | undefined;
-          return candidate.status === "COMPLETED" && candidate.research_output && frame
-            && JSON.stringify(frame.ordered_upload_ids) === JSON.stringify(ids)
-            && JSON.stringify([...(frame.file_sha256 ?? [])].sort()) === JSON.stringify(expectedHashes)
-            && (frame.cardiac_phase ?? null) === (assembled.phase ?? null);
-        });
+        const saved = history.runs.find(candidate => candidate.status === "COMPLETED" && candidate.research_output &&
+          matchesSeriesSource(candidate.research_provenance.dicom_series, ids, uploads, assembled.phase ?? null));
         if (saved) setRun(saved);
       }
     } catch (failure) {
@@ -484,15 +479,14 @@ export default function MedicalImagingPage() {
   const { search } = useLocation();
   const selected = useSelectedCase();
   const uploads = useWorkspace((state) => state.evidence.uploads);
-  const images = uploads.filter((upload) => upload.modality === "IMAGE");
+  const images = uploads.filter((upload) => upload.case_id === selected?.id && upload.modality === "IMAGE");
   const dicom = images.filter((upload) => upload.filename.toLowerCase().endsWith(".dcm") && upload.is_associated && !upload.withdrawn_at);
-  const requested = Number(search.get("upload")) || null;
+  const requested = search.get("upload");
   // The case and its uploads load after the first render (e.g. on a deep link), so the
   // defaults are derived until the user makes an explicit choice.
   const [chosenTab, setTab] = useState<"viewer" | "series" | "support" | null>(null);
   const tab = chosenTab ?? (selected || requested ? "viewer" : "support");
-  const [uploadId, setUploadId] = useState<number | null>(null);
-  const active = images.find((upload) => upload.id === (uploadId ?? requested)) ?? images[0] ?? null;
+  const active = requested === null ? images[0] : images.find((upload) => String(upload.id) === requested);
   const exams = new Map(selected?.examinations.map((exam) => [exam.id, exam]) ?? []);
   return (
     <>
@@ -513,9 +507,10 @@ export default function MedicalImagingPage() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="w-80"><SelectInput aria-label="Imaging upload" value={active?.id ?? ""} onChange={(event) => setUploadId(Number(event.target.value))}>{images.map((upload) => <option key={upload.id} value={upload.id}>{upload.filename}</option>)}</SelectInput></div>
+            <div className="w-80"><SelectInput aria-label="Imaging upload" value={active?.id ?? ""} onChange={(event) => navigate(`/imaging?upload=${event.target.value}`)}>{!active && <option value="" disabled>Choose an upload</option>}{images.map((upload) => <option key={upload.id} value={upload.id}>{upload.filename}</option>)}</SelectInput></div>
             {active?.examination_id && <span className="text-xs text-ink-3">Examination {formatDate(exams.get(active.examination_id)?.exam_date)}</span>}
           </div>
+          {!active && requested !== null && <EmptyState title="Requested scan unavailable" detail="Choose an imaging upload from the selected case." />}
           {active && (/\.(mp4|avi)$/i.test(active.filename) ? (
             <div className="space-y-4">
               <EchoEfPanel key={`echo-${active.id}`} upload={active} />

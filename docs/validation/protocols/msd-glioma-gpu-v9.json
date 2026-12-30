@@ -2,14 +2,14 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "msd-glioma-gpu-v9",
   "prepared_on": "2026-11-26",
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "brain_mri_glioma_segresnet",
   "task_id": "msd-brain-tumour",
   "approvals": {
     "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~8.0 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 within the 70-hour aggregate GPU ceiling (all 15 V9 protocols); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Development runs only: selection on validation, the test split is not opened again (--development-only).",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -30,8 +30,16 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["segresnet_region_hierarchy_brats", "swin_unetr_4ch_128", "nnunet_3d_fullres"],
-    "input_resolution_mm": [1.0, 1.0, 1.0],
+    "candidates": [
+      "segresnet_region_hierarchy_brats",
+      "swin_unetr_4ch_128",
+      "nnunet_3d_fullres"
+    ],
+    "input_resolution_mm": [
+      1.0,
+      1.0,
+      1.0
+    ],
     "regularization": "region-based nested ET/TC/WT supervision + modality-dropout + larger 128x128x128 GPU patches via channels_last_3d",
     "estimated_gpu_hours": 8.0
   },
@@ -39,5 +47,96 @@
     "intermediate_research_gate": "mean_case_macro_dice >= 0.85 and necrotic/non-enhancing core Dice >= 0.78",
     "v9_strict_objective": "all BraTS tumour compartment Dice > 0.98 (documenting inter-rater tumour-margin ceiling if capped)",
     "external_validation_required": true
+  },
+  "implementation": {
+    "recorded_on": "2026-12-11",
+    "arm_1": "segresnet_region_hierarchy_brats: MONAI SegResNet (init_filters 16, blocks_down 1-2-2-4) in ml_training/volumetric_multichannel.py with --loss dice_ce_region (Dice-CE over the four labels plus soft Dice over the nested regions whole tumour {1,2,3}, tumour core {2,3}, enhancing {3}) and --modality-dropout 0.15 (one of FLAIR/T1w/T1gd/T2w zeroed per sample with probability 0.15); patch 128x128x128, batch 1, 120 x 400 iterations, lr 3e-4 cosine, AMP, native spacing as the baseline; validation through the serving inference path.",
+    "not_implemented": "The region supervision is an auxiliary soft-Dice term on summed softmax probabilities, not separate sigmoid region outputs (serving and validation stay on the label softmax). channels_last_3d is not used. Recorded as such; the acceptance gate is unchanged.",
+    "other_arms": "swin_unetr_4ch_128 and nnunet_3d_fullres not started; each needs its own launcher and receipt."
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-10",
+    "training_code_commit": "c2c582198105b4b87ae72d409e475b6c306a6b19",
+    "training_code_sha256": {
+      "ml_training/volumetric_multichannel.py": "36c2df9310533e847751ac73fc69495a51499319c86bcf28f9b7824905d871a2",
+      "ml_training/volumetric.py": "d2a24d8da944203c9abf6932f470344a127bcf9e819594a4f9d69d7e25aa8549",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013",
+      "backend/app/services/volume_inference.py": "fe18df9c0554de365dacd07a60f2166ee3b9dd5af26ae6d10be2654d79db87a8"
+    },
+    "split": "data.manifest_path unchanged (dea01f0e...); 338 train / 73 validation cases by patient; test split already exposed (TEST_EXPOSED_SECONDARY) and not evaluated by this run",
+    "starting_weights": "random initialisation (no pretrained weights)",
+    "rights": "MSD Task01 BrainTumour CC BY-SA 4.0, research training authorized",
+    "launcher": "artifacts/training/resumable/gpu_glioma_v9_2026-12-11.cmd",
+    "supersedes": {
+      "training_code_commit": "dc6ff169bfecea2aea768950e36072daba4f354a",
+      "reason": "trainer changed before this run launched (receipt now binds every training-relevant setting, second independent review 11 December 2026); receipts refreshed to the code that will run"
+    },
+    "launch_settings": {
+      "model_id": "brain_mri_glioma_segresnet",
+      "channel_names": [
+        "FLAIR",
+        "T1w",
+        "T1gd",
+        "T2w"
+      ],
+      "epochs": 120,
+      "iterations_per_epoch": 400,
+      "batch_size": 1,
+      "learning_rate": 0.0003,
+      "weight_decay": 1e-05,
+      "patch_size": [
+        128,
+        128,
+        128
+      ],
+      "init_filters": 16,
+      "blocks_down": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "blocks_up": [
+        1,
+        1,
+        1
+      ],
+      "dropout": 0.2,
+      "foreground_probability": 0.5,
+      "target_spacing": null,
+      "foreground_crop": true,
+      "overlap": 0.5,
+      "sliding_window_mode": "gaussian",
+      "sw_batch_size": 2,
+      "validate_every": 5,
+      "seed": 20261211,
+      "amp": true,
+      "class_weights": null,
+      "selection": "macro",
+      "regions": {
+        "whole_tumour": [
+          1,
+          2,
+          3
+        ],
+        "tumour_core": [
+          2,
+          3
+        ],
+        "enhancing_tumour": [
+          3
+        ]
+      },
+      "lesion_detection": false,
+      "volume_semantics": "Predicted voxel count x header voxel volume for this upload. Research output, not a clinical measurement.",
+      "intensity": "mr",
+      "ct_clip_hu": null,
+      "ct_mean": null,
+      "ct_std": null,
+      "network": "segresnet",
+      "loss": "dice_ce_region",
+      "modality_dropout": 0.15
+    },
+    "refreshed_on": "2026-12-11"
   }
 }

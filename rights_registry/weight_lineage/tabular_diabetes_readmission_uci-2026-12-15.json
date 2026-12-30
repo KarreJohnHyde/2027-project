@@ -1,0 +1,23 @@
+{
+ "schema": "medtwin.weight-lineage-record.v2",
+ "model_id": "tabular_diabetes_readmission_uci",
+ "checkpoint_sha256": "19bd081a0bbb6dd963d9e3fd423a3e54d56e8c255d0507ff73090bde5f94cdbb",
+ "dataset_version": "5f71909d6917b28e1fd993cdc52e7c791d68f243f4f1db16af6d8afc19bdaae3",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "CHECKPOINT_REPRODUCED_FROM_REGISTERED_DATA",
+ "reproduction": {
+  "path": "rights_registry/weight_lineage/reproduction/tabular_diabetes_readmission_uci.json",
+  "sha256": "6e27184115b7084547c3c1ae38c5da8f947f5202958e053391a881949a1c9c87"
+ },
+ "framework": "scikit-learn (gradient)",
+ "checkpoint_verified_on": "2026-12-15",
+ "run": {
+  "folder": "tabular_diabetes_readmission_uci-20261114T071443Z",
+  "record_file": "config.json",
+  "record_sha256": "7c3bf57dd5855c3f2d54fb6434ac1b62b25d30fabfb77517f239f09b305f0eda",
+  "git_commit": "111aa5324ce361ea2df782f5dd87b5201e34df59",
+  "working_tree_clean": false,
+  "resumed_from_epoch": null
+ }
+}

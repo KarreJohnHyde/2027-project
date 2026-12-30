@@ -19,7 +19,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from ml_training import classify
+from ml_training import classify, v9_protocol
 from ml_training.authorization import require_training_authorization
 from ml_training.common import ROOT, bootstrap_ci, load_resume, read_samples, save_resume, seed_worker, set_seed, sha256_file
 from ml_training.training_resume import RESUME_FILE, mark_test_started, restore_rng, rng_state, training_run_lock
@@ -86,7 +86,6 @@ def pixel_evidence(path: Path | None, manifest: Path, rows: list[dict], *, verif
         raise ValueError("PIXEL_AUDIT_RECEIPT_CHANGED")
     blockers = []
     if item.get("cross_split_pixel_duplicate_sets", 0): blockers.append("CROSS_SPLIT_NATIVE_RGB_COPIES_REQUIRE_CURATION")
-    if item.get("within_task_label_conflict_sets", 0): blockers.append("IDENTICAL_RGB_LABEL_CONFLICTS_REQUIRE_ANNOTATION_REVIEW")
     count = 0
     pixel_identities = {}
     with records_path.open(encoding="utf-8") as handle:
@@ -114,12 +113,16 @@ def pixel_evidence(path: Path | None, manifest: Path, rows: list[dict], *, verif
     conflicts = sum(len(value["labels"]) > 1 for value in pixel_identities.values())
     if cross != item.get("cross_split_pixel_duplicate_sets", 0) or conflicts != item.get("within_task_label_conflict_sets", 0):
         raise ValueError("PIXEL_AUDIT_IDENTITY_SUMMARY_MISMATCH")
+    # Identical pixels with different labels block fitting when a training or validation row is in the set. A conflict
+    # wholly inside the sealed test split cannot reach fitting; it is recorded for whoever later scores that split.
+    development_conflicts = sum(len(value["labels"]) > 1 and value["splits"] != {"test"} for value in pixel_identities.values())
+    if development_conflicts: blockers.append("IDENTICAL_RGB_LABEL_CONFLICTS_REQUIRE_ANNOTATION_REVIEW")
     return {"status": "BLOCKED_PENDING_CURATION" if blockers else "CURRENT_BYTES_MATCH_REVIEWED_RGB" if verify_bytes else "DATED_AUDIT_BOUND_NO_CURRENT_IMAGE_READ",
             "blockers": blockers, "audit_path": str(path.resolve()), "audit_sha256": sha256_file(path),
             "manifest_sha256": item["manifest_sha256"], "reviewed_rows": count,
             "source_bytes_rechecked": count if verify_bytes and not blockers else 0,
             "cross_split_pixel_duplicate_sets": item.get("cross_split_pixel_duplicate_sets", 0),
-            "label_conflict_sets": item.get("within_task_label_conflict_sets", 0),
+            "label_conflict_sets": item.get("within_task_label_conflict_sets", 0), "test_only_label_conflict_sets": conflicts - development_conflicts,
             "notice": "Native identical-pixel checks do not establish independent patient identity or annotation quality."}
 
 
@@ -130,6 +133,21 @@ def cached_imagenet_weights(arch: str) -> dict:
     if not path.is_file():
         raise FileNotFoundError("IMAGENET_WEIGHTS_NOT_IN_LOCAL_CACHE:" + arch)
     return {"arch": arch, "weights": str(weights), "path": str(path), "sha256": sha256_file(path), "downloads": False}
+
+
+def bind_curated(canonical: list[dict], curated: list[dict]) -> dict:
+    """A curated manifest may only drop training and validation rows of the canonical one, in order; the test split is untouched."""
+    position = 0
+    for row in curated:
+        while position < len(canonical) and canonical[position] != row:
+            if canonical[position]["split"] == "test": raise ValueError("CURATION_MAY_NOT_REMOVE_OR_CHANGE_TEST_ROWS")
+            position += 1
+        if position == len(canonical): raise ValueError("CURATED_ROWS_MUST_BE_AN_ORDERED_SUBSET_OF_THE_CANONICAL_MANIFEST")
+        position += 1
+    if any(row["split"] == "test" for row in canonical[position:]): raise ValueError("CURATION_MAY_NOT_REMOVE_OR_CHANGE_TEST_ROWS")
+    removed = len(canonical) - len(curated)
+    if removed <= 0: raise ValueError("CURATION_REMOVES_NO_ROWS")
+    return {"removed_rows": removed, "test_rows": sum(row["split"] == "test" for row in curated)}
 
 
 def bound_protocol(path: Path, model_id: str, task_id: str) -> tuple[dict, str]:
@@ -215,6 +233,9 @@ def main(argv=None):
     parser.add_argument("--initialization", choices=("registered", "random", "imagenet"), default="registered",
                         help="imagenet: torchvision ImageNet weights from the local cache only (never downloaded)")
     parser.add_argument("--protocol", type=Path, help="Protocol JSON declared before training; required by --final-test")
+    parser.add_argument("--curated-manifest", type=Path, help="Manifest from ml_training.classifier_curation: canonical rows minus "
+                        "training/validation rows removed for integrity; the canonical manifest and test rows are unchanged")
+    parser.add_argument("--training-protocol", type=Path, help="Registered V9 training protocol; training needs its recorded run approval")
     parser.add_argument("--final-test", action="store_true",
                         help="After validation-only selection and calibration, predict and score the protected test split once")
     parser.add_argument("--resume", action="store_true",
@@ -223,6 +244,7 @@ def main(argv=None):
     parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--image-size", type=int, default=224)
+    parser.add_argument("--intensity-normalization", choices=("autocontrast",), help="Per-image contrast stretch before resizing, in training and evaluation")
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--class-weighting", choices=("inverse_frequency", "none"), default="inverse_frequency")
@@ -259,6 +281,12 @@ def run_development(args) -> int:
     rights = enforce_training_license({"dataset_id": dataset["id"]}, tasks_path)
     prep = task["preparation"]; manifest = Path(prep["sample_manifest"])
     originals = {str(path): sha256_file(path) for path in (tasks_path, registry_path, manifest)}
+    curation = None
+    if args.curated_manifest:
+        curation = bind_curated(read_samples(manifest), read_samples(args.curated_manifest))
+        curation.update(canonical_manifest_sha256=sha256_file(manifest), curated_manifest=str(args.curated_manifest),
+                        curated_manifest_sha256=sha256_file(args.curated_manifest))
+        manifest = args.curated_manifest; originals[str(manifest)] = curation["curated_manifest_sha256"]
     all_rows = read_samples(manifest); check_manifest(all_rows)
     rows = classify.development_rows(all_rows, enabled=True, seed=args.seed, max_train=args.max_train_samples, max_val=args.max_val_samples)
     classes = sorted({row["label"] for row in rows})
@@ -301,6 +329,8 @@ def run_development(args) -> int:
     if args.initialization == "imagenet":
         source["imagenet_weights"] = [cached_imagenet_weights(arch) for arch in archs]
     source["protocol"] = {"path": str(args.protocol), "sha256": protocol_sha, "final_test": args.final_test} if protocol else None
+    source["training_protocol"] = v9_protocol.bind(args.training_protocol, model_id=args.model_id, task_id=args.task_id, candidates=archs,
+        training=not args.prepare_only, input_size=args.image_size) if args.training_protocol else None
     config = {key: value for key, value in vars(args).items() if key != "resume"}
     # Everything that defines this run; a resume must present the identical identity (ml_training/training_resume.py).
     identity = {"config": json.loads(json.dumps(config, default=str)), "protocol_sha256": protocol_sha,
@@ -311,10 +341,12 @@ def run_development(args) -> int:
         run = DevelopmentRun.reopen(args.model_id, args.task_id, config, args.output)
         if sha256_file(run.child("split-manifest.csv")) != identity["split_manifest_sha256"]:
             raise ValueError("RESUME_SPLIT_MANIFEST_CHANGED")
+        # The snapshot was written when the run began; a resumed run reports the same one (fixed 11 December 2026).
+        snapshot = json.loads(run.child("source-snapshot.json").read_text(encoding="utf-8"))
     else:
         run = DevelopmentRun(args.model_id, args.task_id, config, args.output)
         run.copy_file("split-manifest.csv", manifest)
-        snapshot = {"originals": originals, "rights": rights, "initialization": source, "pixel_evidence": evidence,
+        snapshot = {"originals": originals, "rights": rights, "initialization": source, "pixel_evidence": evidence, "curation": curation,
             "code_sha256": sha256_file(Path(__file__)), "shared_helpers_sha256": sha256_file(Path(classify.__file__)),
             "dataset_id": dataset["id"], "dataset_version": prep["dataset_version"], "classes": classes,
             "split_counts_used": {key: len(value) for key, value in splits.items()}, "protected_test_rows": sum(row["split"] == "test" for row in all_rows),
@@ -327,7 +359,7 @@ def run_development(args) -> int:
     torch.set_num_threads(args.threads); set_seed(args.seed)
     if args.device == "cuda" and (not torch.cuda.is_available() or torch.cuda.device_count() == 0): raise RuntimeError("EXPLICIT_CUDA_DEVICE_UNAVAILABLE")
     dev = torch.device(args.device)
-    train_tf, val_tf = classify.transforms_for(args.image_size)
+    train_tf, val_tf = classify.transforms_for(args.image_size, args.intensity_normalization)
     loaders = {split: DataLoader(classify.ImageSet(members, classes, train_tf if split == "train" else val_tf),
         batch_size=args.batch_size, shuffle=split == "train", num_workers=args.workers, worker_init_fn=seed_worker,
         generator=torch.Generator().manual_seed(args.seed), drop_last=False) for split, members in splits.items()}
@@ -359,7 +391,7 @@ def run_development(args) -> int:
     metrics = validation_metrics(logits, targets, temperature, classes)
     checkpoint, digest = run.save_checkpoint({"kind": "image_classifier", "arch": selected, "classes": classes,
         "state_dict": candidates[selected]["state"], "task_id": args.task_id, "dataset_version": prep["dataset_version"],
-        "image_size": args.image_size, "normalization": {"mean": classify.MEAN, "std": classify.STD}, "temperature": temperature,
+        "image_size": args.image_size, "intensity_normalization": args.intensity_normalization, "normalization": {"mean": classify.MEAN, "std": classify.STD}, "temperature": temperature,
         "development_only": True, "evaluation_device": dev.type})
     held_out = {"status": "NOT_EVALUATED"}
     if args.final_test:
@@ -393,7 +425,7 @@ def run_development(args) -> int:
         "checkpoint_sha256": digest, "held_out_test": held_out, "model_registry_mutation": False,
         "clinical_validation": False, "target_98_percent_qualified": False,
         "notice": "Development validation reused for architecture/epoch selection and temperature fitting. " + ("The test split was scored once, after selection, under the declared protocol; it is an internal held-out result, not clinical validation." if args.final_test else "No independent final performance claim.")})
-    preprocessing = run.write_json("preprocessing.json", {"color": "RGB", "image_size": args.image_size, "resize": int(args.image_size * 1.14),
+    preprocessing = run.write_json("preprocessing.json", {"color": "RGB", "intensity_normalization": args.intensity_normalization, "image_size": args.image_size, "resize": int(args.image_size * 1.14),
         "crop": "center", "normalization": {"mean": classify.MEAN, "std": classify.STD}})
     labels = run.write_json("labels.json", {"classes": classes, "source": "existing manifest development labels; independent adjudication not established", "target": task.get("target")})
     thresholds = run.write_json("thresholds.json", {"rule": "argmax of temperature-scaled softmax", "abstention": "NOT_FITTED"})

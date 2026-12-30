@@ -3,7 +3,8 @@ import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "../../../node_modules/typescript/lib/typescript.js";
+// Vite (a frontend dependency) strips the types. TypeScript 7 no longer ships lib/typescript.js.
+import { transformWithOxc } from "vite";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
@@ -50,12 +51,12 @@ test("atlas batching measures actual WebGL draw calls while retaining triangles"
   const current = readFileSync(path.join(root,"src/anatomy/geometry.ts"), "utf8");
   const beforePath = process.env.MEDTWIN_GEOMETRY_BASELINE;
   const before = beforePath && existsSync(beforePath) ? readFileSync(beforePath,"utf8") : null;
-  const compiled = (source) => ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const compiled = async (source) => (await transformWithOxc(source, "geometry.ts", { lang: "ts", target: "es2022" })).code;
   await page.route("**/__qa__/**", async (route) => {
     const name = new URL(route.request().url()).pathname.split("/").at(-1);
     const modules = { "three.module.js": "node_modules/three/build/three.module.js", "three.core.js": "node_modules/three/build/three.core.js", "skeleton.js": "node_modules/three/examples/jsm/utils/SkeletonUtils.js" };
     if (name === "index.html") return route.fulfill({ contentType: "text/html", body: '<!doctype html><html><head><script type="importmap">{"imports":{"three":"/__qa__/three.module.js","three/examples/jsm/utils/SkeletonUtils.js":"/__qa__/skeleton.js"}}</script></head><body></body></html>' });
-    if (name === "after.js" || name === "before.js") return route.fulfill({ contentType: "text/javascript", body: compiled(name === "after.js" ? current : before) });
+    if (name === "after.js" || name === "before.js") return route.fulfill({ contentType: "text/javascript", body: await compiled(name === "after.js" ? current : before) });
     if (modules[name]) return route.fulfill({ contentType: "text/javascript", body: readFileSync(path.join(root,modules[name])) });
     return route.abort();
   });

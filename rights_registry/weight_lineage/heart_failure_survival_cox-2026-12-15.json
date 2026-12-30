@@ -1,0 +1,23 @@
+{
+ "schema": "medtwin.weight-lineage-record.v2",
+ "model_id": "heart_failure_survival_cox",
+ "checkpoint_sha256": "0073a7eba793269e70640a4b52f469ad3e61235b21b1c2a895a81b5b26b162ed",
+ "dataset_version": "9c73cea7468ff5d517801ec050fe9993da5912fce4b56f296f8df3b38dd75912",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "CHECKPOINT_REPRODUCED_FROM_REGISTERED_DATA",
+ "reproduction": {
+  "path": "rights_registry/weight_lineage/reproduction/heart_failure_survival_cox.json",
+  "sha256": "c3cc77d694c2180cf6d317ce12351dddc8ae8c715e18e7f9663a5335b1bc47d7"
+ },
+ "framework": "numpy (ml_training/survival.py)",
+ "checkpoint_verified_on": "2026-12-15",
+ "run": {
+  "folder": "heart_failure_survival_cox-20261025T072515Z",
+  "record_file": "config.json",
+  "record_sha256": "4603623d138a2e42fc4ef1710c0ab2e787bb64eecee51036bbfad3992da442a8",
+  "git_commit": "c67342f4503db735c7cde91cb10c2f838c086d6e",
+  "working_tree_clean": false,
+  "resumed_from_epoch": null
+ }
+}

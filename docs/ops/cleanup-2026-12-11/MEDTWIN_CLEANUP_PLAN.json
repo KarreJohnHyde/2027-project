@@ -1,0 +1,578 @@
+{
+ "schema": "medtwin.cleanup-plan.v1",
+ "created": "2026-12-11",
+ "mode": "DRY_RUN",
+ "scope": "D:\\project read-only scan; reparse points were not followed; Codex worktrees excluded.",
+ "disk_free_before": {
+  "C": "25.2 GB",
+  "D": "5.6 GB"
+ },
+ "tool_for_deletion": "scripts/ops/Invoke-MedTwinSafeCleanup.ps1 (approval manifest, dry run unless -Execute)",
+ "entries": [
+  {
+   "id": "CL-001",
+   "path": "D:\\project\\dist",
+   "bytes": 1148188672,
+   "files": 274,
+   "disposition": "DUPLICATE_VERIFIED_REGENERABLE",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "Vite production build output. All 182 GLB files are byte-identical (SHA-256) to the canonical copies under public/; the other files are the JS/CSS bundle. No script, compose file or receipt reads it; Vercel builds dist from Git.",
+   "rebuild_command": "npm run build",
+   "evidence": {
+    "glb_identical_to_public": 182,
+    "glb_different": 0,
+    "non_glb_files": 92
+   },
+   "protected_types_inside": [
+    ".glb"
+   ]
+  },
+  {
+   "id": "CL-002",
+   "path": "D:\\project\\.cache\\build-prod",
+   "bytes": 1148226281,
+   "files": 277,
+   "disposition": "DUPLICATE_VERIFIED_REGENERABLE",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "27 Nov acceptance build output; the acceptance record keeps only the pass result. All 182 GLB files are byte-identical to public/.",
+   "rebuild_command": "npx vite build --outDir .cache/build-prod",
+   "evidence": {
+    "glb_identical_to_public": 182,
+    "glb_different": 0
+   },
+   "protected_types_inside": [
+    ".glb"
+   ]
+  },
+  {
+   "id": "CL-003",
+   "path": "D:\\project\\.cache\\verify\\mypy-cache-training-stubs",
+   "bytes": 170975521,
+   "files": 19,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-004",
+   "path": "D:\\project\\.cache\\verify\\mypy-cache-training-nostubs",
+   "bytes": 169116235,
+   "files": 19,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-005",
+   "path": "D:\\project\\.cache\\verify\\mypy-cache-backend-stubs",
+   "bytes": 147661075,
+   "files": 19,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-006",
+   "path": "D:\\project\\.cache\\verify\\mypy-cache-backend-nostubs",
+   "bytes": 147128908,
+   "files": 19,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-007",
+   "path": "D:\\project\\.cache\\verify\\mypy2",
+   "bytes": 124215539,
+   "files": 19,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-008",
+   "path": "D:\\project\\.cache\\verify\\mypy",
+   "bytes": 49082642,
+   "files": 19,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-009",
+   "path": "D:\\project\\.cache\\verify\\mypy-backend",
+   "bytes": 32968933,
+   "files": 18,
+   "disposition": "SAFE_REGENERABLE_JUNK",
+   "proposed_action": "DELETE_AFTER_OWNER_EXACT_PATH_APPROVAL",
+   "reason": "mypy incremental cache (SQLite cache.db per Python version); mypy rebuilds it on the next run.",
+   "rebuild_command": "artifacts/acceptance-2026-11-27/mypy_repo.ps1 -Mode stubs (rebuilds caches)",
+   "evidence": {},
+   "protected_types_inside": [
+    ".db"
+   ]
+  },
+  {
+   "id": "CL-010",
+   "path": "D:\\project\\.cache\\verify\\source-9bdd7c5",
+   "bytes": 1401377364,
+   "files": 25055,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-011",
+   "path": "D:\\project\\.cache\\verify\\source-6724f1d",
+   "bytes": 986741278,
+   "files": 3268,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-012",
+   "path": "D:\\project\\.cache\\verify\\source-dd45c6c",
+   "bytes": 986538880,
+   "files": 3217,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-013",
+   "path": "D:\\project\\.cache\\verify\\source-c314135",
+   "bytes": 986444372,
+   "files": 3206,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-014",
+   "path": "D:\\project\\.cache\\verify\\source-ce41ff4",
+   "bytes": 986028396,
+   "files": 3141,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-015",
+   "path": "D:\\project\\.cache\\verify\\source-3e64234",
+   "bytes": 977955093,
+   "files": 2951,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-016",
+   "path": "D:\\project\\.cache\\verify\\source-cf91158",
+   "bytes": 976142887,
+   "files": 2798,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Sanitized publication/verification snapshot with its own .git, evidence/ and artifacts/; not a plain export, so not provably regenerable.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-017",
+   "path": "D:\\project\\.cache\\portable-pg16",
+   "bytes": 738725301,
+   "files": 3240,
+   "disposition": "KEEP_ACTIVE",
+   "proposed_action": "NONE",
+   "reason": "Portable PostgreSQL used by scripts/portable_postgres_run.py (active dependency).",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-018",
+   "path": "D:\\project\\.cache\\publication",
+   "bytes": 350327824,
+   "files": 21438,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Publication workflow evidence.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-019",
+   "path": "D:\\project\\.cache\\completion-release",
+   "bytes": 147111059,
+   "files": 9066,
+   "disposition": "KEEP_RESEARCH_EVIDENCE",
+   "proposed_action": "NONE",
+   "reason": "Release evidence.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-020",
+   "path": "D:\\project\\.cache\\claude-integrate-20261206",
+   "bytes": 939145827,
+   "files": 2867,
+   "disposition": "KEEP_ACTIVE",
+   "proposed_action": "NONE",
+   "reason": "Integration worktree for Q-04 runs.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-021",
+   "path": "D:\\project\\.cache\\codex-*",
+   "bytes": null,
+   "files": null,
+   "disposition": "KEEP_ACTIVE",
+   "proposed_action": "NONE",
+   "reason": "Codex-owned worktrees and evidence; never touched by Claude.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-022",
+   "path": "D:\\project\\RSNA_PNG",
+   "bytes": 28234218695,
+   "files": 1,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "26.3 GB single item next to the 29.5 GB PNG folder; RSNA ICH is quarantined (competition terms) and cannot be downloaded again. Possible archive/extraction duplicate: needs a content comparison before any decision. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-023",
+   "path": "D:\\project\\PNG",
+   "bytes": 31663998667,
+   "files": 81471,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "RSNA ICH PNG conversion (referenced by tasks.json); quarantined resource, keep unless the owner decides. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-024",
+   "path": "D:\\project\\picai_public_images_fold0",
+   "bytes": 5375567029,
+   "files": 1500,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. PI-CAI fold; licence not verified in this workspace. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-025",
+   "path": "D:\\project\\picai_public_images_fold1",
+   "bytes": 5169934033,
+   "files": 1490,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. PI-CAI fold; licence not verified in this workspace. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-026",
+   "path": "D:\\project\\picai_public_images_fold2",
+   "bytes": 5276112949,
+   "files": 1507,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. PI-CAI fold; licence not verified in this workspace. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-027",
+   "path": "D:\\project\\picai_public_images_fold3",
+   "bytes": 5508764526,
+   "files": 1518,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. PI-CAI fold; licence not verified in this workspace. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-028",
+   "path": "D:\\project\\picai_public_images_fold4",
+   "bytes": 5570569097,
+   "files": 1480,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. PI-CAI fold; licence not verified in this workspace. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-029",
+   "path": "D:\\project\\siim-acr-pneumothorax",
+   "bytes": 4891662891,
+   "files": 24096,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Competition data; licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-030",
+   "path": "D:\\project\\HAM10000_images_part_1",
+   "bytes": 1366471277,
+   "files": 5000,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-031",
+   "path": "D:\\project\\HAM10000_images_part_2",
+   "bytes": 1403744282,
+   "files": 5015,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-032",
+   "path": "D:\\project\\C-NMC_Leukemia",
+   "bytes": 10415946876,
+   "files": 15115,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Root-level copy; C-NMC 2019 is registered elsewhere (archive_47). Possible duplicate: compare hashes. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-033",
+   "path": "D:\\project\\MURA-v1.1",
+   "bytes": 3371262938,
+   "files": 40013,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Root-level MURA copy; MURA is quarantined. Possible duplicate of archive_60: compare hashes. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-034",
+   "path": "D:\\project\\subset0",
+   "bytes": 11990504089,
+   "files": 178,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered (LUNA-style subset). Licence and use unknown. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-035",
+   "path": "D:\\project\\subset1",
+   "bytes": 11351921122,
+   "files": 178,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-036",
+   "path": "D:\\project\\subset2",
+   "bytes": 12979835725,
+   "files": 178,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-037",
+   "path": "D:\\project\\subset3",
+   "bytes": 12533666454,
+   "files": 178,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-038",
+   "path": "D:\\project\\subset4",
+   "bytes": 12271522190,
+   "files": 178,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-039",
+   "path": "D:\\project\\train-0",
+   "bytes": 14348763358,
+   "files": 47958,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered by name; usage unknown. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-040",
+   "path": "D:\\project\\bone_marrow_cell_dataset",
+   "bytes": 6935479966,
+   "files": 171374,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered by name; licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-041",
+   "path": "D:\\project\\CORD",
+   "bytes": 3356012809,
+   "files": 2758,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered by name; usage unknown. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-042",
+   "path": "D:\\project\\COVID-19_Radiography_Dataset",
+   "bytes": 806838951,
+   "files": 42335,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered by name; licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-043",
+   "path": "D:\\project\\TB_Chest_Radiography_Database",
+   "bytes": 694671204,
+   "files": 4203,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered by name; licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-044",
+   "path": "D:\\project\\lung_colon_image_set",
+   "bytes": 1889443507,
+   "files": 25000,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Not registered by name; licence not verified. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  },
+  {
+   "id": "CL-045",
+   "path": "D:\\project\\checkpoint0033_4scale.pth",
+   "bytes": 561774217,
+   "files": 1,
+   "disposition": "REVIEW_REQUIRED",
+   "proposed_action": "OWNER_DECISION",
+   "reason": "Loose checkpoint at the project root; provenance unknown. Moving it within D: frees nothing and C: lacks room; permanent deletion needs an exact-path owner decision after a reference and duplicate check.",
+   "rebuild_command": null,
+   "evidence": {},
+   "protected_types_inside": []
+  }
+ ]
+}

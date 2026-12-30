@@ -1,8 +1,31 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
+import { surfaceCamera } from "./surfaceCamera.ts";
 import { applyStyles, outermostKey, prepareAsset, prepareAtlasChunk, releaseAsset, retainAsset, targetBounds } from "./geometry.ts";
 import type { AtlasStructure, StructureEntry } from "./types";
+
+test("native surface camera frames small and large masks and retains distant fragments at maximum zoom-out", () => {
+  for (const side of [0.4, 3, 600]) {
+    const { position, near, far, maxDistance } = surfaceCamera(side, [side, side, side * 5]);
+    const camera = new THREE.PerspectiveCamera(40, 1, near, far);
+    camera.position.set(...position);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    for (const x of [-side / 2, side / 2]) {
+      for (const y of [-side / 2, side / 2]) {
+        for (const z of [-side / 2, side / 2]) {
+          const p = new THREE.Vector3(x, y, z).project(camera);
+          assert.ok(Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) < 1);
+        }
+      }
+    }
+    camera.position.normalize().multiplyScalar(maxDistance);
+    camera.updateMatrixWorld();
+    const fragment = new THREE.Vector3(0, 0, -4 * side).project(camera);
+    assert.ok(fragment.z > -1 && fragment.z < 1);
+  }
+});
 
 export function atlasFixture(fragments = 120, structures = 4) {
   const positions: number[] = [], ids: number[] = [], indices: number[] = [];

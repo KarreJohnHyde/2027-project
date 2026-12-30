@@ -43,6 +43,7 @@ from ml_training.authorization import require_training_authorization
 from ml_training.cuda_memory import epoch_memory
 from ml_training.development_run import DevelopmentRun
 from ml_training.pretrained_unet import ARCH_NAME as RESNET_UNET_ARCH, ResNetUNet
+from ml_training import v9_protocol, v9_segmentation
 
 sys.path.insert(0, str(ROOT / "backend"))
 from app.services.evaluation_metrics import _surface_distances  # noqa: E402  (same distances as the Validation Center)
@@ -67,20 +68,31 @@ def build_binary_masks(rows: list[dict], cache: Path, class_name: str) -> tuple[
     return [class_name], items
 
 
-def build_masks(rows: list[dict], cache: Path) -> tuple[list[str], list[dict]]:
+def build_masks(rows: list[dict], cache: Path, *, frozen_labels=None) -> tuple[list[str], list[dict]]:
     """Class-index masks (0 = background) cached as PNG; returns class names in id order."""
     cache.mkdir(parents=True, exist_ok=True)
     categories: dict[int, str] = {}
     by_file: dict[str, dict] = {}
+    selected_ids: dict[str, set[int]] = {}
+    if frozen_labels is not None:
+        for row in rows:
+            selected_ids.setdefault(row["annotation_file"], set()).add(int(row["image_id"]))
     for row in rows:
         if row["annotation_file"] not in by_file:
             data = json.loads(Path(row["annotation_file"]).read_text(encoding="utf-8"))
             categories.update({item["id"]: item["name"] for item in data["categories"]})
             grouped: dict[int, list] = {}
             for annotation in data["annotations"]:
+                if frozen_labels is not None and annotation["image_id"] not in selected_ids[row["annotation_file"]]:
+                    continue
                 grouped.setdefault(annotation["image_id"], []).append(annotation)
             by_file[row["annotation_file"]] = grouped
     used = sorted({a["category_id"] for grouped in by_file.values() for anns in grouped.values() for a in anns})
+    if frozen_labels is not None:
+        selected = sorted(k for k, name in categories.items() if str(name) in frozen_labels)
+        if len(selected) != len(frozen_labels) or not set(used).issubset(selected):
+            raise ValueError("COCO_CATEGORIES_DO_NOT_MATCH_FROZEN_LABELS")
+        used = selected
     index = {category: position + 1 for position, category in enumerate(used)}
     items = []
     for row in rows:
@@ -293,8 +305,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--bootstrap", type=int, default=200)
     parser.add_argument("--exploratory", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
-    parser.add_argument("--arch", choices=("monai_unet", "resnet18_unet"), default="monai_unet",
-                        help="resnet18_unet: U-Net decoder over the ImageNet ResNet-18 from the local torch cache")
+    parser.add_argument("--arch", choices=("monai_unet", "resnet18_unet", "resnet34_unet", "convnext_tiny_unetpp"), default="monai_unet",
+                        help="resnet18_unet / resnet34_unet: U-Net decoder over that ImageNet ResNet; convnext_tiny_unetpp: U-Net++ "
+                             "over ImageNet ConvNeXt-Tiny; encoder weights from the local torch cache only")
+    parser.add_argument("--boundary-loss-weight", type=float, default=0.0,
+                        help="Add this weight times the boundary loss (ml_training.v9_segmentation) to Dice-CE")
+    parser.add_argument("--oversample-column", help="Manifest column for training-row oversampling, e.g. head_circumference_mm")
+    parser.add_argument("--oversample-below", type=float, help="Rows whose --oversample-column is below this value are drawn more often")
+    parser.add_argument("--oversample-factor", type=float, default=1.0, help="Sampling weight for those rows (others weigh 1)")
+    parser.add_argument("--training-protocol", type=Path, help="Registered V9 training protocol; training needs its recorded run approval")
     parser.add_argument("--protocol", type=Path, help="Protocol JSON declared before training; required by --final-test")
     parser.add_argument("--final-test", action="store_true",
                         help="After validation-only selection, predict and score the protected test split exactly once")
@@ -309,11 +328,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# Opt-in settings left at their defaults stay out of the recorded configuration, so earlier runs keep their identity.
+OPT_IN_DEFAULTS = {"imbalance_protocol": None, "imbalance_arm": None, "boundary_loss_weight": 0.0, "oversample_column": None,
+                   "oversample_below": None, "oversample_factor": 1.0, "training_protocol": None}
+
+
 def run_config(args) -> dict:
     return {
         key: value
         for key, value in vars(args).items()
-        if key != "resume" and not (key in ("imbalance_protocol", "imbalance_arm") and value is None)
+        if key != "resume" and not (key in OPT_IN_DEFAULTS and value == OPT_IN_DEFAULTS[key])
     }
 
 
@@ -336,8 +360,14 @@ def main(argv: list[str] | None = None) -> int:
             or not 1 <= args.batch_size <= 16 or not 0 <= args.workers <= 4 or not 1 <= args.threads <= 4
             or not 100 <= args.bootstrap <= 1000 or not math.isfinite(args.lr) or not 0 < args.lr <= 0.01):
         parser.error("Use bounded size divisible by 16, epochs, batch, workers, threads, bootstrap and learning rate")
-    if args.arch == "resnet18_unet" and args.size % 32:
-        parser.error("resnet18_unet needs an input size divisible by 32")
+    if args.arch != "monai_unet" and args.size % 32:
+        parser.error(f"{args.arch} needs an input size divisible by 32")
+    if (args.oversample_column is None) != (args.oversample_below is None) or args.oversample_factor < 1 or args.oversample_factor > 20:
+        parser.error("--oversample-column and --oversample-below go together, with a factor from 1 to 20")
+    if not 0 <= args.boundary_loss_weight <= 10:
+        parser.error("--boundary-loss-weight must be from 0 to 10")
+    if (args.imbalance_protocol is not None) and (args.oversample_column or args.boundary_loss_weight):
+        parser.error("The class-imbalance protocol arms define their own loss and sampling")
     if args.final_test and args.protocol is None:
         parser.error("--final-test requires --protocol")
     if (args.imbalance_protocol is None) != (args.imbalance_arm is None):
@@ -360,6 +390,8 @@ def main(argv: list[str] | None = None) -> int:
 def run_development(args) -> int:
     tta = None if args.tta == "none" else args.tta
     protocol, protocol_sha = bound_protocol(args.protocol, args.model_id, args.task_id) if args.protocol else (None, None)
+    training_protocol = v9_protocol.bind(args.training_protocol, model_id=args.model_id, task_id=args.task_id,
+        candidates=[args.arch + "_pretrained"], training=not args.prepare_only, input_size=args.size) if args.training_protocol else None
     imb_protocol, imb_sha, imb_arm = (None, None, None)
     if args.imbalance_protocol is not None:
         imb_protocol, imb_sha = imbalance.load_protocol(args.imbalance_protocol)
@@ -419,6 +451,7 @@ def run_development(args) -> int:
             "source_code_sha256": sha256_file(Path(__file__)), "manifest_roles": {split: len(value) for split, value in partitions.items()},
             "protected_test_rows": sum(row["split"] == "test" for row in all_rows),
             "protocol": {"path": str(args.protocol), "sha256": protocol_sha, "final_test": args.final_test} if protocol else None,
+            "training_protocol": training_protocol,
             "scope": "RECORDED_GROUP_PATH_AND_CONTENT_FIELDS_NOT_NEW_CLINICAL_OR_FULL_BYTE_AUDIT",
         }
         if imb_protocol is not None:
@@ -438,7 +471,11 @@ def run_development(args) -> int:
         return 0
     cache = run.child("mask-cache")
     binary = "mask_file" in rows[0]
-    names, items = build_binary_masks(rows, cache, task.get("class_name", args.foreground_label or "foreground")) if binary else build_masks(rows, cache)
+    if binary:
+        names, items = build_binary_masks(rows, cache, task.get("class_name", args.foreground_label or "foreground"))
+    else:
+        frozen_labels = set(imb_protocol["ce_class_weights"]["values"]) if imb_protocol is not None else None
+        names, items = build_masks(rows, cache, frozen_labels=frozen_labels)
     classes = len(names)
     if not classes or len(set(names)) != classes: raise ValueError("NONEMPTY_UNIQUE_FOREGROUND_CLASSES_REQUIRED")
     foreground = names[0] if classes == 1 else args.foreground_label or "foreground"
@@ -449,10 +486,16 @@ def run_development(args) -> int:
         raise RuntimeError("EXPLICIT_CUDA_DEVICE_UNAVAILABLE")
     dev = torch.device(args.device)
     channels = 3 if args.rgb else 1
-    if args.arch == "resnet18_unet":
-        network = ResNetUNet(channels, classes + 1, pretrained=True)
-        architecture = {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1, "encoder": "resnet18",
+    if args.arch in ("resnet18_unet", "resnet34_unet"):
+        encoder = args.arch.split("_")[0]
+        network = ResNetUNet(channels, classes + 1, pretrained=True, encoder=encoder)
+        architecture = {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1, "encoder": encoder,
                         "encoder_source": network.encoder_source}
+        model = network.to(dev)
+    elif args.arch == "convnext_tiny_unetpp":
+        network = v9_segmentation.ConvNeXtUNetPP(channels, classes + 1, pretrained=True)
+        architecture = {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1, "encoder": "convnext_tiny",
+                        "decoder": "unet++", "encoder_source": network.encoder_source}
         model = network.to(dev)
     else:
         architecture = {"spatial_dims": 2, "in_channels": channels, "out_channels": classes + 1,
@@ -475,10 +518,24 @@ def run_development(args) -> int:
                 shuffle=True, num_workers=args.workers, worker_init_fn=seed_worker,
                 generator=torch.Generator().manual_seed(args.seed), persistent_workers=args.workers > 0, drop_last=False)
     else:
-        loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size,
-            shuffle=True, num_workers=args.workers, worker_init_fn=seed_worker, generator=torch.Generator().manual_seed(args.seed),
-            persistent_workers=args.workers > 0, drop_last=False)
-        criterion = DiceCELoss(to_onehot_y=True, softmax=True)
+        if args.oversample_column:
+            weights = v9_segmentation.oversample_weights(splits["train"], args.oversample_column, args.oversample_below, args.oversample_factor)
+            sampling_report = {"column": args.oversample_column, "below": args.oversample_below, "factor": args.oversample_factor,
+                               "rows_oversampled": sum(w > 1 for w in weights), "rows": len(weights)}
+            sampler = torch.utils.data.WeightedRandomSampler(weights, num_samples=len(weights), replacement=True,
+                                                             generator=torch.Generator().manual_seed(args.seed))
+            loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size,
+                sampler=sampler, shuffle=False, num_workers=args.workers, worker_init_fn=seed_worker,
+                persistent_workers=args.workers > 0, drop_last=False)
+        else:
+            loader = DataLoader(SegmentationSet(splits["train"], args.size, train=True, rgb=args.rgb), batch_size=args.batch_size,
+                shuffle=True, num_workers=args.workers, worker_init_fn=seed_worker, generator=torch.Generator().manual_seed(args.seed),
+                persistent_workers=args.workers > 0, drop_last=False)
+        dice_ce = DiceCELoss(to_onehot_y=True, softmax=True)
+        if args.boundary_loss_weight:
+            criterion = lambda logits, masks: dice_ce(logits, masks) + args.boundary_loss_weight * v9_segmentation.boundary_loss(logits, masks)
+        else:
+            criterion = dice_ce
     # Protocol runs load the select half once, in-process, and reuse those batches every epoch. The loader is not persistent,
     # so on Windows every epoch started a fresh worker pool that re-imports torch and MONAI: about 85 s of idle GPU per epoch
     # under the guard, for under 1 s of loading. Validation has no augmentation, but standardise() rounds differently with
@@ -571,7 +628,8 @@ def run_development(args) -> int:
             Image.fromarray(mask).save(test_dir / (item["image_id"] + ".png"))
         if sha256_file(args.protocol) != protocol_sha:
             raise ValueError("PROTOCOL_CHANGED_DURING_RUN")
-    checkpoint, checkpoint_sha = run.save_checkpoint({"kind": "semantic_segmenter", "arch": RESNET_UNET_ARCH if args.arch == "resnet18_unet" else "monai.networks.nets.UNet",
+    checkpoint, checkpoint_sha = run.save_checkpoint({"kind": "semantic_segmenter", "arch": {"resnet18_unet": RESNET_UNET_ARCH, "resnet34_unet": RESNET_UNET_ARCH,
+                 "convnext_tiny_unetpp": v9_segmentation.ARCH_NAME}.get(args.arch, "monai.networks.nets.UNet"),
         "arch_params": architecture, "state_dict": best_state, "classes": names, "input_size": args.size, "task_id": args.task_id,
         "dataset_version": prep["dataset_version"], "color": "rgb" if args.rgb else "gray", "foreground_label": foreground,
         "development_only": True, "evaluation_device": dev.type, "dataset_id": dataset["id"], "test_time_augmentation": tta})

@@ -1,0 +1,19 @@
+{
+ "schema": "medtwin.weight-lineage-record.v1",
+ "model_id": "tabular_liver_patient_uci",
+ "checkpoint_sha256": "a00edd71be141945dcf07d6232155952b98f6bd9e89bf43db040d99b4f49b7b6",
+ "dataset_version": "4be6a726d443a4e35bedab0f309947962a47aeffd199022d7b604ab1bc0fd446",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "MODEL_FAMILY_HAS_NO_EXTERNAL_WEIGHTS",
+ "framework": "scikit-learn (logistic)",
+ "checkpoint_verified_on": "2026-12-11",
+ "run": {
+  "folder": "tabular_liver_patient_uci-20261114T091238Z",
+  "record_file": "config.json",
+  "record_sha256": "2b023955e57d6100a920cfe73991e8d8f0328abc9007a5ca9466042dde935609",
+  "git_commit": "8b2497963333f400aacdc96f7558bdf66e0c7ff2",
+  "working_tree_clean": false
+ },
+ "review": "Claude Code self-review; independent review pending. The framework fits every parameter from the registered training data, so no pretrained artifact can be part of this checkpoint's lineage."
+}

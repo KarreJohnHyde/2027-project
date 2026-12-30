@@ -103,6 +103,91 @@ def test_erasing_an_object_removes_its_durable_copy(tmp_path, monkeypatch, blob_
     assert blob_store.objects == {} and not target.exists()
 
 
+def test_a_cold_instance_restores_a_durable_copy_before_it_has_an_upload_directory(tmp_path, monkeypatch, blob_store, storage_key):
+    from app import config
+
+    uploads = tmp_path / "uploads"
+    uploads.mkdir()
+    monkeypatch.setattr(config, "UPLOAD_DIR", uploads)
+    target, incoming = uploads / "abc.txt", uploads / ".incoming.part"
+    incoming.write_bytes(b"synthetic")
+    upload_store.store(incoming, target)
+    stored = target.read_bytes()
+    target.unlink()
+    uploads.rmdir()  # a new serverless instance whose first request is a read has no upload directory yet
+    assert upload_store.available(target) is True
+    assert target.read_bytes() == stored
+
+
+def test_two_requests_restoring_the_same_object_at_once_both_succeed(tmp_path, monkeypatch, blob_store, storage_key):
+    """A second request restores the same object between the first one's write and its rename. Each restore has its
+    own partial file, so neither loses its file to the other, and no partial file is left behind."""
+    from app import config
+
+    monkeypatch.setattr(config, "UPLOAD_DIR", tmp_path)
+    target, incoming = tmp_path / "abc.txt", tmp_path / ".incoming.part"
+    incoming.write_bytes(b"synthetic")
+    upload_store.store(incoming, target)
+    stored = target.read_bytes()
+    target.unlink()
+    real_replace, state = object_store.os.replace, {"inside": False, "nested": None}
+
+    def replace_after_another_restore(source, destination):
+        if not state["inside"] and state["nested"] is None:
+            state["inside"] = True
+            state["nested"] = object_store.fetch(target)
+            state["inside"] = False
+        real_replace(source, destination)
+
+    monkeypatch.setattr(object_store.os, "replace", replace_after_another_restore)
+    assert object_store.fetch(target) is True and state["nested"] is True
+    assert target.read_bytes() == stored
+    assert [path.name for path in tmp_path.iterdir()] == ["abc.txt"]
+
+
+def _restorable(tmp_path, monkeypatch) -> tuple[Path, bytes]:
+    from app import config
+
+    monkeypatch.setattr(config, "UPLOAD_DIR", tmp_path)
+    target, incoming = tmp_path / "abc.txt", tmp_path / ".incoming.part"
+    incoming.write_bytes(b"synthetic")
+    upload_store.store(incoming, target)
+    stored = target.read_bytes()
+    target.unlink()
+    return target, stored
+
+
+def test_a_restore_onto_a_copy_another_request_restored_and_opened_keeps_that_copy(tmp_path, monkeypatch, blob_store, storage_key):
+    """On Windows a file that another request's download holds open cannot be replaced. That file was restored from the
+    same durable object, and each download checks it against its record before sending, so this restore keeps it."""
+    target, stored = _restorable(tmp_path, monkeypatch)
+    real_replace = object_store.os.replace
+
+    def refused_while_another_download_holds_the_target(source, destination):
+        target.write_bytes(stored)  # the other request finished its restore and opened the file for its download
+        raise PermissionError(13, "synthetic: the file is open in another process")
+
+    monkeypatch.setattr(object_store.os, "replace", refused_while_another_download_holds_the_target)
+    restored = object_store.fetch(target)
+    monkeypatch.setattr(object_store.os, "replace", real_replace)
+    assert restored is True and target.read_bytes() == stored
+    assert [path.name for path in tmp_path.iterdir()] == ["abc.txt"]
+
+
+def test_a_refused_restore_with_no_other_copy_still_fails(tmp_path, monkeypatch, blob_store, storage_key):
+    target, _stored = _restorable(tmp_path, monkeypatch)
+    real_replace = object_store.os.replace
+
+    def refused(source, destination):
+        raise PermissionError(13, "synthetic: access denied")
+
+    monkeypatch.setattr(object_store.os, "replace", refused)
+    with pytest.raises(PermissionError):
+        object_store.fetch(target)
+    monkeypatch.setattr(object_store.os, "replace", real_replace)
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_hosted_postgres_urls_name_the_installed_driver():
     assert normalise_database_url("postgres://u:p@host/db?sslmode=require") == "postgresql+psycopg://u:p@host/db?sslmode=require"
     assert normalise_database_url("postgresql://u:p@host/db") == "postgresql+psycopg://u:p@host/db"

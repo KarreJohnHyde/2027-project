@@ -160,49 +160,56 @@ def iter_plaintext(path: Path, keyring: KeyRing, *, max_plaintext_bytes: int | N
     if max_plaintext_bytes is not None and (type(max_plaintext_bytes) is not int or max_plaintext_bytes < 0):
         raise ValueError("Plaintext limit must be a nonnegative integer.")
     with open(path, "rb") as handle:
-        raw = handle.read(HEADER.size)
-        if raw[: len(MAGIC)] != MAGIC:
-            produced = len(raw)
+        yield from iter_plaintext_handle(handle, keyring, max_plaintext_bytes=max_plaintext_bytes)
+
+
+def iter_plaintext_handle(handle: BinaryIO, keyring: KeyRing, *, max_plaintext_bytes: int | None = None) -> Iterator[bytes]:
+    """As iter_plaintext, reading a stored file from an open handle positioned at its first byte."""
+    if max_plaintext_bytes is not None and (type(max_plaintext_bytes) is not int or max_plaintext_bytes < 0):
+        raise ValueError("Plaintext limit must be a nonnegative integer.")
+    raw = handle.read(HEADER.size)
+    if raw[: len(MAGIC)] != MAGIC:
+        produced = len(raw)
+        if max_plaintext_bytes is not None and produced > max_plaintext_bytes:
+            raise StorageLimitError("Stored plaintext exceeds the caller limit.")
+        yield raw
+        while True:
+            read_size = DEFAULT_CHUNK if max_plaintext_bytes is None else min(DEFAULT_CHUNK, max_plaintext_bytes-produced+1)
+            block = handle.read(read_size)
+            if not block:break
+            produced += len(block)
             if max_plaintext_bytes is not None and produced > max_plaintext_bytes:
                 raise StorageLimitError("Stored plaintext exceeds the caller limit.")
-            yield raw
-            while True:
-                read_size = DEFAULT_CHUNK if max_plaintext_bytes is None else min(DEFAULT_CHUNK, max_plaintext_bytes-produced+1)
-                block = handle.read(read_size)
-                if not block:break
-                produced += len(block)
-                if max_plaintext_bytes is not None and produced > max_plaintext_bytes:
-                    raise StorageLimitError("Stored plaintext exceeds the caller limit.")
-                yield block
-            return
-        if len(raw) != HEADER.size:
-            raise StorageCryptoError("Encrypted file header is truncated.")
-        _magic, key_id, prefix, chunk_size, plaintext_size = HEADER.unpack(raw)
-        if chunk_size <= 0 or chunk_size > 64 * 1024 * 1024:
-            raise StorageCryptoError("Encrypted file header is invalid.")
-        # The header is not authenticated until a chunk is decrypted. Enforce a
-        # caller's size contract before using its declared size to read/decrypt.
-        if max_plaintext_bytes is not None and plaintext_size > max_plaintext_bytes:
-            raise StorageLimitError("Declared plaintext exceeds the caller limit.")
-        aead = AESGCM(keyring.get(key_id))
-        chunks = max(1, -(-plaintext_size // chunk_size))
-        produced = 0
-        for index in range(chunks):
-            last = index == chunks - 1
-            expected = (plaintext_size - chunk_size * index if last else chunk_size) + TAG_BYTES
-            sealed = handle.read(expected)
-            if len(sealed) != expected:
-                raise StorageCryptoError("Encrypted file is truncated.")
-            try:
-                block = aead.decrypt(_nonce(prefix, index, last), sealed, raw)
-            except InvalidTag:
-                raise StorageCryptoError("Encrypted file failed authentication (modified or wrong key).") from None
-            produced += len(block)
             yield block
-        if handle.read(1):
-            raise StorageCryptoError("Encrypted file has trailing data.")
-        if produced != plaintext_size:
-            raise StorageCryptoError("Decrypted size does not match the header.")
+        return
+    if len(raw) != HEADER.size:
+        raise StorageCryptoError("Encrypted file header is truncated.")
+    _magic, key_id, prefix, chunk_size, plaintext_size = HEADER.unpack(raw)
+    if chunk_size <= 0 or chunk_size > 64 * 1024 * 1024:
+        raise StorageCryptoError("Encrypted file header is invalid.")
+    # The header is not authenticated until a chunk is decrypted. Enforce a
+    # caller's size contract before using its declared size to read/decrypt.
+    if max_plaintext_bytes is not None and plaintext_size > max_plaintext_bytes:
+        raise StorageLimitError("Declared plaintext exceeds the caller limit.")
+    aead = AESGCM(keyring.get(key_id))
+    chunks = max(1, -(-plaintext_size // chunk_size))
+    produced = 0
+    for index in range(chunks):
+        last = index == chunks - 1
+        expected = (plaintext_size - chunk_size * index if last else chunk_size) + TAG_BYTES
+        sealed = handle.read(expected)
+        if len(sealed) != expected:
+            raise StorageCryptoError("Encrypted file is truncated.")
+        try:
+            block = aead.decrypt(_nonce(prefix, index, last), sealed, raw)
+        except InvalidTag:
+            raise StorageCryptoError("Encrypted file failed authentication (modified or wrong key).") from None
+        produced += len(block)
+        yield block
+    if handle.read(1):
+        raise StorageCryptoError("Encrypted file has trailing data.")
+    if produced != plaintext_size:
+        raise StorageCryptoError("Decrypted size does not match the header.")
 
 
 def read_plaintext(path: Path, keyring: KeyRing) -> bytes:

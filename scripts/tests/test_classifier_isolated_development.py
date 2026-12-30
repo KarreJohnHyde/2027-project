@@ -116,6 +116,22 @@ class ClassifierIsolation(unittest.TestCase):
         np.testing.assert_allclose([[float(row['p_0']), float(row['p_1'])] for row in predictions], actual, atol=1e-7)
         with self.assertRaisesRegex(ValueError, "NEW_OUTPUT_DIRECTORY_REQUIRED"): trainer.main(self.args())
 
+    def test_a_run_resumed_after_training_writes_its_report(self):
+        """11 December 2026: a run resumed after every architecture had trained crashed on report.json, because the
+        source snapshot was only set for a new run."""
+        real = trainer.validation_metrics
+        with patch.object(trainer, "validation_metrics", side_effect=RuntimeError("SIMULATED_INTERRUPTION")):
+            with self.assertRaisesRegex(RuntimeError, "SIMULATED_INTERRUPTION"): trainer.main(self.args("resumed"))
+        with patch.object(trainer, "validation_metrics", side_effect=real) as metrics:
+            self.assertEqual(trainer.main(self.args("resumed") + ["--resume"]), 0)
+            metrics.assert_called_once()
+        directory = self.root / "artifacts/resumed"
+        report = json.loads(directory.joinpath("report.json").read_text(encoding="utf-8"))
+        snapshot = json.loads(directory.joinpath("source-snapshot.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["code_sha256"], snapshot["code_sha256"])
+        self.assertEqual(report["selection"]["candidates"]["resnet18"]["history"][0]["training_images"], 5)
+        self.assertTrue(directory.joinpath("candidate.json").is_file())
+
     def test_prepare_does_not_construct_models_or_open_images(self):
         with patch.object(classify, "build", side_effect=AssertionError("model")), patch.object(Image, "open", side_effect=AssertionError("image")):
             self.assertEqual(classify.main(self.args() + ["--prepare-only"]), 0)
@@ -211,6 +227,17 @@ class ClassifierIsolation(unittest.TestCase):
         self.write_audit()
         with self.assertRaisesRegex(PermissionError, "ANNOTATION_REVIEW"): trainer.main(self.args())
         self.assertFalse(self.root.joinpath("artifacts/run").exists())
+
+    def test_label_conflicts_only_inside_the_sealed_test_split_do_not_block_development(self):
+        records = [json.loads(line) for line in self.records.read_text().splitlines()]
+        records[10]["training_rgb_sha256"] = records[9]["training_rgb_sha256"]
+        self.records.write_text("".join(json.dumps(row) + "\n" for row in records))
+        self.audit_data["manifests"][0].update(records_sha256=sha256_file(self.records), within_task_label_conflict_sets=1)
+        self.write_audit()
+        self.assertEqual(trainer.main(self.args("fit")), 0)
+        report = json.loads(self.root.joinpath("artifacts/fit/report.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["pixel_evidence"]["blockers"], [])
+        self.assertEqual(report["pixel_evidence"]["test_only_label_conflict_sets"], 1)
 
     def test_registered_checkpoint_semantics_must_match(self):
         path = self.root / "originals/model.pt"

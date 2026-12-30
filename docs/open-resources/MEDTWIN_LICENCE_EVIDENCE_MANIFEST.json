@@ -1,0 +1,1380 @@
+{
+ "policy_version": "medtwin.open-resource-policy.v2",
+ "notice": "Status of hash-bound licence evidence per dataset. Evidence snapshots live in rights_registry/licence_evidence/.",
+ "datasets": [
+  {
+   "resource_id": "kvasir-v2",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "COMMERCIAL_USE_RESTRICTED",
+    "RESEARCH_ONLY"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "kvasir-v2-copy",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "COMMERCIAL_USE_RESTRICTED",
+    "RESEARCH_ONLY"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "gastrovision",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "arcade",
+   "licence_spdx": "CC0-1.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "tez-roi-aug-kidney-stone",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFY_EXISTING_LICENCE",
+   "blockers": [
+    "UPSTREAM_SOURCE_RIGHTS_UNVERIFIED"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-ct-hemorrhage-binary",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-stroke-ct",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-mri-tumor-4class-a",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-mri-tumor-4class-b",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "mri-tumor-detection-small",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "st000001-mr-study",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "lung-cancer-ct",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "liver-ct-volumes",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "dataset-train-test-unlabelled",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "kidney-ct-normal-tumor",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "kidney-ct-4class",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "2d-segmentation-pairs",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "liver-fibrosis-f0-f4",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "behsof-nafld",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-mri-multicondition",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-tumor-ct-mri",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "cerebrovascular-lesions-ct",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "brain-stroke-ct-3class-external",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "kvasir-seg",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "COMMERCIAL_USE_RESTRICTED",
+    "RESEARCH_ONLY"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "ptb-xl-1.0.1",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-heart-failure-clinical-records",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-cirrhosis-mayo-pbc",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "acdc-cardiac-mri",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "c-nmc-2019",
+   "licence_spdx": "CC-BY-3.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "bone-fracture-roboflow-v4",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFY_EXISTING_LICENCE",
+   "blockers": [
+    "UPSTREAM_SOURCE_RIGHTS_UNVERIFIED"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "mura-v1.1",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "NON_COMMERCIAL",
+    "RESEARCH_ONLY",
+    "RESEARCH_USE_AGREEMENT",
+    "NO_REDISTRIBUTION"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "echonet-dynamic",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "NON_COMMERCIAL",
+    "RESEARCH_ONLY",
+    "RESEARCH_USE_AGREEMENT",
+    "NO_REDISTRIBUTION"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "kits19-labels",
+   "licence_spdx": "CC-BY-NC-SA-4.0",
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "NON_COMMERCIAL"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "lidc-idri-xml",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "totalsegmentator-repository",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "unknown-tfrecords",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "heart-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "stroke-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "epileptic-seizure-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "indian-liver-patient-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "hepatitis-c-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "kidney-disease-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "diabetes-prediction-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "thyroid-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "anemia-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "data-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "pcos-tables",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "fetal-health-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "support2-csv",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "voc-images-root",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "roboflow-train-folder",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "ultrasound-fetus",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "lymphoma-cll-fl-mcl",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "otoscopic-images",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "mtsamples",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "mtsamples-final",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "resized-images",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "nbme-patient-notes",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "medquad",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "dataset-link",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "thermal-dataset-folder",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "BLOCKED_UNVERIFIABLE",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "isles-2022",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "NO_REDISTRIBUTION"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "msd-task01-brain-tumour",
+   "licence_spdx": "CC-BY-SA-4.0",
+   "policy_class": "OPEN_CONDITIONAL",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "PUBLISHER_ARCHIVE_MATCH_RECORDED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "nih-chestxray14",
+   "licence_spdx": null,
+   "policy_class": "NOT_IN_POLICY",
+   "verification_status": "VERIFY_EXISTING_LICENCE",
+   "blockers": [
+    "CUSTOM_TERMS_NOT_IN_OPEN_POLICY"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "nlm-tb-cxr",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "NO_REDISTRIBUTION"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "lidc-idri-subset",
+   "licence_spdx": "CC-BY-3.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "msd-task03-liver",
+   "licence_spdx": "CC-BY-SA-4.0",
+   "policy_class": "OPEN_CONDITIONAL",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "PUBLISHER_ARCHIVE_MATCH_RECORDED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "nih-malaria-cell-images",
+   "licence_spdx": null,
+   "policy_class": "UNKNOWN",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "LICENCE_UNKNOWN"
+   ],
+   "verification_dimensions": {
+    "licence": "UNVERIFIED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "fetal-planes-db",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-breast-cancer-wisconsin-diagnostic",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-chronic-kidney-disease",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-diabetes-130-hospitals",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-heart-disease",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-hepatitis",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-thyroid-hypothyroid",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-indian-liver-patient",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-cervical-cancer-risk-factors",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "uci-parkinsons",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "hc18-fetal-head",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "msd-task04-hippocampus",
+   "licence_spdx": "CC-BY-SA-4.0",
+   "policy_class": "OPEN_CONDITIONAL",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "PUBLISHER_ARCHIVE_MATCH_RECORDED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "pad-ufes-20",
+   "licence_spdx": "CC-BY-4.0",
+   "policy_class": "OPEN_PERMISSIVE",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "rsna-ich-2019-png",
+   "licence_spdx": null,
+   "policy_class": "RESTRICTED",
+   "verification_status": "QUARANTINE_RESTRICTED",
+   "blockers": [
+    "NON_COMMERCIAL"
+   ],
+   "verification_dimensions": {
+    "licence": "RESTRICTED",
+    "provenance": "UNVERIFIED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  },
+  {
+   "resource_id": "mitbih-arrhythmia-1.0.0",
+   "licence_spdx": "ODC-By-1.0",
+   "policy_class": "OPEN_CONDITIONAL",
+   "verification_status": "VERIFIED_OPEN_REUSE",
+   "blockers": [],
+   "verification_dimensions": {
+    "licence": "VERIFIED",
+    "provenance": "PUBLISHER_LICENCE_SOURCE_RECORDED",
+    "integrity": "NOT_ASSESSED",
+    "privacy": "NOT_ASSESSED",
+    "training_eligibility": "NOT_ASSESSED",
+    "runtime_compatibility": "NOT_ASSESSED"
+   }
+  }
+ ]
+}

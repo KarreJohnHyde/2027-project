@@ -1,0 +1,10 @@
+{
+ "source_file": "mondo.obo",
+ "header": {
+  "format-version": "1.2",
+  "data-version": "releases/2026-12-01",
+  "ontology": "mondo",
+  "license": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "licence_line": "property_value: terms:license http://creativecommons.org/licenses/by/4.0/"
+}

@@ -3,16 +3,17 @@
   "protocol_id": "fetal-planes-highres-v9",
   "prepared_on": "2026-11-24",
   "corrections": [
-    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change.",
+    "2026-12-09: integrity correction under the owner's standing approval of 9 December 2026 (duplicate and leakage removal, documented, no test change). The pixel audit found 2 identical-image sets spanning train and validation (patients 0820 and 0830) and 2 identical-image sets with two labels among training or validation rows. ml_training.classifier_curation removed those 16 development rows (8 train, 8 validation); all 5,271 test rows are unchanged, and the 8 label conflicts that lie wholly inside the test split are recorded for whoever scores it. Runs use data.curated_manifest; the original manifest and baseline stay as recorded."
   ],
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "ultrasound_fetal_plane_classifier",
   "task_id": "fetal-planes-classification",
   "approvals": {
     "design": "Proposed under MedTwin V9 §6 (nearest-to-0.98 program) on 2026-11-24.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.0-3.5 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 for development runs of both candidates, 3.0 estimated GPU hours within the 70-hour aggregate ceiling; receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Selection and calibration on validation only; no test access.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -22,7 +23,22 @@
     "manifest_sha256": "5255e7357e31ddfaf148f883be455c1de9e1a36efec2c33792f55fab37050136",
     "train_val_diagnostics": "5,973 train (761 groups) / 1,156 val (135 groups), 0 group overlap; severe 7.3x imbalance (fetal_abdomen 295 train vs other 2,147); Voluson S10 machine (11 val images) absent from train.",
     "test_split_status": "TEST_EXPOSED_SECONDARY",
-    "test_split_note": "5,271 test images previously evaluated (Acc 0.935, Bal. Acc 0.955, Macro F1 0.931, AUROC 0.995). Validate machine/operator subgroup calibration on val only."
+    "test_split_note": "5,271 test images previously evaluated (Acc 0.935, Bal. Acc 0.955, Macro F1 0.931, AUROC 0.995). Validate machine/operator subgroup calibration on val only.",
+    "curated_manifest": {
+      "path": "_derived/datasets/fetal-planes-classification/samples.pixel-curated-2026-12-09.csv",
+      "sha256": "e5468818d0041de055cc9f9102e5a029d51eee50a447bc26f6e37ac42b749bec",
+      "pixel_audit": "artifacts/development/fetal-planes-pixel-curation-20261209/report.json",
+      "pixel_audit_sha256": "0b6c571db6930f64a8616cd78592e2cf188fa323ffa7c02d23b0bb99c13c8009",
+      "counts": {
+        "train": 5965,
+        "val": 1148,
+        "test_unchanged": 5271,
+        "removed_train": 8,
+        "removed_val": 8
+      },
+      "remaining_cross_split_identical_sets": 0,
+      "remaining_label_conflict_sets": "8, all wholly inside the sealed test split"
+    }
   },
   "baseline": {
     "checkpoint_sha256": "0f1e7ef110927c0dadd26319b74bc4d76f1aa844f44c16250a4e79fa482244f7",
@@ -32,11 +48,42 @@
     "macro_auroc": 0.995,
     "gap_to_strict_0_98": -0.049001
   },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-09",
+    "training_code_commit": "4a47aca03835f91ade3dcecd07a1f5e14a7bd4e1",
+    "training_code_sha256": {
+      "ml_training/classification_development.py": "12a62421b046dfa4424be14578cf7feeabb4decddfb2b297ee0dd17b6075f48b",
+      "ml_training/classify.py": "06651b3af2c27e293052b85e6e9776b956b8ac0e6dc5c420d7b4d3d341b69628",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.curated_manifest (e5468818...); canonical manifest 5255e735... unchanged",
+    "starting_weights": {
+      "convnext_tiny": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 convnext_tiny-983f1562.pth, sha256 983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+      "efficientnet_b2": "torchvision EfficientNet_B2_Weights.IMAGENET1K_V1 efficientnet_b2_rwightman-c35c1473.pth, sha256 c35c147384e385a5bab5a8eabdabbe5a3df0487ee4a554108626ae474a5bf755"
+    },
+    "implementation": "inverse-frequency class-weighted loss (training split only) and per-image autocontrast in training and evaluation (--intensity-normalization autocontrast)",
+    "rights": "FETAL_PLANES_DB CC BY 4.0 (Zenodo 3904280), research training authorized; torchvision ImageNet weights, non-commercial research use only (docs/implementation/DOWNLOADS_2026-12-09.md)",
+    "prepare_only_check": "artifacts/development/v9-fetal-planes-prepare-20261209: PREPARED_NOT_TRAINED, no fit blockers, 0 images opened",
+    "supersedes": {
+      "training_code_commit": "8fcce991bb3ae587712c8e21be2be68b1818e904",
+      "changed": [
+        "ml_training/v9_protocol.py"
+      ],
+      "reason": "pinned training code changed before this run launched (v9_protocol.py gained bind_by_manifest for the 3D trainers; bind() unchanged); receipts refreshed to the code that will run"
+    },
+    "refreshed_on": "2026-12-10"
+  },
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["convnext_tiny", "efficientnet_b2"],
-    "input_resolution_px": [256, 320],
+    "candidates": [
+      "convnext_tiny",
+      "efficientnet_b2"
+    ],
+    "input_resolution_px": [
+      256,
+      320
+    ],
     "imbalance_and_domain_mitigation": "class-balanced focal/weighted loss targeting 7.3x fetal_abdomen vs other skew + scanner intensity contrast normalization",
     "estimated_gpu_hours": 3.0
   },
@@ -44,5 +91,42 @@
     "intermediate_research_gate": "balanced_accuracy >= 0.965 and macro_f1 >= 0.955 across machine/operator strata",
     "v9_strict_objective": "accuracy > 0.98, balanced_accuracy > 0.98, and macro_f1 > 0.98",
     "external_validation_required": true
-  }
+  },
+  "development_results": [
+    {
+      "candidate": "convnext_tiny and efficientnet_b2 at 256 px (selected: convnext_tiny)",
+      "recorded_on": "2026-12-11",
+      "run_id": "ultrasound_fetal_plane_classifier-f1459e0a7efe-20261210T092828Z",
+      "checkpoint_sha256": "72a8b14cb33e61bf411403296b11cb776d6c04a16f248cb6c96b9c7d9f22cdfb",
+      "report_sha256": "93ab0db794f19f354656878029073f422a943e0b615fc56051cd7f940c12f892",
+      "training_code_sha256": "12a62421b046dfa4424be14578cf7feeabb4decddfb2b297ee0dd17b6075f48b",
+      "selection": {
+        "criterion": "validation macro-F1 (reused for selection and temperature fitting)",
+        "candidates": {
+          "convnext_tiny": 0.9417,
+          "efficientnet_b2": 0.9398
+        }
+      },
+      "validation": {
+        "accuracy": 0.9503,
+        "balanced_accuracy": 0.9575,
+        "macro_f1": 0.9417,
+        "ece_temperature_scaled": 0.0122,
+        "per_class_f1": {
+          "fetal_abdomen": 0.9322,
+          "fetal_brain": 0.985,
+          "fetal_femur": 0.8571,
+          "fetal_thorax": 0.9422,
+          "maternal_cervix": 0.9969,
+          "other": 0.9367
+        },
+        "confidence_intervals": "withheld: validation was reused for selection and calibration"
+      },
+      "comparison_note": "The baseline figures (accuracy 0.935, balanced accuracy 0.955, macro-F1 0.931) are from the exposed test split; these are validation figures, so the two are not directly comparable. Neither meets the intermediate gate (balanced accuracy >= 0.965 and macro-F1 >= 0.955) on validation, nor the strict > 0.98 objective.",
+      "verdict": "NOT_QUALIFIED: validation macro-F1 0.942 and balanced accuracy 0.958 are below both the intermediate gate and the strict > 0.98 target. Not a promotion candidate.",
+      "recovery": "Training finished on 11 December; the run then crashed writing report.json (a trainer bug on resumed runs, fixed in aa5094a049). It was finalized without retraining by scripts/finalize_resumed_classification.py; the selected weights are identical to the crashed run's and the temperature matches exactly (run/recovery-finalization.json, accepted: true).",
+      "gpu_hours": "about 1.3 (10 Dec 14:53-15:14 IST, stopped by a power-off; 11 Dec 09:40-10:33 IST; finalization about 3 minutes)",
+      "held_out_test": "NOT_EVALUATED (sealed)"
+    }
+  ]
 }

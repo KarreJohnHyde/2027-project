@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms
@@ -46,7 +46,20 @@ SPLITS = ("train", "val", "test")
 ARCHITECTURES = {
     "resnet18": (models.resnet18, models.ResNet18_Weights.IMAGENET1K_V1),
     "efficientnet_b0": (models.efficientnet_b0, models.EfficientNet_B0_Weights.IMAGENET1K_V1),
+    "efficientnet_b2": (models.efficientnet_b2, models.EfficientNet_B2_Weights.IMAGENET1K_V1),
+    "convnext_tiny": (models.convnext_tiny, models.ConvNeXt_Tiny_Weights.IMAGENET1K_V1),
 }
+INTENSITY_NORMALIZATIONS = (None, "autocontrast")
+
+
+class Autocontrast:
+    """Per-image contrast stretch before tensor conversion, so scanner gain differences shrink (V9 domain mitigation)."""
+
+    def __call__(self, image):
+        return ImageOps.autocontrast(image)
+
+    def __repr__(self) -> str:
+        return "Autocontrast()"
 
 
 class ImageSet(Dataset):
@@ -73,14 +86,16 @@ def build(arch: str, classes: int, *, pretrained: bool = True) -> nn.Module:
     return model
 
 
-def transforms_for(size: int):
-    train = transforms.Compose([
+def transforms_for(size: int, intensity: str | None = None):
+    if intensity not in INTENSITY_NORMALIZATIONS: raise ValueError("UNKNOWN_INTENSITY_NORMALIZATION:" + str(intensity))
+    first = [Autocontrast()] if intensity == "autocontrast" else []
+    train = transforms.Compose([*first,
         transforms.RandomResizedCrop(size, scale=(0.7, 1.0), ratio=(0.85, 1.18)),
         transforms.RandomHorizontalFlip(), transforms.RandomVerticalFlip(),
         transforms.ColorJitter(brightness=0.1, contrast=0.1, saturation=0.05),
         transforms.ToTensor(), transforms.Normalize(MEAN, STD),
     ])
-    evaluate = transforms.Compose([transforms.Resize(int(size * 1.14)), transforms.CenterCrop(size), transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+    evaluate = transforms.Compose([*first, transforms.Resize(int(size * 1.14)), transforms.CenterCrop(size), transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
     return train, evaluate
 
 

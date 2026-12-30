@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "findings"],
+  "properties": {
+    "verdict": {"type":"string","enum":["PASS","REPAIR","BLOCKED"]},
+    "summary": {"type":"string"},
+    "findings": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["file","line","severity","issue","suggested_fix"],"properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"type":"string","enum":["critical","high","medium","low"]},"issue":{"type":"string"},"suggested_fix":{"type":"string"}}}}
+  }
+}

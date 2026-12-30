@@ -16,9 +16,15 @@ import ast
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET  # reads only junit files this host's own pytest run wrote
 from pathlib import Path
+
+# The documented entry point is `python scripts/private_validation_gate.py`; the strict-open check imports scripts.*.
+_REPO_ROOT = str(Path(__file__).resolve().parents[1])
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
 SUITES = {"backend": "backend/tests", "scripts": "scripts/tests"}
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -144,13 +150,38 @@ def gate(paths: list[Path], *, candidate: str | None = None) -> dict:
                                         for test, (category, reason) in PERMITTED.items()}}
 
 
+def strict_open_findings(root: Path, candidate: str) -> list[str]:
+    """Check the same clean candidate identified by the private test receipts."""
+    try:
+        from scripts.open_resource_audit import build_audit
+
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True)
+        if head != candidate or status:
+            return ["OPEN_RESOURCE_CHECKOUT_NOT_CLEAN_CANDIDATE"]
+        return build_audit(root)["release_errors"]
+    except (ImportError, OSError, subprocess.CalledProcessError, TypeError, ValueError, KeyError):
+        return ["OPEN_RESOURCE_AUDIT_UNAVAILABLE"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("junit", nargs="+", type=Path)
     parser.add_argument("--candidate", help="require complete backend and scripts receipts for this Git commit")
+    parser.add_argument("--strict-open-root", type=Path, help="also check the strict open policy in this clean candidate checkout")
     parser.add_argument("--output", type=Path, help="write the ledger as JSON (never overwrites)")
     args = parser.parse_args(argv)
+    if args.strict_open_root is not None and (args.candidate is None or not COMMIT.fullmatch(args.candidate)):
+        parser.error("--strict-open-root requires a full --candidate SHA")
     result = gate(args.junit, candidate=args.candidate)
+    if args.strict_open_root is not None:
+        result["scope"] = "STRICT_OPEN_CANDIDATE_ACCEPTANCE"
+        findings = strict_open_findings(args.strict_open_root, args.candidate)
+        result["open_resource_findings"] = findings
+        if findings:
+            result["verdict"] = "BLOCKED"
+        for finding in findings:
+            print(f"STRICT_OPEN {finding}")
     if args.output:
         with args.output.open("x", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2)

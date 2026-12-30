@@ -2,14 +2,14 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "isles22-stroke-gpu-v9",
   "prepared_on": "2026-11-26",
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "brain_mri_stroke_lesion_segresnet",
   "task_id": "isles22-dwi-adc",
   "approvals": {
     "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~5.5 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 within the 70-hour aggregate GPU ceiling (all 15 V9 protocols); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Development runs only: selection on validation, the test split is not opened again (--development-only).",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -30,8 +30,16 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["segresnet_ds_dwi_adc_flair_v2", "nnunet_3d_fullres_dwi_adc", "swin_unetr_stroke"],
-    "input_resolution_mm": [1.5, 1.5, 2.0],
+    "candidates": [
+      "segresnet_ds_dwi_adc_flair_v2",
+      "nnunet_3d_fullres_dwi_adc",
+      "swin_unetr_stroke"
+    ],
+    "input_resolution_mm": [
+      1.5,
+      1.5,
+      2.0
+    ],
     "regularization": "per-channel z-score normalization within brain foreground, lesion-wise F1 + DiceCE + focal Tversky loss for punctate infarcts",
     "estimated_gpu_hours": 5.5
   },
@@ -39,5 +47,85 @@
     "intermediate_research_gate": "ischaemic_stroke_lesion Dice >= 0.81 and lesion-wise F1 >= 0.82 on multi-centre splits",
     "v9_strict_objective": "ischaemic_stroke_lesion Dice > 0.98 and lesion-wise recall > 0.98 (documenting small-embolus inter-rater ceiling if capped)",
     "external_validation_required": true
+  },
+  "implementation": {
+    "recorded_on": "2026-12-10",
+    "arm_1": "segresnet_ds_dwi_adc_flair_v2: MONAI 1.6.1 SegResNetDS (init_filters 16, blocks_down 1-2-2-4, dsdepth 3, deep-supervision weights 1.0/0.5/0.25) in ml_training/volumetric_multichannel.py --network segresnet_ds --loss dice_ce_focal_tversky (Dice-CE plus focal Tversky alpha 0.3, beta 0.7, gamma 0.75); target spacing 1.5 x 1.5 x 2.0 mm as the protocol states; per-channel z-score over non-zero voxels; patch 96x96x64, 150 x 200 iterations, batch 2, lr 3e-4, foreground probability 0.67; validation lesion-wise detection (26-connected components: sensitivity, component precision, F1) reported for every validated epoch (trainer change 3d0af4ebbe, after Codex review; the 10 December record claimed this before the trainer emitted it).",
+    "not_implemented": "FLAIR: the pinned manifest (isles22-dwi-adc, 6555d7a7...) holds DWI and ADC only, so this arm uses two channels; adding FLAIR needs a new manifest and a protocol amendment. Lesion-wise F1 is reported on validation, not used as a training loss. Recorded as not done, not as passed; the acceptance gate is unchanged.",
+    "other_arms": "nnunet_3d_fullres_dwi_adc and swin_unetr_stroke not started; each needs its own launcher and receipt."
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-10",
+    "training_code_commit": "c2c582198105b4b87ae72d409e475b6c306a6b19",
+    "training_code_sha256": {
+      "ml_training/volumetric_multichannel.py": "36c2df9310533e847751ac73fc69495a51499319c86bcf28f9b7824905d871a2",
+      "ml_training/volumetric.py": "d2a24d8da944203c9abf6932f470344a127bcf9e819594a4f9d69d7e25aa8549",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013",
+      "backend/app/services/volume_inference.py": "fe18df9c0554de365dacd07a60f2166ee3b9dd5af26ae6d10be2654d79db87a8"
+    },
+    "split": "data.manifest_path unchanged (6555d7a7...); patient-grouped train/validation; test split already exposed (TEST_EXPOSED_SECONDARY) and not evaluated by this run",
+    "starting_weights": "random initialisation (no pretrained weights)",
+    "rights": "ISLES 2022 CC BY 4.0, research training authorized (dataset_registry/tasks.json)",
+    "launcher": "artifacts/training/resumable/gpu_isles_v9_2026-12-10.cmd",
+    "supersedes": {
+      "training_code_commit": "dc6ff169bfecea2aea768950e36072daba4f354a",
+      "reason": "trainer changed before this run launched (receipt now binds every training-relevant setting, second independent review 11 December 2026); receipts refreshed to the code that will run"
+    },
+    "launch_settings": {
+      "model_id": "brain_mri_stroke_lesion_segresnet",
+      "channel_names": [
+        "DWI",
+        "ADC"
+      ],
+      "epochs": 150,
+      "iterations_per_epoch": 200,
+      "batch_size": 2,
+      "learning_rate": 0.0003,
+      "weight_decay": 1e-05,
+      "patch_size": [
+        96,
+        96,
+        64
+      ],
+      "init_filters": 16,
+      "blocks_down": [
+        1,
+        2,
+        2,
+        4
+      ],
+      "blocks_up": [
+        1,
+        1,
+        1
+      ],
+      "dropout": 0.2,
+      "foreground_probability": 0.67,
+      "target_spacing": [
+        1.5,
+        1.5,
+        2.0
+      ],
+      "foreground_crop": true,
+      "overlap": 0.5,
+      "sliding_window_mode": "gaussian",
+      "sw_batch_size": 2,
+      "validate_every": 5,
+      "seed": 20261105,
+      "amp": true,
+      "class_weights": null,
+      "selection": "macro",
+      "regions": {},
+      "lesion_detection": true,
+      "volume_semantics": "Predicted voxel count x header voxel volume for this upload. Research output, not a clinical measurement.",
+      "intensity": "mr",
+      "ct_clip_hu": null,
+      "ct_mean": null,
+      "ct_std": null,
+      "network": "segresnet_ds",
+      "loss": "dice_ce_focal_tversky",
+      "modality_dropout": 0.0
+    },
+    "refreshed_on": "2026-12-11"
   }
 }

@@ -100,8 +100,9 @@ def model_statements(text: str, runner: Optional[Callable[[str, tuple[str, ...]]
 
 
 def entity_statements(text: str, entities: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One statement per model entity ({start, end, text, category, cue, extractor_version}), given the
-    rule extractor's context for its sentence. Entities whose offsets do not quote the text are dropped."""
+    """One statement per entity ({start, end, text, category, cue, extractor_version}, optionally extra_cues), given the
+    rule extractor's context for its sentence. Entities whose offsets do not quote the text are dropped. `cue` names the
+    model that found the entity; None means no model did (concept_linker matches published names)."""
     sections = _sections(text)
     sentences = split_sentences(text)
     statements = []
@@ -123,7 +124,8 @@ def entity_statements(text: str, entities: list[dict[str, Any]]) -> list[dict[st
             "entity": entity["text"].lower()[:128], "entity_text": entity["text"][:128], "category": entity["category"],
             "negation": context["negation"], "certainty": context["certainty"], "temporality": context["temporality"],
             "experiencer": context["experiencer"], "comparison": context["comparison"],
-            "cues": [{"type": "MODEL_INFERENCE", "text": entity["cue"][:128], "start": None, "end": None}, *context["cues"]],
+            "cues": [*([{"type": "MODEL_INFERENCE", "text": entity["cue"][:128], "start": None, "end": None}] if entity["cue"] else []),
+                     *entity.get("extra_cues", []), *context["cues"]],
             "section": section, "anatomical_site": None, "laterality": None, "anatomy_system": None, "atlas_structure_id": None,
             "source_span": sentence[:256], "source_span_start": sentence_start, "source_span_end": sentence_end,
             "entity_start": entity["start"], "entity_end": entity["end"], "extractor_version": entity["extractor_version"],

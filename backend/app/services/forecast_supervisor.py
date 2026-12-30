@@ -57,6 +57,7 @@ class Endpoint:
     plausible_range: tuple[float, float]
     minimum_observations: int = 3
     evaluated_baseline_horizons_days: dict[int, str] = field(default_factory=dict)  # horizon -> evidence path
+    source_test_names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -74,11 +75,11 @@ class ForecastModel:
 
 # Endpoints with a canonical unit. Values outside plausible_range are refused as out of domain.
 ENDPOINTS: dict[str, Endpoint] = {e.endpoint_id: e for e in (
-    Endpoint("egfr", "kidney", "mL/min/1.73m2", (0.0, 200.0)),
-    Endpoint("creatinine", "kidney", "mg/dL", (0.05, 30.0)),
-    Endpoint("hba1c", "endocrine", "%", (2.0, 20.0)),
-    Endpoint("alt", "liver", "U/L", (0.0, 10000.0)),
-    Endpoint("lvef", "heart", "%", (5.0, 90.0)),
+    Endpoint("egfr", "kidney", "mL/min/1.73m2", (0.0, 200.0), source_test_names=("estimated glomerular filtration rate",)),
+    Endpoint("creatinine", "kidney", "mg/dL", (0.05, 30.0), source_test_names=("serum creatinine",)),
+    Endpoint("hba1c", "endocrine", "%", (2.0, 20.0), source_test_names=("hemoglobin a1c", "haemoglobin a1c")),
+    Endpoint("alt", "liver", "U/L", (0.0, 10000.0), source_test_names=("alanine aminotransferase",)),
+    Endpoint("lvef", "heart", "%", (5.0, 90.0), source_test_names=("left ventricular ejection fraction",)),
 )}
 
 # No learned forecasting model has been evaluated on a chronological held-out split; this registry is empty on purpose.
@@ -362,15 +363,20 @@ def supervise_survival(model_id: str, horizon_days: int, values: dict, populatio
             "output_status": "RESEARCH_ONLY_NOT_CLINICALLY_VALIDATED"}
 
 
+class ForecastSourceMismatch(ValueError):
+    """The requested test name is outside the registered endpoint's source scope."""
+
+
 def observations_from_case(case_id: int, db, endpoint_id: str, unit: str, *, test_name: Optional[str] = None) -> list[Observation]:
-    """Case-scoped observations from source-linked lab reports (via the existing forecasting series reader, unchanged).
-    Patient identity is the case: every observation carries ``case:<id>``, so cross-case evidence cannot enter."""
+    """Read case-scoped lab reports using a name explicitly bound to the requested endpoint."""
     from app.services.forecasting_service import _matching_numeric_series
 
     endpoint = ENDPOINTS.get(_key(endpoint_id))
     if endpoint is None:
         return []
-    rows = _matching_numeric_series(case_id, db, test_name or endpoint_id, unit)
+    if test_name is not None and _key(test_name) not in (endpoint.endpoint_id, *endpoint.source_test_names):
+        raise ForecastSourceMismatch("ENDPOINT_TEST_NAME_MISMATCH")
+    rows = _matching_numeric_series(case_id, db, test_name if test_name is not None else endpoint.endpoint_id, unit)
     return [Observation(patient_ref=f"case:{case_id}", organ=endpoint.organ, endpoint_id=endpoint.endpoint_id, unit=unit,
                         value=row["value"], observed_at=datetime.fromisoformat(row["date"]),
                         source_id=f"lab-report:{row['report_id']}:{row['date']}:{row['value']}")

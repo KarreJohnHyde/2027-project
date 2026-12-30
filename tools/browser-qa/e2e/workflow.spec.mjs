@@ -197,6 +197,91 @@ test("synthetic reviewed history supports real comparison and baseline output", 
   await capture(page, folder, "03-saved-forecast-report");
 });
 
+test("case evidence discards an earlier response after returning to a case", async ({ page }) => {
+  const { token, caseId } = await session(page, "SYNTHETIC-EVIDENCE-ORDER");
+  const other = await post(page, "/cases", token, { pseudonymous_id: `SYNTHETIC-OTHER-${randomUUID().slice(0, 8)}` });
+  const firstFile = "synthetic-first-case.txt";
+  const otherFile = "synthetic-other-case.txt";
+  await upload(page, token, caseId, firstFile, Buffer.from("Synthetic first case."), "text/plain");
+  await upload(page, token, other.id, otherFile, Buffer.from("Synthetic other case."), "text/plain");
+
+  const endpoint = `**/api/v1/cases/${caseId}/uploads`;
+  const { promise: held, resolve: release } = Promise.withResolvers();
+  await page.route(endpoint, async (route) => {
+    await held;
+    await route.fulfill({ json: [] });
+  }, { times: 1 });
+
+  const started = page.waitForRequest(endpoint);
+  const selected = page.getByLabel("Selected case", { exact: true });
+  const uploads = page.getByTestId("upload-record");
+  try {
+    await page.goto("/cases");
+    await started;
+    await selected.selectOption(String(other.id));
+    await expect(uploads.filter({ hasText: otherFile })).toBeVisible();
+    await selected.selectOption(String(caseId));
+    await expect(uploads.filter({ hasText: firstFile })).toBeVisible();
+  } catch (error) {
+    release();
+    throw error;
+  }
+
+  const expired = page.waitForResponse(endpoint);
+  release();
+  await (await expired).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(uploads.filter({ hasText: firstFile })).toBeVisible();
+  await expect(uploads.filter({ hasText: otherFile })).toHaveCount(0);
+});
+
+test("case uploads remain available after a transient findings error", async ({ page }) => {
+  const { token, caseId } = await session(page, "SYNTHETIC-EVIDENCE-RETRY");
+  const filename = "synthetic-evidence-retry.txt";
+  await upload(page, token, caseId, filename, Buffer.from("Synthetic retry fixture."), "text/plain");
+  const endpoint = `**/api/v1/cases/${caseId}/findings`;
+  await page.route(endpoint, (route) => route.fulfill({ status: 502 }), { times: 1 });
+  const failed = page.waitForResponse((response) => response.url().endsWith(`/cases/${caseId}/findings`) && response.status() === 502);
+  await page.goto("/cases");
+  await failed;
+  await expect(page.getByTestId("upload-record").filter({ hasText: filename })).toBeVisible({ timeout: 10_000 });
+});
+
+test("historical comparison discards a response after the examination pair changes", async ({ page }) => {
+  const { token, caseId } = await session(page, "SYNTHETIC-COMPARISON-RESPONSE");
+  const exams = [];
+  for (const date of ["2025-01-01", "2025-02-01", "2025-03-01"]) {
+    exams.push(await post(page, `/cases/${caseId}/examinations`, token, { exam_date: `${date}T00:00:00`, modality: "REPORT" }));
+  }
+  await page.goto("/history");
+  const confirmation = page.getByRole("checkbox", { name: /these two examinations belong to the same patient/ });
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+  const endpoint = `**/api/v1/cases/${caseId}/compare`;
+  const { promise: held, resolve: release } = Promise.withResolvers();
+  await page.route(endpoint, async (route) => {
+    await held;
+    await route.continue();
+  }, { times: 1 });
+
+  await confirmation.check();
+  const requested = page.waitForRequest(endpoint);
+  try {
+    await compare.click();
+    expect((await requested).postDataJSON().prior_exam_id).toBe(exams[0].id);
+    await page.getByLabel("Prior examination").selectOption(String(exams[1].id));
+    await expect(confirmation).not.toBeChecked();
+    await confirmation.check();
+  } finally {
+    release();
+  }
+
+  await expect(compare).toBeEnabled();
+  await expect(page.getByText("Interval 59 days.")).toHaveCount(0);
+  await expect(page.getByText("Comparison not run")).toBeVisible();
+  await compare.click();
+  await expect(page.getByText("Interval 28 days.")).toBeVisible();
+});
+
 test("public digital CT control shows real checkpoint output separately", async ({ page }, testInfo) => {
   test.skip(!NATIVE_CT_FILE, "Requires a local public-dataset control image (run scripts/prepare_e2e_ct_control.py).");
   const folder = artifacts(testInfo);

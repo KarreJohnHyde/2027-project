@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
+import { surfaceCamera } from "../anatomy/surfaceCamera";
 import { Button, ErrorBlock, LoadingBlock } from "./ui";
 import { Link } from "../lib/router";
 import { api, type VolumeSurfaces } from "../services/api";
@@ -57,18 +58,17 @@ function SurfaceContent({ runId, colors, world }: { runId: number; colors: Recor
   if (surfaces.loading || !surfaces.data) return surfaces.error ? <ErrorBlock message={surfaces.error} onRetry={surfaces.reload} /> : <LoadingBlock label="Building surfaces" />;
   const data = surfaces.data;
   const { centre, size } = framed!;
-  const distance = Math.max(size, 20) * 2.6;
-  const far = Math.max(...data.extent_mm) * 10;
+  const { position, near, far, maxDistance } = surfaceCamera(size, data.extent_mm);
   const ijk = picked && data.voxel_to_ras_mm ? picked.clone().applyMatrix4(new THREE.Matrix4().fromArray(data.voxel_to_ras_mm.flat()).transpose().invert()).toArray().map((value, axis) => Math.max(0, Math.min((data.native_shape_ijk?.[axis] ?? 1) - 1, Math.round(value)))) : null;
   const sourceId = ijk && data.source?.ordered_upload_ids ? data.source.ordered_upload_ids[ijk[2]] : data.source?.upload_id;
   return (
     <div className="space-y-2">
       <div className="relative h-72 overflow-hidden rounded-lg bg-[#0b1220]">
-        <Canvas frameloop="demand" camera={{ position: [0, -distance * 0.35, distance], fov: 40, near: 1, far }} aria-label="Patient-derived surfaces">
+        <Canvas frameloop="demand" camera={{ position, fov: 40, near, far }} aria-label="Patient-derived surfaces">
           <ambientLight intensity={0.6} />
           <directionalLight position={[1, 1, 2]} intensity={1.1} />
           <SurfaceMeshes data={data} colors={colors} centre={centre} onPick={setPicked} />
-          <OrbitControls makeDefault />
+          <OrbitControls makeDefault minDistance={2 * near} maxDistance={maxDistance} />
         </Canvas>
         <p className="pointer-events-none absolute left-2 top-2 rounded bg-black/60 px-2 py-1 text-2xs text-white">{world ? "Native source RAS (mm)" : "Scan voxel frame (mm)"} · predicted mask · not registered to the atlas</p>
         <p className="pointer-events-none absolute bottom-2 left-2 rounded bg-black/60 px-2 py-1 text-2xs text-white">Framed on the largest structure; zoom out for any separate fragments the model predicted</p>

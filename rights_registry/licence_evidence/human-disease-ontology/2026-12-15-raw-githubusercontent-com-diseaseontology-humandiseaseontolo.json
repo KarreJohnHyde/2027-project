@@ -1,0 +1,10 @@
+{
+ "source_file": "doid-base.obo",
+ "header": {
+  "format-version": "1.2",
+  "data-version": "doid/releases/2026-11-30/doid-base.obo",
+  "ontology": "doid/doid-base",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/"
+ },
+ "licence_line": "property_value: terms:license https://creativecommons.org/publicdomain/zero/1.0/"
+}

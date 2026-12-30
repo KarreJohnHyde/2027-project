@@ -2,15 +2,15 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "pad-ufes-multimodal-v9",
   "prepared_on": "2026-11-26",
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "skin_padufes_image_tabular_classifier",
   "related_model_id": "skin_padufes_image_classifier",
   "task_id": "pad-clinical-image",
   "approvals": {
     "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.0 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 (70-hour aggregate ceiling, all 15 V9 protocols authorized); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Both candidates, 2.0 estimated GPU hours. Selection and temperature on validation; the test split is not evaluated by this run.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -34,8 +34,14 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["convnext_tiny_cross_attn_tabular", "efficientnet_b3_gated_fusion"],
-    "input_resolution_px": [288, 384],
+    "candidates": [
+      "convnext_tiny_cross_attn_tabular",
+      "efficientnet_b3_gated_fusion"
+    ],
+    "input_resolution_px": [
+      288,
+      384
+    ],
     "regularization": "cross-attention image+clinical fusion, missingness-aware tabular embeddings, class-weighted focal loss, temperature scaling on val",
     "estimated_gpu_hours": 2.0
   },
@@ -43,5 +49,38 @@
     "intermediate_research_gate": "accuracy >= 0.78, balanced_accuracy >= 0.75, macro_f1 >= 0.75, melanoma sensitivity >= 0.90, ECE <= 0.04",
     "v9_strict_objective": "accuracy > 0.98 and melanoma sensitivity > 0.98 (requires external biopsy-proven clinical+dermoscopy cohorts beyond n=1,637 smartphone images)",
     "external_validation_required": true
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-11",
+    "training_code_commit": "090a1d4acf77cab5a4a6ac920d57902073d21fe1",
+    "training_code_sha256": {
+      "ml_training/skin_fusion_development.py": "f789155413d5995b52f08348ffe6e0bbfacbde809cfe64bc4b463f0b9883aa40",
+      "ml_training/skin_fusion.py": "d1a7eb0671d29c702699d434fcd833d2a60e5396e1088b6665f58c713569730b",
+      "ml_training/classify.py": "06651b3af2c27e293052b85e6e9776b956b8ac0e6dc5c420d7b4d3d341b69628",
+      "backend/app/services/skin_metadata.py": "90a37e14782bd589380bcaa4ec6425b80f312c983c1bf895b4bd2d53207b9dfa",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.manifest_path unchanged (62fd926f...); publisher-patient and copy-linked grouping from the canonical pad-ufes-20 task; 1,637 train / 357 validation rows; test rows dropped before any image is read",
+    "starting_weights": {
+      "convnext_tiny": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 convnext_tiny-983f1562.pth, sha256 983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+      "efficientnet_b3": "torchvision EfficientNet_B3_Weights.IMAGENET1K_V1 efficientnet_b3_rwightman-b3899882.pth, sha256 b3899882250c22946d0229d266049fcd133c169233530b36b9ffa7983988362f"
+    },
+    "rights": "PAD-UFES-20 CC BY 4.0, research training authorized; torchvision ImageNet weights, research use (routine free download for an approved protocol, owner decision 2026-12-09); no images redistributed",
+    "implementation": "clinical input is the serving contract only (age, gender, region) through the train-fitted skin_metadata encoder with missing and unseen indicators; the protocol's broader clinical fields are not used because serving does not accept them",
+    "prepare_only_check": "artifacts/development/v9-pad-fusion-prepare-20261211/{convnext_tiny,efficientnet_b3}: PREPARED_NOT_TRAINED, 0 images opened",
+    "real_data_smoke": "4 real training images through both candidates on CPU with ImageNet weights: finite (4, 6) logits",
+    "launcher": "artifacts/training/resumable/gpu_pad_fusion_v9_2026-12-11.cmd",
+    "launch_settings": {
+      "image_size": 288,
+      "epochs": 25,
+      "batch_size": 16,
+      "lr": 0.0001,
+      "head_lr_multiplier": 10,
+      "weight_decay": 0.05,
+      "gamma": 2.0,
+      "amp": true,
+      "seed": 20261211,
+      "workers": 2
+    }
   }
 }

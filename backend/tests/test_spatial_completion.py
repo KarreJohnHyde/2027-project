@@ -138,6 +138,10 @@ def test_prediction_mask_is_remapped_from_native_grid_and_bound_to_source(spatia
     assert json.loads(result.headers["X-MedTwin-Render"])["interpolation"] == "NEAREST_NEIGHBOUR"
     finding.evidence_provenance = {"output": output, "source_file_sha256": "wrong"}; db_session.commit()
     assert spatial_client.get(route, headers=headers).status_code == 409
+    finding.evidence_provenance = {"output": output}; db_session.commit()
+    for layer in ["prediction", "reviewer"]:
+        refused = spatial_client.get(route.replace("layer=prediction", f"layer={layer}"), headers=headers)
+        assert refused.status_code == 409 and refused.json()["detail"]["code"] == "SOURCE_HASH_UNVERIFIED"
     assert output["slices"][0]["segments"][0]["rle"] == encode(mask)
 
 

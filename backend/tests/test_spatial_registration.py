@@ -58,6 +58,15 @@ def test_landmark_tre_and_runtime_refusals_are_typed(monkeypatch):
     assert exc.value.code == "REGISTRATION_RUNTIME_BUDGET"
 
 
+@pytest.mark.parametrize("side", ["fixed_ras_mm", "moving_ras_mm"])
+def test_duplicate_held_out_locations_cannot_overweight_registration_error(side):
+    _, _, _, landmarks, _ = synthetic_case(.04, np.array([2., -1., 1.5]))
+    landmarks[-1][side] = (np.array(landmarks[0][side]) + [0., .0005, 0.]).tolist()
+    with pytest.raises(GeometryRefusal) as exc:
+        universal_registration.landmark_tre(np.eye(4), landmarks, source="SYNTHETIC_KNOWN_TRANSFORM")
+    assert exc.value.code == "DUPLICATE_LANDMARK_COORDINATES"
+
+
 def test_authorized_candidate_api_is_source_bound_and_never_activates_registration(spatial_client, db_session, test_users, managed_upload_dir):
     owner = test_users["clinician_a"]
     fixed, moving, contract, landmarks, _ = synthetic_case(.04, np.array([2., -1., 1.5]))
@@ -71,5 +80,23 @@ def test_authorized_candidate_api_is_source_bound_and_never_activates_registrati
     assert result["sources"]["fixed"]["upload_id"] == first.id and result["sources"]["moving"]["upload_id"] == second.id
     assert result["landmark_evaluation"]["after_mean_mm"] < .75
     assert result["status"] == "CANDIDATE_UNVALIDATED" and not result["clinical_activation"]
+    errors = result["landmark_evaluation"]["after_mm"]
+    assert result["landmark_evaluation"]["after_median_mm"] == pytest.approx(np.median(errors))
+    assert result["landmark_evaluation"]["after_rms_mm"] == pytest.approx(np.sqrt(np.mean(np.square(errors))))
     result = spatial_client.get(f"/api/v1/uploads/{first.id}/spatial/metadata", headers=get_auth_headers(owner)).json()
     assert result["registration"]["status"] == "REGISTRATION_UNAVAILABLE" and result["registration"]["atlas_transform"] is None
+    path = managed_upload_dir / "moving.nii.gz"
+    _nifti(path, fixed, np.asarray(contract["affine_voxel_to_world"]))
+    changed = spatial_client.post(f"/api/v1/cases/{case.id}/spatial/registration", json=request, headers=get_auth_headers(owner))
+    assert changed.status_code == 422 and changed.json()["detail"]["code"] == "SOURCE_HASH_MISMATCH"
+
+
+def test_relabelling_a_single_frame_does_not_create_a_registration_pair(spatial_client, db_session, test_users, managed_upload_dir):
+    owner = test_users["clinician_a"]
+    frames = np.stack([np.indices((12, 14, 10))[0], np.indices((12, 14, 10))[1]], axis=3)
+    first = _upload(db_session, owner, _nifti(managed_upload_dir / "repeated.nii.gz", frames))
+    response = spatial_client.post(f"/api/v1/cases/{first.case_id}/spatial/registration", headers=get_auth_headers(owner),
+                                   json={"fixed": {"upload_id": first.id, "frame_kind": "channel", "frame_index": 0},
+                                         "moving": {"upload_id": first.id, "frame_kind": "time", "frame_index": 0},
+                                         "same_subject_attested": True, "same_anatomical_region_attested": True})
+    assert response.status_code == 422 and response.json()["detail"]["code"] == "DISTINCT_SOURCES_REQUIRED"

@@ -1,0 +1,1377 @@
+{
+  "schema_version": "medtwin.local-evidence-links.v1",
+  "reviewed_on": "2026-12-05",
+  "description": "Links in tracked documents whose target Git does not track, in the private workspace or in the public snapshot. LOCAL_PRIVATE_EVIDENCE: the target exists only in the owner's local workspace, under a path that .gitignore excludes from the repository; it is not published, and the SHA-256 lets a holder of the file confirm it is unchanged. INTENTIONALLY_EXCLUDED: the target is tracked privately and a stated publication rule leaves it out of the public snapshot. UNVERIFIED: the target is tracked privately and absent publicly, and no publication decision was found. MISSING: the target does not exist. One list serves both trees, so an entry may describe a link that only one of them contains. scripts/audit_documentation.py --check-links checks this list, and scripts/tests/test_documentation_audit.py runs that check in CI.",
+  "classifications": [
+    "INTENTIONALLY_EXCLUDED",
+    "LOCAL_PRIVATE_EVIDENCE",
+    "MISSING",
+    "RENAMED_OR_RELOCATED",
+    "RESTRICTED",
+    "UNVERIFIED"
+  ],
+  "links": [
+    {
+      "document": "docs/audits/CAPABILITY_TRUTH_MATRIX.md",
+      "target": "artifacts/master-directive-2026-11-17/m0-baseline/baseline-record.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4c97f18b65d0a15e03f8359c9b426a4014321d3d8f302bf019310423aacf67c8"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "target": "artifacts/development-2026-11-18/classifier-quarantine-addendum.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "22f86d688727f70d3cab8c0cfe431a29bcdd544ef09ea1de8c42168f2d03dc70"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-research-readiness.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b4c57685eb6cf7f14cbc5ea82a88318901b1edf6f90e7dbb47eabc3a6c242666"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-mitbih-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "89783157a04777decfe92403286af1c989f622b7314750d41899a66cabdeeed7"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-mitbih-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "367b2a87797e58df74aaa9d2312c29ee46d27b5b7a5cc3937fd39415c176ea43"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "target": "artifacts/upload-review-2026-11-17/qualification-matrix.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7288933ad50922da0aabae97f9a3ae453303afb97df408d799886478889e4f09"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.md",
+      "target": "artifacts/upload-review-2026-11-17/quarantine-manifest.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "d0daa2bf4fbe95914a905617eb4a9e92f016e5c614ef2224e2367a54c3c85c08"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/UPLOAD_REVIEW_AND_98_TARGET.md",
+      "target": "artifacts/upload-review-2026-11-17/inventory-final/review.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e03eff98ce8ce9fd174bf2d3e6133dd3c4e2a40916d4f110b51a0430b157e808"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/UPLOAD_REVIEW_AND_98_TARGET.md",
+      "target": "artifacts/upload-review-2026-11-17/kvasir-ablation-final/receipt.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "994e09d008803b988ee413b8843543da70761443355273b951ec96216ebd223a"
+    },
+    {
+      "document": "docs/implementation/2026-11-17/UPLOAD_REVIEW_AND_98_TARGET.md",
+      "target": "artifacts/upload-review-2026-11-17/kvasir-ablation-final/validation-diagnostics.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c8eb53c7e0988d0dd3efb4e427c6e8dd6827c42d48a5e31c9f8370330de3b149"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/BLOOD_CELL_HEAD_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/blood-cell-head-development-v1",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": null,
+      "note": "Folder of local evidence; folders are not hashed."
+    },
+    {
+      "document": "docs/implementation/2026-11-18/BLOOD_CELL_HEAD_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/blood-cell-head-development-v1/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "17da339ae9a2c47be27c99363a1bdfd0dcf1053ae3b24cfb1857d07b0bf72058"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/BLOOD_CELL_HEAD_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/blood-cell-head-development-v1/head-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "d62c9ad512641b1826cc61466626aebb1a4593771310ebf1f0ba2a305f81459a"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/BLOOD_CELL_HEAD_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/blood-cell-head-development-v1/inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b92a017b644fdb5bbe8958ae5d90ff9f6dc0942378f58cf0f15494083dfa63f8"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/BLOOD_CELL_HEAD_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-blood-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2382aa9f00c22a405fc2179994949474c53b37ab4ff37b730fbe296b92fffe28"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/BLOOD_CELL_HEAD_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-blood-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b45f087d02c3666406eeee22941c6a5f5d98633d1f14bc022ea30cbe2dbd41d2"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/development-regression-junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b8f65229bda60d2075849cd5ca1c0a4ecef05198459b0bbb08d3434552369ace"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "1e0c19ea5ae8657059f5933e64f76d5bb37f30b576336e8f2c8e5f57eed4c448"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/gastrovision-head-refit-v1/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "dacf370e56d53022c8a0b6abe8d50c8d704acc65a4478abb712971ed92e84487"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/gastrovision-head-refit-v1/paired-development-analysis.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6dd697539a8d469476c3933634a3b45e193c3c67daaff4465e4f4f2f14f64aa2"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/gi-full-byte-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "53bdb3e4153d47c1269dbbf308dbba05b288eb2fb1d562784dbd0950b2758367"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/kvasir-head-refit-v1/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9229a50a1d3739ab04298f14de35670f434470cdb20888f841f7b6f5e884ce86"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/CLASSIFIER_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/kvasir-head-refit-v1/paired-development-analysis.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "022fc669fec1a8c0e5d0be93e434b12159919d47a46d698724ba06f085abc85d"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/classifier-quarantine-addendum.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "22f86d688727f70d3cab8c0cfe431a29bcdd544ef09ea1de8c42168f2d03dc70"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/final-block-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "66f10b454364b48f39a70927e2d36613af362a1c0b7576c12829783c559b5366"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/final-block-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "97b1e81801eac444f06c592ba3b3d8e5078a009c167c17862d6c4ac9a1138a78"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/gi-full-byte-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "53bdb3e4153d47c1269dbbf308dbba05b288eb2fb1d562784dbd0950b2758367"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/kvasir-final-block-execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b4e35afde3c2e3757e33a2057881d4cb29069c337b039ae0760a3d1b68963700"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/kvasir-final-block-v1/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c1278c0f0b29210946816872b182fb75d377cb9df99a4244d660fb6e53214497"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/mura-quarantine-proposal/protocol.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "a8ebf2751367a3b9956165aa2ba4887c1ed565b37a7c38820ff21b153c6a2b5e"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2a27b1d78adb0262122d86c4ec8c6ce899375e86cfd911cd0fd73727d0acd8c5"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "deb8ec6a49b592c0369f0d6eac21faf0f29331e3c65f92d56d4817d98a334d68"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/FINAL_BLOCK_AND_CLASSIFIER_INTEGRITY.md",
+      "target": "artifacts/development-2026-11-18/remaining-classifier-byte-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "350ba02b7e2f7652f32bc5317793d93495c8403eff6fa05b1a5876a94cc6ac4c"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-decoder-execution-v1.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e03c11c20f66c83f41131ce8c545b3289e578a4f50ccf824386a1d8995afe70b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-decoder-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ebaa817d1f9d12d4a7abf4db28f6370ecb7f1bb5b61ec58605c216b84078931c"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-decoder-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "51d9f819603bed7daf19ae3b3fdbfb368eadfa6a2a6782f7f5ff189562507813"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-decoder-v1/cache/complete.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "31fe999d4dd66c65c21481be9905ce2b9ece285395f19b6c47f43ff7ea013161"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-decoder-v1/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "887a5d6f7f43bba7792c3e5383e6525b329c532c0382ed99a34e5e97c3963fc0"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-postprocessing-v1/source-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8020d3cf4d0940ddae0d1aac7d47c300bf0488a441c33b74413d8928780a2e22"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-decoder-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c0edf76a2f9fc5ed961d98ae9a914287bf25ce028d7475edf2bb097389a45ad4"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_DECODER_LOSS_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-decoder-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7d3be2c702b0b64094ef048356977a25490cc6cf1c8ae96b45d0162384b57b13"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-copy-review.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2106475d494dfec8ab9766d71075bda1bc25d2b5ef72580bad5ca531f3149b27"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-development-final-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "001a0e1a470ac8b250eee59df50fd8e688c9fafcbc0ce5e51792c08022b814fd"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-development-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8f632df64f4cdbe893def60caed82f2c122d572cb6a0b735863d624ceea07c41"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-label-repair-actual.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "814f6dc92dfc6963bb48844d72a65d5f0be40df66590435c7be11bb557c13a5a"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-postprocessing-execution-v1.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e5954b5f51d4b01623601adfdd094c2e860a46b0c42721dd5cce20e40511dce1"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-postprocessing-v1/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4842ca551f90803ab99745b18f190f18cacca787022246aee188fe374ddf9514"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-postprocessing-v1/source-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8020d3cf4d0940ddae0d1aac7d47c300bf0488a441c33b74413d8928780a2e22"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/hc18-saved-report-label-actual.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "58802e74b7888c395d6f8a0db51af8944a89bc06ed884c811f51ff3131c5607b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-hc18-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "d1c891112e75ec2186d8e160f6df92a3db25901dbbf2fbf3872b101410e83095"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/HC18_NATIVE_SEGMENTATION_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-hc18-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "39597ff4ddbea50147e191aeac582ffa9523bb048c7b1a6a8c0bd33c992a605a"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_CLASSIFIER_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/classifier-isolation-native-v1/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "28ed3180552ec1048bf3dfbe5eb56e089d88b4bb1e3d8fd659cfc662ad683116"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_CLASSIFIER_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/classifier-source-revisions.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "148fc04fe40a784eab193972dd2c5f11ff7f2860fc4a3470a2bb7e678350ac77"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_CLASSIFIER_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-classifier-isolation-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "846a1ef4e918701b588dc6c93b8197110f42a750c64a9bc17480c12f2e68b996"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_CLASSIFIER_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-classifier-isolation-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9f776889a8e703063c9fd5fc50c6b6a81a58b482ef134b0ab12b1b6c76545c08"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_CLASSIFIER_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/training-output-write-sites-after-classifier.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "fa4040cdbe49069120083b174cc51342d058d3d749e763d225b23e79d193ac63"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_DETECTOR_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/arcade-detector-curation-proposal-v1/proposal.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c88cd837c00378ab8c6f3333a9456bd4f7d674b195b50239233e9334f29c282c"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_DETECTOR_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/detector-isolation-native-v1/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3069026fa494bc596462061d60058b038561c7656a0a09cddb96e78da6b37ee9"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_DETECTOR_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/detector-source-revisions.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "eb04df1d7afdf468ab195aa7d84f65fd784a4cff615e6d7f5cdfbbb9968901a8"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_DETECTOR_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-detector-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "1afa0beabcaf087c7ba92834e2619d3c337df92483dc425cf8a5c0eb8695719b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_DETECTOR_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-detector-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "de866f23c75ca87effefa61bca8a09ad2daad0f1c64d95f144f1a111bfc77979"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_DETECTOR_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/training-output-write-sites-after-detector.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5a72ddbfefcd521a67b691d4e70b1344a80f0d4d511820ad3eb618f039732a79"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-isolation-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "035f38a271eccb0f2d0f87cc2cb98b7e3d6d768154055b7a6b3f53aabdae4ec5"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-isolation-native-v1/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "84843bcd92905f7fdffcc3067502ab3cedc07647d4bcacbe18622db1a44fadb2"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-isolation-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "17e4ddb0c2ba38f517b01c1918fa35a18f740c821ce7725bb95339ee1bcd70ee"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-manifest-registry-repair-v1/backend-gates-after-manifest-hash-check.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6ccd19842abf58434e1135d664a27f8f2383bb493582be9198b1347470ece2ba"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-manifest-registry-repair-v1/models-before.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b686114012deca1a9868a5a2df2f6b9db1a49048e2ba3b59f86d38fb362611e7"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-manifest-registry-repair-v1/repair.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6f5c558e0d7b2cb72dcce7ebefd776083f05486b632f338db0196ca82dd608af"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-paired-pilot-execution-v1.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3ff34baee584636a2e90ce3a02270e93cde2bb32f0bafce0025e787de6fe974b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-paired-pilot-preflight-v1.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9e1735f3404fa78153c7f15bb85d9fd200209d0a0f4776bf6d1e207383ae4e1d"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-paired-pilot-v1/comparison.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9e9ae724025d8858dad6433103d1e5eaa578a6f2e4b4f720525fd15266a425ae"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-pilot-serving-replay-v1.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "925da41c38f762c539c5eb5cdd7f397a6dc2c23815829b0f519b462856c8fd5a"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ecg-source-revisions.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e6eda1c57ed5569ad1cf60b7f9f50c7c9cfbfa5999c87e6fdf95453adb943f2b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ptbxl-source-audit-v1/source-audit.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "0d9ea3449cf4720332788f903f03de1eb97932b34e94838d70eccba559ab4781"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ptbxl-source-review-v1/development-label-review-requests.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6e5fe04e71615b959996e923b334bb17977857a12b48754ef45da0f8e25c1a51"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/ptbxl-source-review-v1/report.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "0bd820071725357f2d7cf43b02946de73f1258c01f1d61b615bfb80350a09b38"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-ecg-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5ba83e9d1e19aa78339aeb00e014056358cb540405834cbf930237cde65bd5ba"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-ecg-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "bff7a463031bce9d416e8064987e3ae6dfb64ce3e1c3a23ae5f8083cef15ee1d"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_ECG_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/training-output-write-sites-after-ecg.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "90772887e43a29ac10511a2cc5d3e2daab6da8315837859c660e103db1dbbbac"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/mitbih-isolation-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "98f87ea7fb701c7e92fb72af9326220c452df40d7ac41edc2cc0ed51298f6985"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/mitbih-isolation-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e4d4f22345cfe5625c065e7e2f286d8a4ada61bec8e8491ce7faf4ea73093565"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/mitbih-native-review-v1/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9f69ed314a621e70cf0c52de743766d010a7c0b4dd6383a2f5b9b8e43702dee3"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/mitbih-source-audit-v2/source-audit.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4eadce0a7473314072dc3118da86b80391c363c932bd8c60bfeaba210190d0b8"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/mitbih-source-revisions.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4ee2a4c912feab15b1ecf72eb8578674e3970a06b33189478370dad673ebe0ec"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-mitbih-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "89783157a04777decfe92403286af1c989f622b7314750d41899a66cabdeeed7"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-mitbih-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "367b2a87797e58df74aaa9d2312c29ee46d27b5b7a5cc3937fd39415c176ea43"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_MITBIH_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/training-output-write-sites-after-mitbih.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "d49523140d757990ffd29a63d2ade0adfd46ccaa52a60fdd7ef9fb15063a6c1f"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_SEGMENTATION_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/isolated-segmentation-final-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "18124c13914541a6fc876b32ffa22fb0d476623002484f9aa8253515c421f04f"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_SEGMENTATION_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/isolated-segmentation-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "582cc8f3295f18d74b3ec22805b286c13143ec49f21214228134a94599f79461"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_SEGMENTATION_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/isolated-segmentation-preparation-v1/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4305fcdae17efcfdd11194153ab07b28573d70e79f0a1b5cd31cde512dc1924f"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_SEGMENTATION_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-isolated-segmentation-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "37323263dc94ba3cdc13f696554aa909bafd4bb8df93abc9f3665726b66689b3"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_SEGMENTATION_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-isolated-segmentation-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "29ed590b498f6f2551c210b8c2a0f4ad27ed9381ef1d997a964ca1875bb86ee1"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/ISOLATED_SEGMENTATION_TRAINING.md",
+      "target": "artifacts/development-2026-11-18/training-output-write-sites.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4614531ceec8bc955188b3a9f906918b947354934dcf5b4d48cc76f9c5490238"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/JOB_REFERENCE.md",
+      "target": "artifacts/worker-execution-2026-11-18/prepared-execution-verification.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "22b8f0c8bb963946d5af5d71ccf8de2d576e39766b793c659d028b74fb9cc0d9"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-annotation-review-v2/development-reader-agreement.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "71f3b6f417929088ad314180e82d499a7c46eabe865704dbda86e17f238b17c0"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-annotation-review-v2/report.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3b6959a498ae90784fe3b6f58aac7999affc8a65c400cbab9683aa20f59e4e59"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-development-adjudication-v1/packet.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "000a499048c3275e0c8dfe1e2953a2edfc613eb444996f9e1079285108298a75"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-full-byte-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8be32f4e0499bcb9329872384b8d1b08b1661ba6a15963033e72d768e1488131"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-pixel-review-v1/report.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "a14b66f2b007cce307de6d3c4fcd397839d3397982fe0fba5032e237d5b5c079"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-research-readiness.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b4c57685eb6cf7f14cbc5ea82a88318901b1edf6f90e7dbb47eabc3a6c242666"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-site-reservation-proposal-v1/proposal.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c77904c91f3307d7613a94cd78fad30809f942a5043f9e1b7cb8804f4e1275da"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/nlm-tb-source-review-v1/source-document-receipts.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "d2eff062afdfa4682f2fde85bac0816cda36af47bd04da7b2c1ab5f58f6b0a8c"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-nlm-source-review-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "846a1ef4e918701b588dc6c93b8197110f42a750c64a9bc17480c12f2e68b996"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/NLM_TB_SOURCE_AND_READER_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-nlm-source-review-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9b4e39d2457c517ac7d32c1d76792f83c3387700d49bbf5f13c5f08c6c3d1e24"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-development-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "a510cdcee4a3e565841b278b2a35712f5357b7908e9a0d22d607c7114edabcbc"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-development-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "88002694438751ca0f18b81fd63df05302b996dd5aa81b13f6331a8dac310596"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-full-input-ambiguity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "aeadc6d818be02a86b06f692eae0524719cd1abb5ab355182bb3a2e07dd21b48"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-paired-development-v1/image_only/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "107b1be3275528694828b2e08d4621f3330b9db6a39b8fcbce185a52b7f37541"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-paired-development-v1/image_tabular/development.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "06a903bf95a923e3af03b4dcac8ce91eebf7d190800cdadf46fd8cd39d033c18"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-paired-execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "f10560d280a8e3dcb732ebd9c1a91b2ac5b698d9594ac3c899582f14533453b8"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-registration/receipt.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "0d0e87cc20ef79cac10f7c289dc6175123ba393ced206ff27c7458f856f8d810"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/pad-reinspection/receipt.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "94675f2597e4b9c15969a4f69d1e5abd2ae8d1750b5a55bc0d394ef47dd311b6"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-pad-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "f433a23c647edd6f5e027245346138d6b172ce57aa61656bee4eca2cd603075d"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PAD_BINDING_AND_SAFE_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-pad-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2cd9e0f204435e2327b5bed17ea72f9f5a8f4b2d7ee549b851b7ff537cc1cfe2"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/classifier-pixel-execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "51a8b738a9790b0c81c61d10bea4aacd0931fcc1c2629db0a0a9b33c84ae5559"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/classifier-quarantine-addendum.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "22f86d688727f70d3cab8c0cfe431a29bcdd544ef09ea1de8c42168f2d03dc70"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/fetal-pixel-quarantine-proposal/protocol.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "35a4622935de314334678463d94a1eba565a2def8b394d8f58d4773041301408"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/pixel-integrity-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "87928506f1b68c1298f36dda7e6abd01c63e4f8214b2d5a38b66b3a1cd89a97b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/pixel-review-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "fd3fd8bbcf4982caa92f481415ba022443a462e06de7b291d22800c8afff6d61"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/pixel-review-requests-v1/requests.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "89345c12812199d9a3308d586d12b9b14bd11084cf698d2f06f2807f6f90a141"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/pixel-review-requests-v1/review-template.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "89cdbd2c1ce2638f7b9278e263cd6f8dca9702c00642b4e1c828116412f25475"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/pixel-review-v1/report.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8fe75b479f329bb9560ccde994fd14c843d1f3172ee39f35a735f21fef87916e"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-pixel-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "cdf1b58b40a18fc4da80001e9dc73367a8e1095700cbbc33df099b8ecd22b9d2"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PIXEL_IDENTITY_AND_ANNOTATION_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-pixel-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "506ba22496da723ef44f6a994374a1680c97c84c032761e110ba53b5d6aaf368"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-tabular-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "070a396d7a4f4043e4c182b0a16fb66ee451ff7883086bfa89c759d3c596e41b"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-tabular-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7f6537846b8ac42c5269a1967942e6bb5e16ad15e732526796d58e69c542b74f"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/tabular-development-final-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e1efeef137562dc84d572aa16fe4d3eaea2e2e72a98a52cf5f7f49abefde440e"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/tabular-development-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "dcfbac28f180462dd48532c3b9abdbd3ff6d93f68d5d9c747ec7b2ee19128397"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/tabular-hepatitis-confidence-reconciled.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ec88b63a7facba32bacad96822569ccc54c434c39869b2f1ad305f7095268441"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/tabular-protected-development-v1",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": null,
+      "note": "Folder of local evidence; folders are not hashed."
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/tabular-protected-development-v1/summary.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "af0dca458925380f3faf9d1e72fde7aa17ce5c5e52e1c3cf2add28e527af3016"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/PROTECTED_TABULAR_DEVELOPMENT.md",
+      "target": "artifacts/development-2026-11-18/tabular-protected-execution-v1.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ddc18fc73432c26400d3f4b9e58c23e82bc70c08b5ebf821d1dfe508fec24f3e"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-rsna-current.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "bd48e66ddfaee0e9fd089b983d85db833f985a18babf3934d90783184bafdaf6"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/qualification-matrix-rsna-current.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "55af659ec75928ec431d3f5b3deafc0ec688ef34b2684df79aac8b022502e06f"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/rsna-duplicate-curation-proposal-v1/proposal.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "a3d4cce87fa12ad852548b728bd9c6365e179b1ef3567c199e075624b70abb85"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/rsna-threshold-curation-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "14772755c00d493e1b3e3f02fb2b39f31ec5f79604fe206782dd2efde80fb7d4"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/rsna-threshold-gate-v2/execution.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "63bda3def42391e4e43688c2f9e45829204ed53459b8427151032f9aa32a66bc"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/rsna-threshold-inventory.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "425f4d834c247a1f89bd04ba9cbda686a3273515e27ae3587ebda06627885e80"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/rsna-threshold-preflight-v1/existing-weight-rights.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5b1d3500c5cbf82c2b86f78fcc5d0af758548a1f9bbd9b2cfa0a6301aac12c23"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/rsna-threshold-preflight-v1/full-manifest-review.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9a4295ffb06554d5769f0108216f6ee37f2f6f80162f72d1f8f9ec8fc33cdd9a"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/RSNA_THRESHOLD_REPAIR_AND_METADATA_REVIEW.md",
+      "target": "artifacts/development-2026-11-18/training-output-write-sites-after-rsna.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7de0ff82a2fd25db66b9210ff649ed8b9bdcca507aac38a8eea7b836e98570cb"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/SUPERVISOR_BINDING.md",
+      "target": "artifacts/worker-supervisor-binding-2026-11-18/prepared-binding-verification.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "59e96dfcde6246e648d3c2947f0674a4c8e1a616c3074cc92833ed4bbd20cced"
+    },
+    {
+      "document": "docs/implementation/2026-11-18/WSL_TASK_MEMORY_PREPARATION.md",
+      "target": "artifacts/wsl-task-boundary-2026-11-18/memory-control.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "0c8025a8d4b48322a976de35bba441e2b13c8fb8b1784829866c57d3ebf4ed7c"
+    },
+    {
+      "document": "docs/implementation/2026-11-19/SOURCE_INTEGRITY.md",
+      "target": "artifacts/worker-source-integrity-2026-11-19/prepared-source-verification.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "93b6413ddf77b92721b82cff2c93577c540e5e96ffee996ac081c6ebd1b1475a"
+    },
+    {
+      "document": "docs/implementation/2026-11-19/USE_AUTHORITY.md",
+      "target": "artifacts/worker-use-authority-2026-11-19/HANDOFF.md",
+      "classification": "MISSING",
+      "sha256": null,
+      "note": "The planned phase handoff was never written; its evidence folder exists. The document is a dated review input and stays unchanged."
+    },
+    {
+      "document": "docs/implementation/2026-11-19/USE_AUTHORITY.md",
+      "target": "artifacts/worker-use-authority-2026-11-19/scoped-v1b/record.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "f800250faff917f34b925325df2808f57a773baf209a98f84f740fab74897d84"
+    },
+    {
+      "document": "docs/implementation/2026-11-20/CODEX_HANDOFF.md",
+      "target": "artifacts/audits/malaria-byte-audit-2026-11-20.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "1609d806015b50f6c7ec2710b2007cc2a1ad67da636eb04058ffde82be3553b8"
+    },
+    {
+      "document": "docs/implementation/2026-11-20/CODEX_HANDOFF.md",
+      "target": "artifacts/audits/malaria-pixel-audit-2026-11-20/00-nih-malaria-cell-classification-identity-findings.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8303905864c7b02c7ba43f44b7b96bfd046bd0d597048568c6733ba88be51cdf"
+    },
+    {
+      "document": "docs/implementation/2026-11-20/CODEX_HANDOFF.md",
+      "target": "artifacts/audits/malaria-pixel-audit-2026-11-20/report.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "13b32fdcd9203c4c3c2b3d13de7c826b3228f3c089fcc5187a3b27acbbc4ea2e"
+    },
+    {
+      "document": "docs/implementation/2026-11-20/CODEX_HANDOFF.md",
+      "target": "artifacts/audits/malaria-prepare-check-2026-11-20/preparation.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3602860f544fabe64b8504aaba8fad221d62c1c9b910dcf4613762d242fa9417"
+    },
+    {
+      "document": "docs/implementation/2026-11-20/CODEX_HANDOFF.md",
+      "target": "artifacts/audits/malaria-prepare-check-2026-11-20/source-snapshot.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "63ddca3ac09272f3036493b52bd7d9d700a038761be5889a9b14d0a59e7df33d"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/medtwin-audit-2026-12-04-1d67487/REPORT.md",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "09bab1ff80278fb1bb3f78aa038055973a318618134d02c8afce20a6efcb827f"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/medtwin-audit-2026-12-04-1d67487/model-matrix.csv",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "30b722b62920943c9954a33c91a387a56bc3404b2756f8127d74468ebc08262b"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/medtwin-audit-2026-12-04-1d67487/private-gate.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "32feacbb1eb2a50da35e6d72fca23aff1719d011eef1a9314fba141623034244"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/v10-asset-inventory-post-kidney-2026-11-26.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c188b3b8d216667378a7f1b124702b5069e669a4a46594ae4c8ce5e7423732d4"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/v10-strict-targets-reviewed-2026-11-26.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ca99bdf86be295c079846e28385057ef49eea7a3cae2a0e20c920625a6a807dc"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/v10-whole-body-coverage-final.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "14261292e21b5f43ad7f59af9e508e70cdcd41df22043e475b5af69c17d34a4e"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/v12-organ-coverage-2026-12-02.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5d450355bd588a1bd4908fe73c34d04f7d7325adaa9a46262fffc7e8b81f7d5a"
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "artifacts/audits/v12-strict-targets-2026-12-02.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2cbb9acd9febad9415fd980fea320bdc69e282c09e24c3706e387ba95e6e6aef"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": ".cache/verify/junit-backend-full.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7be504c3feb1426b7e9022d1017d4cbd612da952b7341166c6fcab725708ade9"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": ".cache/verify/junit-backend-pg.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "692aa4c4588657902a1a2e437d42df184ff3f257c23bc5f8bb3043f14d507537"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": ".cache/verify/junit-scripts-full.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "1252e1623fcaafe10cf28b9068f361b9673a69b1928d0e6b0decfa6f27279ab4"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/benchmarks/v12-spatial-registration-2026-12-02.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "a5aab4458a7959ea31d16743dcfba90749784f8e203a3e5569e1d33b2db3dce9"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/handoffs/medtwin-v12-codex-prompt-2026-12-02.zip",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4222da684118a8a2ce6d1c5fbb43eeccfb3f66308e77a663e7e426f0ca29bd57"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-browser-completion.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3aae73b663223d8493a151e53513da95616484671c39fc950c79363b3664efcb"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-browser.log",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3d1dac4b9500d97330a7c8cf84fb12637d9a13b0edb528985beec2797f011385"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-p0.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "687bae9754e8a10f77a98bd4c8f9f28ea8e4228ab847ba0be70128528fdbb761"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-pg-exact-502bdc958d/junit-backend-pg.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ba755b28b0ea98902e9ea62b5111a4354c920019faffccf430f821acdf6563d2"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-pg-exact-502bdc958d/pg-portable-receipt-521987b6.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "111516e389f867cc63a0111fbe29840ed254d72d7efddd4b3cabbf27d5103e36"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-spatial-regression.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b9263c56cd1ac5f7c411528c584a2aa212d2a98cc64ea33fabe68e54cc3ad88e"
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "artifacts/verify/v12-2026-12-02-specialist-alignment.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "bc7efd64635b16c4c9a59aa34cf4b0702cb0b70c63f325836a9bad4e7d975320"
+    },
+    {
+      "document": "docs/implementation/MASTER_DIRECTIVE_EXECUTION.md",
+      "target": "artifacts/worker-source-integrity-2026-11-19/HANDOFF.md",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2a9d629b4b1370384ffa25357b1c4e5fb0dbadb536a4a1a90c46e90702767e11"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/audits/v10-asset-inventory-post-kidney-2026-11-26.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c188b3b8d216667378a7f1b124702b5069e669a4a46594ae4c8ce5e7423732d4"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/audits/v10-kidney-r2-outcome.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2c747df859bea4f2ad1c489d56a601a87b1347bcade92515c9315973fcee0a55"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/audits/v10-strict-targets-reviewed-2026-11-26.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ca99bdf86be295c079846e28385057ef49eea7a3cae2a0e20c920625a6a807dc"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/audits/v10-volumetric-resume-followup-20261126T131204356Z.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c7673cf2a61c6a191aed49e23c57d44fac19b3e3bc889d7ec1387a003c2edeed"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/audits/v10-volumetric-resume-followup-before-20261126T131111345Z.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "84c74a5b183169be7a26ae1b3987f263c72c648e2e60004bf489e0e65b623491"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/audits/v10-whole-body-coverage-final.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "14261292e21b5f43ad7f59af9e508e70cdcd41df22043e475b5af69c17d34a4e"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/benchmarks/v10-spatial-registration-2026-11-26.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "01810d8c5e8fdede7df5035c1eb71e06d2ac0a6a0e623d6f018dabe5941b2d4e"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-completion-frontend.log",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "670d7b3ade5dea58f19de1278e7a722e504df498c2d115fdb9ec1eb0e7e62f74"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-final-reviewed-browser/results/.last-run.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "91d1c43004802cd49950d78eb11c8fa7d05da8ffffe219a8b13b2f561bc00903"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-final-reviewed-python.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b5767388b0df315f5b7d227e5ec93f64aa874faec8bc5eb5b16d2ab858fdb2ba"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-kidney-outcome-audit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "225a173edf5186c3cc4f4dbd31e3ba40809bec609c3bbbef950c0b3501f83f6b"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-registry-geometry.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7f1607f8bd29b8979261090ffa701d377e7efa7c57ef16be2f510dfb58d3f946"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-strict-reviewed.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5015b7d844e67fe372e62104c94ae5069a1e80732a4b01535301a6fc4470b6bd"
+    },
+    {
+      "document": "docs/implementation/V10_WHOLE_BODY_HANDOFF.md",
+      "target": "artifacts/verify/v10-verified-organ-sources.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e842c7ecfa83f34657bbdaa676da4de90589730ddfea2a347ed545ea5ca0bff0"
+    },
+    {
+      "document": "docs/performance/READ_CAPACITY_2026-11-17.md",
+      "target": "artifacts/master-directive-2026-11-17/m1-read-capacity-v2/record.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "2b410d6b9329930bc756608e860619e2bd46c2f10b4dfa725d539ff500fc0a47"
+    },
+    {
+      "document": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "target": "artifacts/browser-verification-2026-11-17/ct-series-recheck/junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7dc049a5d301c28cdf0c24aae6bcd96147d46563f536acdcf1b42a13bb806778"
+    },
+    {
+      "document": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "target": "artifacts/browser-verification-2026-11-17/ct-series-recheck/record.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "1fbe2973d9c87062093e578ef5797f01d8bd78b26ed2b2507d71451bda95d335"
+    },
+    {
+      "document": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "target": "artifacts/browser-verification-2026-11-17/private-functional-summary.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b428455705fb6d6a897a6dba74b97e817243a013395d1fc257a8873dc7b3d669"
+    },
+    {
+      "document": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "target": "artifacts/browser-verification-2026-11-17/series-network-findings.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5f3cd9fea1c72e2586d7a933d45c653df9c0394cc6ea16ec7d6f15f8542bb7bf"
+    },
+    {
+      "document": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "target": "artifacts/browser-verification-2026-11-17/synthetic-regression/junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "4ff3ab47821ff6202553c70821df2314ea5024ab628c4526a4fde50c58060285"
+    },
+    {
+      "document": "docs/qa/2026-11-17/SUPPLIED_FILES_BROWSER_AUDIT.md",
+      "target": "artifacts/browser-verification-2026-11-17/synthetic-regression/record.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "f86843f469cb6956deb04a01bf07f95a70bd4093baa39da36ba9ec21afd3bd44"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/browser-serial-full.log",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8d87d2cab44483eff57acc6848e5810c24790b06d6dfcaba9df738a1217ebb92"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/cpu-preparation-final.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6e188eea9374f57af450c80de4befcf481b80378f7c399afb5157f3f18c03ae1"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/final-verification-junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c596a3ab20d09f0d486b105f49026fcdbcccd9a066fc3e0ce3feb07971dc4e5d"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "da9f3bc08e0c40026ae3b37f1837864b930e7f374dec409a8bb6cfe31d9181c2"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/live-contracts.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "faa439400273f246abb50534595df996c2d11b88dedc4827302f5f80f94c8dda"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/serial-startup-junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "653c3ed3d29210e4da239fff011c2d740c81861d499a9b7fe94644702271a0e7"
+    },
+    {
+      "document": "docs/qa/CAPABILITY_ENABLEMENT_2026-11-17.md",
+      "target": "artifacts/capability-enablement-2026-11-17-01/targeted-final-junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "81d70cb9075a1884c385b3ff19da56ccf3302012410e461542fae9d12498a643"
+    },
+    {
+      "document": "docs/qa/MODEL_AND_VISUAL_HEALTH_2026-11-17.md",
+      "target": "artifacts/model-health-2026-11-17-01/anatomy-audit.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "785fab6e26d74a7d80893cada06439fef09605e5d881bcb4864a47137cce93ff"
+    },
+    {
+      "document": "docs/qa/MODEL_AND_VISUAL_HEALTH_2026-11-17.md",
+      "target": "artifacts/model-health-2026-11-17-01/blender-audit.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6a33aac6cd6dc7bb161969a8e968c87f2d237d73c5aa3d4c5d83b96ed2286c2e"
+    },
+    {
+      "document": "docs/qa/MODEL_AND_VISUAL_HEALTH_2026-11-17.md",
+      "target": "artifacts/model-health-2026-11-17-01/model-audit.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "9877161da8f721266b8a7a3851dd98e217fe651d7ea4ad2bea6e9866f0cf364e"
+    },
+    {
+      "document": "docs/qa/MODEL_AND_VISUAL_HEALTH_2026-11-17.md",
+      "target": "artifacts/model-health-2026-11-17-01/targeted-junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "6befa9bfd3c3e4a54e3dbf41d3f652ccde4883f442f2ffb8d2eb1900662164c7"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/blender-01-posed-acceptance.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3c24aa5a74980199228d4428eee0128a18a0978295d4e459dde016fc00006c44"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/blender-02-posed-acceptance.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "a5d2eb8d5225bbdc7831a13dd2c11644f8cc2e5fcfc24cd82393e093d9b468d5"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/blender-03-posed-acceptance.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "ebcc39d03e6b3324339692e16768fc03271e0579e7c1476eecafe3aa62866a3a"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/blender-04-posed-acceptance.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "c5aa4117ea41ed0cb744e0db510b5a7bee3e826f7cdf08121dc827cc17e88c94"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/kidney-held-preflight.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "cd3648d6b56c56479e2ce5c0025046f1f5e085e78a7633b4b2d4d404bebaf7da"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/live-contracts.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "5129a5c654f9cdbe2e4c1443edbdc2f0f98afc9a491345672e8290bd329ec352"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/nlp-integrations.log",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "7b6cec706f898a5e1c2df9e1a1308a9dc7bd35254953bdc206cfcf712bc8ac9a"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/radgraph.log",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e9fc223220551d695fba18165cfd6b0c5a10d72e40972cbd1a78e2ed2e460abf"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/repair-integrity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "d61d01a77ad13a6dfef579b1f092388878fef10b36e5af7dbdf15e49177c083c"
+    },
+    {
+      "document": "docs/qa/MODEL_REPAIR_2026-11-17.md",
+      "target": "artifacts/model-repair-2026-11-17-01/tabular-parity.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "3b71da052593327b2766ab0e707ccbb65469d16635071fcff3f425fdd9b8a74c"
+    },
+    {
+      "document": "docs/research/PHASE_II_ACCURACY_PLAN_2026-11-19.md",
+      "target": "artifacts/document-extraction-stress-2026-11-19-r4/report.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "1666a6f11c8fb0f4f2d15635f4c4221fde84bbe7387c4226415c6627a242a112"
+    },
+    {
+      "document": "docs/research/PHASE_II_ACCURACY_PLAN_2026-11-19.md",
+      "target": "artifacts/finalization-2026-11-19/independent-report-tools/dac15d5596f241d1a04380a1641ae601/proof.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "33085332c7ed44c8cd0f718ec87fbb60e545b2e261b884b43ef221f2c2968ac2"
+    },
+    {
+      "document": "docs/research/PHASE_II_ACCURACY_PLAN_2026-11-19.md",
+      "target": "artifacts/implementation-2026-11-19/current-capabilities/capability_matrix.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "256156f0b19e3a0c2feadbc336ab26061b745d6f1aa04ada2cd84ebc9c48303e"
+    },
+    {
+      "document": "docs/research/PHASE_II_ACCURACY_PLAN_2026-11-19.md",
+      "target": "artifacts/phase2-2026-11-19/software-control-v3/result.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "e22264e05b59efe7eb512e3bfa6db38b9f1bf12e0cfc891f555ed80e7eedbf0a"
+    },
+    {
+      "document": "docs/research/PHASE_II_ACCURACY_PLAN_2026-11-19.md",
+      "target": "artifacts/phase2-2026-11-20/padufes-fusion-pilot/result.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "0a8e682a61e81c4b252e6cf055d7511efbe903d5cb553a9e59ab0aaf118b666e"
+    },
+    {
+      "document": "docs/review-2026-11-13/MEDTWIN_DATASET_LEAKAGE_AUDIT_2026-11-13.md",
+      "target": "artifacts/review-2026-11-13/data-audit.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "8ddb8b7417bc5782670721d625c2f0535e6af7bfe182cc50f221872ba86b117b"
+    },
+    {
+      "document": "docs/review-2026-11-13/MEDTWIN_DATASET_LEAKAGE_AUDIT_2026-11-13.md",
+      "target": "artifacts/review-2026-11-13/data-experiments.json",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "fc6313de3ab6ae11a5b80d5a594dd003c1dfe7db5829b3debf07586c40c0f2dd"
+    },
+    {
+      "document": "docs/review-2026-11-13/MEDTWIN_DATASET_LEAKAGE_AUDIT_2026-11-13.md",
+      "target": "artifacts/review-2026-11-13/data-tests.log",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "02b6132d000d5841083182ea3d0e2e479d456aa3a92df4920ffcc3d9daadef73"
+    },
+    {
+      "document": "docs/validation/PRIVATE_VALIDATION_AND_SKIP_LEDGER_2026-12-03.md",
+      "target": ".cache/verify/v12-integration-browser-2026-12-03/edge-junit.xml",
+      "classification": "LOCAL_PRIVATE_EVIDENCE",
+      "sha256": "b3c41cdc661f3f23e9b80be52676eb12cdd53ca1fcccee1d20e27f9276eb3c1c"
+    },
+    {
+      "document": "docs/clinical/annotation-packet/README.md",
+      "target": "docs/clinical/annotation-packet/templates/exposure-log.template.csv",
+      "classification": "INTENTIONALLY_EXCLUDED",
+      "sha256": null,
+      "note": "Tracked in the private workspace. The public snapshot copies only the text types listed in scripts/completion_source_snapshot.py, and .csv is not one of them."
+    },
+    {
+      "document": "docs/implementation/2026-11-17/UPLOAD_REVIEW_AND_98_TARGET.md",
+      "target": "docs/implementation/2026-11-17/RESEARCH_QUALIFICATION_MATRIX.csv",
+      "classification": "INTENTIONALLY_EXCLUDED",
+      "sha256": null,
+      "note": "Tracked in the private workspace. The public snapshot copies only the text types listed in scripts/completion_source_snapshot.py, and .csv is not one of them."
+    },
+    {
+      "document": "docs/research/CORONARY_IMPROVEMENT_PROTOCOL_2026-12-03.md",
+      "target": "docs/validation/MEDTWIN_EVIDENCE_REPORT_2026-12-03.md",
+      "classification": "UNVERIFIED",
+      "sha256": null,
+      "note": "Tracked in the private workspace but not in the allowlisted public snapshot. No recorded decision on publishing it was found; it reports private-gate results, so publishing it needs owner review."
+    }
+  ]
+}

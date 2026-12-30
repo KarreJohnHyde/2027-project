@@ -185,3 +185,26 @@ def test_api_supervises_case_scoped_lab_history_and_abstains_on_forward_requests
     assert client.post(url, headers=headers, json={**body, "requested_kind": "SURVIVAL_ESTIMATE"}).status_code == 422
     other = test_users["clinician_b"]
     assert client.post(url, headers=get_auth_headers(other), json={**body, "requested_kind": "OBSERVED_HISTORY"}).status_code in (403, 404)
+
+
+def test_api_binds_source_names_to_the_endpoint_even_for_equal_units(client, db_session, test_users):
+    from app.models.entities import LabInvestigationReport
+
+    headers = get_auth_headers(test_users["clinician_a"])
+    case = client.post("/api/v1/cases", headers=headers, json={"pseudonymous_id": "SYNTHETIC-ENDPOINT-BINDING"})
+    case_id = case.json()["id"]
+    db_session.add(LabInvestigationReport(
+        case_id=case_id, lab_name="Synthetic", report_title="Source alias control", sample_type="SERUM",
+        collection_time=T0.isoformat(),
+        test_results_json={"results": [{"test_name": "Hemoglobin A1c", "result_value": 6.2, "unit": "%"}]},
+    ))
+    db_session.commit()
+    url = f"/api/v1/cases/{case_id}/forecast-supervision"
+    body = {"test_name": "Hemoglobin A1c", "unit": "%", "index_date": INDEX.isoformat(),
+            "requested_kind": "OBSERVED_HISTORY"}
+    denied = client.post(url, headers=headers, json={**body, "endpoint_id": "lvef", "organ": "heart"})
+    assert denied.status_code == 422
+    assert denied.json()["detail"] == "ENDPOINT_TEST_NAME_MISMATCH"
+    permitted = client.post(url, headers=headers, json={**body, "endpoint_id": "hba1c", "organ": "endocrine"})
+    assert permitted.status_code == 200
+    assert [row["value"] for row in permitted.json()["observed_history"]] == [6.2]

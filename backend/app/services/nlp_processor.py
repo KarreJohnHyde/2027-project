@@ -2040,7 +2040,7 @@ def analyze_clinical_report(report_path: Path, file_hash: str, *, verified_text_
 
     from concurrent.futures import ThreadPoolExecutor
 
-    from app.services import clinical_nlp_adapter, radgraph_adapter, scispacy_adapter
+    from app.services import clinical_nlp_adapter, concept_index, concept_linker, radgraph_adapter, scispacy_adapter
 
     # The NER models read the OCR-normalised text, as the rules do: on glued OCR runs they otherwise
     # return the runs themselves ("basalgangliaarenormal") as entities. Offsets come back to the source.
@@ -2075,6 +2075,21 @@ def analyze_clinical_report(report_path: Path, file_hash: str, *, verified_text_
             return [], {"status": "UNAVAILABLE", "reason": str(exc)}
         return statements_to_source(found, sanitized_text, normalised_index), {**meta, "input_text": "OCR_NORMALISED"}
 
+    def concept_pass() -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+        if concept_linker.mode() == "off":
+            return [], {"status": "DISABLED"}
+        if not concept_linker.enabled():
+            return [], {"status": "UNAVAILABLE", "reason": concept_index.UNAVAILABLE}
+        found, meta = concept_linker.concept_statements(normalised_text, [])
+        if normalised_index is not None:
+            for item in meta["anatomy"] + meta["unresolved_abbreviations"]:
+                item["start"], item["end"] = to_source(normalised_index, item["start"], item["end"])
+                item["text"] = sanitized_text[item["start"]:item["end"]]
+        if screen_pages:
+            meta = {**meta, "anatomy": [], "unresolved_abbreviations": []}
+        found = statements_to_source(found, sanitized_text, normalised_index)
+        return concept_linker.yield_to_rules(found, statements), {**meta, "input_text": "OCR_NORMALISED"}
+
     def isolated(secondary_pass) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
         """A secondary tool never costs the rule extraction: any other failure becomes UNAVAILABLE, typed only
         (exception messages can quote report text)."""
@@ -2085,15 +2100,16 @@ def analyze_clinical_report(report_path: Path, file_hash: str, *, verified_text_
 
     # The WSL tools are separate processes and RadGraph runs on the GPU; side by side they add roughly the
     # time of the slowest one per report. Each pass reads the rule statements and creates its own lists.
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        scispacy_job, clinical_job, radgraph_job = (pool.submit(isolated, scispacy_pass), pool.submit(isolated, clinical_pass),
-                                                    pool.submit(isolated, radgraph_pass))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        scispacy_job, clinical_job, radgraph_job, concept_job = (pool.submit(isolated, scispacy_pass), pool.submit(isolated, clinical_pass),
+                                                                 pool.submit(isolated, radgraph_pass), pool.submit(isolated, concept_pass))
         model_statements, secondary = scispacy_job.result()
+        linked_statements, concept_links = concept_job.result()
         concept_statements, clinical = clinical_job.result()
         observation_statements, radgraph = radgraph_job.result()
 
     # A model entity containing a run the normaliser could not split into words is garbled OCR, not a term.
-    model_outputs = model_statements + concept_statements + observation_statements
+    model_outputs = model_statements + concept_statements + observation_statements + linked_statements
     readable = [item for item in model_outputs if not UNREADABLE_OCR_RUN.search(item.get("entity") or "")]
     unreadable_count = len(model_outputs) - len(readable)
     all_statements = statements + primary_source(readable)
@@ -2130,6 +2146,7 @@ def analyze_clinical_report(report_path: Path, file_hash: str, *, verified_text_
             "secondary_model_ner": secondary,
             "secondary_clinical_nlp": clinical,
             "secondary_radgraph": radgraph,
+            "secondary_concept_links": concept_links,
             "secondary_entities_excluded": {"UNREADABLE_OCR_RUN": unreadable_count},
             "measurement_count": len(measurements),
             "attribute_count": len(attributes),
