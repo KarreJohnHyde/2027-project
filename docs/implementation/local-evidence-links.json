@@ -1372,6 +1372,34 @@
       "classification": "UNVERIFIED",
       "sha256": null,
       "note": "Tracked in the private workspace but not in the allowlisted public snapshot. No recorded decision on publishing it was found; it reports private-gate results, so publishing it needs owner review."
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "docs/validation/MEDTWIN_EVIDENCE_REPORT_2026-12-03.md",
+      "classification": "UNVERIFIED",
+      "sha256": null,
+      "note": "Tracked in the private workspace but not in the allowlisted public snapshot. No recorded decision on publishing it was found; it reports private-gate results, so publishing it needs owner review."
+    },
+    {
+      "document": "docs/implementation/EXECUTION_LEDGER.md",
+      "target": "docs/validation/SKIP_CLASSIFICATION_c0f4762282.csv",
+      "classification": "INTENTIONALLY_EXCLUDED",
+      "sha256": null,
+      "note": "The public source snapshot excludes validation CSV files. The skip classification remains in the local verification records."
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "docs/validation/SKIP_CLASSIFICATION_c0f4762282.csv",
+      "classification": "INTENTIONALLY_EXCLUDED",
+      "sha256": null,
+      "note": "The public source snapshot excludes validation CSV files. The skip classification remains in the local verification records."
+    },
+    {
+      "document": "docs/implementation/LATEST_HANDOFF.md",
+      "target": "docs/validation/MEDTWIN_EVIDENCE_REPORT_2026-12-03.md",
+      "classification": "UNVERIFIED",
+      "sha256": null,
+      "note": "Tracked in the private workspace but not in the allowlisted public snapshot. No recorded decision on publishing it was found; it reports private-gate results, so publishing it needs owner review."
     }
   ]
 }
