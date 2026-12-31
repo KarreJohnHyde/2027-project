@@ -111,6 +111,9 @@ def coco_reference(items: list[dict]) -> dict:
     return {"images": images, "annotations": annotations, "categories": [{"id": 1, "name": "target"}]}
 
 
+TARGET_LABEL = 1
+
+
 @torch.no_grad()
 def predict(model, items: list[dict], dev, batch_size: int = 4) -> list[list[dict]]:
     model.eval()
@@ -121,7 +124,12 @@ def predict(model, items: list[dict], dev, batch_size: int = 4) -> list[list[dic
             with Image.open(item["path"]) as image:
                 tensors.append(F.to_tensor(image.convert("RGB")).to(dev))
         for result in model(tensors):
-            outputs.append([{"bbox": box.tolist(), "score": float(score)} for box, score in zip(result["boxes"].cpu(), result["scores"].cpu())])
+            # Training targets use label 1. Faster R-CNN never returns its background label 0, but a sigmoid-head detector
+            # (RetinaNet) can, so only label-1 boxes count as target predictions. An output without labels is single-class.
+            boxes, scores = result["boxes"].cpu(), result["scores"].cpu()
+            keep = result["labels"].cpu() == TARGET_LABEL if "labels" in result else torch.ones(len(boxes), dtype=torch.bool)
+            outputs.append([{"bbox": box.tolist(), "score": float(score)}
+                            for box, score in zip(boxes[keep], scores[keep])])
     return outputs
 
 

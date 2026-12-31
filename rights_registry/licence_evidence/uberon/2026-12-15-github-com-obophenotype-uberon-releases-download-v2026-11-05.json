@@ -1,0 +1,10 @@
+{
+ "source_file": "uberon-basic.obo",
+ "header": {
+  "format-version": "1.2",
+  "data-version": "uberon/releases/2026-11-05/uberon-basic.owl",
+  "ontology": "uberon/uberon-basic",
+  "license": "http://creativecommons.org/licenses/by/3.0/"
+ },
+ "licence_line": "property_value: dcterms-license http://creativecommons.org/licenses/by/3.0/"
+}

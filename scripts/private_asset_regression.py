@@ -3,6 +3,7 @@
 Runs in a fresh encrypted database/upload store outside the checkout. Identified
 sources are never falsely attested as de-identified: public upload refusal is
 tested, then authorized private operator copies enter the canonical services.
+Set "read_as": "REPORT" on manifest entries for photographs of printed reports.
 """
 from __future__ import annotations
 import argparse
@@ -40,6 +41,8 @@ def validate_sources(manifest: dict) -> list[dict]:
         path = Path(row["path"])
         if not path.is_absolute() or not path.is_file() or path.suffix.lower() not in {".pdf", ".png", ".jpg", ".jpeg", ".bmp"} or path.stat().st_size > 32*1024**2:
             raise ValueError("SOURCE_FORMAT_OR_SIZE_INVALID")
+        if "read_as" in row and (row["read_as"] != "REPORT" or path.suffix.lower() == ".pdf"):
+            raise ValueError("SOURCE_READ_AS_INVALID")
     return rows
 
 
@@ -49,7 +52,8 @@ def _configure(directory: Path):
                        "UPLOAD_DIR": str(directory/'uploads'), "MEDTWIN_DB_ENCRYPTION": "sqlcipher", "MEDTWIN_DB_KEY": secrets.token_hex(32),
                        "MEDTWIN_STORAGE_ENCRYPTION": "required", "MEDTWIN_STORAGE_KEYS": base64.b64encode(secrets.token_bytes(32)).decode(),
                        "MEDTWIN_PRIVATE_REFERENCE_DIR": str(directory/'references'), "MEDTWIN_PRIVATE_REFERENCE_KEY_FILE": str(directory/'reference.key'),
-                       "MEDTWIN_OBJECT_STORE": "off", "MEDTWIN_SHARED_WORKSPACE": "false", "MEDTWIN_JOB_EXECUTION": "inline",
+                       "MEDTWIN_OBJECT_STORE": "off", "MEDTWIN_SHARED_WORKSPACE": "false", "MEDTWIN_OPEN_WORKSPACE_ACCOUNT": "",
+                       "MEDTWIN_JOB_EXECUTION": "inline",
                        "MEDTWIN_SCISPACY": "off", "MEDTWIN_CLINICAL_NLP": "off", "MEDTWIN_RADGRAPH": "off"})
     for name in ("MEDTWIN_STORAGE_KEY_FILE", "BLOB_READ_WRITE_TOKEN", "BLOB_STORE_ID", "VERCEL", "VERCEL_ENV"):
         os.environ.pop(name, None)
@@ -95,16 +99,23 @@ def run(manifest: dict, output: Path) -> dict:
                 headers = {"Authorization": f"Bearer {token}"}; other_headers = {"Authorization": f"Bearer {other_token}"}
                 for source in rows:
                     identity, path = source["asset_id"], Path(source["path"])
-                    row = {"asset_id": identity, "source_sha256": before[identity], "status": "FAILED", "embedded_images_checked": 0}
+                    suffix = path.suffix.lower()
+                    modality = ModalityType.REPORT if suffix == ".pdf" or source.get("read_as") == "REPORT" else ModalityType.IMAGE
+                    mime_type = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                                 ".png": "image/png", ".bmp": "image/bmp"}[suffix]
+                    row = {"asset_id": identity, "source_sha256": before[identity], "modality": modality.value,
+                           "status": "FAILED", "embedded_images_checked": 0}
                     started = time.perf_counter()
                     try:
                         case = Case(pseudonymous_id=f"PRIVATE-QA-{identity}", created_by_id=owner.id)
                         db.add(case); db.commit(); db.refresh(case)
                         raw = path.read_bytes()
                         # Validate the public gate using the real bytes without asserting that identifiers are absent.
+                        upload_fields = {"deidentified": "false"}
+                        if source.get("read_as") == "REPORT":
+                            upload_fields["read_as"] = "REPORT"
                         refused = client.post(f"/api/v1/cases/{case.id}/uploads", headers=headers,
-                                              files={"file": (identity+path.suffix, raw, "application/pdf" if path.suffix.lower()==".pdf" else "image/jpeg")},
-                                              data={"deidentified": "false"})
+                                              files={"file": (identity+path.suffix, raw, mime_type)}, data=upload_fields)
                         assert refused.status_code == 400, "PUBLIC_DEIDENTIFICATION_GATE_NOT_ENFORCED"
                         owned_copy = runtime/("owned-"+identity+path.suffix)
                         owned_copy.write_bytes(raw)  # Never pass a user original to the move/encrypt storage API.
@@ -114,8 +125,7 @@ def run(manifest: dict, output: Path) -> dict:
                         assert upload_store.stored_file_encrypted(stored)
                         record = UploadedFile(case_id=case.id, filename=identity+path.suffix, stored_filename=stored.name,
                                               file_path=str(stored), file_hash=before[identity], file_size_bytes=len(raw),
-                                              mime_type="application/pdf" if path.suffix.lower()==".pdf" else "image/jpeg",
-                                              modality=ModalityType.REPORT if path.suffix.lower()==".pdf" else ModalityType.IMAGE,
+                                              mime_type=mime_type, modality=modality,
                                               is_associated=True, association_notes="Private owner-authorized regression, not deidentified or independent clinical validation.")
                         db.add(record); db.commit(); db.refresh(record)
                         run = execute_upload_analysis(db, record, owner)
@@ -126,13 +136,15 @@ def run(manifest: dict, output: Path) -> dict:
                         row.update(run_status=run.status.value, findings=len(findings), source_bound=True, processing_seconds=run.execution_time_ms/1000,
                                    persisted_measurements=db.query(MedicalMeasurement).filter(MedicalMeasurement.source_file_id==record.id).count(),
                                    source_pages=provenance.get("page_count", 1), secondary_software_pages_excluded=provenance.get("secondary_software_pages_excluded", []))
-                        if path.suffix.lower() == ".pdf":
-                            reader = PdfReader(io.BytesIO(raw)); assert row["source_pages"] == len(reader.pages)
+                        if modality == ModalityType.REPORT:
                             row["ocr_pages"] = provenance["ocr_page_count"]
+                            row["extracted_statements"] = provenance["statement_count"]
                             for page in provenance["pages"]:
                                 for line in page.get("lines", []):
                                     box = line.get("bbox_xyxy")
                                     if box: assert len(box)==4 and all(math.isfinite(v) for v in box) and box[0]<=box[2] and box[1]<=box[3]
+                        if suffix == ".pdf":
+                            reader = PdfReader(io.BytesIO(raw)); assert row["source_pages"] == len(reader.pages)
                             for number, page in enumerate(reader.pages):
                                 for index, embedded in enumerate(page.images):
                                     image_path = runtime/f"embedded-{identity}-{number}-{index}.png"
@@ -145,6 +157,8 @@ def run(manifest: dict, output: Path) -> dict:
                             warm_started = time.perf_counter(); cached = derived_text.prepared(path, before[identity])
                             row["warm_cache_seconds"] = time.perf_counter()-warm_started
                             assert len(cached[2]) == len(reader.pages)
+                        elif modality == ModalityType.REPORT:
+                            assert row["source_pages"] == row["ocr_pages"] == 1
                         else:
                             row["model_state"] = findings[0].label
                             row["image_quality"] = provenance.get("image_quality")

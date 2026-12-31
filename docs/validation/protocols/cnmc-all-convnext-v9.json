@@ -2,14 +2,14 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "cnmc-all-convnext-v9",
   "prepared_on": "2026-11-26",
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "hematology_cnmc_all_classifier",
   "task_id": "cnmc-all-vs-normal",
   "approvals": {
     "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.5 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 within the 70-hour aggregate GPU ceiling (all 15 V9 protocols); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Development runs of convnext_tiny and efficientnet_b2 only; selection and calibration on validation; no test access.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -34,8 +34,15 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["convnext_tiny", "efficientnet_b2", "swin_tiny_patch4_window7_224"],
-    "input_resolution_px": [256, 320],
+    "candidates": [
+      "convnext_tiny",
+      "efficientnet_b2",
+      "swin_tiny_patch4_window7_224"
+    ],
+    "input_resolution_px": [
+      256,
+      320
+    ],
     "regularization": "subject-level stain/color normalization + stain-jitter augmentation, MixUp, cosine LR, subject-grouped val early stopping",
     "estimated_gpu_hours": 2.5
   },
@@ -43,5 +50,30 @@
     "intermediate_research_gate": "accuracy >= 0.90, balanced_accuracy >= 0.89, macro_f1 >= 0.89, AUROC >= 0.95",
     "v9_strict_objective": "accuracy > 0.98 and macro_f1 > 0.98 on unseen subjects across independent hematology slide cohorts",
     "external_validation_required": true
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-10",
+    "training_code_commit": "aa5094a049457512aa3d2720cb14257aa87d7c71",
+    "training_code_sha256": {
+      "ml_training/classification_development.py": "3b8276e0a3dd668b29d58c159606708f2d0d21a3535edd77b915cf3d6873beb2",
+      "ml_training/classify.py": "06651b3af2c27e293052b85e6e9776b956b8ac0e6dc5c420d7b4d3d341b69628",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.manifest_path unchanged (a4ae6507...); subject-grouped splits as registered",
+    "starting_weights": {
+      "convnext_tiny": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 convnext_tiny-983f1562.pth, sha256 983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d",
+      "efficientnet_b2": "torchvision EfficientNet_B2_Weights.IMAGENET1K_V1 efficientnet_b2_rwightman-c35c1473.pth, sha256 c35c147384e385a5bab5a8eabdabbe5a3df0487ee4a554108626ae474a5bf755"
+    },
+    "implementation": "256 px, inverse-frequency class weights, temperature calibration on validation. Stain normalisation, stain jitter, MixUp and the swin_tiny arm are not in this run; recorded as not done.",
+    "rights": "C-NMC 2019 CC BY 3.0 (TCIA data usage policy, citation required), dataset_registry VERIFIED, non-commercial research; torchvision ImageNet weights, non-commercial research use only",
+    "prepare_only_check": "artifacts/development/v9-cnmc-all-vs-normal-prepare-20261210: PREPARED_NOT_TRAINED, no fit blockers, 0 images opened",
+    "supersedes": {
+      "training_code_commit": "4a47aca03835f91ade3dcecd07a1f5e14a7bd4e1",
+      "changed": [
+        "ml_training/classification_development.py"
+      ],
+      "reason": "pinned training code changed before this run launched: classification_development.py now reloads the source snapshot when a run resumes (aa5094a049); receipts refreshed to the code that will run"
+    },
+    "refreshed_on": "2026-12-11"
   }
 }

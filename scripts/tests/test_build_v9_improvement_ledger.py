@@ -69,8 +69,14 @@ def test_fifteen_v9_protocols_are_approval_gated_and_hash_pinned():
     for fname in V9_PROTOCOLS:
         data = json.loads((proto_dir / fname).read_text(encoding="utf-8"))
         assert data["schema_version"] == "medtwin.v9-training-protocol.v1"
-        assert data["state"] == "PROPOSED_AWAITING_OWNER_APPROVAL"
-        assert data["runs_approved"] is False
+        if data["state"] == "RUNS_APPROVED":
+            # Run approval flips only with the owner's recorded decision and the pre-run receipts in the protocol itself.
+            assert data["runs_approved"] is True, fname
+            assert "OWNER_DECISIONS_2026-12-09.md" in data["approvals"]["runs"], fname
+            assert data["pre_run_receipts"]["training_code_commit"], fname
+        else:
+            assert data["state"] == "PROPOSED_AWAITING_OWNER_APPROVAL", fname
+            assert data["runs_approved"] is False, fname
         assert data["promotion_approved"] is False
         assert len(data["data"]["manifest_sha256"]) == 64
         assert ("0.98" in data["targets"]["v9_strict_objective"]) or ("METRIC_NOT_COMPARABLE" in data["targets"]["v9_strict_objective"])
@@ -211,8 +217,9 @@ def test_kidney_missing_or_partial_run_does_not_invent_completion_or_liveness(tm
     assert row["remaining_gap_to_target"] == "UNMEASURED"
 
 
-def test_build_v9_ledger_covers_all_59_entries_and_honest_checklist():
+def test_build_v9_ledger_covers_registered_models_and_reports_checklist_evidence():
     models = json.loads((ROOT / "model_registry/models.json").read_text(encoding="utf-8"))["models"]
+    rights = json.loads((ROOT / "rights_registry/resources.json").read_text(encoding="utf-8"))["resources"]
     hist_before = (ROOT / "docs/research/MODEL_EVALUATION_LEDGER.json").read_bytes()
 
     payload = v9.build_v9_ledger(ROOT)
@@ -232,7 +239,13 @@ def test_build_v9_ledger_covers_all_59_entries_and_honest_checklist():
 
     checklist = {item["id"]: item for item in payload["acceptance_checklist"]}
     assert len(checklist) == 11
+    assert checklist[4]["status"] == "PARTIAL"
+    assert "Four frozen BiomedBERT Phase 1 heads" in checklist[4]["evidence"]
+    assert "literature evaluations below target" in checklist[4]["evidence"]
+    assert "independent annotated cohort" in checklist[4]["blocker"]
     assert checklist[6]["status"] == "NOT_CONFIRMED"
+    required_reviews = sum(record["approval_status"] == "REVIEW_REQUIRED" for record in rights)
+    assert f"{required_reviews}/{len(rights)} rights registry records require review" in checklist[9]["blocker"]
     assert checklist[11]["status"] == "NOT_CONFIRMED"
     assert (ROOT / "docs/research/MODEL_EVALUATION_LEDGER.json").read_bytes() == hist_before
 

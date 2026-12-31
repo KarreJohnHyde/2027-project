@@ -1,5 +1,6 @@
 """Authenticated additive geometry metadata; canonical readers own the pixels."""
 from pathlib import Path
+import hashlib
 import json
 import threading
 from typing import Literal
@@ -53,8 +54,8 @@ def candidate_registration(case_id: int, request: RegistrationRequest, db: Sessi
     records = [_upload(selection.upload_id, db, current_user) for selection in [request.fixed, request.moving]]
     if any(record.case_id != case_id or record.modality != ModalityType.IMAGE for record in records):
         raise HTTPException(404, detail={"code": "SOURCES_NOT_IN_CASE"})
-    if request.fixed == request.moving:
-        raise HTTPException(422, detail={"code": "DISTINCT_SOURCES_REQUIRED", "reason": "A source cannot validate its own registration."})
+    if records[0].file_hash == records[1].file_hash and request.fixed.frame_index == request.moving.frame_index:
+        raise HTTPException(422, detail={"code": "DISTINCT_SOURCES_REQUIRED", "reason": "Choose distinct source volumes or distinct frames."})
     if not request.same_subject_attested or not request.same_anatomical_region_attested:
         raise HTTPException(422, detail={"code": "SOURCE_CORRESPONDENCE_ATTESTATION_REQUIRED", "reason": "Confirm same subject and anatomical region; case membership alone does not establish correspondence."})
     if not _registration_lock.acquire(blocking=False):
@@ -63,6 +64,9 @@ def candidate_registration(case_id: int, request: RegistrationRequest, db: Sessi
         arrays, contracts = [], []
         for record, selection in zip(records, [request.fixed, request.moving]):
             with upload_store.materialize(Path(record.file_path)) as plain:
+                with plain.open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != record.file_hash:
+                        raise GeometryRefusal("SOURCE_HASH_MISMATCH", "Registration source bytes differ from the uploaded source hash.")
                 metadata = source_metadata(plain, selection.frame_index, selection.frame_kind)
                 contract = view_contract(metadata, {"kind": "UPLOAD", "case_id": case_id, "upload_id": record.id, "sha256": record.file_hash})
                 if contract["status"] != "AVAILABLE":
@@ -139,7 +143,9 @@ def render_spatial_upload(file_id: int,
                 output = provenance.get("output") or {}
                 if output.get("type") != "volume_segmentation" or output.get("volume_shape_ijk") != metadata.get("dimensions"):
                     raise HTTPException(422, detail={"code": "MASK_NATIVE_GRID_MISMATCH"})
-                if provenance.get("source_file_sha256") not in {None, record.file_hash}:
+                if not provenance.get("source_file_sha256"):
+                    raise HTTPException(409, detail={"code": "SOURCE_HASH_UNVERIFIED", "reason": "This run has no recorded source hash for an overlay."})
+                if provenance["source_file_sha256"] != record.file_hash:
                     raise HTTPException(409, detail={"code": "SOURCE_HASH_MISMATCH"})
                 if frame_kind == "time" and metadata["frame_selection"]["required"] and provenance.get("source_frame_index") != frame_index:
                     raise HTTPException(422, detail={"code": "RUN_FRAME_BINDING_REQUIRED", "reason": "This run has no verified binding to the selected timepoint."})

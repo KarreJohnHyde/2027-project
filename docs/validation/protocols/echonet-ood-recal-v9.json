@@ -2,14 +2,14 @@
   "schema_version": "medtwin.v9-training-protocol.v1",
   "protocol_id": "echonet-ood-recal-v9",
   "prepared_on": "2026-11-26",
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "echonet_ef_r2plus1d",
   "task_id": "echonet-ef-regression",
   "approvals": {
     "design": "Proposed under MedTwin V9 §§2, 6 on 2026-11-26.",
-    "runs": "NOT APPROVED. Requires separate explicit owner approval under Stanford AIMI RUA (~3.5 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 (70-hour aggregate ceiling, all 15 V9 protocols authorized); receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Licence check passed: the owner holds the Stanford AIMI Research Use Agreement (personal, non-commercial research training and evaluation; no redistribution). Candidate multi_clip_r2plus1d_32frame only; selection on validation; the test split is not evaluated by this run.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -32,8 +32,15 @@
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["val_ood_recalibrated_r2plus1d", "multi_clip_r2plus1d_32frame", "echoprime_or_timesformer_ef"],
-    "input_resolution_px": [112, 224],
+    "candidates": [
+      "val_ood_recalibrated_r2plus1d",
+      "multi_clip_r2plus1d_32frame",
+      "echoprime_or_timesformer_ef"
+    ],
+    "input_resolution_px": [
+      112,
+      224
+    ],
     "regularization": "Phase 1: post-resize letterbox OOD reference fit on val split (must keep >=95% val acceptance); Phase 2: beat-to-beat multi-clip Huber/SmoothL1 + R2 optimization",
     "estimated_gpu_hours": 3.5
   },
@@ -41,5 +48,47 @@
     "intermediate_research_gate": "clip acceptance >= 0.95, LVEF MAE <= 4.5%, R2 >= 0.78, <40% LVEF AUROC >= 0.95",
     "v9_strict_objective": "METRIC_NOT_COMPARABLE to > 0.98 (regression MAE target <= 4.0% EF; secondary EF < 40% classification AUROC > 0.98)",
     "external_validation_required": true
+  },
+  "diagnosis_correction": {
+    "recorded_on": "2026-12-11",
+    "basis": "standing owner approval (2026-12-09) for evaluation-integrity corrections; documented, no test access",
+    "finding": "The earlier diagnosis that an over-tight OOD gate rejected 98.7% of test clips is not supported by the recorded evidence. docs/validation/models/echonet_ef_r2plus1d.json shows the registered checkpoint was a one-epoch run (best_epoch 1, centre-clip validation MAE 12.10) evaluated on a capped subset: 16 validation videos (15 accepted) and 16 test videos (16 accepted, 0 refused). The OOD reference was fit on 40 training videos and calibrated on 16 validation videos (docs/validation/models/echonet_ef_r2plus1d.ood.json). n=16 is a sample cap, not a rejection count. The source audit's serving gate accepts 7,320 / 1,260 / 1,248 train / val / test videos.",
+    "consequence": "Phase 1 (OOD refit to restore acceptance) addresses a problem the evidence does not show. The work that can improve the model is proper training: candidate multi_clip_r2plus1d_32frame on all 7,320 serving-compatible training videos. A new OOD reference for any new checkpoint is fit on training videos and calibrated on validation videos, as before. The baseline's test figures (MAE 6.451 on 16 videos) are not comparable to a full-cohort result.",
+    "superseded_text": [
+      "data.train_val_diagnostics (98.7% clause)",
+      "baseline.non_rejected_test_n"
+    ]
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-11",
+    "training_code_commit": "811299d3a014769329df989d606a817b17fc5ca3",
+    "training_code_sha256": {
+      "ml_training/echo_development.py": "f40ca5592b5b8e727cfd74ea750ff8ccd4921a364fe2aaefb79c864b2a42aafa",
+      "ml_training/echo_data.py": "635d23e44ec5746d3a0f5fa78430001718a83b90d9676593381e0025a3ac2178",
+      "backend/app/services/echo_inference.py": "51418c6d32812a1a2e957a3b651431643b1712a14374ddb2ab6c9b26ab873f67",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.manifest_path unchanged (43a00227...); serving-compatible development view 7,320 train / 1,260 validation videos (one video per patient, publisher splits); 1,277 test videos protected and not evaluated; prepare-only split manifest sha256 ed3d2cc0e1e3ba094d1ad1f441e8e0119ac61ddfc8efa1c7ceccef19607b6630",
+    "starting_weights": "torchvision R2Plus1D_18_Weights.KINETICS400_V1 r2plus1d_18-91a641e6.pth, sha256 91a641e6c2ab531d1aca5f4321b4d802ec5c3babc15df855cdb6e39c6a1107c8; 400-class head replaced by the serving model's 1-output head (fc bias initialised to the training-set mean EF)",
+    "rights": "EchoNet-Dynamic under the owner's Stanford AIMI Research Use Agreement (recorded 2026-11-06); torchvision Kinetics-400 weights, research use; no videos or weights redistributed",
+    "prepare_only_check": "artifacts/development/v9-echonet-prepare-20261211: PREPARED_NOT_TRAINED, no fit blockers, 0 videos decoded, 0 test feature rows; protocol bound as candidate multi_clip_r2plus1d_32frame",
+    "real_data_smoke": "artifacts/development/v9-echonet-smoke-cpu-20261211: 4 training and 2 validation videos, 1 CPU epoch, random initialisation; reader and clip pipeline verified on real videos (0.04 s per video decode)",
+    "launcher": "artifacts/training/resumable/gpu_echonet_v9_2026-12-11.cmd",
+    "launch_settings": {
+      "algorithm": "r2plus1d",
+      "device": "cuda",
+      "amp": true,
+      "initialization": "kinetics400",
+      "epochs": 10,
+      "batch_size": 6,
+      "lr": 0.0001,
+      "weight_decay": 0.0001,
+      "loss": "huber",
+      "statistics_videos": 64,
+      "threads": 4,
+      "workers": 2,
+      "seed": 20261211
+    },
+    "budget": "3.5 estimated GPU hours (protocol estimate) within the 70-hour aggregate; about 16 minutes per epoch expected"
   }
 }

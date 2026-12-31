@@ -4,6 +4,7 @@ The fake-runner payloads are mapping fixtures. The WSL test (MEDTWIN_TEST_WSL=1)
 on a synthetic sentence while unverified MedCAT linking remains disabled."""
 
 import hashlib
+import json
 import os
 
 import pytest
@@ -47,14 +48,27 @@ def test_context_comparison_and_concept_statements(monkeypatch,tmp_path):
     assert TEXT[concepts[0]["entity_start"]:concepts[0]["entity_end"]] == "kidney failure"
 
 
-def test_the_example_pack_cannot_enable_general_linking(monkeypatch):
+def test_the_example_pack_cannot_enable_general_linking(monkeypatch, tmp_path):
+    from app.services import medcat_pack
+
+    example = tmp_path / "cogstack-nlp-main/medcat-service/models/examples/example-medcat-v2-model-pack.zip"
+    example.parent.mkdir(parents=True)
+    example.write_bytes(b"synthetic example pack marker")
+    manifest = tmp_path / "medcat-review.json"
+    manifest.write_text(json.dumps({
+        "schema_version": "medtwin.medcat-pack.v1",
+        "status": "VERIFIED_GENERAL_CLINICAL_PACK",
+        "pack_path": str(example),
+    }), encoding="utf-8")
+    monkeypatch.setattr(medcat_pack, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setenv("MEDTWIN_MEDCAT_PACK_MANIFEST", str(manifest))
     monkeypatch.delenv("MEDTWIN_MEDCAT_MODEL_PACK", raising=False)
-    if not clinical_nlp_adapter.EXAMPLE_PACK.exists():
-        pytest.skip("MedCAT example pack not present in this checkout")
+
+    assert medcat_pack.checked_pack()[1]["reason"] == "TWO_CONCEPT_EXAMPLE_NOT_ELIGIBLE"
     concepts, provenance = clinical_nlp_adapter.analyse(TEXT, _rule_statements(), runner=_fake)
-    assert concepts==[] and clinical_nlp_adapter.model_pack() is None
-    assert provenance["medcat"]["status"]=="MEDCAT_MODEL_PACK_UNAVAILABLE"
-    assert provenance["medspacy_context"]["statements_compared"]>0
+    assert concepts == [] and clinical_nlp_adapter.model_pack() is None
+    assert provenance["medcat"]["status"] == "MEDCAT_MODEL_PACK_UNAVAILABLE"
+    assert provenance["medspacy_context"]["statements_compared"] > 0
 
 
 def _report(tmp_path):

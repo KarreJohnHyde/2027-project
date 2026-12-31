@@ -1,0 +1,19 @@
+{
+ "schema": "medtwin.weight-lineage-record.v1",
+ "model_id": "tabular_hypothyroid_uci",
+ "checkpoint_sha256": "3307517d37747acafc8cbcb40071b501f1ad4cdde98dbf9bcda9eb8f390bdf54",
+ "dataset_version": "f040f2ae73b4515ba31378d0539a814ed0da9aec4f5cc4d6af69605448905b1d",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "MODEL_FAMILY_HAS_NO_EXTERNAL_WEIGHTS",
+ "framework": "scikit-learn (gradient)",
+ "checkpoint_verified_on": "2026-12-11",
+ "run": {
+  "folder": "tabular_hypothyroid_uci-20261114T071535Z",
+  "record_file": "config.json",
+  "record_sha256": "f73b2a9944cdd0a3d1c9d7d69ab0828403a6e7a14332da8075bce8badb8cc302",
+  "git_commit": "111aa5324ce361ea2df782f5dd87b5201e34df59",
+  "working_tree_clean": false
+ },
+ "review": "Claude Code self-review; independent review pending. The framework fits every parameter from the registered training data, so no pretrained artifact can be part of this checkpoint's lineage."
+}

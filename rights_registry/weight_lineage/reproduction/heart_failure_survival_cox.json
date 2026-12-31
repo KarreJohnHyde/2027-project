@@ -1,0 +1,34 @@
+{
+ "schema": "medtwin.checkpoint-reproduction.v1",
+ "model_id": "heart_failure_survival_cox",
+ "checkpoint_sha256": "0073a7eba793269e70640a4b52f469ad3e61235b21b1c2a895a81b5b26b162ed",
+ "dataset_version": "9c73cea7468ff5d517801ec050fe9993da5912fce4b56f296f8df3b38dd75912",
+ "method": "REFIT",
+ "initial_state": "NEW_ESTIMATOR",
+ "code": {
+  "commit": "1aedb231dc8a4638cdf1622fe0c82fba8a915c68",
+  "files_sha256": {
+   "ml_training/survival.py": "acf1a3dbe7d094931e8a6f18b0edc109fb78cc4a0ca78b359d3488d8c5fb40b3"
+  }
+ },
+ "source_files_sha256": {
+  "heart_failure_clinical_records_dataset.csv": "9c73cea7468ff5d517801ec050fe9993da5912fce4b56f296f8df3b38dd75912"
+ },
+ "rebuilt": {
+  "rows_fitted": {
+   "train": 209
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "numpy": "2.5.2",
+  "pandas": "3.1.0",
+  "scikit-learn": "1.9.1",
+  "torch": "2.14.1+cu130",
+  "monai": "1.6.1"
+ },
+ "parameters_compared": 153,
+ "max_absolute_difference": 0.0,
+ "settings_differing": [],
+ "held_out_test_evaluated": false
+}

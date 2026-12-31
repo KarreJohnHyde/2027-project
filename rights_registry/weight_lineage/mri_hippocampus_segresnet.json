@@ -1,0 +1,85 @@
+{
+ "schema": "medtwin.weight-lineage-record.v1",
+ "model_id": "mri_hippocampus_segresnet",
+ "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+ "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "TRAINER_CODE_AT_CLEAN_COMMIT",
+ "framework": "MONAI SegResNet (PyTorch), 3-D",
+ "checkpoint_verified_on": "2026-12-11",
+ "run": {
+  "folder": "mri_hippocampus_segresnet-run",
+  "record_file": "execution.json",
+  "record_sha256": "8cbc8cfddd44c5abcafc3df8c3aa2378fdd78895e1b9406f465cf9ad260fa4f9",
+  "git_commit": "e376db5e10b0d1f945c305df3618bc70f0665e57",
+  "working_tree_clean": true
+ },
+ "trainer_files_sha256": {
+  "ml_training/volumetric_multichannel.py": "8e519772a6f424c36f66b1d277e520c8bb2e38964d98f1934bf9074f6e6694ee",
+  "ml_training/volumetric.py": "3293fff1fa7ed2ce6b1ad205c68d7e3f5c799994ccedc41b9e161ae841ba4958",
+  "backend/app/services/volume_inference.py": "a0cafd6f48617d55d7c839b60925cb6951533713bc4ee895f19d1351cc326de5",
+  "ml_training/common.py": "bf96cac42077220f6353ee53eab3315c4e56acfa37776e5d71fb28215a997e12"
+ },
+ "weight_loads_reviewed": [
+  {
+   "file": "ml_training/volumetric_multichannel.py",
+   "line": 492,
+   "code": "network.load_state_dict(resumed[\"model\"])"
+  },
+  {
+   "file": "ml_training/volumetric_multichannel.py",
+   "line": 493,
+   "code": "optimizer.load_state_dict(resumed[\"optimizer\"])"
+  },
+  {
+   "file": "ml_training/volumetric_multichannel.py",
+   "line": 494,
+   "code": "scheduler.load_state_dict(resumed[\"scheduler\"])"
+  },
+  {
+   "file": "ml_training/volumetric_multichannel.py",
+   "line": 495,
+   "code": "scaler.load_state_dict(resumed[\"scaler\"])"
+  },
+  {
+   "file": "ml_training/volumetric_multichannel.py",
+   "line": 543,
+   "code": "network.load_state_dict(best_state)"
+  },
+  {
+   "file": "ml_training/volumetric.py",
+   "line": 372,
+   "code": "checkpoint = torch.load(config.resume, map_location=dev, weights_only=False)"
+  },
+  {
+   "file": "ml_training/volumetric.py",
+   "line": 377,
+   "code": "model.load_state_dict(checkpoint[\"state_dict\"])"
+  },
+  {
+   "file": "ml_training/volumetric.py",
+   "line": 378,
+   "code": "optimizer.load_state_dict(checkpoint[\"optimizer_state_dict\"])"
+  },
+  {
+   "file": "ml_training/volumetric.py",
+   "line": 506,
+   "code": "model.load_state_dict(best_state)"
+  },
+  {
+   "file": "ml_training/common.py",
+   "line": 144,
+   "code": "state = torch.load(path, map_location=\"cpu\", weights_only=False)"
+  }
+ ],
+ "weights_assignments_acknowledged": [
+  {
+   "file": "ml_training/volumetric_multichannel.py",
+   "line": 410,
+   "code": "weights = np.asarray(config.class_weights, dtype=float)"
+  }
+ ],
+ "review_note": "Trained by volumetric_multichannel.py (trainer_version volumetric-monai-multichannel-v2) at clean commit e376db5e10; the network is built by volume_inference.build_network from its config (MONAI SegResNet, random initialization). Lines 492-495 restore the network, optimizer, scheduler and scaler from load_resume(config.output_dir/resume.pt), which (common.py:137-149) reads only that path and refuses a file written for different settings; the run resumed from its own epoch 17. Line 543 restores the in-memory best-epoch state. volumetric.py lines 372-378 and 506 belong to the single-channel trainer, which this run did not execute; it imports only _metric_for_class from that file. Acknowledged line 410 is the cross-entropy class-weight vector (class_weights was null in this run), not network weights.",
+ "review": "Claude Code self-review; independent review pending. The run's exact trainer is the clean commit above; it has no external-weight path and every weight load is listed with the reviewer's note."
+}

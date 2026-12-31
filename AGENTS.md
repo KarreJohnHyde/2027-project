@@ -59,3 +59,19 @@ Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascad
 - Use double quotes for strings containing apostrophes (`"We're here to help"`), or escape them in single-quoted strings. An unescaped apostrophe in a single-quoted string breaks the build.
 - Ensure JSX tags are closed and braces are balanced.
 - Export components as default exports.
+
+## MedTwin Engineering Directive Pack
+
+Codex and Claude Code must read and follow:
+
+- docs/claude-engineering/00_MASTER_DIRECTIVE.md
+- All applicable engineering directives in docs/claude-engineering/
+- Both FigJam references in docs/claude-engineering/figjam/
+- docs/implementation/EXECUTION_LEDGER.md
+- docs/implementation/LATEST_HANDOFF.md
+
+Preserve existing instructions, scientific protocols,
+approval gates, checkpoints, datasets and agent ownership.
+
+Execute authorized engineering work, maintain evidence,
+run regression tests and commit reviewed changes.

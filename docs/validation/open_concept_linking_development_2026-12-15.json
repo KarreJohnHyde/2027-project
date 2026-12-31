@@ -1,0 +1,96 @@
+{
+ "schema": "medtwin.concept-linking-evaluation.v1",
+ "part": "development",
+ "index_sha256": "9c72a88ed12affa92772a1a4dfd223edd8099de6a6029128f8fa3c74a8348ef3",
+ "terminologies": {
+  "Mondo Disease Ontology": "2026-12-01",
+  "Uberon": "2026-11-05",
+  "Human Disease Ontology": "2026-11-30"
+ },
+ "code_sha256": {
+  "concept_index.py": "6912f98efc745a025e5ccf6a7e3c049acb25d57a046120324307c710e8ca7801",
+  "concept_linker.py": "bff23a204c729ff5fb154fd9ef6c036622ee8604fdda7177f3c2e4e5f0f41cb4"
+ },
+ "corpora": {
+  "NCBIdevelopset_corpus.txt": {
+   "sha256": "02db559974624ae9cbe6cd95d64d953e6926bb63afb6b25b63e53bd8b41a4b55",
+   "documents": 100,
+   "gold": {
+    "mentions": 787,
+    "mentions_with_a_concept": 787,
+    "mentions_whose_concept_is_in_the_terminology": 715,
+    "distinct_document_concepts": 303,
+    "document_concepts_in_the_terminology": 267
+   },
+   "given_mentions": {
+    "linked": 370,
+    "correct": 227,
+    "ambiguous": 159,
+    "precision": 0.6135,
+    "recall": 0.2884,
+    "f1": 0.3924
+   },
+   "mentions_in_text": {
+    "linked": 631,
+    "correct": 301,
+    "ambiguous": 105,
+    "precision": 0.477,
+    "recall": 0.3825,
+    "f1": 0.4245
+   },
+   "document_concepts": {
+    "predicted": 255,
+    "correct": 145,
+    "gold_found": 149,
+    "precision": 0.5686,
+    "recall": 0.4917,
+    "f1": 0.5274,
+    "f1_95_interval": [
+     0.4816,
+     0.5748
+    ]
+   },
+   "document_concepts_one_level_away": 59
+  },
+  "CDR_DevelopmentSet.PubTator.txt": {
+   "sha256": "9e18d8e700168887a7919e62f67ac2ce2357e3f409a48ee992906abdd80fe3e5",
+   "documents": 500,
+   "gold": {
+    "mentions": 4244,
+    "mentions_with_a_concept": 4228,
+    "mentions_whose_concept_is_in_the_terminology": 2984,
+    "distinct_document_concepts": 1864,
+    "document_concepts_in_the_terminology": 1207
+   },
+   "given_mentions": {
+    "linked": 1718,
+    "correct": 1355,
+    "ambiguous": 184,
+    "precision": 0.7887,
+    "recall": 0.3205,
+    "f1": 0.4558
+   },
+   "mentions_in_text": {
+    "linked": 2068,
+    "correct": 1458,
+    "ambiguous": 176,
+    "precision": 0.705,
+    "recall": 0.3448,
+    "f1": 0.4632
+   },
+   "document_concepts": {
+    "predicted": 956,
+    "correct": 670,
+    "gold_found": 670,
+    "precision": 0.7008,
+    "recall": 0.3594,
+    "f1": 0.4752,
+    "f1_95_interval": [
+     0.448,
+     0.4997
+    ]
+   },
+   "document_concepts_one_level_away": 118
+  }
+ }
+}

@@ -3,16 +3,17 @@
   "protocol_id": "arcade-stenosis-highres-v9",
   "prepared_on": "2026-11-24",
   "corrections": [
-    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change."
+    "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change.",
+    "2026-12-09: data correction approved by the owner (project chat, 9 December 2026, 05:18 UTC). The publisher's split shares 9 near-duplicate groups between train and validation, and the detector refuses it (CROSS_SPLIT_DETECTOR_IDENTITY:group_id). All runs under this protocol, for both candidates and later stenosis experiments, use the 2 December Option B rebuild in data.corrected_split. The original fields in data and baseline are kept unchanged for reproducibility; the original split's results and the corrected split's results are reported separately. The test partition is untouched, the acceptance gate is unchanged and the budget is unchanged."
   ],
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "angiography_stenosis_detector",
   "task_id": "arcade-stenosis-detection",
   "approvals": {
     "design": "Proposed under MedTwin V9 §5 (weak-model remediation) on 2026-11-24.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~2.5-4.0 h GPU, after SYNTAX Decision 2).",
+    "runs": "APPROVED by the owner on 2026-12-09 for development runs of both candidates on the corrected split, 3.0 estimated GPU hours within the 70-hour aggregate ceiling; receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Selection on the select half only; the confirm half is scored once; no test access.",
     "promotion": "NOT APPROVED."
   },
   "data": {
@@ -23,27 +24,153 @@
     "train_val_diagnostics": "1,000 train (1,625 boxes) / 200 val (406 boxes) share 9 near-duplicate groups; 21.7% of val boxes (88/406) are small (<1024 px2, min 121.8 px2, 10.5x7.9 px) with aspect ratios up to 8.33:1.",
     "proposed_val_partition": "sha256('arcade-stenosis-v9:' + group_id) % 2 == 0 -> select (110 imgs / 109 groups) vs confirm (90 imgs / 86 groups), 0 group overlap",
     "test_split_status": "TEST_EXPOSED_SECONDARY",
-    "test_split_note": "300 test images previously evaluated (mAP 0.062, AP50 0.203). Zero duplicate-group exclusion verified before secondary evaluation."
+    "test_split_note": "300 test images previously evaluated (mAP 0.062, AP50 0.203). Zero duplicate-group exclusion verified before secondary evaluation.",
+    "corrected_split": {
+      "status": "IN_FORCE_FROM_2026_12_09",
+      "amendment_record": "docs/validation/protocols/evidence/arcade-stenosis-split-rebuild-2026-12-02.json",
+      "amendment_record_sha256": "75be6162f002a2798b7f17aeb18498ffb2a9ab264c299cb620a3d620ac0918be",
+      "rebuilt_manifest_path": "_derived/datasets/arcade-stenosis-detection/samples.dev-rebuild-2026-12-02.csv",
+      "rebuilt_manifest_sha256": "782568f45ee93f3f83ae2b653f8b0b6e83056047e9535733d2be21fe837dbd49",
+      "canonical_manifest_sha256_unchanged": "a5a69415513ed24b11cabb3f8625fb9025899e6142a9d1ea94c795acd9533642",
+      "counts": {
+        "train": 903,
+        "val": 268,
+        "test_rows_in_rebuilt_manifest": 0,
+        "quarantined_development_rows": 29
+      },
+      "grouping_unit": "Duplicate component (ARCADE has no patient, study or session identifiers). Components are formed from shared group_id, identical bytes, identical pixels, perceptual hash and structural similarity relations.",
+      "separation_check_2026_12_09": "Train and validation share 0 group_id, 0 audit_component, 0 path and 0 entry values; no development row comes from, or shares a path or group_id with, the 300-image test split. Patient-level separation cannot be verified because the dataset has no patient identifiers.",
+      "validation_select_salt": "arcade-stenosis-v9:",
+      "validation_partition": "sha256('arcade-stenosis-v9:' + group_id) % 2 == 0 -> select (144 images) vs confirm (124 images); epoch and cutoff chosen on select, confirm scored once"
+    }
   },
   "baseline": {
     "checkpoint_sha256": "d06224b406d7e9104f25c03921fcbe78c2aedae0752ce74e9bcbfefae49c05b8",
     "map_50_95": 0.062,
     "ap_50": 0.203,
     "f1": 0.275,
-    "gap_to_strict_0_98": -0.918001
+    "gap_to_strict_0_98": -0.918001,
+    "corrected_split_baseline": {
+      "note": "Reported separately from the original split's results above. Re-scored from the run's saved validation predictions; no model was rerun and no test label was read. Its epoch and cutoff were chosen on all 268 validation images, including the confirm half, so its confirm-half score is optimistic.",
+      "run_id": "angiography_stenosis_detector-8268586c873f-20261203T160112Z",
+      "checkpoint_sha256": "b48efc4788ff29ffbc0bfd854940b4844ab1f6eecccecef6a938f3368b4370be",
+      "evidence": "artifacts/development/v9-arcade-baseline-halves-20261209/baseline-halves.json",
+      "evidence_sha256": "fd3f032f0617e87a236a8c1e10902b2aedf9c5d71921340282a400ac9b981250",
+      "full_validation_268": {
+        "map_50_95": 0.0728,
+        "ap_50": 0.2334
+      },
+      "select_half_144": {
+        "map_50_95": 0.0739,
+        "ap_50": 0.2275
+      },
+      "confirm_half_124": {
+        "boxes": 202,
+        "map_50_95": 0.0771,
+        "ap_50": 0.2514,
+        "ap_small": 0.0716,
+        "f1_at_0_6005": 0.3474
+      }
+    }
+  },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-09",
+    "training_code_commit": "e8f7df92476dab3c8f12fddb51c38ce3284b7ab1",
+    "training_code_sha256": {
+      "ml_training/detector_development.py": "850b7f4b6a24ae107492d140eee812237d83f9ccc626188796db80d79307e6a9",
+      "ml_training/detector_data.py": "647db3a6a8b60e3b1c5bb958d6a11fccdb208b21ccd83891a3b2c32244aaeafd",
+      "ml_training/detect.py": "2fc065cc2c7ace39194ae038a02db20058a1e490212dc41b2e8f0ccc6ebe8062"
+    },
+    "split": "data.corrected_split (rebuilt manifest 782568f4..., amendment record 75be6162...); canonical manifest a5a69415... unchanged",
+    "content_audit_sha256": "228a85d965dd440cf51d13ba4b6f9508a83722767148149d004d1ba03ff8aea8",
+    "starting_weights": {
+      "fasterrcnn_resnet50_fpn_v2_small_anchors": "torchvision COCO_V1 fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth, sha256 dd69338a24b8d7381807e247652bdc356325bcbaf1cd3e092e00e0a1a58706bf; RPN class and box layers start fresh because the anchor count changes",
+      "retinanet_resnet50_fpn_v2_focal": "torchvision COCO_V1 retinanet_resnet50_fpn_v2_coco-5905b1c5.pth, sha256 5905b1c544219215e544dbe319720397bc4e68de61a733a59350d7976645b769 (arm not implemented yet)"
+    },
+    "rights": "ARCADE CC0 1.0 (Zenodo 10390295), research training authorized 2026-11-14; torchvision weights BSD-3-Clause code, COCO-trained, non-commercial research use only (docs/implementation/DOWNLOADS_2026-12-09.md)",
+    "prepare_only_check": "artifacts/development/v9-arcade-small-anchors-prepare-20261209: PREPARED_NOT_TRAINED, 0 images opened"
   },
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["fasterrcnn_resnet50_fpn_v2_small_anchors", "retinanet_resnet50_fpn_v2_focal"],
-    "input_resolution_px": [640, 768],
-    "anchor_sizes_px": [8, 16, 32, 64, 128],
-    "anchor_aspect_ratios": [0.25, 0.5, 1.0, 2.0, 4.0],
+    "candidates": [
+      "fasterrcnn_resnet50_fpn_v2_small_anchors",
+      "retinanet_resnet50_fpn_v2_focal"
+    ],
+    "input_resolution_px": [
+      640,
+      768
+    ],
+    "anchor_sizes_px": [
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "anchor_aspect_ratios": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "detector_anchor_profile": "v9-small",
     "estimated_gpu_hours": 3.0
   },
   "targets": {
     "intermediate_research_gate": "confirm AP50 >= 0.45 and mAP@[.5:.95] >= 0.18 with explicit FROC & COCO small-box AP breakdown",
     "v9_strict_objective": "mAP / AP50 > 0.98 (documenting static single-frame vs multi-frame cine limitation if capped)",
     "external_validation_required": true
-  }
+  },
+  "development_results": [
+    {
+      "candidate": "fasterrcnn_resnet50_fpn_v2_small_anchors",
+      "recorded_on": "2026-12-10",
+      "run_id": "angiography_stenosis_detector-a42590318270-20261210T084345Z",
+      "checkpoint_sha256": "e71ae4da4003de24f17c7871731dd9c9bc49f97e61f98a7e739d56184da6a1c3",
+      "report_sha256": "62295c370a4b933a5bc9f295efcf2b1152071dfb63ebfc58628995e9fd4f203a",
+      "training_code_sha256": "850b7f4b6a24ae107492d140eee812237d83f9ccc626188796db80d79307e6a9",
+      "selection": {
+        "criterion": "validation select-half AP50",
+        "best_epoch": 10,
+        "select_half_ap50": 0.13324234844765936
+      },
+      "confirm_half": {
+        "status": "SCORED_ONCE_AFTER_SELECTION",
+        "images": 124,
+        "ap50": 0.13342869432068405,
+        "map_50_95": 0.031869709009873265,
+        "ap_small": 0.020294533655046174,
+        "f1_at_select_threshold": 0.2171945701357466
+      },
+      "baseline_confirm_half": {
+        "ap50": 0.2514,
+        "map_50_95": 0.0771,
+        "ap_small": 0.0716,
+        "f1": 0.3474
+      },
+      "verdict": "WORSE_THAN_BASELINE: confirm-half AP50 0.133 vs 0.251 for the corrected-split baseline; not a candidate for promotion. Validation AP50 plateaued at 0.12-0.13 from epoch 6; the newly initialised anchor-shaped RPN layers did not recover the COCO RPN's performance in 12 epochs.",
+      "gpu_hours": "about 1.0 (9 Dec 14:33-14:50 IST, killed by a Windows restart after epoch 4; resumed 10 Dec 14:13-14:53 IST)",
+      "held_out_test": "NOT_EVALUATED (sealed)"
+    }
+  ],
+  "arm_receipts": [
+    {
+      "candidate": "retinanet_resnet50_fpn_v2_focal",
+      "recorded_on": "2026-12-10",
+      "training_code_commit": "523ec911daf95c2a3801582b62fe26e4d8a91ee3",
+      "training_code_sha256": {
+        "ml_training/detector_development.py": "259b34f247117d3971346c5dae717a654d55e8a8125b4f54eb8e6f2526a9c19a",
+        "ml_training/detector_data.py": "647db3a6a8b60e3b1c5bb958d6a11fccdb208b21ccd83891a3b2c32244aaeafd",
+        "ml_training/detect.py": "fd582aa36fc69e1c1a15369f3b99feff205bb7f3a6862d81728697092d1a1fa5"
+      },
+      "split": "same corrected split, salt and content audit as the Faster R-CNN arm",
+      "starting_weights": "torchvision RetinaNet_ResNet50_FPN_V2_Weights.COCO_V1 retinanet_resnet50_fpn_v2_coco-5905b1c5.pth, sha256 5905b1c544219215e544dbe319720397bc4e68de61a733a59350d7976645b769; class logits newly initialised (background + stenosis)",
+      "settings": "--arch retinanet_v2 --initialization coco, default anchors, 12 epochs, batch 2, SGD lr 0.0025 one-cycle, 768-1024 px, seed 20261210",
+      "budget": "remaining ARCADE allocation, about 2.0 of the protocol's 3.0 GPU hours",
+      "prepare_only_check": "artifacts/development/v9-arcade-retinanet-prepare-20261210: PREPARED_NOT_TRAINED, no fit blockers, 0 images opened",
+      "supersedes": "receipt pinned to 539ee315c6 (2026-12-10); refreshed 2026-12-11 before the run started, after Codex's review (3d0af4ebbe, 523ec911da): detect.predict keeps only label-1 boxes, so a RetinaNet box labelled 0 no longer scores as a stenosis, and non-default detector arms refuse to train without --protocol"
+    }
+  ]
 }

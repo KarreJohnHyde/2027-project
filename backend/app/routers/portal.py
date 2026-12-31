@@ -183,11 +183,16 @@ def download_portal_document(case_id: int, upload_id: int, db: Session = Depends
     target_path = Path(upload.file_path)
     if not upload_store.available(target_path) or not target_path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
-    stream = upload_store.stream(target_path)
-    log_audit_event(db=db, action="PORTAL_DOCUMENT_DOWNLOADED", resource_type="UPLOAD", resource_id=str(upload_id), user=current_user,
-                    details={"case_id": case_id})
-    return StreamingResponse(stream, media_type=upload.mime_type or "application/octet-stream",
-                             headers={"Content-Disposition": f'attachment; filename="{quote(upload.filename)}"', "Cache-Control": "no-store"})
+    # Checked in full before the download is recorded and before any byte is sent.
+    stream = upload_store.verified_stream(target_path, sha256=upload.file_hash, size=upload.file_size_bytes)
+    try:
+        log_audit_event(db=db, action="PORTAL_DOCUMENT_DOWNLOADED", resource_type="UPLOAD", resource_id=str(upload_id), user=current_user,
+                        details={"case_id": case_id})
+        return StreamingResponse(stream, media_type=upload.mime_type or "application/octet-stream",
+                                 headers={"Content-Disposition": f'attachment; filename="{quote(upload.filename)}"', "Cache-Control": "no-store"})
+    except BaseException:
+        stream.close()  # no response will send it, so the checked file is released now
+        raise
 
 
 @router.post(

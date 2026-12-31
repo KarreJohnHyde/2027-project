@@ -56,6 +56,48 @@ def test_small_omitted_structures_are_explicit_in_mesh_manifest():
     assert json.loads(raw[20:20+size])["extras"]["structures_without_surface"] == ["tiny_synthetic_target"]
 
 
+@pytest.mark.parametrize("handedness", [1, -1])
+def test_glb_exterior_winding_and_unrounded_source_voxels(handedness):
+    original, source = output(), contract()
+    # A sheared, anisotropic grid with millimetre units. Integer and half-integer
+    # source positions must survive serialization in either orientation.
+    matrix = np.array([[.374, .318, 0, 13.], [0, .684, 0, -9.],
+                       [0, 0, handedness * 1.127, 21.], [0, 0, 0, 1.]])
+    source["affine_voxel_to_world"] = matrix.tolist()
+    spacing = np.linalg.norm(matrix[:3, :3], axis=0).tolist()
+    source["spacing_xyz_mm"] = spacing
+    original["voxel_spacing_mm"] = spacing
+    original["structures"][0]["volume_ml"] = round(27 * np.prod(spacing) / 1000, 3)
+    result = patient_mesh.world_surfaces(original, source, {})
+    surface = result["surfaces"][0]
+    points = np.asarray(surface["vertices_mm"]).reshape(-1, 3)
+    source_voxels = (points - matrix[:3, 3]) @ np.linalg.inv(matrix[:3, :3]).T
+    np.testing.assert_allclose(source_voxels * 2, np.round(source_voxels * 2), rtol=0, atol=1e-7)
+    np.testing.assert_allclose(source_voxels.min(0), [1.5, 2.5, .5])
+    np.testing.assert_allclose(source_voxels.max(0), [4.5, 5.5, 3.5])
+    expected_volume_ml = 27 * abs(np.linalg.det(matrix[:3, :3])) / 1000
+    assert surface["volume_ml"] == pytest.approx(expected_volume_ml)
+    assert surface["stored_volume_ml"] == original["structures"][0]["volume_ml"]
+    raw = patient_mesh.glb(result)
+    size = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + size])
+    node = doc["nodes"][0]
+    assert node["extras"]["source_mask_volume_ml"] == pytest.approx(expected_volume_ml)
+    primitive = doc["meshes"][node["mesh"]]["primitives"][0]
+
+    def read(accessor_index, dtype, columns):
+        accessor = doc["accessors"][accessor_index]
+        view = doc["bufferViews"][accessor["bufferView"]]
+        return np.frombuffer(raw, dtype=dtype, count=accessor["count"] * columns,
+                             offset=28 + size + view["byteOffset"]).reshape(-1, columns)
+
+    vertices = read(primitive["attributes"]["POSITION"], "<f4", 3).astype(float)
+    indices = read(primitive["indices"], "<u4", 1).reshape(-1, 3)
+    a, b, c = vertices[indices].transpose(1, 0, 2)
+    normals = np.cross(b - a, c - a)
+    assert np.all(np.einsum("ij,ij->i", normals, a - vertices.mean(axis=0)) > 0)
+
+
 @pytest.mark.parametrize("change,code", [("world", "SOURCE_FRAME_UNAVAILABLE"), ("shape", "MASK_GRID_MISMATCH"), ("spacing", "MASK_SPACING_MISMATCH"), ("affine", "NONINVERTIBLE_GEOMETRY"), ("label", "ANATOMICAL_LABEL_UNVERIFIED")])
 def test_invalid_source_geometry_refused(change, code):
     spec, source = output(), contract()
@@ -93,6 +135,7 @@ def test_authenticated_native_export_preserves_output_and_refuses_withdrawn_sour
     from datetime import datetime, timezone
     run.file.withdrawn_at = datetime.now(timezone.utc); db_session.commit()
     assert client.get(endpoint, headers=headers).status_code == 422
+    assert client.get(f"/api/v1/research-inference/{run.id}/surfaces?space=voxel", headers=headers).status_code == 422
 
 
 @pytest.mark.private_workspace
@@ -101,13 +144,13 @@ def test_native_dicom_series_uses_original_order_lps_geometry_and_source_hashes(
     from pydicom.uid import generate_uid
     headers = get_auth_headers(test_users["clinician_a"])
     case = client.post("/api/v1/cases", headers=headers, json={"pseudonymous_id": "SYNTHETIC-SERIES-MESH"}).json()["id"]
-    series_uid = generate_uid(); ids = []
-    for index in range(4):
+    series_uid = generate_uid(); ids = [None] * 4
+    for index in [2, 0, 3, 1]:
         image = _slice(series_uid, index*2, index+1, value=100+index)
         content = io.BytesIO(); image.save_as(content, enforce_file_format=True)
         response = client.post(f"/api/v1/cases/{case}/uploads", headers=headers, data={"deidentified": "true"}, files={"file": (f"synthetic-{index}.dcm", content.getvalue(), "application/dicom")})
         assert response.status_code == 201, response.text
-        ids.append(response.json()["id"])
+        ids[index] = response.json()["id"]
     assembled = client.post(f"/api/v1/cases/{case}/dicom-series/assemble", headers=headers, json={"upload_ids": ids})
     assert assembled.status_code == 200, assembled.text
     report = assembled.json(); assert report["status"] == "ASSEMBLED"
@@ -120,9 +163,24 @@ def test_native_dicom_series_uses_original_order_lps_geometry_and_source_hashes(
               "structures": [{"class_index": 1, "structure": "synthetic_target", "voxels": 8, "volume_ml": .00896}],
               "slices": [{"slice_index": k, "segments": [{"class_index": 1, "rle": encode(mask[:, :, k].T)}]} for k in range(4)]}
     provenance = {"output": stored, "dicom_series": {"ordered_upload_ids": ids, "file_sha256": hashes, "series_reference": report["series_reference"]}}
-    db_session.add(Finding(case_id=case, inference_run_id=run.id, modality=ModalityType.IMAGE, category="Synthetic", label="Phantom", mapping_status="NOT_REGISTERED", is_demo=True, evidence_provenance=provenance)); db_session.commit()
-    response = client.get(f"/api/v1/research-inference/{run.id}/surfaces?space=world", headers=headers)
+    finding = Finding(case_id=case, inference_run_id=run.id, modality=ModalityType.IMAGE, category="Synthetic", label="Phantom", mapping_status="NOT_REGISTERED", is_demo=True, evidence_provenance=provenance)
+    db_session.add(finding); db_session.commit()
+    endpoint = f"/api/v1/research-inference/{run.id}/surfaces"
+    response = client.get(endpoint, params={"space": "world"}, headers=headers)
     assert response.status_code == 200, response.text
     surface = response.json()
     assert surface["frame"] == "RAS_MM" and surface["source"]["ordered_upload_ids"] == ids
     np.testing.assert_allclose(surface["surfaces"][0]["bounds_ras_mm"], [[8.25, -22, 1], [9.65, -20.4, 5]], atol=.011)
+    legacy_hashes = [db_session.get(UploadedFile, i).file_hash for i in sorted(ids)]
+    finding.evidence_provenance = {**provenance, "dicom_series": {**provenance["dicom_series"], "file_sha256": legacy_hashes}}
+    db_session.commit()
+    assert client.get(endpoint, params={"space": "world"}, headers=headers).json()["source"]["series_file_sha256"] == hashes
+    finding.evidence_provenance = {**provenance, "dicom_series": {**finding.evidence_provenance["dicom_series"], "file_sha256_order": "NATIVE_SLICE_ORDER"}}
+    db_session.commit()
+    mismatch = client.get(endpoint, params={"space": "world"}, headers=headers)
+    assert mismatch.status_code == 422 and "SOURCE_HASH_MISMATCH" in mismatch.json()["detail"]
+    finding.evidence_provenance = provenance
+    db_session.get(UploadedFile, ids[-1]).is_associated = False
+    db_session.commit()
+    for space in ["world", "voxel"]:
+        assert client.get(endpoint, params={"space": space}, headers=headers).status_code == 409

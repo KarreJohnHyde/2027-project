@@ -1,0 +1,541 @@
+{
+ "schema_version": "medtwin.open-licence-evidence.v1",
+ "notice": "Hash-bound publisher licence evidence for scripts/open_resource_audit.py. Snapshots are never overwritten.",
+ "evidence": [
+  {
+   "resource_id": "arcade",
+   "licence_spdx": "CC0-1.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://api.datacite.org/dois/10.5281/zenodo.10390295",
+   "evidence_path": "rights_registry/licence_evidence/arcade/2026-12-11-api-datacite-org-dois-10-5281-zenodo-10390295.json",
+   "evidence_sha256": "88839b53dc309a56e61d859ab2609cd5fc29e5d01bec8c7a4cf100f075b2c465",
+   "retrieved_on": "2026-12-11"
+  },
+  {
+   "resource_id": "bone-fracture-roboflow-v4",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://universe.roboflow.com/veda/bone-fracture-detection-daoon/dataset/4",
+   "evidence_path": "rights_registry/licence_evidence/bone-fracture-roboflow-v4/2026-12-11-universe-roboflow-com-veda-bone-fracture-detection-daoon-dat.txt",
+   "evidence_sha256": "59b7e35143efe36ef3d1c666aa9da48e8cdd7307d0a099499ffccc79b4a714d7",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Cite veda, bone fracture detection, version 4, https://universe.roboflow.com/veda/bone-fracture-detection-daoon/dataset/4. Retain the CC BY 4.0 notice and identify changes."
+   },
+   "document_format": "text",
+   "publisher": "veda via Roboflow Universe",
+   "resource_version": "veda/bone-fracture-detection-daoon v4",
+   "licence_text": "CC BY 4.0",
+   "source_document_sha256": "1e6a2030c5b83a2f14907071edb9dbed41a75ee400c79327359712005bb8fca6",
+   "source_document_format": "rendered publisher page text",
+   "scope": "Publisher dataset licence declaration. Third-party source-image rights, training clearance and local payload integrity require separate evidence."
+  },
+  {
+   "resource_id": "c-nmc-2019",
+   "licence_spdx": "CC-BY-3.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://www.cancerimagingarchive.net/collection/c-nmc-2019/",
+   "evidence_path": "rights_registry/licence_evidence/c-nmc-2019/2026-12-11-www-cancerimagingarchive-net-collection-c-nmc-2019.txt",
+   "evidence_sha256": "b993fc2a68499b0f4b343be50fcf40420960ca756e07b10f365e48060e829ade",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the collection citation and DOI https://doi.org/10.7937/tcia.2019.dc64i46r.",
+    "privacy": "Observe the TCIA non-reidentification and participant contact restrictions.",
+    "mirroring": "Review the TCIA Data Analysis Centers policy before hosting or providing direct access."
+   },
+   "document_format": "text",
+   "publisher": "The Cancer Imaging Archive",
+   "resource_version": "c-nmc-2019 version 1 (10.7937/tcia.2019.dc64i46r)",
+   "licence_text": "CC BY 3.0",
+   "source_document_sha256": "d1e1e3b1a9f91c092f3c1e3e4889ae97e619ec6bca58e16d04a2ee1bfeea8abe",
+   "source_document_format": "html",
+   "additional_terms_reviewed": true,
+   "additional_terms_source": "https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/",
+   "additional_terms_sha256": "ecae13b38a5726f2847707227fe334e129ffce16ba665554ec60b77728c904aa",
+   "additional_terms_outcome": "CONDITIONS_RECORDED"
+  },
+  {
+   "resource_id": "fetal-planes-db",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://api.datacite.org/dois/10.5281/zenodo.3904280",
+   "evidence_path": "rights_registry/licence_evidence/fetal-planes-db/2026-12-11-api-datacite-org-dois-10-5281-zenodo-3904280.json",
+   "evidence_sha256": "70ee86b2d60d84dbf6236114694c138e17e0a033a41986c9be63770959a89371",
+   "retrieved_on": "2026-12-11"
+  },
+  {
+   "resource_id": "gastrovision",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://api.osf.io/v2/nodes/84e7f/?embed=license",
+   "evidence_path": "rights_registry/licence_evidence/gastrovision/2026-12-11-api-osf-io-v2-nodes-84e7f-embed-license.json",
+   "evidence_sha256": "767ed3787412a8bd2a6047f3b43145a65438bd577b63cbcaad6038ded7bcce8b",
+   "retrieved_on": "2026-12-11"
+  },
+  {
+   "resource_id": "hc18-fetal-head",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://api.datacite.org/dois/10.5281/zenodo.1327317",
+   "evidence_path": "rights_registry/licence_evidence/hc18-fetal-head/2026-12-11-api-datacite-org-dois-10-5281-zenodo-1327317.json",
+   "evidence_sha256": "9e11522c1c36eba1d00fa83b01959710fa332e224760ba5fb67699f16a106856",
+   "retrieved_on": "2026-12-11"
+  },
+  {
+   "resource_id": "human-disease-ontology",
+   "licence_spdx": "CC0-1.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/15b461c7805b044064c1fa436fa90c7bfb99bc00/src/ontology/doid-base.obo",
+   "evidence_path": "rights_registry/licence_evidence/human-disease-ontology/2026-12-15-raw-githubusercontent-com-diseaseontology-humandiseaseontolo.json",
+   "evidence_sha256": "999669ae184b07bb2bb144e5afc900c91c5515a2b45e1c1b145af5b7e41c28d3",
+   "retrieved_on": "2026-12-15",
+   "obligations": {
+    "attribution": "None required (CC0); credited as good practice: Human Disease Ontology, University of Maryland School of Medicine, release 2026-11-30, https://creativecommons.org/publicdomain/zero/1.0/. State that the names were filtered for MedTwin."
+   },
+   "document_format": "json",
+   "publisher": "University of Maryland School of Medicine (Disease Ontology)",
+   "resource_version": "release 2026-11-30",
+   "licence_text": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source_document_sha256": "a523b71c85de855451cc70f0b19a2c244af642dcfed4f22539b130df0b629438",
+   "source_document_format": "header fields of the OBO release file",
+   "scope": "Names, synonyms, cross-references and relations of the ontology. SNOMED CT and UMLS identifiers in it are not used."
+  },
+  {
+   "resource_id": "isles-2022",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "in_archive",
+   "evidence_url": "local publisher file ISLES-2022/dataset_description.json",
+   "evidence_path": "rights_registry/licence_evidence/isles-2022/2026-12-11-local-publisher-file-isles-2022-dataset-description-json.json",
+   "evidence_sha256": "864c1ed493f91ba29473344f9f5016d92b2da28d1b1955d297930360cbf8ab10",
+   "retrieved_on": "2026-12-11",
+   "archive_file_sha256": "864c1ed493f91ba29473344f9f5016d92b2da28d1b1955d297930360cbf8ab10",
+   "archive_authenticity_verified": false,
+   "additional_terms_reviewed": true,
+   "additional_terms_outcome": "RESTRICTIVE",
+   "additional_terms_reasons": [
+    "NO_REDISTRIBUTION"
+   ],
+   "additional_terms_source": "ISLES-2022/LICENSE, Data Usage Policy, section REDISTRIBUTION OF DATA",
+   "additional_terms_sha256": "d731c89463c898dc7746b4f0ba1e0dfb26827060237923433169cc45cb438538",
+   "additional_terms_summary": "Users must not redistribute data or other materials without the ISLES'22 team's written agreement, on top of CC BY 4.0.",
+   "reviewed_by": "Claude Code (licence text read 2026-12-11; engineering review, not legal advice)"
+  },
+  {
+   "resource_id": "lidc-idri-subset",
+   "licence_spdx": "CC-BY-3.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://www.cancerimagingarchive.net/collection/lidc-idri/",
+   "evidence_path": "rights_registry/licence_evidence/lidc-idri-subset/2026-12-11-www-cancerimagingarchive-net-collection-lidc-idri.txt",
+   "evidence_sha256": "b993fc2a68499b0f4b343be50fcf40420960ca756e07b10f365e48060e829ade",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the collection citation and DOI https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX.",
+    "privacy": "Observe the TCIA non-reidentification and participant contact restrictions.",
+    "mirroring": "Review the TCIA Data Analysis Centers policy before hosting or providing direct access."
+   },
+   "document_format": "text",
+   "publisher": "The Cancer Imaging Archive",
+   "resource_version": "lidc-idri version 4 (10.7937/K9/TCIA.2015.LO9QL9SX)",
+   "licence_text": "CC BY 3.0",
+   "source_document_sha256": "2a49735181f7cf559aed1bdd7a5bdd1762b710aeb6eefabe75a2c995083fef1c",
+   "source_document_format": "html",
+   "additional_terms_reviewed": true,
+   "additional_terms_source": "https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/",
+   "additional_terms_sha256": "ecae13b38a5726f2847707227fe334e129ffce16ba665554ec60b77728c904aa",
+   "additional_terms_outcome": "CONDITIONS_RECORDED"
+  },
+  {
+   "resource_id": "mitbih-arrhythmia-1.0.0",
+   "licence_spdx": "ODC-By-1.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://physionet.org/api/v1/project/published/mitdb/1.0.0/",
+   "evidence_path": "rights_registry/licence_evidence/mitbih-arrhythmia-1.0.0/2026-12-11-physionet-org-api-v1-project-published-mitdb-1-0-0.json",
+   "evidence_sha256": "843c2ddbf6de51a735c76210ba9a1a2b54f859392e7a653dbc0180abfda0d80b",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng Med Biol 2001;20(3):45-50; and Goldberger AL et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation 2000;101(23):e215-e220."
+   }
+  },
+  {
+   "resource_id": "mondo-disease-ontology",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://github.com/monarch-initiative/mondo/releases/download/v2026-12-01/mondo.obo",
+   "evidence_path": "rights_registry/licence_evidence/mondo-disease-ontology/2026-12-15-github-com-monarch-initiative-mondo-releases-download-v2026-.json",
+   "evidence_sha256": "53bfb2bdfaa19f89eb90e87ab8258cbae25b55bb31ebac6378191deca0e7a38c",
+   "retrieved_on": "2026-12-15",
+   "obligations": {
+    "attribution": "Credit Mondo Disease Ontology, Monarch Initiative, release 2026-12-01, https://creativecommons.org/licenses/by/4.0/. State that the names were filtered for MedTwin."
+   },
+   "document_format": "json",
+   "publisher": "Monarch Initiative",
+   "resource_version": "release 2026-12-01",
+   "licence_text": "http://creativecommons.org/licenses/by/4.0/",
+   "source_document_sha256": "925a531c463303ea2c00e00ba9c9b36a9651ffcea288134f0bc5c40ee50d65b9",
+   "source_document_format": "header fields of the OBO release file",
+   "scope": "Names, synonyms, cross-references and relations of the ontology. SNOMED CT and UMLS identifiers in it are not used."
+  },
+  {
+   "resource_id": "msd-task01-brain-tumour",
+   "licence_spdx": "CC-BY-SA-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://registry.opendata.aws/msd/",
+   "evidence_path": "rights_registry/licence_evidence/msd-task01-brain-tumour/2026-12-11-registry-opendata-aws-msd.txt",
+   "evidence_sha256": "9ee1327c7a720440570dca1e713e7ea1e4407bf9385f4227463b2269eeb7f268",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Antonelli M, et al. The Medical Segmentation Decathlon. Nat Commun 2022;13:4128; Simpson AL, et al. A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063 (2019). BraTS: Menze BH et al. IEEE TMI 2015;34(10):1993-2024; Bakas S et al. Sci Data 2017;4:170117.",
+    "share_alike": "Adapted material (derived masks, crops, manifests and any released weights trained on it) is shared only under CC BY-SA 4.0 with the MSD attribution, or not shared. Whether trained weights are adapted material is unsettled; MedTwin treats them as adapted."
+   },
+   "document_format": "text",
+   "publisher": "Medical Segmentation Decathlon organizers and MONAI Development Team",
+   "resource_version": "MSD Task01_BrainTumour.tar, dataset.json release 2.0",
+   "licence_text": "CC-BY-SA 4.0 International",
+   "source_document_sha256": "7d71d47b3e30338ece3b904d2de7b27593c48b275a51ec50a9fa93ecc280dda0",
+   "source_document_format": "html",
+   "archive_metadata_evidence": "rights_registry/licence_evidence/msd-task01-brain-tumour/2026-12-11-local-publisher-file-task01-braintumour-dataset-json.json",
+   "archive_metadata_sha256": "77f38db2fcf1a39ad4923f482f30c948cc7349fa7823cd307ceb3145adb81412",
+   "publisher_task_index": "https://medicaldecathlon.com/dataaws/",
+   "superseded_evidence": [
+    "rights_registry/licence_evidence/msd-task01-brain-tumour/2026-12-11-local-publisher-file-task01-braintumour-dataset-json.json"
+   ],
+   "archive_integrity_receipt": {
+    "archive": "Task01_BrainTumour.tar",
+    "bytes": 7608266240,
+    "verified_on": "2026-12-11",
+    "publisher_md5": "240a19d752f0d9e9101544901065d872",
+    "publisher_checksum_source": "https://raw.githubusercontent.com/Project-MONAI/MONAI/1.0.0/monai/apps/datasets.py",
+    "publisher_checksum_document_sha256": "7aaa3e7bea5d874dd84614232065e71cec96913f389c0f816b7a3a4debcd0f57",
+    "local_sha256": "d423911308d2ae5396d9c6bf4fad2b68cfde2dd09044269da9c0d639c22753c4",
+    "archive_metadata_sha256": "77f38db2fcf1a39ad4923f482f30c948cc7349fa7823cd307ceb3145adb81412",
+    "scope": "Original archive only; extracted tree and prepared splits were not checked by this receipt."
+   }
+  },
+  {
+   "resource_id": "msd-task03-liver",
+   "licence_spdx": "CC-BY-SA-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://registry.opendata.aws/msd/",
+   "evidence_path": "rights_registry/licence_evidence/msd-task03-liver/2026-12-11-registry-opendata-aws-msd.txt",
+   "evidence_sha256": "9ee1327c7a720440570dca1e713e7ea1e4407bf9385f4227463b2269eeb7f268",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Antonelli M, et al. The Medical Segmentation Decathlon. Nat Commun 2022;13:4128; Simpson AL, et al. A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063 (2019).",
+    "share_alike": "Adapted material (derived masks, crops, manifests and any released weights trained on it) is shared only under CC BY-SA 4.0 with the MSD attribution, or not shared. Whether trained weights are adapted material is unsettled; MedTwin treats them as adapted."
+   },
+   "document_format": "text",
+   "publisher": "Medical Segmentation Decathlon organizers and MONAI Development Team",
+   "resource_version": "MSD Task03_Liver.tar, dataset.json release 1.0",
+   "licence_text": "CC-BY-SA 4.0 International",
+   "source_document_sha256": "7d71d47b3e30338ece3b904d2de7b27593c48b275a51ec50a9fa93ecc280dda0",
+   "source_document_format": "html",
+   "archive_metadata_evidence": "rights_registry/licence_evidence/msd-task03-liver/2026-12-11-local-publisher-file-task03-liver-dataset-json.json",
+   "archive_metadata_sha256": "da3c97af43a8fcb9788299769f82d0d977fcc57d4ece272dd8fa889a01a828ed",
+   "publisher_task_index": "https://medicaldecathlon.com/dataaws/",
+   "superseded_evidence": [
+    "rights_registry/licence_evidence/msd-task03-liver/2026-12-11-local-publisher-file-task03-liver-dataset-json.json"
+   ],
+   "archive_integrity_receipt": {
+    "archive": "Task03_Liver.tar",
+    "bytes": 28925891584,
+    "verified_on": "2026-12-11",
+    "publisher_md5": "a90ec6c4aa7f6a3d087205e23d4e6397",
+    "publisher_checksum_source": "https://raw.githubusercontent.com/Project-MONAI/MONAI/1.0.0/monai/apps/datasets.py",
+    "publisher_checksum_document_sha256": "7aaa3e7bea5d874dd84614232065e71cec96913f389c0f816b7a3a4debcd0f57",
+    "local_sha256": "4007d9db1acda850d57a6ceb2b3998b7a0d43f8ad5a3f740dc38bc0cb8b7a2c5",
+    "archive_metadata_sha256": "da3c97af43a8fcb9788299769f82d0d977fcc57d4ece272dd8fa889a01a828ed",
+    "scope": "Original archive only; extracted tree and prepared splits were not checked by this receipt."
+   }
+  },
+  {
+   "resource_id": "msd-task04-hippocampus",
+   "licence_spdx": "CC-BY-SA-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://registry.opendata.aws/msd/",
+   "evidence_path": "rights_registry/licence_evidence/msd-task04-hippocampus/2026-12-11-registry-opendata-aws-msd.txt",
+   "evidence_sha256": "9ee1327c7a720440570dca1e713e7ea1e4407bf9385f4227463b2269eeb7f268",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Antonelli M, et al. The Medical Segmentation Decathlon. Nat Commun 2022;13:4128; Simpson AL, et al. A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063 (2019).",
+    "share_alike": "Adapted material (derived masks, crops, manifests and any released weights trained on it) is shared only under CC BY-SA 4.0 with the MSD attribution, or not shared. Whether trained weights are adapted material is unsettled; MedTwin treats them as adapted."
+   },
+   "document_format": "text",
+   "publisher": "Medical Segmentation Decathlon organizers and MONAI Development Team",
+   "resource_version": "MSD Task04_Hippocampus.tar, dataset.json release 1.0",
+   "licence_text": "CC-BY-SA 4.0 International",
+   "source_document_sha256": "7d71d47b3e30338ece3b904d2de7b27593c48b275a51ec50a9fa93ecc280dda0",
+   "source_document_format": "html",
+   "archive_metadata_evidence": "rights_registry/licence_evidence/msd-task04-hippocampus/2026-12-11-local-publisher-file-task04-hippocampus-dataset-json.json",
+   "archive_metadata_sha256": "5ad98d4c7146d434badcdf4051d9ca98291056fc66083bee7904fdbceb0c356e",
+   "publisher_task_index": "https://medicaldecathlon.com/dataaws/",
+   "superseded_evidence": [
+    "rights_registry/licence_evidence/msd-task04-hippocampus/2026-12-11-local-publisher-file-task04-hippocampus-dataset-json.json"
+   ],
+   "archive_integrity_receipt": {
+    "archive": "Task04_Hippocampus.tar",
+    "bytes": 28425216,
+    "verified_on": "2026-12-11",
+    "publisher_md5": "9d24dba78a72977dbd1d2e110310f31b",
+    "publisher_checksum_source": "https://raw.githubusercontent.com/Project-MONAI/MONAI/1.0.0/monai/apps/datasets.py",
+    "publisher_checksum_document_sha256": "7aaa3e7bea5d874dd84614232065e71cec96913f389c0f816b7a3a4debcd0f57",
+    "local_sha256": "282d808a3e84e5a52f090d9dd4c0b0057b94a6bd51ad41569aef5ff303287771",
+    "archive_metadata_sha256": "5ad98d4c7146d434badcdf4051d9ca98291056fc66083bee7904fdbceb0c356e",
+    "scope": "Original archive only; extracted tree and prepared splits were not checked by this receipt."
+   }
+  },
+  {
+   "resource_id": "pad-ufes-20",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://api.datacite.org/dois/10.17632/zr7vgbcyr2.1",
+   "evidence_path": "rights_registry/licence_evidence/pad-ufes-20/2026-12-11-api-datacite-org-dois-10-17632-zr7vgbcyr2-1.json",
+   "evidence_sha256": "8d26986922dfb8c4cde79a8285c0e62f29ba1d80f0ebc4e665552c1ffba4c99e",
+   "retrieved_on": "2026-12-11"
+  },
+  {
+   "resource_id": "ptb-xl-1.0.1",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_api",
+   "evidence_url": "https://physionet.org/api/v1/project/published/ptb-xl/1.0.1/",
+   "evidence_path": "rights_registry/licence_evidence/ptb-xl-1.0.1/2026-12-11-physionet-org-api-v1-project-published-ptb-xl-1-0-1.json",
+   "evidence_sha256": "712ed284687d75a4ee80372c01015e238fecdddaf02e55c96fb878bc5624642c",
+   "retrieved_on": "2026-12-11"
+  },
+  {
+   "resource_id": "tez-roi-aug-kidney-stone",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://universe.roboflow.com/tez-nwkf5/tez_roi_aug/dataset/3",
+   "evidence_path": "rights_registry/licence_evidence/tez-roi-aug-kidney-stone/2026-12-11-universe-roboflow-com-tez-nwkf5-tez-roi-aug-dataset-3.txt",
+   "evidence_sha256": "b68db3b18b13e65ed33802aefc7ddbb65fc3a2cd60a68494bd6de98b8ff20a6c",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Cite TEZ, TEZ_ROI_AUG, version 3, https://universe.roboflow.com/tez-nwkf5/tez_roi_aug/dataset/3. Retain the CC BY 4.0 notice and identify changes."
+   },
+   "document_format": "text",
+   "publisher": "TEZ via Roboflow Universe",
+   "resource_version": "tez-nwkf5/tez_roi_aug v3",
+   "licence_text": "CC BY 4.0",
+   "source_document_sha256": "c0d933c53cca7ae275fb3fc3e7caea23a6e6b920585e0233e2e3a2695973be02",
+   "source_document_format": "rendered publisher page text",
+   "scope": "Publisher dataset licence declaration. Third-party source-image rights, training clearance and local payload integrity require separate evidence."
+  },
+  {
+   "resource_id": "uberon",
+   "licence_spdx": "CC-BY-3.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://github.com/obophenotype/uberon/releases/download/v2026-11-05/uberon-basic.obo",
+   "evidence_path": "rights_registry/licence_evidence/uberon/2026-12-15-github-com-obophenotype-uberon-releases-download-v2026-11-05.json",
+   "evidence_sha256": "0ef064d07bb21a4780e0212498a10eebf8cb4505024ad5b86f121648a119d14c",
+   "retrieved_on": "2026-12-15",
+   "obligations": {
+    "attribution": "Credit Uberon multi-species anatomy ontology, release 2026-11-05, https://creativecommons.org/licenses/by/3.0/. State that the names were filtered for MedTwin."
+   },
+   "document_format": "json",
+   "publisher": "OBO Phenotype (Uberon)",
+   "resource_version": "release 2026-11-05",
+   "licence_text": "http://creativecommons.org/licenses/by/3.0/",
+   "source_document_sha256": "1f119822dc2dfd7acf973fa1534e692d971064caecae6b7701d3221f1810a397",
+   "source_document_format": "header fields of the OBO release file",
+   "scope": "Names, synonyms, cross-references and relations of the ontology. SNOMED CT and UMLS identifiers in it are not used."
+  },
+  {
+   "resource_id": "uci-breast-cancer-wisconsin-diagnostic",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/17",
+   "evidence_path": "rights_registry/licence_evidence/uci-breast-cancer-wisconsin-diagnostic/2026-12-11-archive-ics-uci-edu-dataset-17.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5DW2B."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 17 (10.24432/C5DW2B)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "649c1c29c8f9b17f8c7846fe17a66ea2beef83f93d1268ee794e58c936169a96",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-cervical-cancer-risk-factors",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/383",
+   "evidence_path": "rights_registry/licence_evidence/uci-cervical-cancer-risk-factors/2026-12-11-archive-ics-uci-edu-dataset-383.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5Z310."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 383 (10.24432/C5Z310)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "7e73136145ede3dd7b6e170192434560968a1251225629365471bc0aea783f8d",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-chronic-kidney-disease",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/336",
+   "evidence_path": "rights_registry/licence_evidence/uci-chronic-kidney-disease/2026-12-11-archive-ics-uci-edu-dataset-336.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5G020."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 336 (10.24432/C5G020)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "6a056891434313a1ab4e4cd3680dc55cfe616602248474fc6aa4bbf2f4f2fc26",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-cirrhosis-mayo-pbc",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/878/cirrhosis+patient+survival+prediction+dataset-1",
+   "evidence_path": "rights_registry/licence_evidence/uci-cirrhosis-mayo-pbc/2026-12-11-archive-ics-uci-edu-dataset-878-cirrhosis-patient-survival-p.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5R02G."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 878 (10.24432/C5R02G)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "b8fb98093f5ea2d448d512c8940454a625d3804dc3bbdebe1968568ae83411e0",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-diabetes-130-hospitals",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/296",
+   "evidence_path": "rights_registry/licence_evidence/uci-diabetes-130-hospitals/2026-12-11-archive-ics-uci-edu-dataset-296.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5230J."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 296 (10.24432/C5230J)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "e580b4390aabfe6eac8de9caaeeb87d2474902157229aaaf0f1988af0bea5278",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-heart-disease",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/45",
+   "evidence_path": "rights_registry/licence_evidence/uci-heart-disease/2026-12-11-archive-ics-uci-edu-dataset-45.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C52P4X."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 45 (10.24432/C52P4X)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "682d5a9d86c5ed0cbe7a31d152864c08567e60a9f7a995ac68c7cbaf412285b5",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-heart-failure-clinical-records",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records",
+   "evidence_path": "rights_registry/licence_evidence/uci-heart-failure-clinical-records/2026-12-11-archive-ics-uci-edu-dataset-519-heart-failure-clinical-recor.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5Z89R."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 519 (10.24432/C5Z89R)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "31881c795b79206a4fd4a1199e755ffb7a6f0bc6ef192fa8c4ae910e9332333c",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-hepatitis",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/46",
+   "evidence_path": "rights_registry/licence_evidence/uci-hepatitis/2026-12-11-archive-ics-uci-edu-dataset-46.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5Q59J."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 46 (10.24432/C5Q59J)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "b81a30423b3ec58c9ce849d31b7fe4cfb9f71b7ff856b36b984b1a342ee2fb3a",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-indian-liver-patient",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/225",
+   "evidence_path": "rights_registry/licence_evidence/uci-indian-liver-patient/2026-12-11-archive-ics-uci-edu-dataset-225.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5D02C."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 225 (10.24432/C5D02C)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "21a95df6fac4707634bd1045c89062208d6c2799dd2885045b1ea0f50fc2c903",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-parkinsons",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/174",
+   "evidence_path": "rights_registry/licence_evidence/uci-parkinsons/2026-12-11-archive-ics-uci-edu-dataset-174.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C59C74."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 174 (10.24432/C59C74)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "c290ab8978f648157283c251bcec69f0e52bb4df8a63cf14eaaa1335cc1e5292",
+   "source_document_format": "html"
+  },
+  {
+   "resource_id": "uci-thyroid-hypothyroid",
+   "licence_spdx": "CC-BY-4.0",
+   "evidence_kind": "publisher_excerpt",
+   "evidence_url": "https://archive.ics.uci.edu/dataset/102",
+   "evidence_path": "rights_registry/licence_evidence/uci-thyroid-hypothyroid/2026-12-11-archive-ics-uci-edu-dataset-102.txt",
+   "evidence_sha256": "2ad78dbc4267d1675436d006fae4d2d4c7e0cf2ce209a441b7268cecf0348466",
+   "retrieved_on": "2026-12-11",
+   "obligations": {
+    "attribution": "Use the dataset citation at https://doi.org/10.24432/C5D010."
+   },
+   "document_format": "text",
+   "publisher": "UCI Machine Learning Repository",
+   "resource_version": "UCI dataset 102 (10.24432/C5D010)",
+   "licence_text": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+   "source_document_sha256": "f7945d75575a7d052f1da1368fd91af49dc4e8b37e27eb8950a9e28c052a6be6",
+   "source_document_format": "html"
+  }
+ ]
+}

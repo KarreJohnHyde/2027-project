@@ -166,10 +166,15 @@ def test_cached_ct_statistics_from_resume_and_identity_compatibility(tmp_path: P
         cache_mmap_handles=64,
     )
     excluded = ("workers", "device", "cache_dir", "registry_path", "memory_format", "cache_mmap_handles")
-    ident = {k: (str(v) if isinstance(v, Path) else v) for k, v in asdict(cfg).items() if k not in excluded} | {
+    from ml_training.volumetric_multichannel import V9_OPT_IN_DEFAULTS
+
+    # Mirrors fit_training: the V9 opt-in settings join the identity only when changed from their defaults.
+    ident = {k: (str(v) if isinstance(v, Path) else v) for k, v in asdict(cfg).items()
+             if k not in excluded and not (k in V9_OPT_IN_DEFAULTS and v == V9_OPT_IN_DEFAULTS[k])} | {
         "manifest_sha256": "sha_a",
         "dataset_version": "v1",
     }
     assert "memory_format" not in ident
     assert "cache_mmap_handles" not in ident
+    assert not set(V9_OPT_IN_DEFAULTS) & set(ident)
     assert len(ident) == 36

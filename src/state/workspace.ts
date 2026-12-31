@@ -19,6 +19,7 @@ import {
   type User,
 } from "../services/api";
 import { errorMessage } from "../lib/format";
+import { retryTransient } from "../lib/jobPolling";
 
 const CASE_KEY = "medtwin.selectedCase";
 
@@ -92,6 +93,24 @@ type WorkspaceState = {
 };
 
 let shellRevision = 0;
+let sessionRevision = 0;
+let evidenceRevision = 0;
+let casesRevision = 0;
+
+const EMPTY_SESSION_CONTEXT = {
+  openWorkspace: false,
+  cases: [],
+  caseId: null,
+  evidence: EMPTY_EVIDENCE,
+  loadingEvidence: false,
+  datasets: null,
+  datasetTaskAudit: null,
+  loadingDatasetTaskAudit: true,
+  models: [],
+  capabilities: [],
+  health: null,
+  notice: null,
+};
 
 export const useWorkspace = create<WorkspaceState>((set, get) => ({
   booting: true,
@@ -116,13 +135,22 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   bootstrap: () => {
     // The first check shows the "Restoring session" screen (booting starts true); a retry from the entry page keeps
     // the page and its typed details in place until the answer arrives.
+    const session = sessionRevision;
     bootstrapping ??= (async () => {
       try {
-        const restored = (await api.restoreSession()) ?? (await api.claimLegacySession());
-        set({ user: restored?.user ?? null, booting: false, sessionCheck: null, openWorkspace: restored?.open_workspace === true });
+        let restored = await api.restoreSession();
+        if (session !== sessionRevision) return;
+        restored ??= await api.claimLegacySession();
+        if (session !== sessionRevision) return;
+        const user = restored?.user ?? null;
+        const changedUser = user?.id !== get().user?.id;
+        if (changedUser) sessionRevision++;
+        set({ ...(changedUser ? EMPTY_SESSION_CONTEXT : {}), user, booting: false, sessionCheck: null, openWorkspace: restored?.open_workspace === true });
         if (restored) await get().loadShell();
       } catch (error) {
-        set({ user: null, booting: false, sessionCheck: { unavailable: isServerUnavailable(error), message: errorMessage(error) } });
+        if (session !== sessionRevision) return;
+        sessionRevision++;
+        set({ ...EMPTY_SESSION_CONTEXT, user: null, booting: false, sessionCheck: { unavailable: isServerUnavailable(error), message: errorMessage(error) } });
       } finally {
         bootstrapping = null;
       }
@@ -131,16 +159,18 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   },
 
   signedIn: async (user) => {
-    set({ user, sessionCheck: null });
+    sessionRevision++;
+    set({ ...EMPTY_SESSION_CONTEXT, user, booting: false, sessionCheck: null });
     await get().loadShell();
   },
 
   logout: async () => {
+    const session = ++sessionRevision;
     const confirmed = await api.logout();
-    shellRevision++;
+    if (session !== sessionRevision) return;
+    sessionRevision++;
     set({
-      user: null, cases: [], caseId: null, evidence: EMPTY_EVIDENCE, datasets: null, datasetTaskAudit: null,
-      loadingDatasetTaskAudit: true, models: [], capabilities: [], health: null, notice: null,
+      ...EMPTY_SESSION_CONTEXT, user: null, booting: false,
       sessionCheck: confirmed ? null : {
         unavailable: true,
         message: "Signed out on this screen, but the server could not be reached to end the session. Sign out again once it is back.",
@@ -150,8 +180,8 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
 
   loadShell: async () => {
     const revision = ++shellRevision;
-    const sessionUserId = get().user?.id;
-    const current = () => revision === shellRevision && get().user?.id === sessionUserId;
+    const session = sessionRevision;
+    const current = () => revision === shellRevision && session === sessionRevision;
     const publish = (data: Partial<WorkspaceState>) => { if (current()) set(data); };
     publish({ loadingDatasetTaskAudit: true });
     try {
@@ -161,7 +191,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
       const caseId = remembered && cases.some((item) => item.id === remembered) ? remembered : cases[0]?.id ?? null;
       // Case access must not wait for optional registries, which can hash large
       // research checkpoints. Publish the authorised case context immediately.
-      set({ cases, health, caseId });
+      set({ cases, health, caseId, ...(caseId !== get().caseId ? { evidence: EMPTY_EVIDENCE } : {}) });
       rememberCase(caseId);
       await Promise.all([
         get().loadEvidence(),
@@ -188,39 +218,54 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   },
 
   loadEvidence: async () => {
+    const revision = ++evidenceRevision;
+    const session = sessionRevision;
     const caseId = get().caseId;
+    const current = () => revision === evidenceRevision && session === sessionRevision && get().caseId === caseId;
     if (caseId === null) {
-      set({ evidence: EMPTY_EVIDENCE, evidenceVersion: get().evidenceVersion + 1 });
+      set({ evidence: EMPTY_EVIDENCE, evidenceVersion: get().evidenceVersion + 1, loadingEvidence: false });
       return;
     }
     set({ loadingEvidence: true });
+    const readCurrent = <T>(load: () => Promise<T>) => retryTransient(async () => {
+      if (!current()) throw new Error("The case evidence request is no longer current.");
+      return load();
+    }, { isTransient: (error) => current() && isServerUnavailable(error) });
     try {
       const [uploads, jobs, findings, statements, measurements, provenance, attributes] = await Promise.all([
-        api.getCaseUploads(caseId),
-        api.getCaseAnalysisJobs(caseId),
-        api.getCaseFindings(caseId),
-        api.getReportStatements(caseId),
-        api.getCaseMeasurements(caseId),
-        api.getCaseProvenance(caseId),
-        api.getDocumentedAttributes(caseId),
+        readCurrent(() => api.getCaseUploads(caseId)),
+        readCurrent(() => api.getCaseAnalysisJobs(caseId)),
+        readCurrent(() => api.getCaseFindings(caseId)),
+        readCurrent(() => api.getReportStatements(caseId)),
+        readCurrent(() => api.getCaseMeasurements(caseId)),
+        readCurrent(() => api.getCaseProvenance(caseId)),
+        readCurrent(() => api.getDocumentedAttributes(caseId)),
       ]);
-      if (get().caseId !== caseId) return;
-      set({ evidence: { uploads, jobs, findings, statements, measurements, provenance, attributes }, evidenceVersion: get().evidenceVersion + 1 });
+      if (current()) set({ evidence: { uploads, jobs, findings, statements, measurements, provenance, attributes }, evidenceVersion: get().evidenceVersion + 1 });
     } catch (error) {
-      set({ notice: { tone: "error", text: errorMessage(error) } });
+      if (current()) set({ notice: { tone: "error", text: errorMessage(error) } });
     } finally {
-      set({ loadingEvidence: false });
+      if (current()) set({ loadingEvidence: false });
     }
   },
 
   refreshCases: async () => {
+    const revision = ++casesRevision;
+    const session = sessionRevision;
     const caseId = get().caseId;
-    const cases = await api.getCases();
-    const detail = caseId ? await api.getCase(caseId) : null;
-    set({ cases: cases.map((item) => (detail && item.id === detail.id ? detail : item)) });
+    const current = () => revision === casesRevision && session === sessionRevision;
+    try {
+      const cases = await api.getCases();
+      if (!current()) return;
+      const detail = caseId ? await api.getCase(caseId) : null;
+      if (current()) set({ cases: cases.map((item) => (detail && item.id === detail.id ? detail : item)) });
+    } catch (error) {
+      if (current()) throw error;
+    }
   },
 
   upsertCase: (record) => {
+    casesRevision++;
     const cases = get().cases.some((item) => item.id === record.id) ? get().cases.map((item) => (item.id === record.id ? record : item)) : [record, ...get().cases];
     set({ cases });
   },

@@ -666,7 +666,7 @@ def mask_from_output(output: dict) -> np.ndarray:
     return volume
 
 
-def structure_surfaces(output: dict) -> dict:
+def structure_surfaces(output: dict, *, round_for_display: bool = True) -> dict:
     """Per-structure triangle surfaces of a stored volumetric run, for a patient-derived 3-D view."""
     from skimage.measure import marching_cubes
 
@@ -693,14 +693,18 @@ def structure_surfaces(output: dict) -> dict:
         after = [int(np.ceil((size + 1) / local)) * local - size for size in crop.shape]
         padded = np.pad(crop, [(1, pad) for pad in after]).astype(np.float32)
         try:
-            vertices, faces, _normals, _values = marching_cubes(padded, level=0.5, spacing=spacing, step_size=local)
+            vertices, faces, _normals, _values = marching_cubes(
+                padded, level=0.5, spacing=spacing, step_size=local, gradient_direction="descent",
+            )
         except (ValueError, RuntimeError):
             skipped.append(structure["structure"])
             continue
         vertices += (lower - 1) * np.array(spacing)  # the leading pad shifts coordinates by one voxel
+        if round_for_display:
+            vertices = np.round(vertices, 2)
         surfaces.append({"class_index": structure["class_index"], "structure": structure["structure"], "voxels": voxels,
                          "volume_ml": structure["volume_ml"], "triangles": int(len(faces)), "step_voxels": local,
-                         "vertices_mm": np.round(vertices, 2).ravel().tolist(), "faces": faces.astype(int).ravel().tolist()})
+                         "vertices_mm": vertices.ravel().tolist(), "faces": faces.astype(int).ravel().tolist()})
     extent = [round(size * mm, 2) for size, mm in zip(volume.shape, spacing)]
     return {"frame": "VOXEL_GRID_SCALED_MM", "voxel_spacing_mm": list(spacing), "extent_mm": extent, "registered_to_atlas": False,
             "marching_cubes_step_voxels": step, "structures_without_surface": skipped,

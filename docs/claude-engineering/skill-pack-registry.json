@@ -1,0 +1,1435 @@
+{
+  "generator": "scripts/claude_skill_pack.py",
+  "entries": [
+    {
+      "name": "medtwin-orchestrate",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-orchestrate/SKILL.md",
+      "sha256": "fc74abfcd9ac7732b82d07cddf6884c0af67e7c2029d5b28fb57ad85efbcf208",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "AGENTS.md",
+        "docs/claude-engineering/19_CLAUDE_PRIMARY_ORCHESTRATION.md",
+        "docs/claude-engineering/23_MULTI_AGENT_EXECUTION.md",
+        "docs/claude-engineering/25_TASK_DEPENDENCY_GRAPH.md",
+        "docs/implementation/EXECUTION_LEDGER.md"
+      ]
+    },
+    {
+      "name": "medtwin-memory",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-memory/SKILL.md",
+      "sha256": "bdaccd47ac5bce7b2def36a9c0226c69036b3e0ed15588412f6cbdaa07220fbb",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/21_SHARED_MEMORY_AND_CONTEXT.md",
+        "docs/implementation/LATEST_HANDOFF.md",
+        "docs/implementation/EXECUTION_LEDGER.md"
+      ]
+    },
+    {
+      "name": "medtwin-find-skills",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-find-skills/SKILL.md",
+      "sha256": "0665d8cb151be0505a60ea9922d67ecd1a5586d9f571890c47aad3d6eb9eb40e",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/20_AGENT_CAPABILITY_REGISTRY.md",
+        "docs/claude-engineering/24_SKILL_ROUTING_MATRIX.md"
+      ]
+    },
+    {
+      "name": "medtwin-repo-assess",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-repo-assess/SKILL.md",
+      "sha256": "63965cadc94779c149254c48e040f48adc4beea8d3b5dd4c6dae32b17ae2b9a0",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-capability-audit"
+      ],
+      "references": [
+        "docs/architecture/AS_BUILT_ARCHITECTURE.md",
+        "docs/architecture/RUNTIME_GRAPH.md",
+        "docs/claude-engineering/02_REPOSITORY_COVERAGE.md"
+      ]
+    },
+    {
+      "name": "medtwin-plan",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-plan/SKILL.md",
+      "sha256": "091945b0d06a17754978839b1f24e394c4a66a884d74b0a05fe4ad4fe9c8593c",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "superpowers:writing-plans"
+      ],
+      "references": [
+        "docs/claude-engineering/25_TASK_DEPENDENCY_GRAPH.md",
+        "docs/claude-engineering/18_EXECUTION_LEDGER_TEMPLATES.md"
+      ]
+    },
+    {
+      "name": "medtwin-debug",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-debug/SKILL.md",
+      "sha256": "cec9a45318ad6b8c1544d200a38b1b1559b9a6d9b89dbe56ae35eb66cb2bdf35",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "superpowers:systematic-debugging",
+        "superpowers:test-driven-development"
+      ],
+      "references": [
+        "docs/claude-engineering/14_FAILURE_INTELLIGENCE_AND_SECURITY.md",
+        "scripts/isolate_failing_tests.py"
+      ]
+    },
+    {
+      "name": "medtwin-code",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-code/SKILL.md",
+      "sha256": "b7728f9f5fb66f1c8089dab8877bbf218ef1cf01ab2f9ade17a7ed167a569cf8",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "superpowers:test-driven-development",
+        "ponytail"
+      ],
+      "references": [
+        "AGENTS.md",
+        "backend/app/migrations.py",
+        "package.json"
+      ]
+    },
+    {
+      "name": "medtwin-review",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-review/SKILL.md",
+      "sha256": "93d1f1735692fa11bfcb8b8cfa705ff339baeacca00310fd86f1a18afcac7b9c",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "code-review",
+        "superpowers:receiving-code-review"
+      ],
+      "references": [
+        "docs/claude-engineering/19_CLAUDE_PRIMARY_ORCHESTRATION.md",
+        "docs/research/medical-ai-codex/21_CODEX_PROMPTS.md"
+      ]
+    },
+    {
+      "name": "medtwin-test",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-test/SKILL.md",
+      "sha256": "78c37ecaa8f0e8d31bd3af6326fa3781299af935f4cdd6d186a7ae761338c04b",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "pytest.ini",
+        "package.json",
+        "tools/browser-qa/playwright.config.mjs",
+        "scripts/verify.ps1"
+      ]
+    },
+    {
+      "name": "medtwin-runtime-verify",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-runtime-verify/SKILL.md",
+      "sha256": "6afc17cad2089777ab3a7035c82031e5a175de0372b585f2b4bb4f8474f1b2b0",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "run"
+      ],
+      "references": [
+        "scripts/dev.ps1",
+        "tools/browser-qa/walkthrough.mjs"
+      ]
+    },
+    {
+      "name": "medtwin-git-commit",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-git-commit/SKILL.md",
+      "sha256": "16245120be28df73a979d41263ad099921656253c4b8a446ec2f74e6af623059",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": true,
+      "builds_on": [
+        "commit-commands:commit"
+      ],
+      "references": [
+        "scripts/privacy_scan.py",
+        "scripts/install_git_guards.ps1",
+        "docs/implementation/EXECUTION_LEDGER.md"
+      ]
+    },
+    {
+      "name": "medtwin-release",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-release/SKILL.md",
+      "sha256": "ce4e53591935aa1de571585ad108d95a67828529401e10ebf720aea8edf5be0e",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": true,
+      "builds_on": [],
+      "references": [
+        "scripts/prepare_publication_snapshot.py",
+        "scripts/private_validation_gate.py",
+        ".github/workflows/ci.yml",
+        "NOTICE",
+        "CITATION.cff"
+      ]
+    },
+    {
+      "name": "medtwin-security",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-security/SKILL.md",
+      "sha256": "73b91c226a9e54fe3eeb6b52ecb4904cda70f0e000641c6f3d7ba02236ed7ce3",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "healthcare-phi-compliance",
+        "security-review"
+      ],
+      "references": [
+        "scripts/privacy_scan.py",
+        "backend/app/security.py",
+        "backend/tests/test_auth_and_access.py",
+        "docs/claude-engineering/14_FAILURE_INTELLIGENCE_AND_SECURITY.md"
+      ]
+    },
+    {
+      "name": "medtwin-web-research",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-web-research/SKILL.md",
+      "sha256": "553d83d938bae51321276c3892c0904798d709fa556c6597b1326917f2db8a46",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/20_AGENT_CAPABILITY_REGISTRY.md"
+      ]
+    },
+    {
+      "name": "medtwin-ui-ux",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-ui-ux/SKILL.md",
+      "sha256": "e56f1e1ee0fd8224fdc63f4b39cbca9c14bff2d7d852afea0de5db608a70d639",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "frontend-design:frontend-design",
+        "design:accessibility-review"
+      ],
+      "references": [
+        "src/components",
+        "tools/browser-qa/completion-accessibility.mjs",
+        "docs/claude-engineering/04_FRONTEND_UI_UX.md"
+      ]
+    },
+    {
+      "name": "medtwin-api",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-api/SKILL.md",
+      "sha256": "91e3db4ad5ee21b7d4a6358dc0ed65ebadef7779fa1231a67dfb0f311a7ca404",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-inference-contracts"
+      ],
+      "references": [
+        "backend/app/error_contract.py",
+        "backend/app/routers",
+        "backend/tests/test_regression_contracts.py"
+      ]
+    },
+    {
+      "name": "medtwin-database",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-database/SKILL.md",
+      "sha256": "20b5add35ccbe4aeae436df87bdf6845d9811329afc651465dcf1c49bc8058ab",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-postgres"
+      ],
+      "references": [
+        "backend/app/migrations.py",
+        "backend/app/database.py",
+        "docs/implementation/ENTRY_KEYS_MIGRATION_PLAN_2026-11-28.md"
+      ]
+    },
+    {
+      "name": "medtwin-code-graph",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-code-graph/SKILL.md",
+      "sha256": "e64a9eb81ca5ad76da93679e280d6762ada98d4d0c2c672ee31e2665756214ab",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "change-impact"
+      ],
+      "references": [
+        "docs/claude-engineering/22_CODEBASE_GRAPH_AND_INTELLIGENCE.md",
+        "docs/architecture/RUNTIME_GRAPH.md"
+      ]
+    },
+    {
+      "name": "medtwin-diagrams",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-diagrams/SKILL.md",
+      "sha256": "1942cb82b35938f6f3f0b59634df75a1f85bfebb534d0a7e1f2aace143cdeb9e",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/figjam/MedTwin_FigJam_Architecture_Failure_Intelligence.md"
+      ]
+    },
+    {
+      "name": "medtwin-data-analysis",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-data-analysis/SKILL.md",
+      "sha256": "b160f32ea1f3cd75e01e053a24883ed33847bc5cf7f7c149c02ddf25544a4c89",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "scripts/audit_datasets.py",
+        "scripts/analyze_validation_subgroups.py"
+      ]
+    },
+    {
+      "name": "medtwin-visualization",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-visualization/SKILL.md",
+      "sha256": "6aa7e3b8cae7df00fe552b83696b333a4274219c14aa45608d74deec5744436a",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "dataviz"
+      ],
+      "references": [
+        "docs/validation/PAPER_TABLE_V.md"
+      ]
+    },
+    {
+      "name": "medtwin-dataset-governance",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-dataset-governance/SKILL.md",
+      "sha256": "ab856f2b2bd62f3d5d6a3e182b1945bdff31a01323ecf5656bc33377a462fe24",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-dataset-rights"
+      ],
+      "references": [
+        "dataset_registry/datasets.json",
+        "docs/claude-engineering/06_DATASETS_RIGHTS_AND_PREPROCESSING.md",
+        "scripts/medtwin_dataset_audit.py"
+      ]
+    },
+    {
+      "name": "medtwin-ml-train",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-ml-train/SKILL.md",
+      "sha256": "1b9946036f6d385680aa0a6e73fbec1a0b1dae6af1690f9059cdfbe46557ac81",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": true,
+      "builds_on": [
+        "pytorch-patterns"
+      ],
+      "references": [
+        "ml_training/authorization.py",
+        "ml_training/training_resume.py",
+        "docs/claude-engineering/07_MODEL_TRAINING_MLOPS.md"
+      ]
+    },
+    {
+      "name": "medtwin-ml-evaluate",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-ml-evaluate/SKILL.md",
+      "sha256": "52480c76a923e259cceecf2d7a264ccf989760e426bdc36106a4079b1b24ef75",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-metric-gate"
+      ],
+      "references": [
+        "docs/validation/INDEPENDENT_EVALUATION_PROTOCOL.md",
+        "backend/app/services/evaluation_metrics.py",
+        "ml_training/segmentation_metrics.py"
+      ]
+    },
+    {
+      "name": "medtwin-mlops",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-mlops/SKILL.md",
+      "sha256": "54326c3d37a84fb0f82d87e7aad02badb30c4008fc2e8bd6599a2066b52267db",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-model-registry"
+      ],
+      "references": [
+        "ml_training/model_lifecycle.py",
+        "ml_training/model_monitoring.py",
+        "docs/validation/MODEL_CARD_INDEX.md"
+      ]
+    },
+    {
+      "name": "medtwin-model-selection",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-model-selection/SKILL.md",
+      "sha256": "19bd972aa7b968fc6f935466f6e2a38f3f0ddb6a34e2bcd7b69693dacbb7eed1",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/research/MODEL_COMPARISON_AND_FORECAST_ELIGIBILITY.md"
+      ]
+    },
+    {
+      "name": "medtwin-llm-engineering",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-llm-engineering/SKILL.md",
+      "sha256": "860cad693d2c6d9ec8b57a5bfefc077fa4c4f3eef377eaa4b0a0a73de7afaada",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "claude-api"
+      ],
+      "references": [
+        "backend/app/services/copilot_local_llm.py",
+        "backend/tests/test_copilot_local_llm.py"
+      ]
+    },
+    {
+      "name": "medtwin-rag",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-rag/SKILL.md",
+      "sha256": "cf841756edf4110ee8779db230a5366fb37a84b8df31186b52da0721892fe4e0",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/universal_copilot.py",
+        "backend/app/services/evidence_synthesis.py"
+      ]
+    },
+    {
+      "name": "medtwin-ai-agents",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-ai-agents/SKILL.md",
+      "sha256": "87b68cf6f9199bb106df82ec6752b2be1c1277b803f8a35dc0ca85a70e315900",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/23_MULTI_AGENT_EXECUTION.md"
+      ]
+    },
+    {
+      "name": "medtwin-nlp",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-nlp/SKILL.md",
+      "sha256": "9e871eea29a32ca16036887f03da970517217c72824a1f4a3620a18c5f900575",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-medical-nlp"
+      ],
+      "references": [
+        "ml_training/biomedbert_phase1.py",
+        "scripts/tests/test_bioscope_held_out_isolation.py",
+        "docs/research/medical-ai-codex/07_BIOMEDBERT_PHASE2.md"
+      ]
+    },
+    {
+      "name": "medtwin-blender",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-blender/SKILL.md",
+      "sha256": "2c757878ea1967c57afbd21dff0adad121bc53251b4e3a100b6a964c266af844",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "scripts/blender_asset_audit.py",
+        "scripts/blender_asset_build.py",
+        "scripts/validate_glb_assets.mjs",
+        "docs/claude-engineering/11_3D_ANATOMY_BLENDER_WEBGL.md"
+      ]
+    },
+    {
+      "name": "medtwin-3d-web",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-3d-web/SKILL.md",
+      "sha256": "22171c1d88f37b2e453fa1dc309a2ff5d1bd8cebfc31b2a485c677ef54644192",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-viewer"
+      ],
+      "references": [
+        "src/anatomy/geometry.ts",
+        "src/anatomy/assetProbe.ts",
+        "src/components/DigitalTwin3D.tsx"
+      ]
+    },
+    {
+      "name": "medtwin-medical-imaging",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-medical-imaging/SKILL.md",
+      "sha256": "d08318d29d88778d0f6adf12234090f947a18ac187a938ac4e68c274aef11fc1",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/09_MEDICAL_IMAGING_AND_BIOSIGNALS.md"
+      ]
+    },
+    {
+      "name": "medtwin-medical-ai",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-medical-ai/SKILL.md",
+      "sha256": "cb19e7d3bfaaf4222d9ca35edf831e53f8f385678d126b1e463e97d00ca6163d",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/model_router.py",
+        "backend/app/services/model_registry.py",
+        "backend/tests/test_model_router.py"
+      ]
+    },
+    {
+      "name": "medtwin-medical-nlp",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-medical-nlp/SKILL.md",
+      "sha256": "0dd759558587409b5d4690c0407792eea2174e686310847aa2f3f346cffbafbb",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/claude-engineering/10_DOCUMENT_NLP_LABS.md",
+        "docs/research/medical-ai-codex/06_REPORT_NLP_OCR.md"
+      ]
+    },
+    {
+      "name": "medtwin-paper-research",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-paper-research/SKILL.md",
+      "sha256": "37305fef06150b704d824a69094f7a08b8d810395565866ca570ef940bc13a25",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "medtwin-publication"
+      ],
+      "references": [
+        "docs/research/IEEE_TRACEABILITY_REPORT.md"
+      ]
+    },
+    {
+      "name": "medtwin-documents",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-documents/SKILL.md",
+      "sha256": "8514e9ebb1586b02417ad81c7c36ebf4662abb379d9c4d2c47004cf9ad192d8b",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [
+        "anthropic-skills:docx",
+        "anthropic-skills:pdf"
+      ],
+      "references": [
+        "docs/claude-engineering/16_ROADMAP_DOCUMENTATION_FIGJAM.md"
+      ]
+    },
+    {
+      "name": "medtwin-resource-guard",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-resource-guard/SKILL.md",
+      "sha256": "e428b4f4c353bfa8eaca431bbebf15ad49e6c346723d0359d7bf09019c35af71",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "ml_training/gpu_guard.py",
+        "backend/app/services/memory_admission.py",
+        "scripts/portable_postgres_run.py"
+      ]
+    },
+    {
+      "name": "medtwin-skill-health",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-skill-health/SKILL.md",
+      "sha256": "fd85a9e105d430d91c2b7178ec6fb6d5f144d21f76c5b29ac8cab263803a0ce1",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "core",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "scripts/claude_skill_pack.py",
+        "docs/claude-engineering/26_SKILL_AND_AGENT_PACK.md",
+        "docs/claude-engineering/24_SKILL_ROUTING_MATRIX.md"
+      ]
+    },
+    {
+      "name": "medtwin-capability-audit",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-capability-audit/SKILL.md",
+      "sha256": "edafb21226599617a575b6a24216128a4d54e2db17d2c7d9724dc3cd50abcefb",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "dataset_registry/capability_coverage.json",
+        "evidence/capability_matrix.json",
+        "scripts/export_capability_coverage.py",
+        "docs/implementation/CURRENT_CAPABILITY_AND_EVIDENCE_MATRIX.md"
+      ]
+    },
+    {
+      "name": "medtwin-evidence-graph",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-evidence-graph/SKILL.md",
+      "sha256": "f8d022ed289cc6f4c2a7e5ba16450f3a4d3c09cd423d1f6573c15ed1db36d26f",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/research/traceability.json",
+        "docs/implementation/REQUIREMENTS_TRACEABILITY_MATRIX.md",
+        "scripts/verify_meta_ai_traceability.py",
+        "docs/architecture/END_TO_END_EVIDENCE_CONTRACT.md"
+      ]
+    },
+    {
+      "name": "medtwin-dicom-nifti",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-dicom-nifti/SKILL.md",
+      "sha256": "af0c8183071aa9219dabf5d77a1c60113a5aee4d4e5d50890f5befb4328540c4",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/dicom_series.py",
+        "backend/app/services/imaging_readers.py",
+        "backend/tests/test_dicom_orientation.py",
+        "backend/tests/test_dicom_series.py",
+        "scripts/verify_series_inference_parity.py"
+      ]
+    },
+    {
+      "name": "medtwin-modality-gate",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-modality-gate/SKILL.md",
+      "sha256": "259f934d66e36cc146cfb869ecf008a254efa30485bde73560c9cc7d113ac534",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/modality_registry.py",
+        "backend/app/services/image_ood.py",
+        "docs/validation/IMAGE_APPLICABILITY_GATE.md",
+        "backend/tests/test_modality_registry.py",
+        "backend/tests/test_abstention_and_series_refusal_contracts.py"
+      ]
+    },
+    {
+      "name": "medtwin-segmentation",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-segmentation/SKILL.md",
+      "sha256": "f68a2dcf64c5a2b8034169b8567271f2f8305087bb597de43d4b54fa3ea7b02a",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "ml_training/segmentation_metrics.py",
+        "ml_training/segment.py",
+        "scripts/check_segmenter_serving_parity.py",
+        "scripts/verify_volumetric_serving_parity.py"
+      ]
+    },
+    {
+      "name": "medtwin-detection",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-detection/SKILL.md",
+      "sha256": "ea5659bddf88bdbae33a4541ef28830ffe683d5d53e379e26640f5da857b6d7f",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "scripts/evaluate_detector_validation.py",
+        "scripts/compare_detectors_frozen_cohort.py",
+        "scripts/analyze_detector_errors.py",
+        "ml_training/detect.py"
+      ]
+    },
+    {
+      "name": "medtwin-classification",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-classification/SKILL.md",
+      "sha256": "9d1779492ae0d5e2538297efddeba565cf5c87cf29de89858e0589ce0ba111a2",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "ml_training/classify.py",
+        "scripts/audit_classifier_pixels.py",
+        "scripts/tests/test_classifier_final_test.py"
+      ]
+    },
+    {
+      "name": "medtwin-ecg",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-ecg/SKILL.md",
+      "sha256": "3125f711df924fd970d8d5eaf0d97382d8dd024d73622d77b6887ad6220780ac",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/ecg_processor.py",
+        "backend/app/services/ecg_inference.py",
+        "backend/tests/test_ecg_fusion_inference.py",
+        "ml_training/ptbxl.py"
+      ]
+    },
+    {
+      "name": "medtwin-eeg",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-eeg/SKILL.md",
+      "sha256": "4bf0f90d8852095a8e0f1e32bfec5082c9d41eaf63640876fb134f4200c390a7",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/edf_reader.py",
+        "backend/tests/test_edf_signals.py"
+      ]
+    },
+    {
+      "name": "medtwin-cardiology",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-cardiology/SKILL.md",
+      "sha256": "c336e4ab9e9d7662ee650edd1cfddad876eebb67221be0db2dd8842ffc51a57d",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "ml_training/coronary_metrics.py",
+        "ml_training/coronary_split_audit.py",
+        "docs/research/CORONARY_IMPROVEMENT_PROTOCOL_2026-12-03.md",
+        "backend/app/services/echo_inference.py"
+      ]
+    },
+    {
+      "name": "medtwin-organ-coverage",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-organ-coverage/SKILL.md",
+      "sha256": "4b146734f2a4cdeb2ee7fd17d7db62086d4c7d39132dd3ad11d475239c689c78",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/organ_coverage.py",
+        "dataset_registry/tasks.json",
+        "backend/tests/test_organ_coverage.py"
+      ]
+    },
+    {
+      "name": "medtwin-calibration-abstention",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-calibration-abstention/SKILL.md",
+      "sha256": "b9a0ccd0ad2f08e8cdf2ac05656f044ba8773cf42facee8f53e6fbcfe0f2a7fb",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/validation/CALIBRATION_METRIC_CONTRACT.md",
+        "docs/validation/CALIBRATION_AND_ABSTENTION_PROTOCOL.md",
+        "backend/app/services/calibration_service.py",
+        "backend/tests/test_calibration_boundaries.py",
+        "backend/tests/test_selective_calibration.py"
+      ]
+    },
+    {
+      "name": "medtwin-model-registry",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-model-registry/SKILL.md",
+      "sha256": "bfe2400bca5e48b66ed79af82680164bb39cc41c4a901d9a7e3a59f39aa3db70",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "model_registry/models.json",
+        "model_registry/artifact-bundle.schema.json",
+        "backend/app/services/model_registry.py",
+        "backend/tests/test_model_registry.py"
+      ]
+    },
+    {
+      "name": "medtwin-gpu-experiments",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-gpu-experiments/SKILL.md",
+      "sha256": "53bd9af54335aa01a926277185c185279345147499cd02526fd932daa7191205",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": true,
+      "builds_on": [],
+      "references": [
+        "ml_training/gpu_guard.py",
+        "ml_training/run_recovery.py",
+        "scripts/tests/test_gpu_guard.py"
+      ]
+    },
+    {
+      "name": "medtwin-dataset-rights",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-dataset-rights/SKILL.md",
+      "sha256": "ffd712de68bf1867ee54fc4f3a78423989e52ea403491ac407a99ec9d749b622",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "rights_registry/resources.json",
+        "docs/validation/DATASET_RIGHTS_MATRIX.md",
+        "scripts/build_rights_inventory.py",
+        "scripts/rights_package_evidence.py"
+      ]
+    },
+    {
+      "name": "medtwin-clinical-ocr",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-clinical-ocr/SKILL.md",
+      "sha256": "640adbf63994ea40c22a94e85635e205c6c2c0a3b010cebdc8f41ebe8cc21ae7",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/ocr.py",
+        "backend/app/services/document_parser.py",
+        "backend/tests/test_ocr.py",
+        "docs/validation/OCR_BENCHMARK.md"
+      ]
+    },
+    {
+      "name": "medtwin-clinical-ner",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-clinical-ner/SKILL.md",
+      "sha256": "74c3b0a64b2aefc52d9776742f998b62d6b9c2037845e61571abb794f74643cb",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/clinical_nlp_adapter.py",
+        "backend/app/services/clinical_nlp_evaluation.py",
+        "backend/tests/test_clinical_nlp_adapter.py",
+        "scripts/setup_clinical_nlp_wsl.sh"
+      ]
+    },
+    {
+      "name": "medtwin-concept-linking",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-concept-linking/SKILL.md",
+      "sha256": "b345934c5a23faf6191d67d06e74aa6dc36424b14268c9c45d4a8674f98f02f4",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/medcat_pack.py",
+        "backend/app/services/radgraph_adapter.py",
+        "docs/implementation/RADGRAPH_READINESS_2026-11-28.md",
+        "backend/tests/test_medcat_pack_policy.py"
+      ]
+    },
+    {
+      "name": "medtwin-labs",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-labs/SKILL.md",
+      "sha256": "8a8682541d6f27431951d4081d9dd136a1551229d05fec716d45beadd91b2fc8",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/lab_service.py",
+        "backend/app/services/biomarker_trends.py",
+        "backend/tests/test_catalog_and_lab.py"
+      ]
+    },
+    {
+      "name": "medtwin-document-provenance",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-document-provenance/SKILL.md",
+      "sha256": "a3b104e145266d775324401d5b8a00eafcbf633285c48520854cb9ee8865954d",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/review_provenance.py",
+        "backend/app/services/report_alignment.py",
+        "backend/tests/test_review_provenance.py",
+        "backend/tests/test_document_integrity.py"
+      ]
+    },
+    {
+      "name": "medtwin-anatomy-assets",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-anatomy-assets/SKILL.md",
+      "sha256": "d91cdb31e8eb96cc1259e73dcf48de16b9e7780e172f8d7220543cec2b1bb2ec",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "scripts/validate_glb_assets.mjs",
+        "scripts/anatomy_asset_qa.py",
+        "scripts/anatomy_asset_inventory.py",
+        "scripts/tests/test_anatomy_manifest_and_rights.py",
+        "public/anatomy"
+      ]
+    },
+    {
+      "name": "medtwin-roi-registration",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-roi-registration/SKILL.md",
+      "sha256": "9fccf72a62efa51430cdd590d18a60d4a04f7bf55cf5d01a338f0b36ab260010",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/validation/ANATOMICAL_REGISTRATION_PROTOCOL.md",
+        "backend/app/services/registration_service.py",
+        "backend/tests/test_spatial_registration.py",
+        "backend/tests/test_registration_authority.py"
+      ]
+    },
+    {
+      "name": "medtwin-viewer",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-viewer/SKILL.md",
+      "sha256": "06659ad62597351d7526f34fa2fd99097ca88a8f9cf8a6fc725f1476fcac0116",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "src/components/DigitalTwin3D.tsx",
+        "src/anatomy/AnatomyViewport.tsx",
+        "tools/browser-qa/spatial-completion.mjs"
+      ]
+    },
+    {
+      "name": "medtwin-multimodal-fusion",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-multimodal-fusion/SKILL.md",
+      "sha256": "0e3c3676817b2494aa455679c67df5877d392a5615d3f484f038b969c2e0a7dd",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/validation/MULTIMODAL_PAIRING_PROTOCOL.md",
+        "backend/app/services/fusion_service.py",
+        "backend/tests/test_evidence_and_fusion.py"
+      ]
+    },
+    {
+      "name": "medtwin-longitudinal",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-longitudinal/SKILL.md",
+      "sha256": "ab175c9689287d596a55089884a2b84b4e988ca3e86a1de0cb61e74b32347dbf",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/temporal_comparison.py",
+        "backend/app/services/longitudinal_intake.py",
+        "src/lib/examinationOrder.ts",
+        "backend/tests/test_temporal_comparison.py"
+      ]
+    },
+    {
+      "name": "medtwin-forecasting-research",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-forecasting-research/SKILL.md",
+      "sha256": "70d28a962adf07873112d3840f9ceb68cf939ab9ac8f3e39cdbcce2244c7bfc9",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/validation/LONGITUDINAL_FORECASTING_PROTOCOL.md",
+        "backend/app/services/forecasting_service.py",
+        "model_registry/longitudinal_dataset.json",
+        "backend/tests/test_forecast_abstention.py"
+      ]
+    },
+    {
+      "name": "medtwin-safety-assistant",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-safety-assistant/SKILL.md",
+      "sha256": "858fc7bc83ab7a0e5025397e75e4f280f2106ba53ec2687e42bdad433f70e7a6",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/universal_copilot.py",
+        "backend/tests/test_copilot_local_llm.py",
+        "backend/tests/test_universal_intelligence.py"
+      ]
+    },
+    {
+      "name": "medtwin-gateway-auth",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-gateway-auth/SKILL.md",
+      "sha256": "77cda8d2feedce37b065805c7b8f68c861cdf472508b503ee28257bfad67131e",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/security.py",
+        "backend/app/services/auth.py",
+        "backend/tests/test_auth_and_access.py",
+        "backend/tests/test_token_verification.py"
+      ]
+    },
+    {
+      "name": "medtwin-guest-demo",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-guest-demo/SKILL.md",
+      "sha256": "1d16bd56218ffd4c6e6d162ff06f245a73ef1d1ee56f7ddedb7e8698c7dfc6b8",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/guest_demo.py",
+        "backend/tests/test_guest_demo.py"
+      ]
+    },
+    {
+      "name": "medtwin-inference-contracts",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-inference-contracts/SKILL.md",
+      "sha256": "c0bd115f7f410d229e2a9c9d83ea50995b35a43e3ea0267eaf7cfecf20937263",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/job_queue.py",
+        "backend/app/worker.py",
+        "backend/tests/test_inference_output_contracts.py",
+        "backend/tests/test_job_queue.py"
+      ]
+    },
+    {
+      "name": "medtwin-postgres",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-postgres/SKILL.md",
+      "sha256": "0b4a7b4c9b5c52f0e01e7240d85bbc9e112a1fea3b8fcd857b9c7da936769ede",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "scripts/portable_postgres_run.py",
+        "docs/implementation/PORTABLE_POSTGRES_RUNNER.md",
+        "backend/tests/test_postgres_smoke.py"
+      ]
+    },
+    {
+      "name": "medtwin-upload-download",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-upload-download/SKILL.md",
+      "sha256": "64bd2e677cc55b938b03eb12b384447257933eabd501b30073ca7ad5c8546ea4",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/upload_store.py",
+        "backend/app/routers/files.py",
+        "backend/tests/test_archive_import.py",
+        "backend/tests/test_file_and_modality_contracts.py"
+      ]
+    },
+    {
+      "name": "medtwin-live-verification",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-live-verification/SKILL.md",
+      "sha256": "551fccb045b1e1eddffc0f2faa9849c96795894c7feb1d7d606ac6f9b3b7a5c5",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": true,
+      "builds_on": [],
+      "references": [
+        "tools/browser-qa/deployment-smoke.mjs",
+        "scripts/completion_live_audit.py"
+      ]
+    },
+    {
+      "name": "medtwin-private-acceptance",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-private-acceptance/SKILL.md",
+      "sha256": "a6e42caa4571a7cb6fe9ddd4a85300d00248d101db193d1ea633920e7fbc2b3c",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": true,
+      "builds_on": [],
+      "references": [
+        "scripts/private_validation_run.py",
+        "scripts/private_validation_gate.py",
+        "docs/validation/PRIVATE_VALIDATION_AND_SKIP_LEDGER_2026-12-03.md"
+      ]
+    },
+    {
+      "name": "medtwin-metric-gate",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-metric-gate/SKILL.md",
+      "sha256": "1fcb4992cc1b07f416a1831c363f4d6aad2a41ffbc0a88d2f21a356679f2959d",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "backend/app/services/strict_targets.py",
+        "docs/research/V9_MODEL_IMPROVEMENT_LEDGER.md",
+        "scripts/build_v9_improvement_ledger.py",
+        "scripts/export_strict_targets.py",
+        "backend/tests/test_strict_targets.py"
+      ]
+    },
+    {
+      "name": "medtwin-publication",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-publication/SKILL.md",
+      "sha256": "d32625c0fdb36c918fc3e72516b032ed694b66a73caf04ff898921e721d9d554",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": false,
+      "builds_on": [],
+      "references": [
+        "docs/research/IEEE_TRACEABILITY_REPORT.md",
+        "docs/validation/PAPER_TABLE_V.md"
+      ]
+    },
+    {
+      "name": "medtwin-deployment-readiness",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-deployment-readiness/SKILL.md",
+      "sha256": "b08e4a755b669939613ac6c722ccaf6ffc0254b5a06272fed6b8fa9288c32cd8",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": true,
+      "builds_on": [],
+      "references": [
+        ".github/workflows/ci.yml",
+        "docs/claude-engineering/15_TESTING_CI_DOCKER_RELEASE.md"
+      ]
+    },
+    {
+      "name": "medtwin-regression-coordinator",
+      "kind": "skill",
+      "path": ".claude/skills/medtwin-regression-coordinator/SKILL.md",
+      "sha256": "f18ebba6cafd04946cae98987f430b81185397005c98490e4cfe8bb04734753c",
+      "origin": "custom (MedTwin skill pack)",
+      "group": "medtwin",
+      "manual_only": true,
+      "builds_on": [],
+      "references": [
+        "scripts/verify.ps1",
+        "scripts/private_validation_gate.py",
+        "scripts/test_results_report.py"
+      ]
+    },
+    {
+      "name": "medtwin-architect",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-architect.md",
+      "sha256": "9e831efa60a3f30d2ac675b60e8338d1f8cbd41ef5fd742cefb6064c8eaba296",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "model": "opus",
+      "writes": false
+    },
+    {
+      "name": "medtwin-researcher",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-researcher.md",
+      "sha256": "eb7e868684ac4fb9bc91eb8c940642d7e638f1c923c6e1cf5697e88e59ee4859",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "WebSearch",
+        "WebFetch"
+      ],
+      "model": "sonnet",
+      "writes": false
+    },
+    {
+      "name": "medtwin-backend-engineer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-backend-engineer.md",
+      "sha256": "65accec8e4dbc7b026044e6f0c881ae1be7e79cf343f85480db64e8721e0254b",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "PowerShell"
+      ],
+      "model": "opus",
+      "writes": true
+    },
+    {
+      "name": "medtwin-frontend-engineer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-frontend-engineer.md",
+      "sha256": "d40c2849db443b163a989c8c00ac18a768dd44a99b5d8a5cab985ec2d696d508",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "PowerShell"
+      ],
+      "model": "opus",
+      "writes": true
+    },
+    {
+      "name": "medtwin-data-scientist",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-data-scientist.md",
+      "sha256": "7f90540e019880bbb14e4ced3203cdda9e7c6ef0b5c3b356f8c3283b0807ce39",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "PowerShell"
+      ],
+      "model": "sonnet",
+      "writes": true
+    },
+    {
+      "name": "medtwin-ml-engineer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-ml-engineer.md",
+      "sha256": "4eedec5863cd0a663f0d31faebbdbd136d5a79e66a19dd70c59aa88ccd6f9b9b",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "PowerShell"
+      ],
+      "model": "opus",
+      "writes": true
+    },
+    {
+      "name": "medtwin-ml-auditor",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-ml-auditor.md",
+      "sha256": "02633de13be60021a317e4c04b98d499effa4840c4e4479f5e80420dcd8bccbd",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "model": "opus",
+      "writes": false
+    },
+    {
+      "name": "medtwin-llm-agent-engineer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-llm-agent-engineer.md",
+      "sha256": "1b8c6ee1b518ede936a5e98823c826532587c348519dc03612bd491a7734aa5b",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "PowerShell"
+      ],
+      "model": "sonnet",
+      "writes": true
+    },
+    {
+      "name": "medtwin-nlp-engineer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-nlp-engineer.md",
+      "sha256": "1a58e38a84d4deb29f4c81890e644d2e790dc550b54a46fbad1ddc3af3d8a5de",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "PowerShell"
+      ],
+      "model": "sonnet",
+      "writes": true
+    },
+    {
+      "name": "medtwin-3d-engineer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-3d-engineer.md",
+      "sha256": "88a2560d51f5f314643716406827f7f82f92f7fdaf3c6c3699bc060d5c9c24b2",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write",
+        "PowerShell"
+      ],
+      "model": "sonnet",
+      "writes": true
+    },
+    {
+      "name": "medtwin-security-reviewer",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-security-reviewer.md",
+      "sha256": "135b92f894343c5b26b175a8eb5579c6ed42286e0f838fe8cafe39480a22eb4d",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "model": "opus",
+      "writes": false
+    },
+    {
+      "name": "medtwin-qa-verifier",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-qa-verifier.md",
+      "sha256": "836e5b9348c04f7243d905d5a16ddb800ae764ed6ef2293da1080438a5757432",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "PowerShell"
+      ],
+      "model": "sonnet",
+      "writes": false
+    },
+    {
+      "name": "medtwin-devops",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-devops.md",
+      "sha256": "6a5cc09e8f4aeb30eb4eeac453ed59d8b944974318dfc2ba4a4b04510b510cc8",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "PowerShell"
+      ],
+      "model": "sonnet",
+      "writes": false
+    },
+    {
+      "name": "medtwin-documentation",
+      "kind": "agent",
+      "path": ".claude/agents/medtwin-documentation.md",
+      "sha256": "5f36098416bbdc46a58a2e81ea0c7b6a47aa24086fa178d4ac6c9681f7c6fe85",
+      "origin": "custom (MedTwin skill pack)",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Edit",
+        "Write"
+      ],
+      "model": "sonnet",
+      "writes": true
+    }
+  ]
+}

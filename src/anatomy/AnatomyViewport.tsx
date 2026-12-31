@@ -229,8 +229,8 @@ function SceneContent(props: SceneProps) {
   const invalidate = useThree((state) => state.invalidate);
   const callbacks = useLatest({ onSelect: props.onSelect, onHover: props.onHover, onTargets: props.onTargets });
   const root = useRef<THREE.Group>(null);
+  const labelAnchors = useRef(new Map<string, THREE.Group>());
   const [prepared, setPrepared] = useState<ReadonlyMap<string, PreparedLayer>>(() => new Map());
-  const [frameVersion, setFrameVersion] = useState(0);
   const plane = useMemo(() => new THREE.Plane(), []);
   const framingKey = framing.mode === "box" ? `box:${framing.min.join(",")}:${framing.max.join(",")}` : "fit";
 
@@ -262,8 +262,6 @@ function SceneContent(props: SceneProps) {
     group.scale.setScalar(scale);
     group.position.copy(sphere.center).multiplyScalar(-scale);
     group.updateMatrixWorld(true);
-    // Label positions are world-space and depend on this transform.
-    setFrameVersion((value) => value + 1);
     invalidate();
   }, [targets, framingKey, invalidate]);
 
@@ -327,10 +325,18 @@ function SceneContent(props: SceneProps) {
     }
     return [...keys].flatMap((key) => {
       const members = targets.filter((target) => target.key === key);
-      if (!members.length || frameVersion === 0) return [];
-      return [{ key, label: members[0].label, center: targetBounds(members).getCenter(new THREE.Vector3()) }];
+      return members.length ? [{ key, label: members[0].label, members }] : [];
     });
-  }, [targets, labels, selectedKey, hoveredKey, hidden, frameVersion]);
+  }, [targets, labels, selectedKey, hoveredKey, hidden]);
+
+  useLayoutEffect(() => {
+    // Scene framing above updates the world matrices before the sibling label anchors are positioned.
+    for (const { key, members } of labelTargets) {
+      const anchor = labelAnchors.current.get(key);
+      if (anchor) targetBounds(members).getCenter(anchor.position);
+    }
+    invalidate();
+  }, [labelTargets, framingKey, invalidate]);
 
   return (
     <>
@@ -356,9 +362,14 @@ function SceneContent(props: SceneProps) {
       ))}
     </group>
     {labelTargets.map((item) => (
-      <Html key={item.key} position={item.center} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-        <span className={`whitespace-nowrap rounded-md px-1.5 py-0.5 text-2xs font-medium shadow ${item.key === selectedKey ? "bg-[#2dd4bf] text-[#04201d]" : "bg-black/70 text-white"}`}>{item.label}</span>
-      </Html>
+      <group key={item.key} ref={(anchor) => {
+        if (anchor) labelAnchors.current.set(item.key, anchor);
+        else labelAnchors.current.delete(item.key);
+      }}>
+        <Html center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+          <span className={`whitespace-nowrap rounded-md px-1.5 py-0.5 text-2xs font-medium shadow ${item.key === selectedKey ? "bg-[#2dd4bf] text-[#04201d]" : "bg-black/70 text-white"}`}>{item.label}</span>
+        </Html>
+      </group>
     ))}
     </>
   );

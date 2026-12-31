@@ -1,0 +1,77 @@
+{
+  "schema_version": "medtwin.replacement-leads.v1",
+  "datasets": {
+    "kvasir-v2": {
+      "candidate": "GastroVision",
+      "licence": "CC-BY-4.0",
+      "url": "https://osf.io/84e7f/",
+      "annotation_fit": "Partial endoscopic class overlap; remaining Kvasir classes need an explicit crosswalk and paired labels.",
+      "local_availability": "Prepared locally for its own 27-class task.",
+      "storage": "Reuse first; no new copy.",
+      "integration": "Compare class definitions and site sampling. Preserve the original eight-class endpoint until independently justified."
+    },
+    "kvasir-seg": {
+      "candidate": "PolypGen",
+      "licence": "CC-BY-4.0 (data descriptor)",
+      "url": "https://doi.org/10.1038/s41597-023-01981-y",
+      "annotation_fit": "Task-matched candidate for polyp masks and detection; negative frames and site splits need an adapter.",
+      "local_availability": "Unverified.",
+      "storage": "Publisher payload and extraction budget need measurement.",
+      "integration": "Check the Synapse terms for the exact archive, preserve patient/site splits and compare on an independent external site."
+    },
+    "acdc-cardiac-mri": {
+      "candidate": "MSD Task02 Heart reviewed as a lead",
+      "licence": "CC-BY-SA-4.0",
+      "url": "https://registry.opendata.aws/msd/",
+      "annotation_fit": "Left atrium labels differ from ACDC ventricular and myocardium labels; rejected as a replacement.",
+      "local_availability": "Unverified.",
+      "storage": "No acquisition for this scope.",
+      "integration": "Find cine MRI with ventricular and myocardium phase labels plus matching diagnostic scope."
+    },
+    "echonet-dynamic": {
+      "candidate": "CAMUS reviewed as a lead",
+      "licence": "Exact original release terms require review",
+      "url": "https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html",
+      "annotation_fit": "EF and chamber contours are relevant; source view, label and output contract need comparison.",
+      "local_availability": "Unverified.",
+      "storage": "No acquisition pending exact rights.",
+      "integration": "Confirm rights, exact cine and EF labels, held-out sites and EF error criteria."
+    },
+    "mura-v1.1": {
+      "candidate": "FracAtlas",
+      "licence": "CC-BY-4.0",
+      "url": "https://doi.org/10.6084/m9.figshare.22363012",
+      "annotation_fit": "Fracture-specific classification, localization and masks. MURA broad abnormality labels and study-level multi-view grouping remain uncovered.",
+      "local_availability": "Unverified.",
+      "storage": "Publisher payload and extraction budget need measurement.",
+      "integration": "Use for a scoped fracture pathway after grouping and independent validation; broad MURA replacement remains blocked."
+    },
+    "isles-2022": {
+      "candidate": "ATLAS T1w release reviewed as a lead",
+      "licence": "Exact release-specific dataset terms require review",
+      "url": "https://github.com/npnl/ATLAS",
+      "annotation_fit": "Stroke lesion masks on T1w. ISLES DWI/ADC and acute timing scope remain uncovered.",
+      "local_availability": "Unverified.",
+      "storage": "No acquisition for an unmatched endpoint.",
+      "integration": "Find task-matched DWI/ADC data under verified terms or register and evaluate a separate T1w endpoint."
+    },
+    "nlm-tb-cxr": {
+      "candidate": "None verified for strict open use",
+      "licence": "",
+      "url": "https://lhncbc.nlm.nih.gov/CHRB/CHRB-resources.html",
+      "annotation_fit": "Original Montgomery and Shenzhen readmes restrict sharing outside the research group.",
+      "local_availability": "Original research data retained.",
+      "storage": "No new copy.",
+      "integration": "Confirm alternative publisher rights and clinically appropriate TB annotations."
+    },
+    "nih-malaria-cell-images": {
+      "candidate": "None verified for strict open use",
+      "licence": "",
+      "url": "https://lhncbc.nlm.nih.gov/LHC-research/LHC-projects/image-processing/malaria-datasheet.html",
+      "annotation_fit": "Original datasheet describes thin-smear cell images and patient mapping but provides no explicit open licence for the exact crops.",
+      "local_availability": "Prepared research data recorded.",
+      "storage": "No new copy.",
+      "integration": "Obtain explicit copyright and third-party rights for the precise archive, including the contributing institution."
+    }
+  }
+}

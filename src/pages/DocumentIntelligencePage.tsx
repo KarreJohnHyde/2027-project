@@ -324,7 +324,8 @@ export default function DocumentIntelligencePage() {
               <li>Reference intervals and flags are taken only from the report itself; no population ranges are applied.</li>
               <li>LOINC codes are curated and not yet verified against a licensed LOINC release.</li>
             </ul>
-            <div className="mt-3"><Unavailable compact code="MODEL_NOT_VALIDATED" reason="A secondary biomedical entity model (diseases and chemicals) can add model-derived statements when enabled on the server; they are marked as model inference and have no evaluation on an annotated clinical corpus. Concept-linking, clinical-transformer and radiology-relation extractors are not installed." /></div>
+            <div className="mt-3"><Unavailable compact code="MODEL_NOT_VALIDATED" reason="Secondary readings can add statements when they are enabled on the server: biomedical entity models, and disease names linked to open terminologies. They are marked, never change the rule-based statements, and have not been validated on clinical reports." /></div>
+            <p className="mt-2 text-2xs leading-4 text-ink-3">Concept names: Mondo Disease Ontology (CC BY 4.0), Uberon (CC BY 3.0) and Human Disease Ontology (CC0), filtered for MedTwin.</p>
           </Card>
         </div>
       </div>
@@ -356,7 +357,9 @@ export default function DocumentIntelligencePage() {
                     {[...new Set(members.map((member) => member.section).filter(Boolean))].map((section) => ` · ${section}`).join("")}
                     {` · p.${[...new Set(members.map((member) => pageOf(pageStarts, member.source_span_start ?? member.char_start)))].join(", ")}`}
                   </span>
-                  {statement.extractor_version.startsWith("scispacy:") && <span className="mt-0.5 block"><Badge tone="warning" title="Secondary biomedical entity model">Model inference · unvalidated</Badge></span>}
+                  {statement.extractor_version.startsWith("concepts:")
+                    ? <span className="mt-0.5 block"><Badge tone="warning" title="The phrase matches a published concept name. This is not a diagnosis.">Name match · unvalidated</Badge></span>
+                    : statement.category?.startsWith("MODEL_") && <span className="mt-0.5 block"><Badge tone="warning" title="Secondary model reading">Model inference · unvalidated</Badge></span>}
                 </td>
                 <td><StatusBadge status={statement.negation} /></td>
                 <td><StatusBadge status={statement.certainty} /></td>

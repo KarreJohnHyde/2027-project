@@ -90,3 +90,19 @@ def test_failed_diagnostics_still_publish_the_event_and_hard_exit(tmp_path):
     assert completed.returncode == 1
     failure = json.loads(event.read_text(encoding="utf-8"))
     assert failure["event"] == "MEDTWIN_TRAINER_FATAL_ERROR" and failure["pid"] > 0 and failure["error"] == "RuntimeError"
+
+
+def test_multichannel_trainer_reports_an_unhandled_error_to_its_guard(tmp_path):
+    pytest.importorskip("monai")
+    event = tmp_path / "trainer-fatal.json"
+    # A missing synthetic manifest fails before any data loader, model or device is created.
+    args = [sys.executable, "-m", "ml_training.volumetric_multichannel", "train",
+            "--device", "cpu", "--manifest", str(tmp_path / "absent.json"), "--model-id", "synthetic-check",
+            "--channel-names", "MRI", "--output-dir", str(tmp_path / "run")]
+    completed = subprocess.run(args, cwd=ROOT, env={**os.environ, "MEDTWIN_TRAINER_FATAL_FILE": str(event)},
+                               capture_output=True, timeout=90)
+    assert completed.returncode == 1
+    failure = json.loads(event.read_text(encoding="utf-8"))
+    assert failure["event"] == "MEDTWIN_TRAINER_FATAL_ERROR"
+    assert failure["error"] == "FileNotFoundError"
+    assert not (tmp_path / "run").exists()

@@ -1,0 +1,41 @@
+{
+ "schema": "medtwin.checkpoint-reproduction.v1",
+ "model_id": "mri_hippocampus_segresnet",
+ "checkpoint_sha256": "166d343db00521d194cac06699972a5a171ec71016fd8ba73d24005fff604bbb",
+ "dataset_version": "f7c55f66c67368646b8eeb7885ed8d97c55d4c9d80c1b7c87fae893dcda4af4f",
+ "method": "REPLAY",
+ "initial_state": "SEEDED_RANDOM_INITIALISATION",
+ "code": {
+  "commit": "e376db5e10b0d1f945c305df3618bc70f0665e57",
+  "files_sha256": {
+   "ml_training/volumetric_multichannel.py": "8e519772a6f424c36f66b1d277e520c8bb2e38964d98f1934bf9074f6e6694ee",
+   "ml_training/common.py": "bf96cac42077220f6353ee53eab3315c4e56acfa37776e5d71fb28215a997e12",
+   "ml_training/volumetric.py": "3293fff1fa7ed2ce6b1ad205c68d7e3f5c799994ccedc41b9e161ae841ba4958",
+   "ml_training/volumetric_manifest.py": "59fe2c392f45a06201f1d5c2486c033ae3ce002658deb86799d93f7bb521b4d0",
+   "backend/app/services/volume_inference.py": "a0cafd6f48617d55d7c839b60925cb6951533713bc4ee895f19d1351cc326de5"
+  }
+ },
+ "source_files_sha256": {
+  "manifest.json": "697c4063dedb885cfc3984be679b216ed62fa7c1ba2b20fb04adbb2d9a0e754f"
+ },
+ "rebuilt": {
+  "epochs_compared": 55,
+  "resumed_after_epochs": [
+   4,
+   17
+  ],
+  "stopped_after_selected_epoch": 55
+ },
+ "environment": {
+  "python": "3.12.10",
+  "numpy": "2.5.2",
+  "pandas": "3.1.0",
+  "scikit-learn": "1.9.1",
+  "torch": "2.14.1+cu130",
+  "monai": "1.6.1"
+ },
+ "parameters_compared": 281,
+ "max_absolute_difference": 0.0,
+ "settings_differing": [],
+ "held_out_test_evaluated": false
+}

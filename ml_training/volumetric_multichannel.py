@@ -42,7 +42,7 @@ from torch.utils.data import DataLoader, Dataset, Subset
 
 from ml_training.common import ROOT, bootstrap_ci, environment, git_revision, load_resume, save_resume, set_seed, sha256_file
 from ml_training.training_resume import mark_test_started, refuse_if_test_started, training_run_lock
-from ml_training.volumetric import _metric_for_class
+from ml_training.volumetric import _metric_for_class, deep_supervision_loss
 from ml_training.volumetric_manifest import (
     DEFAULT_REGISTRY,
     build_manifest,
@@ -55,6 +55,11 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.services import volume_inference as serving  # noqa: E402  (the serving preprocessing and inference)
 
 TRAINER_VERSION = serving.MULTICHANNEL_TRAINER
+V9_OPT_IN_DEFAULTS = {"network": "segresnet", "training_protocol": None, "loss": "dice_ce", "modality_dropout": 0.0}
+PROTOCOL_CANDIDATES = {"segresnet_ds": ("uxnet_or_segresnet_ds", "segresnet_ds_dwi_adc_flair_v2", "segresnet_anisotropic_1_25mm"),
+                       "segresnet": ("segresnet_region_hierarchy_brats",)}
+LOSSES = ("dice_ce", "dice_ce_focal_tversky", "dice_ce_region")
+FOCAL_TVERSKY = {"alpha": 0.3, "beta": 0.7, "gamma": 0.75}
 PREPROCESSING_VERSION = "nifti-foreground-crop-channel-zscore-resample-v2"
 MAX_SAMPLING_COORDINATES = 10_000
 # Resume schema 2 continues the uninterrupted patch stream and restores the Python, NumPy, torch and CUDA generators, so
@@ -170,6 +175,13 @@ class Config:
     # Opt-in runtime performance settings (excluded from resume identity so existing checkpoints stay compatible).
     memory_format: str = "contiguous"
     cache_mmap_handles: int = 0
+    # Opt-in V9 settings; at their defaults they stay out of the resume identity, so earlier runs keep resuming.
+    network: str = "segresnet"
+    training_protocol: Path | None = None
+    # dice_ce_focal_tversky adds focal Tversky (FOCAL_TVERSKY; false negatives weigh more) for small lesions.
+    loss: str = "dice_ce"
+    # Training only: per sample, with this probability one randomly chosen input channel is zeroed (its normalised mean).
+    modality_dropout: float = 0.0
 
     def spec(self) -> dict[str, Any]:
         if self.intensity == "ct":
@@ -193,6 +205,13 @@ class Config:
         }
 
     def architecture(self, classes: int) -> dict[str, Any]:
+        if self.network == "segresnet_ds":
+            from ml_training.volumetric import DEEP_SUPERVISION_WEIGHTS
+
+            return {"name": "monai.networks.nets.SegResNetDS", "spatial_dims": 3, "in_channels": len(self.channel_names),
+                    "out_channels": int(classes), "init_filters": int(self.init_filters),
+                    "blocks_down": [int(value) for value in self.blocks_down], "dsdepth": len(DEEP_SUPERVISION_WEIGHTS),
+                    "deep_supervision_weights": list(DEEP_SUPERVISION_WEIGHTS)}
         return {
             "name": "monai.networks.nets.SegResNet",
             "spatial_dims": 3,
@@ -544,7 +563,67 @@ def selection_score(selection: str, macro: float, per_structure: dict[str, float
     raise ValueError(f"Unknown selection criterion {selection!r}; use one of {sorted(SELECTION_CRITERIA)}.")
 
 
+FOCAL_TVERSKY_FLOOR = 1e-6
+
+
+def focal_tversky_loss(logits: torch.Tensor, masks: torch.Tensor, *, alpha: float = FOCAL_TVERSKY["alpha"],
+                       beta: float = FOCAL_TVERSKY["beta"], gamma: float = FOCAL_TVERSKY["gamma"], smooth: float = 1e-5) -> torch.Tensor:
+    """Mean over foreground classes of (1 - Tversky index) ** gamma, pooled over the batch and every voxel."""
+    probs = torch.softmax(logits, dim=1)[:, 1:]
+    onehot = F.one_hot(masks[:, 0].long(), logits.shape[1]).movedim(-1, 1)[:, 1:].to(probs.dtype)
+    dims = (0,) + tuple(range(2, probs.ndim))
+    tp = (probs * onehot).sum(dims)
+    fp = (probs * (1 - onehot)).sum(dims)
+    fn = ((1 - probs) * onehot).sum(dims)
+    index = (tp + smooth) / (tp + alpha * fp + beta * fn + smooth)
+    # gamma < 1 has an infinite derivative at 0; the floor keeps the gradient finite when the index reaches exactly 1.
+    return ((1 - index).clamp(min=FOCAL_TVERSKY_FLOOR) ** gamma).mean()
+
+
+def region_dice_loss(logits: torch.Tensor, masks: torch.Tensor, regions: dict[str, list[int]], smooth: float = 1e-5) -> torch.Tensor:
+    """Mean over the nested regions (e.g. whole tumour, core, enhancing) of 1 - soft Dice, where a region's probability is
+    the sum of its member labels' softmax probabilities; pooled over the batch and every voxel."""
+    probs = torch.softmax(logits, dim=1)
+    labels = masks[:, 0].long()
+    losses = []
+    for members in regions.values():
+        index = torch.as_tensor(sorted(int(member) for member in members), device=logits.device)
+        region_prob = probs.index_select(1, index).sum(1)
+        region_ref = torch.isin(labels, index).to(probs.dtype)
+        intersection = (region_prob * region_ref).sum()
+        losses.append(1 - (2 * intersection + smooth) / (region_prob.sum() + region_ref.sum() + smooth))
+    return torch.stack(losses).mean()
+
+
+def modality_dropout(images: torch.Tensor, probability: float, generator: torch.Generator | None = None) -> torch.Tensor:
+    """Zero one random channel per sample with the given probability (never every channel); returns a new tensor."""
+    if probability <= 0 or images.shape[1] < 2:
+        return images
+    drop = torch.rand(images.shape[0], generator=generator) < probability
+    channel = torch.randint(images.shape[1], (images.shape[0],), generator=generator)
+    out = images.clone()
+    for sample in torch.nonzero(drop).flatten().tolist():
+        out[sample, int(channel[sample])] = 0
+    return out
+
+
 def training_loss(config: Config, classes: int, dev):
+    if config.loss not in LOSSES:
+        raise ValueError("UNSUPPORTED_LOSS:" + config.loss)
+    if config.loss == "dice_ce_region":
+        if not config.regions:
+            raise ValueError("dice_ce_region needs --regions")
+        if any(not members or not all(1 <= int(m) < classes for m in members) for members in config.regions.values()):
+            raise ValueError("dice_ce_region regions must list foreground label ids of this manifest")
+        if config.class_weights is not None:
+            raise ValueError("Class weights are not supported with dice_ce_region")
+        dice_ce = DiceCELoss(to_onehot_y=True, softmax=True, batch=True)
+        return lambda logits, masks: dice_ce(logits, masks) + region_dice_loss(logits, masks, config.regions)
+    if config.loss == "dice_ce_focal_tversky":
+        if config.class_weights is not None:
+            raise ValueError("Class weights are not supported with dice_ce_focal_tversky")
+        dice_ce = DiceCELoss(to_onehot_y=True, softmax=True, batch=True)
+        return lambda logits, masks: dice_ce(logits, masks) + focal_tversky_loss(logits, masks)
     if config.class_weights is None:
         return DiceCELoss(to_onehot_y=True, softmax=True, batch=True)
     weights = np.asarray(config.class_weights, dtype=float)
@@ -557,12 +636,45 @@ def training_loss(config: Config, classes: int, dev):
     return loss
 
 
+# Every Config field is bound to the protocol receipt except these operational ones, which cannot change what is trained or
+# selected: paths (the manifest is bound by its hash), device and loader workers, cache layout, the protocol path itself,
+# the development-only switch (enforced separately) and the synthetic-fixture switch.
+LAUNCH_SETTINGS_UNBOUND = ("manifest_path", "output_dir", "registry_path", "device", "workers", "cache_dir", "cache_mmap_handles",
+                           "memory_format", "training_protocol", "development_only", "allow_synthetic_test_fixture")
+
+
+def launch_settings(config: Config) -> dict[str, Any]:
+    """The settings a V9 protocol receipt pins for a run, as JSON values (tuples become lists)."""
+    import dataclasses
+
+    return {field.name: json.loads(json.dumps(getattr(config, field.name), default=str))
+            for field in dataclasses.fields(config) if field.name not in LAUNCH_SETTINGS_UNBOUND}
+
+
 def run_training(config: Config) -> dict[str, Any]:
     from ml_training.authorization import require_training_authorization
     require_training_authorization(config.model_id,str(config.manifest_path))
     manifest = json.loads(config.manifest_path.read_text(encoding="utf-8"))
     require_training_authorization(config.model_id,manifest.get("dataset_id",""))
     license_gate = enforce_training_license(manifest, config.registry_path, allow_synthetic_test_fixture=config.allow_synthetic_test_fixture)
+    v9_arm = {key: getattr(config, key) for key in V9_OPT_IN_DEFAULTS if key != "training_protocol" and getattr(config, key) != V9_OPT_IN_DEFAULTS[key]}
+    if v9_arm and config.training_protocol is None and not manifest.get("synthetic_test_fixture"):
+        raise ValueError("V9_ARM_REQUIRES_APPROVED_PROTOCOL: " + ", ".join(sorted(v9_arm)) + " need --training-protocol and --development-only")
+    if config.training_protocol is not None:
+        if not config.development_only: raise ValueError("PROTOCOL_RUNS_KEEP_THE_TEST_SPLIT_SEALED: use --development-only")
+        from ml_training import v9_protocol
+
+        license_gate = {**license_gate, "training_protocol": v9_protocol.bind_by_manifest(config.training_protocol,
+            manifest_sha256=sha256_file(config.manifest_path), candidate_names=PROTOCOL_CANDIDATES, architecture=config.network, training=True)}
+        receipt = json.loads(Path(config.training_protocol).read_text(encoding="utf-8")).get("pre_run_receipts") or {}
+        approved = receipt.get("launch_settings")
+        if approved is None:
+            raise ValueError("LAUNCH_SETTINGS_RECEIPT_REQUIRED: the protocol's pre_run_receipts must record launch_settings")
+        actual = launch_settings(config)
+        differ = sorted(key for key in set(approved) | set(actual) if approved.get(key) != actual.get(key))
+        if differ:
+            raise ValueError("LAUNCH_SETTINGS_DIFFER_FROM_RECEIPT: " + ", ".join(differ))
+        license_gate["training_protocol"]["launch_settings"] = actual
     with training_run_lock(config.output_dir):
         return fit_training(config, manifest, license_gate)
 
@@ -612,7 +724,15 @@ def fit_training(config: Config, manifest: dict[str, Any], license_gate: dict[st
     cache_seconds = round(time.monotonic() - started, 1)
 
     channels_last = config.memory_format == "channels_last_3d"
-    network = serving.build_network({"trainer_version": TRAINER_VERSION, "architecture": config.architecture(len(labels))}).to(dev)
+    if config.network == "segresnet_ds":
+        # Built here, not by serving: serving supports SegResNet only and refuses SegResNetDS checkpoints explicitly.
+        from monai.networks.nets import SegResNetDS
+
+        params = config.architecture(len(labels))
+        network = SegResNetDS(spatial_dims=3, init_filters=params["init_filters"], in_channels=params["in_channels"],
+                              out_channels=params["out_channels"], blocks_down=tuple(params["blocks_down"]), dsdepth=params["dsdepth"]).to(dev)
+    else:
+        network = serving.build_network({"trainer_version": TRAINER_VERSION, "architecture": config.architecture(len(labels))}).to(dev)
     if channels_last:
         network = network.to(memory_format=torch.channels_last_3d)
     optimizer = torch.optim.AdamW(network.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
@@ -622,7 +742,8 @@ def fit_training(config: Config, manifest: dict[str, Any], license_gate: dict[st
     # Training state is written after every epoch to output_dir/resume.pt; a rerun with the same settings continues from it.
     # Bound to the manifest's content (splits and cases), not only its path: a regenerated manifest starts fresh.
     identity = {key: (str(value) if isinstance(value, Path) else value) for key, value in asdict(config).items()
-                if key not in ("workers", "device", "cache_dir", "registry_path", "memory_format", "cache_mmap_handles")} | {
+                if key not in ("workers", "device", "cache_dir", "registry_path", "memory_format", "cache_mmap_handles")
+                and not (key in V9_OPT_IN_DEFAULTS and value == V9_OPT_IN_DEFAULTS[key])} | {
         "manifest_sha256": manifest_sha, "dataset_version": manifest["dataset_version"]}
     resumed = load_resume(resume_path, identity)
     if (resumed and int(resumed["epoch"]) == config.epochs and not config.development_only
@@ -733,10 +854,11 @@ def fit_training(config: Config, manifest: dict[str, Any], license_gate: dict[st
             images, masks = next(batches)
             images = images.to(dev, non_blocking=True, memory_format=torch.channels_last_3d) if channels_last else images.to(dev, non_blocking=True)
             masks = masks.to(dev, non_blocking=True)
+            images = modality_dropout(images, config.modality_dropout)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
                 logits = network(images)
-            loss = loss_function(logits.float(), masks)
+            loss = deep_supervision_loss(loss_function, logits, masks)
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(network.parameters(), 12.0)
@@ -749,7 +871,10 @@ def fit_training(config: Config, manifest: dict[str, Any], license_gate: dict[st
         if epoch % config.validate_every == 0 or epoch == config.epochs:
             payload = _payload(config, manifest, network, epoch=epoch, best_epoch=best_epoch, best_score=best_score)
             tick = time.monotonic()
-            results = evaluate(network, payload, splits["val"], root, dev, config.regions, False)
+            results = evaluate(network, payload, splits["val"], root, dev, config.regions, config.lesion_detection)
+            if config.lesion_detection:
+                # Reported for every validated epoch; selection still uses the Dice-based criterion below.
+                record["validation_lesion_detection"] = summarise(results, labels, {}, config.seed)["metrics"].get("lesion_detection")
             macro = [case["macro_foreground_dice"] for case in results if case["macro_foreground_dice"] is not None]
             macro_score = float(np.mean(macro)) if macro else -1.0
             record.update({"validation_mean_case_macro_dice": macro_score, "validation_seconds": round(time.monotonic() - tick, 1)})
@@ -935,7 +1060,9 @@ def _config(args: argparse.Namespace, *, synthetic: bool = False) -> Config:
         volume_semantics=args.volume_semantics, allow_synthetic_test_fixture=synthetic, intensity=getattr(args, "intensity", "mr"),
         class_weights=None if args.class_weights is None else tuple(args.class_weights), development_only=args.development_only,
         selection=args.selection, memory_format=getattr(args, "memory_format", "contiguous"),
-        cache_mmap_handles=getattr(args, "cache_mmap_handles", 0))
+        cache_mmap_handles=getattr(args, "cache_mmap_handles", 0), network=getattr(args, "network", "segresnet"),
+        training_protocol=getattr(args, "training_protocol", None), loss=getattr(args, "loss", "dice_ce"),
+        modality_dropout=getattr(args, "modality_dropout", 0.0))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -981,6 +1108,14 @@ def main(argv: list[str] | None = None) -> int:
                        help="Opt-in 3-D tensor memory format (channels_last_3d accelerates oneDNN CPU 3-D convolutions)")
     train.add_argument("--cache-mmap-handles", type=int, default=0,
                        help="Opt-in bounded LRU cache size for PatchStream read-only mmap handles (0 keeps per-sample open)")
+    train.add_argument("--network", choices=("segresnet", "segresnet_ds"), default="segresnet",
+                       help="segresnet_ds: MONAI SegResNetDS with deep supervision (development only; serving refuses it)")
+    train.add_argument("--training-protocol", type=Path, help="Registered V9 training protocol; training needs its recorded run approval")
+    train.add_argument("--loss", choices=LOSSES, default="dice_ce",
+                       help="dice_ce_focal_tversky: Dice-CE plus focal Tversky (alpha 0.3, beta 0.7, gamma 0.75) for small lesions; "
+                            "dice_ce_region: Dice-CE plus soft Dice over the nested --regions")
+    train.add_argument("--modality-dropout", type=float, default=0.0,
+                       help="Training only: probability per sample of zeroing one random input channel")
     train.add_argument("--volume-semantics", default="Predicted voxel count x header voxel volume for this upload. Research output, not a clinical measurement.")
     envelope = sub.add_parser("envelope")
     envelope.add_argument("--run-dir", type=Path, required=True)
@@ -1022,4 +1157,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from ml_training.process_exit import run
+
+    run(main)

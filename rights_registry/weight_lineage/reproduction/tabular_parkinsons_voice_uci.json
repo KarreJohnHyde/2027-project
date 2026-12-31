@@ -1,0 +1,45 @@
+{
+ "schema": "medtwin.checkpoint-reproduction.v1",
+ "model_id": "tabular_parkinsons_voice_uci",
+ "checkpoint_sha256": "35b30eae472ff5cf38d71c62098537881cf1f55fa5770d1aa69bf98ae450667e",
+ "dataset_version": "f32af9fed7d8eca702d4a5495592638f788cca04683a36bcd8320f5c610b4c2c",
+ "method": "REFIT",
+ "initial_state": "NEW_ESTIMATOR",
+ "code": {
+  "commit": "c64fe16ff068c17f2d0f6284b27ffd2e0e9474fc",
+  "files_sha256": {
+   "ml_training/tabular.py": "746833cfc5ed5b3d30f41ec498b8dd3b51300a1d42baadf5bd1d85d42c4017f4"
+  }
+ },
+ "source_files_sha256": {
+  "uci-174-parkinsons.zip": "9baccfbcdac15d6d9347b37c2a352fb31d65c52e367df5a47d7543a55c75b0ab"
+ },
+ "rebuilt": {
+  "validation_auroc": {
+   "logistic_C0.01": 0.5789473684210527,
+   "logistic_C0.1": 0.6228070175438596,
+   "logistic_C1.0": 0.6754385964912281,
+   "logistic_C10.0": 0.5087719298245614,
+   "gradient_boosting_depth3_lr0.05": 0.5175438596491228,
+   "gradient_boosting_depth3_lr0.1": 0.543859649122807,
+   "gradient_boosting_depthNone_lr0.05": 0.5,
+   "gradient_boosting_depthNone_lr0.1": 0.5877192982456141
+  },
+  "rows_fitted": {
+   "train": 145,
+   "val": 25
+  }
+ },
+ "environment": {
+  "python": "3.12.10",
+  "numpy": "2.5.2",
+  "pandas": "3.1.0",
+  "scikit-learn": "1.9.1",
+  "torch": "2.14.1+cu130",
+  "monai": "1.6.1"
+ },
+ "parameters_compared": 135,
+ "max_absolute_difference": 0.0,
+ "settings_differing": [],
+ "held_out_test_evaluated": false
+}

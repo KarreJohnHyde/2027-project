@@ -1,0 +1,23 @@
+{
+ "schema": "medtwin.weight-lineage-record.v2",
+ "model_id": "tabular_hypothyroid_uci",
+ "checkpoint_sha256": "3307517d37747acafc8cbcb40071b501f1ad4cdde98dbf9bcda9eb8f390bdf54",
+ "dataset_version": "f040f2ae73b4515ba31378d0539a814ed0da9aec4f5cc4d6af69605448905b1d",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "CHECKPOINT_REPRODUCED_FROM_REGISTERED_DATA",
+ "reproduction": {
+  "path": "rights_registry/weight_lineage/reproduction/tabular_hypothyroid_uci.json",
+  "sha256": "48951e7f759cf7a691b5f69c7154848884cb255ccb318f427fb3385c6d9843bc"
+ },
+ "framework": "scikit-learn (gradient)",
+ "checkpoint_verified_on": "2026-12-15",
+ "run": {
+  "folder": "tabular_hypothyroid_uci-20261114T071535Z",
+  "record_file": "config.json",
+  "record_sha256": "f73b2a9944cdd0a3d1c9d7d69ab0828403a6e7a14332da8075bce8badb8cc302",
+  "git_commit": "111aa5324ce361ea2df782f5dd87b5201e34df59",
+  "working_tree_clean": false,
+  "resumed_from_epoch": null
+ }
+}

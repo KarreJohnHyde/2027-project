@@ -14,12 +14,11 @@ The input must contain recognisable frontal chest anatomy: both lungs found, eac
 of the image; otherwise nothing is scored. Grad-CAM attention for the top findings is summarised
 by lung zone (each lung's height in thirds): where a score depends on, not a lesion outline. The
 case evidence graph aligns eligible same-examination reports with the saved scores. Weights are
-never downloaded while serving (scripts/fetch_cxr_weights.py fetches them once).
+verified by digest before loading. Acquisition of this historical bundle is on hold.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import threading
 import time
@@ -42,6 +41,7 @@ from app.models.entities import (
     UploadedFile,
     User,
 )
+from app.services.cxr_weights import WEIGHT_FILES, WEIGHT_SHA256, checkpoint_sha256
 from app.services import upload_store
 from app.services.audit_service import log_audit_event
 from app.services.calibration_artifacts import audit_details, confidence_contract
@@ -51,17 +51,6 @@ MODEL_ID = "cxr_torchxrayvision_densenet121"
 DISPLAY_NAME = "Chest radiograph findings, 18 labels (TorchXRayVision DenseNet-121, third-party)"
 OUTPUT_STATUS = "RESEARCH_ONLY_THIRD_PARTY_PRETRAINED_NOT_EVALUATED_LOCALLY"
 WEIGHTS_DIR = PROJECT_ROOT / "artifacts" / "third_party" / "torchxrayvision"
-WEIGHT_FILES = {
-    "classifier": "nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt",
-    "anatomy": "pspnet_chestxray_best_model_4.pth",
-    "autoencoder": "nihpcrsnamimic_ch-resnet101-2-ae-test2-elastic-e250.pt",
-}
-# SHA-256 of the files fetched from the publisher's release (github.com/mlmed/torchxrayvision, tag v1).
-WEIGHT_SHA256 = {
-    "classifier": "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899",
-    "anatomy": "019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc",
-    "autoencoder": "877ded430383a2bbce756737b316d76de42defed3079eebf2cce305f7be34df9",
-}
 PUBLISHER = {
     "library": "TorchXRayVision 1.5.7 (Apache-2.0)",
     "citation": "Cohen JP, Viviano JD, Bertin P, et al. TorchXRayVision: A library of chest X-ray datasets and models. MIDL 2022.",
@@ -128,7 +117,7 @@ def availability() -> dict[str, Any]:
         return {"available": False, "status": "DEPENDENCY_MISSING", "reason": "torchxrayvision is not installed."}
     missing = [name for name in WEIGHT_FILES.values() if not (WEIGHTS_DIR / name).is_file()]
     if missing:
-        return {"available": False, "status": "WEIGHTS_MISSING", "reason": "Run scripts/fetch_cxr_weights.py to fetch the publisher's weights.", "missing": missing}
+        return {"available": False, "status": "WEIGHTS_MISSING", "reason": "The historical chest X-ray bundle is incomplete. Acquisition requires verified upstream rights.", "missing": missing}
     return {"available": True, "status": "READY_UNVALIDATED"}
 
 
@@ -156,7 +145,7 @@ def _models():
     if not state["available"]:
         raise CxrUnavailable(state["reason"])
     for role, name in WEIGHT_FILES.items():
-        digest = hashlib.sha256((WEIGHTS_DIR / name).read_bytes()).hexdigest()
+        digest = checkpoint_sha256(WEIGHTS_DIR / name)
         if digest != WEIGHT_SHA256[role]:
             raise CxrUnavailable(f"The {role} weights do not match their recorded SHA-256.")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

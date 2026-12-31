@@ -47,6 +47,14 @@ def test_harness_runs_pytest_from_the_repository_root_when_started_elsewhere(tmp
     assert record["all_passed"] is True and Path(step["log"]).is_file()
 
 
+def test_harness_hides_the_gpu_from_the_regression_suite(tmp_path, monkeypatch):
+    """Serving picks CUDA whenever it is visible, so CPU assertions failed when a GPU was present (11 December 2026)."""
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    completed, record = run_harness(tmp_path, f"{PROBES}/probe_cpu_only.py")
+    step = record["steps"][0] if isinstance(record["steps"], list) else record["steps"]
+    assert completed.returncode == 0, completed.stdout[-3000:]
+    assert step["pytest_counts"]["passed"] == 1
+
 def test_a_failing_synthetic_step_is_reported_as_failure(tmp_path):
     completed, record = run_harness(tmp_path, f"{PROBES}/probe_synthetic_failure.py")
     step = record["steps"][0] if isinstance(record["steps"], list) else record["steps"]

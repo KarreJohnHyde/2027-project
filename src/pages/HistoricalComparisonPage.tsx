@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { GitCompareArrows } from "lucide-react";
 import { Button, Card, EmptyState, ErrorBlock, Field, PageHeader, SelectInput, SourceExcerpt, StatusBadge, Table, Unavailable } from "../components/ui";
 import { api, type LongitudinalComparisonResponse } from "../services/api";
@@ -29,20 +29,31 @@ function Comparison() {
   const [busy, setBusy] = useState(false);
   const [samePatient, setSamePatient] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const selectionRevision = useRef(0);
   const prior = exams.find((exam) => exam.id === priorId);
   const current = exams.find((exam) => exam.id === currentId);
   const chronological = Boolean(prior && current && prior.id !== current.id && prior.exam_date < current.exam_date);
 
+  function clearComparison() {
+    selectionRevision.current += 1;
+    setResult(null);
+    setError(null);
+  }
+
   async function compare() {
-    if (!priorId || !currentId || !samePatient) return;
+    if (!priorId || !currentId || !chronological || !samePatient || busy) return;
+    const revision = selectionRevision.current;
     setBusy(true);
     setError(null);
     try {
-      setResult(await api.compareExaminations<LongitudinalComparisonResponse>(selected.id, priorId, currentId, samePatient));
-      await loadEvidence();
+      const comparison = await api.compareExaminations<LongitudinalComparisonResponse>(selected.id, priorId, currentId, samePatient);
+      if (revision === selectionRevision.current) setResult(comparison);
+      if (useWorkspace.getState().caseId === selected.id) await loadEvidence();
     } catch (requestError) {
-      setResult(null);
-      setError(errorMessage(requestError));
+      if (revision === selectionRevision.current) {
+        setResult(null);
+        setError(errorMessage(requestError));
+      }
     } finally {
       setBusy(false);
     }
@@ -60,16 +71,16 @@ function Comparison() {
         ) : (
           <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr_auto] lg:items-end">
             <Field label="Prior examination">
-              <SelectInput value={priorId ?? ""} onChange={(event) => { setPriorId(Number(event.target.value)); setSamePatient(false); setResult(null); }}>{exams.map((exam) => <option key={exam.id} value={exam.id}>{formatDate(exam.exam_date)} · {humanize(exam.modality)}</option>)}</SelectInput>
+              <SelectInput value={priorId ?? ""} onChange={(event) => { setPriorId(Number(event.target.value)); setSamePatient(false); clearComparison(); }}>{exams.map((exam) => <option key={exam.id} value={exam.id}>{formatDate(exam.exam_date)} · {humanize(exam.modality)}</option>)}</SelectInput>
             </Field>
             <GitCompareArrows aria-hidden size={17} className="mb-2.5 hidden text-ink-3 lg:block" />
             <Field label="Current examination">
-              <SelectInput value={currentId ?? ""} onChange={(event) => { setCurrentId(Number(event.target.value)); setSamePatient(false); setResult(null); }}>{exams.map((exam) => <option key={exam.id} value={exam.id}>{formatDate(exam.exam_date)} · {humanize(exam.modality)}</option>)}</SelectInput>
+              <SelectInput value={currentId ?? ""} onChange={(event) => { setCurrentId(Number(event.target.value)); setSamePatient(false); clearComparison(); }}>{exams.map((exam) => <option key={exam.id} value={exam.id}>{formatDate(exam.exam_date)} · {humanize(exam.modality)}</option>)}</SelectInput>
             </Field>
             <Button variant="primary" icon={GitCompareArrows} loading={busy} disabled={!chronological || !samePatient} onClick={() => void compare()}>Compare</Button>
           </div>
         )}
-        {exams.length >= 2 && <label className="mt-3 flex items-start gap-2 text-xs text-ink-2"><input type="checkbox" checked={samePatient} onChange={(event) => { setSamePatient(event.target.checked); setResult(null); }} />I checked the source identity: these two examinations belong to the same patient.</label>}
+        {exams.length >= 2 && <label className="mt-3 flex items-start gap-2 text-xs text-ink-2"><input type="checkbox" checked={samePatient} onChange={(event) => { setSamePatient(event.target.checked); clearComparison(); }} />I checked the source identity: these two examinations belong to the same patient.</label>}
         {exams.length >= 2 && !chronological && <p className="mt-3 text-xs text-warning-text">Choose two distinct examinations with the prior date earlier than the current date.</p>}
         {error && <div className="mt-3"><ErrorBlock message={error} /></div>}
         {result && <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-2"><StatusBadge status={result.status} /> {result.reason}{intervalDays !== null && <span className="text-ink-3">Interval {intervalDays} days.</span>}</p>}

@@ -50,6 +50,12 @@ from ml_training.volumetric_manifest import (
 
 
 TRAINER_VERSION = "volumetric-monai-unet-v1"
+# Serving dispatches on trainer_version; it does not know this one yet, so it refuses such checkpoints explicitly.
+SEGRESNET_DS_TRAINER_VERSION = "volumetric-monai-segresnetds-v1"
+ARCHITECTURES = ("unet", "segresnet_ds")
+DEEP_SUPERVISION_WEIGHTS = (1.0, 0.5, 0.25)
+# V9 protocol candidate names each architecture may run as.
+PROTOCOL_CANDIDATES = {"segresnet_ds": ("uxnet_or_segresnet_ds",), "unet": ()}
 PREPROCESSING_VERSION = "nifti-native-grid-nonzero-zscore-v1"
 
 
@@ -74,6 +80,10 @@ class TrainConfig:
     torch_threads: int | None = None
     allow_synthetic_test_fixture: bool = False
     preprocessing: str = PREPROCESSING_VERSION
+    architecture: str = "unet"
+    training_protocol: Path | None = None
+    # False keeps the test split sealed: no test case is loaded, predicted or scored. Protocol runs require False.
+    evaluate_test: bool = True
 
 
 def _resolve_device(requested: str) -> torch.device:
@@ -184,7 +194,14 @@ class PatchDataset(Dataset):
         return torch.from_numpy(image[None]), torch.from_numpy(mask[None])
 
 
-def _build_model(classes: int, channels: Sequence[int]) -> UNet:
+def _build_model(classes: int, channels: Sequence[int], architecture: str = "unet") -> torch.nn.Module:
+    if architecture == "segresnet_ds":
+        from monai.networks.nets import SegResNetDS
+
+        return SegResNetDS(spatial_dims=3, init_filters=int(channels[0]), in_channels=1, out_channels=classes,
+                           blocks_down=(1, 2, 2, 4)[: len(channels)], dsdepth=len(DEEP_SUPERVISION_WEIGHTS))
+    if architecture != "unet":
+        raise ValueError("UNSUPPORTED_VOLUMETRIC_ARCHITECTURE:" + architecture)
     strides = tuple(2 for _ in range(len(channels) - 1))
     return UNet(
         spatial_dims=3,
@@ -291,7 +308,8 @@ def evaluate_cases(
             from ml_training.segmentation_metrics import surface_metrics
             if image_nii.header.get_xyzt_units()[0] == "mm":
                 for label in labels[1:]:
-                    class_metrics[str(label["id"])].update(surface_metrics(prediction, reference, int(label["id"]), image_nii.affine))
+                    class_metrics[str(label["id"])].update(surface_metrics(prediction, reference, int(label["id"]), image_nii.affine,
+                                                                              image_nii.header.get_zooms()[:3]))
             else:
                 for values in class_metrics.values():
                     values.update(hd95_mm=None, average_surface_distance_mm=None, surface_metric_status="UNAVAILABLE_UNDECLARED_MM_UNITS")
@@ -326,6 +344,30 @@ def evaluate_cases(
     return result
 
 
+def deep_supervision_loss(loss_function, outputs, masks: torch.Tensor) -> torch.Tensor:
+    """One tensor: the plain loss. A list (SegResNetDS in training mode): weighted loss over every output, each against
+    the masks resampled (nearest) to that output's grid; the weights are normalised to sum to one."""
+    if isinstance(outputs, torch.Tensor):
+        return loss_function(outputs.float(), masks)
+    weights = DEEP_SUPERVISION_WEIGHTS[: len(outputs)]
+    total = 0.0
+    for weight, output in zip(weights, outputs):
+        target = masks if output.shape[2:] == masks.shape[2:] else torch.nn.functional.interpolate(
+            masks.float(), size=output.shape[2:], mode="nearest").to(masks.dtype)
+        total = total + weight * loss_function(output.float(), target)
+    return total / sum(weights)
+
+
+def _architecture_record(manifest: dict[str, Any], config: "TrainConfig") -> dict[str, Any]:
+    if config.architecture == "segresnet_ds":
+        return {"name": "monai.networks.nets.SegResNetDS", "spatial_dims": 3, "in_channels": 1,
+                "out_channels": len(manifest["labels"]), "init_filters": int(config.channels[0]),
+                "blocks_down": list((1, 2, 2, 4)[: len(config.channels)]), "dsdepth": len(DEEP_SUPERVISION_WEIGHTS),
+                "deep_supervision_weights": list(DEEP_SUPERVISION_WEIGHTS)}
+    return {"name": "monai.networks.nets.UNet", "spatial_dims": 3, "in_channels": 1, "out_channels": len(manifest["labels"]),
+            "channels": list(config.channels), "strides": [2] * (len(config.channels) - 1), "num_res_units": 1}
+
+
 def _checkpoint_payload(
     *,
     model: torch.nn.Module,
@@ -341,7 +383,7 @@ def _checkpoint_payload(
     return {
         "run_id": run_id,
         "kind": "volumetric_semantic_segmenter",
-        "trainer_version": TRAINER_VERSION,
+        "trainer_version": SEGRESNET_DS_TRAINER_VERSION if config.architecture == "segresnet_ds" else TRAINER_VERSION,
         "epoch": epoch,
         "best_epoch": best_epoch,
         "best_validation_mean_case_dice": best_score,
@@ -352,15 +394,7 @@ def _checkpoint_payload(
         "dataset_version": manifest["dataset_version"],
         "manifest_sha256": sha256_file(config.manifest_path),
         "labels": manifest["labels"],
-        "architecture": {
-            "name": "monai.networks.nets.UNet",
-            "spatial_dims": 3,
-            "in_channels": 1,
-            "out_channels": len(manifest["labels"]),
-            "channels": list(config.channels),
-            "strides": [2] * (len(config.channels) - 1),
-            "num_res_units": 1,
-        },
+        "architecture": _architecture_record(manifest, config),
         "preprocessing_version": config.preprocessing,
         "patch_size": list(config.patch_size),
         "seed": config.seed,
@@ -388,12 +422,26 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
     )
     if config.preprocessing not in {PREPROCESSING_VERSION, "ct-window-resample-v1"}:
         raise ValueError("Unsupported preprocessing profile")
+    if config.architecture != "unet" and config.training_protocol is None and not manifest.get("synthetic_test_fixture"):
+        raise ValueError("V9_ARM_REQUIRES_APPROVED_PROTOCOL: --architecture " + config.architecture
+                         + " needs --training-protocol and --sealed-test")
+    training_protocol = None
+    if config.training_protocol is not None:
+        if config.evaluate_test: raise ValueError("PROTOCOL_RUNS_KEEP_THE_TEST_SPLIT_SEALED: use --sealed-test")
+        from ml_training import v9_protocol
+
+        training_protocol = v9_protocol.bind_by_manifest(config.training_protocol, manifest_sha256=sha256_file(config.manifest_path),
+            candidate_names=PROTOCOL_CANDIDATES, architecture=config.architecture, training=True)
+    # A sealed run opens no test file: neither headers nor voxels.
+    opened = frozenset(("train", "val", "test") if config.evaluate_test else ("train", "val"))
     if config.preprocessing == "ct-window-resample-v1":
         for case in manifest["cases"]:
+            if case["split"] not in opened:
+                continue
             header = nib.load(str(Path(manifest["dataset_root"]) / case["image_path"])).header
             if header.get_xyzt_units()[0] != "mm" or len(case["shape"]) != 3:
                 raise ValueError("CT preprocessing requires explicit 3D millimetre geometry")
-    validation = validate_manifest(manifest, verify_hashes=True)
+    validation = validate_manifest(manifest, verify_hashes=True, inspect_splits=opened)
 
     if config.epochs < 1 or config.batch_size < 1 or config.patches_per_case < 1:
         raise ValueError("epochs, batch_size and patches_per_case must be positive")
@@ -402,6 +450,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
     divisor = 2 ** (len(config.channels) - 1)
     if any(size < divisor or size % divisor for size in config.patch_size):
         raise ValueError(f"Every patch dimension must be a positive multiple of {divisor}.")
+
 
     dev = _resolve_device(config.device)
     amp_effective = bool(config.amp and dev.type == "cuda")
@@ -419,7 +468,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
 
     root = Path(manifest["dataset_root"])
     splits = {split: [case for case in manifest["cases"] if case["split"] == split] for split in ("train", "val", "test")}
-    model = _build_model(len(manifest["labels"]), config.channels).to(dev)
+    model = _build_model(len(manifest["labels"]), config.channels, config.architecture).to(dev)
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
     loss_function = DiceCELoss(to_onehot_y=True, softmax=True)
     scaler = torch.amp.GradScaler("cuda", enabled=amp_effective)
@@ -474,7 +523,9 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
         "execution_status": "RUNNING",
         "run_id": run_id,
         "prior_execution_sha256": prior_execution_sha256,
-        "trainer_version": TRAINER_VERSION,
+        "trainer_version": SEGRESNET_DS_TRAINER_VERSION if config.architecture == "segresnet_ds" else TRAINER_VERSION,
+        "architecture": _architecture_record(manifest, config),
+        "training_protocol": training_protocol,
         "manifest_path": str(config.manifest_path.resolve()),
         "manifest_sha256": sha256_file(config.manifest_path),
         "dataset_id": manifest["dataset_id"],
@@ -550,7 +601,7 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
             masks = masks.to(dev, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp_effective):
-                loss = loss_function(model(images).float(), masks)
+                loss = deep_supervision_loss(loss_function, model(images), masks)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
@@ -595,8 +646,8 @@ def run_training(config: TrainConfig) -> dict[str, Any]:
         execution_path.write_text(json.dumps(execution, indent=2) + "\n", encoding="utf-8")
 
     model.load_state_dict(best_state)
-    prediction_dir = config.output_dir / "held_out_predictions" if config.save_predictions else None
-    held_out = evaluate_cases(
+    prediction_dir = config.output_dir / "held_out_predictions" if config.save_predictions and config.evaluate_test else None
+    held_out = {"status": "SEALED_NOT_OPENED", "case_count": len(splits["test"])} if not config.evaluate_test else evaluate_cases(
         model,
         splits["test"],
         root,
@@ -703,6 +754,9 @@ def _training_config_from_args(args: argparse.Namespace, *, synthetic: bool = Fa
         torch_threads=args.torch_threads,
         allow_synthetic_test_fixture=synthetic,
         preprocessing=getattr(args, "preprocessing", PREPROCESSING_VERSION),
+        architecture=getattr(args, "architecture", "unet"),
+        training_protocol=getattr(args, "training_protocol", None),
+        evaluate_test=not getattr(args, "sealed_test", False),
     )
 
 
@@ -717,6 +771,10 @@ def _add_training_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--weight-decay", type=float, default=1e-5)
     parser.add_argument("--patch-size", type=int, nargs=3, default=(96, 96, 32), metavar=("X", "Y", "Z"))
     parser.add_argument("--channels", type=int, nargs="+", default=(16, 32, 64, 128))
+    parser.add_argument("--architecture", choices=ARCHITECTURES, default="unet",
+                        help="segresnet_ds: MONAI SegResNetDS with deep supervision (first --channels value = initial filters)")
+    parser.add_argument("--training-protocol", type=Path, help="Registered V9 training protocol; training needs its recorded run approval")
+    parser.add_argument("--sealed-test", action="store_true", help="Never load, predict or score the test split (required with --training-protocol)")
     parser.add_argument("--patches-per-case", type=int, default=2)
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--seed", type=int, default=20261024)

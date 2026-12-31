@@ -1,0 +1,23 @@
+{
+ "schema": "medtwin.weight-lineage-record.v2",
+ "model_id": "tabular_breast_fna_uci",
+ "checkpoint_sha256": "49fdb2adbfa5b076e176b8d6ea4a4ff298d4ad37584b9263121002964d6edd3a",
+ "dataset_version": "698f9064cb3927973dd96ee9f3950e3103f64ff87b0e84898a09b567e792fd02",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "CHECKPOINT_REPRODUCED_FROM_REGISTERED_DATA",
+ "reproduction": {
+  "path": "rights_registry/weight_lineage/reproduction/tabular_breast_fna_uci.json",
+  "sha256": "e02820c734aaf35045fa16f1b3c07dd7ba031249258ebd160b642977ed530678"
+ },
+ "framework": "scikit-learn (logistic)",
+ "checkpoint_verified_on": "2026-12-15",
+ "run": {
+  "folder": "tabular_breast_fna_uci-20261114T071339Z",
+  "record_file": "config.json",
+  "record_sha256": "12ee9d898a25b361c510a9c4f77a7889d90ae51655f859fc92b1d80f397b5dd3",
+  "git_commit": "111aa5324ce361ea2df782f5dd87b5201e34df59",
+  "working_tree_clean": false,
+  "resumed_from_epoch": null
+ }
+}

@@ -34,6 +34,7 @@ os.environ["MEDTWIN_STORAGE_ENCRYPTION"] = "off"
 os.environ["MEDTWIN_SCISPACY"] = "off"
 os.environ["MEDTWIN_CLINICAL_NLP"] = "off"
 os.environ["MEDTWIN_RADGRAPH"] = "off"
+os.environ["MEDTWIN_CONCEPT_LINKER"] = "off"  # its index is a local file; tests that need one build it
 os.environ.pop("MEDTWIN_STORAGE_KEY_FILE", None)
 os.environ.pop("MEDTWIN_STORAGE_KEYS", None)
 

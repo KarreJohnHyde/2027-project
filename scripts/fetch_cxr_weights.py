@@ -1,37 +1,44 @@
-"""Fetch the TorchXRayVision chest-radiograph weights MedTwin's research chest X-ray model uses.
-
-Downloads, once, from the library's GitHub release (github.com/mlmed/torchxrayvision, tag v1)
-into artifacts/third_party/torchxrayvision (not in Git), then prints each file's SHA-256 for
-model_registry/models.json. MedTwin never downloads weights while serving: without these
-files the model reports WEIGHTS_MISSING.
-
-  .venv\\Scripts\\python.exe scripts\\fetch_cxr_weights.py
-"""
-
+"""Verify existing TorchXRayVision v1 weights without loading them. Acquisition is on hold."""
 from __future__ import annotations
 
-import hashlib
+import argparse
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.services.cxr_research import WEIGHTS_DIR, WEIGHT_FILES  # noqa: E402
+from app.services.cxr_weights import WEIGHT_FILES, WEIGHT_SHA256, checkpoint_sha256  # noqa: E402
 
 
-def main() -> None:
-    import torchxrayvision as xrv
-
-    WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
-    cache = str(WEIGHTS_DIR)
-    xrv.models.DenseNet(weights="densenet121-res224-all", cache_dir=cache)
-    xrv.baseline_models.chestx_det.PSPNet(cache_dir=cache)
-    xrv.autoencoders.ResNetAE(weights="101-elastic", cache_dir=cache)
+def verify(directory: Path) -> dict:
+    files = {}
     for role, name in WEIGHT_FILES.items():
-        path = WEIGHTS_DIR / name
-        print(f"{role}: {name} {path.stat().st_size} bytes sha256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
+        try:
+            actual = checkpoint_sha256(directory / name)
+            status = "MATCH" if actual == WEIGHT_SHA256[role] else "MISMATCH"
+        except FileNotFoundError:
+            actual, status = None, "MISSING"
+        except OSError:
+            actual, status = None, "UNREADABLE"
+        files[role] = {"filename": name, "sha256": actual, "expected": WEIGHT_SHA256[role], "status": status}
+    return {"files": files, "integrity_verified": all(f["status"] == "MATCH" for f in files.values()),
+            "strict_open_acquisition": "BLOCKED_UPSTREAM_RIGHTS"}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--weights-dir", type=Path, default=ROOT / "artifacts/third_party/torchxrayvision")
+    parser.add_argument("--verify-only", action="store_true", help="Return success only if all three local hashes match.")
+    args = parser.parse_args(argv)
+    result = verify(args.weights_dir)
+    print(json.dumps(result, indent=2))
+    if args.verify_only:
+        return 0 if result["integrity_verified"] else 1
+    print("Acquisition blocked. See docs/validation/CHEST_RADIOGRAPH_RESEARCH_MODEL.md for the lineage review.", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

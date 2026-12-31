@@ -1,4 +1,132 @@
-# Latest handoff · 26 November 2026
+# Latest handoff · 11 December 2026
+
+## Codex branch integrated, lineage, cleanup and V9 proposals · 11 December 2026, updated 15 December
+
+**State.** `feature/medtwin-2-integration` is at `97d2e4080e` (not pushed): Codex's 21 reviewed open-resource commits,
+Claude Code's fixes, 12 lineage records, the cleanup results and two V9 proposals. Codex's uncommitted 4 December ledger
+section in this checkout is still uncommitted and byte-identical. The GPU queue is paused (stop file, no runnable
+launcher); no trainer is running.
+
+**Results.** Strict open release: 40 blocking findings (was 52): 29 model lineage, 10 unverified datasets, and the
+missing release manifest. Full suites at `ce12e9ae80`: 3,992 passed, 3 failed (two harness-environment, one privacy
+finding, fixed), 378 skipped. Post-integration suites at `c0f4762282`: 4,028 passed, 0 failed, 377 skipped, each skip [classified](../validation/SKIP_CLASSIFICATION_c0f4762282.csv). Cleanup: 3.14 GB reclaimed on
+D: (9.1 GB free). Hippocampus V9: validation Dice 0.8788, not qualified.
+
+**Waiting on the owner.** The [replacement GPU queue](V9_REPLACEMENT_GPU_QUEUE_PROPOSAL_2026-12-11.md): approve glioma
+and the hippocampus amendment (about 11 GPU hours), where glioma's 9.2 GB cache may live, whether to write from-scratch
+amendments for the ImageNet- and COCO-initialized protocols, and ARCADE's validation halves.
+
+**Next for Claude Code.** Run WO-REV-20261211-01 (Codex read-only review of the ten fix commits). Then: wire
+`scripts/verify_protocol_code_hashes.py` into launchers once the queue is approved; lineage evidence for the remaining
+networks (those checked so far, including PTB-XL, MIT-BIH, HC18 and the registered glioma run, were trained from
+uncommitted trees, so they need another basis or retraining at a clean commit); Q-13
+(MedCAT example pack and TorchXRayVision weights, both rights-blocked); a line-by-line review of Codex's registration,
+mesh and viewer changes.
+
+## Open-resource implementation continuation · 11 December 2026
+
+Owner decisions D1–D3 are recorded in the [acceptance report](../open-resources/MEDTWIN_FINAL_ACCEPTANCE.md). Codex committed the verified work on codex/open-resource-implementation-20261211. The original queue is archived, its recovery hold is present and ISLES stopped after checking its epoch-5 resume state. PostgreSQL, browser and scripts evidence is recorded in the report. Claude Code’s independent review is pending. The earlier queue and resource counts below are historical.
+
+## Open-resource audit · 11 December 2026
+
+**Last successful operation (about 18:20 IST):** strict open-resource audit committed (`c758831ba1`). The GPU queue was not touched: ISLES started at 17:57 after hippocampus finished.
+
+- **Audit:** `python -m scripts.open_resource_audit write|check|validate-release`. 7 of 83 datasets verified open with hash-bound publisher evidence (HC18, FETAL_PLANES_DB, ARCADE, PAD-UFES-20, PTB-XL, GastroVision, MIT-BIH); 11 quarantined, including ISLES 2022, whose data usage policy forbids redistribution; 0 of 47 models have open lineage, mostly because starting weights are unrecorded or ImageNet-derived. [Migration report](../open-resources/MEDTWIN_OPEN_RESOURCE_MIGRATION_REPORT.md)
+- **Owner decisions open:** D1, whether the four unstarted V9 runs on quarantined data (Kvasir, ACDC, EchoNet, MURA; 16.5 estimated GPU hours) stay in the queue as research-only runs; D2, whether ImageNet, COCO or Kinetics weights may seed open-release models; D3, whether CC BY 3.0 joins the allowed licences. Until D1 is answered the queue keeps its approved order.
+- **Q-04:** run r16 (9 December) passed the full backend suite on PostgreSQL on `29109a9df2`: 3,033 tests, 0 failures, 7 skips. Two skips (MedCAT example pack, TorchXRayVision weights) are outside the private gate's permitted list. The run used directory junctions to private folders; all six were removed today, targets intact, and all 37 canonical checkpoint hashes match.
+- **Next:** UCI licence evidence (published on HTML pages only), MSD archive checksums, `validate-release` in the private validation gate, then the Kaggle and GitHub open-resource searches once disk D: has room (6.4 GB free).
+
+## V9 GPU program · 11 December 2026
+
+**Last successful operation (about 18:00 IST):** MURA study trainer committed (`f5023708f0`); queue running HC18 `convnext_tiny_unetpp` after `resnet34_unet` finished (validation Dice 0.9788).
+
+- **Queue:** `artifacts/training/resumable/v9_gpu_queue.txt`, run by `scripts/ops/run_gpu_queue.ps1` strictly one launcher at a time. Since `ec66250e37` and `0a5ff81f61` the runner holds a machine-wide lock file, waits while any trainer or `gpu_guard` process is alive, re-reads the queue after each pass (appending a launcher is enough), exits 1 if any launcher failed or was skipped, and exits while the earlier runner version (mutex `Local\MedTwinGpuQueue`, still running HC18's pass) lives. The task `\MedTwin\V9 GPU queue recovery` starts it at logon and every 30 minutes. Finished launchers go to `.done`, failures to `.attempts` (three at most); a `.stop` file pauses the queue. Never start individual launchers. Order: HC18 → hippocampus → ISLES → Kvasir, C-NMC, GastroVision → ARCADE RetinaNet → ACDC → glioma → EchoNet → PAD-UFES.
+- **Interruptions:** on 11 December a sign-out, two restarts and two power-offs (11:39–14:08 IST) killed running jobs; all resumed from saved state. A stop file of Claude Code's then held the queue from 11:59 to 16:59.
+- **Approved protocols:** 12 of 15. Added today: glioma, EchoNet (`0a5ff81f61`) and PAD-UFES (`5c1ded175e`), each with receipts, a prepare-only check and a real-data smoke check. MURA: trainer committed, prepare-only passes (11,102 / 2,355 studies); its approval and launcher wait for the ConvNeXt-Small and DenseNet-169 weights, which were downloading over a slow phone hotspot. Pancreas and liver cascades: not started. They need stage-2 inference on a predicted organ region (not the ground-truth region) before any run; the liver protocol also lacks named candidates and a test-split status.
+- **EchoNet correction:** the "98.7% of test clips rejected" diagnosis was wrong. The registered model was a one-epoch run scored on capped 16-video validation and test subsets (recorded in the protocol's `diagnosis_correction`). The new run trains R(2+1)D-18 from Kinetics-400 weights on all 7,320 serving-compatible training videos (`811299d3a0`).
+- **Results:** ARCADE small anchors, worse than baseline (confirm-half AP50 0.133 against 0.251). Fetal planes, not qualified: validation macro-F1 0.942. HC18 `resnet34_unet`, validation Dice 0.9788 (below 0.98; second candidate running).
+- **Reviews:** the first Codex review is resolved. The second (`CODEX_REVIEW_V9_ARMS_2_2026-12-11.md`: one P1, three P2) is fixed in `c2c5821981`, `31a344780f` and `ec66250e37`. Open from it: launch-settings binding for the single-channel volumetric trainer, and a regression test for the recovery script's metadata check. The new EchoNet, PAD-UFES and MURA trainers have not had an independent review yet.
+- **Datasets (owner's question):** 82 of 83 registered datasets present (missing `brain-ct-hemorrhage-binary`, not used for training); 183 sampled files across 29 prepared manifests match their hashes; all 34 training-eligible datasets have verified licences; ARCADE stenosis (11) and SYNTAX (2) have groups crossing splits in their original manifests, already handled by the corrected split and the closed SYNTAX stage.
+- **Starlette 1.10.0:** passes the web-layer tests in an isolated overlay (`STARLETTE_1_10_ISOLATED_CHECK_2026-12-11.md`). `.venv` stays on 1.9.0 until the GPU queue leaves a gap for the full suite and PostgreSQL acceptance.
+
+## V9 GPU program · 10 December 2026
+
+The owner approved all 15 V9 protocols within a 70 GPU-hour ceiling on 9 December ([decisions](OWNER_DECISIONS_2026-12-09.md)). Nine now carry `RUNS_APPROVED` with pre-run receipts: ARCADE, fetal planes, HC18, hippocampus, ISLES, Kvasir, C-NMC, GastroVision and ACDC. Every run is development-only: selection on validation, the test split stays sealed, nothing is promoted. Not yet prepared: EchoNet, PAD-UFES, MURA, glioma and the pancreas and liver cascades, which each need new training code (multi-clip echo, image+tabular fusion, study-level MIL, region-hierarchy supervision, two-stage cascades).
+
+Results so far: ARCADE Faster R-CNN with v9-small anchors reached confirm-half AP50 0.133 against the corrected-split baseline's 0.251, so it is not a candidate (about 1.0 GPU hour, recorded in the protocol's `development_results`).
+
+GPU queue, one job at a time, each launcher in `artifacts/training/resumable/` waiting for the previous log's `guard exit`: fetal planes (running from 14:53 IST) → HC18 → hippocampus → ISLES → Kvasir, C-NMC, GastroVision → ARCADE RetinaNet → ACDC. Each launcher resumes after an interruption when rerun (ARCADE RetinaNet with the argument `resume`). Estimated total for the queue is about 27 GPU hours.
+
+Code changes on `feature/medtwin-2-integration` (not pushed): SegResNetDS with deep supervision, a sealed-test mode and protocol binding for both 3D trainers (`05d3476ea7`, `0c3f95f562`); focal Tversky loss (`0e3f3bdb7e`); a RetinaNet arm (`539ee315c6`); serving now refuses detectors and classifiers it cannot rebuild instead of crashing; surface distances are refused when a NIfTI affine and its pixdim disagree (`e85e4f49e7`; ACDC's sform is unit-scaled, and the registered ACDC record already used pixdim). 346 trainer and protocol tests and 219 detector and serving tests pass. Codex review of these commits is pending.
+
+Disk D: had about 11 GB free at 15:00 IST. The ARCADE run kept 5.5 GB of per-epoch resume states; deleting the older ones needs the owner's approval.
+
+## Skill and agent pack · 8 December 2026
+
+77 `medtwin-*` skills and 14 agents are installed locally from `scripts/claude_skill_specs.py` (runbook 26); validator, 7 tests, ruff, discovery, one skill run, one agent run and a Blender smoke test pass. Committed `1e5cc445bf` (not pushed). On 9 December the owner approved and Claude Code installed five local-scope plugins (`pr-review-toolkit`, `claude-md-management`, `security-guidance`, `pyright-lsp`, `typescript-lsp`), the npm language servers, and 39 general `john-*` skills in `~/.claude/skills`. `security-guidance` sends diffs to the Anthropic API at Stop and after commits; see runbook 26 for notes and rollback. The 7 December checkpoint below still holds.
+
+## Claude Code checkpoint · 7 December 2026
+
+Claude Code is the primary orchestrator and Codex the secondary agent (`cf1cf62fb9`); the shared medical AI execution pack is `3190b17e3a`. Public `main` is `6724f1d` (ORD-01). Rollback: `dd45c6c`. Live guest sessions disappear because each Vercel instance in demonstration mode has its own SQLite database. Persistent mode needs the owner's hosted-database decision (packet item B1).
+
+Local, not pushed, on `feature/medtwin-2-integration`: the LIVE-01 download checks (`972a76325e`, `47684b8e50`, `64734b6e01`), the PostgreSQL runner fixes (`21929c28bc`, `8d64424c71`, `36cd23f500`), the storage doc correction (`e670496b21`), the agent tooling docs (`baed276719`) and the owner decision packet (`d5c768c5a5`). Codex's review rounds 3 and 4 are resolved. PostgreSQL r9 passed 80 of 80 on `64734b6e01`, and 41 runner tests pass on `36cd23f500`. The `codex` command works from PATH again. Codex reinstalled it, and the owner has not yet confirmed that download.
+
+Next: review Codex's four commits on `codex/workspace-verification-2026-12-06` and `codex/evaluation-cohort-binding-2026-12-06` (Q-14). Then merge them and this branch into `claude/integrate-medical-ai-2026-12-06` (`.cache/claude-integrate-20261206`). Run the focused, PostgreSQL and full suites there with at least 6 GiB available and on mains power. Codex's fifth review follows. The owner's decisions are in [the packet](OWNER_DECISION_PACKET_2026-12-06.md). [Execution ledger](EXECUTION_LEDGER.md#live-01-review-rounds-3-and-4-verification-and-agent-tooling--67-december-2026) · [Task queue](../claude-engineering/25_TASK_DEPENDENCY_GRAPH.md)
+
+## Continuation checkpoint
+
+`6724f1d` passed exact private acceptance. Local follow-up `7ab2d70` extends it with the Historical Comparison fix, shared case-evidence guards and recovery, two lint fixes, and pending package rights records. The 36-slice native CT workflow passed its focused rerun. The local release remains subject to exact private acceptance, public CI and owner approval. [Execution ledger](EXECUTION_LEDGER.md)
+
+LIVE-01 review verified concurrent startup and reproduced a cold instance failing to restore a mirrored original into an absent upload directory. Claude Code retains the persistence implementation. The current rights inventory has 603 pending records, and the archived BiomedBERT results remain below the strict target. [V9 improvement ledger](../research/V9_MODEL_IMPROVEMENT_LEDGER.md)
+
+**Claude Code · LIVE-01, DOC-02 and rights evidence, local.** `f9a6fe4e55` fixes the cold-instance restore, and `ea8e251688` adds the multi-instance PostgreSQL tests: 7 of 7 on disposable PostgreSQL 16.16, final Codex re-review PASS. The hosted database, private Blob store and secrets stay with the owner. `ae963a4ad7` reviews and checks the links to untracked local evidence (DOC-02), and `1611959905` proposes licence evidence for package records without approving any. The full private run of `7ab2d70` reported one failure, in `test_supervised_use_authority.py` (job_worker case, 99 s while available memory fell to about 1.4 GiB), for Codex to rerun. The ORD-01 branch `snapshot-2026-12-05-ord01` (`6724f1d`) still needs its CI run, and public `main` remains `dd45c6c`. [Execution ledger](EXECUTION_LEDGER.md#release-and-list-order-fixes--5-december-2026)
+
+## Earlier checkpoint
+
+Public `main` resolves to `dd45c6c2522aa60cc580a116305716169faaec9f`. The isolated ORD-01 and ARCH-01 candidate `6724f1d16f0d2e8c64e219efb9897ff78606198a` has that revision as its base. Candidate-bound acceptance and publication have separate gates. [Execution ledger](EXECUTION_LEDGER.md)
+
+Codex reconciled the V9 checklist in `9ed9c8b3ff`. The four Phase 1 literature evaluations remain below target and clinical-report NLP requires its own independent cohort. All 37 canonical checkpoints match their registered hashes. The comparison UI and LIVE-01 review findings are recorded in the execution ledger. [V9 improvement ledger](../research/V9_MODEL_IMPROVEMENT_LEDGER.md)
+
+## Handoff · 4 December 2026
+
+**Released.** Public `main` is at `ce41ff486f72c827fe566550510e5a47547a1eec`, the sanitized copy of `f4a88b385b`. It passed all six CI jobs twice (#30 on its branch, #31 on `main`) and the full private gate: 2,952 backend tests and 1,086 scripts tests, 0 failures, 5 permitted skips. The second Codex review returned PASS WITH COMMENTS. To revert, use `388cdedde33b24da01e9b2a2285a4023b8e69ebe`. A push to `main` also redeploys the live Vercel site, so ask the owner first.
+
+**Next.** The remaining work waits for owner decisions: the minimum review level for the strict target, GPU arms E1–E4, calibration cohorts and rights reviews. [Full list](../validation/MEDTWIN_EVIDENCE_REPORT_2026-12-03.md#11-owner-decisions-outstanding)
+
+The private regression, coronary comparison, calibration and sanitized publication candidates are tracked in the [3–4 December evidence report](../validation/MEDTWIN_EVIDENCE_REPORT_2026-12-03.md) and [execution ledger](EXECUTION_LEDGER.md#medtwin-verification-continuation--34-december-2026).
+
+CI #29 passed all six jobs on sanitized candidate `3e64234`. The independent re-review confirmed the receipt and GastroVision source corrections. The candidate-bound private gate passed on feature commit `b9d8bf75d3` with 2,939 backend passes, 1,077 scripts passes, 10 subtests and five permitted skips. All 1,077 private scripts tests and 10 subtests also passed on the exact sanitized commit. The full backend suite then passed on exactly `3e64234` against disposable PostgreSQL 16.16: 2,939 passed, 5 permitted skips, 0 failures. The gate returned `PASS` for both suites. `3e64234` was not released, because five of its unapproved training protocols named a baseline checkpoint by a hash that matches no file. [Review and release evidence](../validation/MEDTWIN_EVIDENCE_REPORT_2026-12-03.md)
+
+## V12 handoff · 2 December 2026
+
+The complete V12 Codex work assignment and supplied source manifest are available in the shared repository. Claude Code's workflow, independent reviews and experiment ownership are tracked in the shared execution ledger. This entry supersedes the 26 November live-state notes below. [V12 Codex brief](MEDTWIN_V12_CODEX_BRIEF.md) · [Execution ledger](EXECUTION_LEDGER.md#shared-v12-handoff--2-december-2026)
+
+The local review branch is `codex/v12-continuation-2026-12-02`. It carries the V12 UI and strict-schema updates and this handoff. The prompt bundle includes the two Codex briefs and twelve supplied text sources. Its manifest verifies all fourteen files. [Full local prompt bundle](../../artifacts/handoffs/medtwin-v12-codex-prompt-2026-12-02.zip)
+
+The baseline for this handoff was `fb0c721044`. Commit `7ea86a1cba` contains the strict-gate R1–R3/R5 and GI/fracture implementation. The prior Claude Code review passed those corrections and is recorded in `5a22891d6e`. On 2 December, 181 focused gate and alignment tests passed. Codex updated the operator instructions and schema export for v3. Fresh review of the V12 changes is pending. R4 reviewer attestation and receipt custody still require a decision before freezing a real protocol. [Claude Code re-review](REQUESTS_FOR_CODEX_2026-11-26.md#review-verdicts-1400-utc-claude-code-a-separate-session) · [Strict evaluation runbook](../validation/INDEPENDENT_EVALUATION_PROTOCOL.md) · [Focused test results](../../artifacts/verify/v12-2026-12-02-p0.xml)
+
+Frontend type checking, lint and the production check build passed with two existing lint warnings. All 36 runtime checks and three anatomy asset unit checks passed. Edge completed the original 22-case set across two isolated runs. The first run supplied 17 passes. The continuation supplied the remaining five, including the all-route 320 px check, Anatomy Studio profile navigation and the VerSe export. [Initial browser results](../../artifacts/verify/v12-2026-12-02-browser.log) · [Remaining five cases](../../artifacts/verify/v12-2026-12-02-browser-completion.xml)
+
+### Continuation results
+
+| Scope | Result | Evidence |
+| --- | --- | --- |
+| Historical GastroVision comparison prototype | The prototype compared an Esophagitis class with an eligible report assertion. Independent review later withheld this mapping pending a validated operating point. The lineage rejection remains active for supported comparisons. | [Prototype commit `502bdc958d`](EXECUTION_LEDGER.md#shared-v12-handoff--2-december-2026) · [Historical API JUnit](../../artifacts/verify/v12-2026-12-02-specialist-alignment.xml) |
+| Exact-revision portable PostgreSQL verification | 227 tests passed with zero failures or skips from a clean, detached checkout of `502bdc958d`. This sweep covered entry keys, registration history, evidence corrections, report comparisons, strict targets and spatial registration. The 16.16 server passed its database identity check, admitted at 6.58 GiB and stopped cleanly. | [JUnit](../../artifacts/verify/v12-2026-12-02-pg-exact-502bdc958d/junit-backend-pg.xml) · [Receipt](../../artifacts/verify/v12-2026-12-02-pg-exact-502bdc958d/pg-portable-receipt-521987b6.json) |
+| Earlier December 2 regression evidence | Reconciled 2,676 SQLite backend passes, 1,026 scripts passes and 751 PostgreSQL passes. All 253 database-dependent SQLite skips passed under PostgreSQL. Remaining environment skips were two Windows symlink tests, two WSL NLP tests and RadGraph-XL. These earlier logs do not identify the latest review commit. | [SQLite JUnit](../../.cache/verify/junit-backend-full.xml) · [Scripts JUnit](../../.cache/verify/junit-scripts-full.xml) · [PostgreSQL JUnit](../../.cache/verify/junit-backend-pg.xml) |
+| Synthetic 3D registration | All four phantom cases and all five registration regression tests passed. The new case used different moving and fixed dimensions, spacing, origins and orientations, with a mean error of 0.00933 mm and maximum error of 0.01161 mm on four held-out phantom landmarks. The benchmark refuses to replace an existing export. | [Benchmark](../../artifacts/benchmarks/v12-spatial-registration-2026-12-02.json) · [Regression JUnit](../../artifacts/verify/v12-2026-12-02-spatial-regression.xml) |
+
+Fresh independent review and full acceptance on the final integrated revision remain open. Patient-specific registration and independent medical model performance require their respective evidence.
+
+Claude Code retains ownership of the in-progress coronary split and experiment files listed in the ledger. The screenshot records task labels from an earlier session. The initial process inventory for this handoff showed Claude Code processes and no Python command line matching the local regression or trainer patterns checked. The latest recorded SYNTAX handoff closes Stage 1 and preserves candidate A3 and the sealed confirmation cohort. Kidney r2 completed its registered research evaluation and remains unpromoted. [SYNTAX closure](../validation/protocols/evidence/owner-decision-syntax-stage1-close-2026-11-27.md) · [Kidney r2 result](../validation/results/KITS19_CPU_R2_REGISTERED_TEST_2026-11-26.md)
+
+### Prioritized continuation
+
+1. Claude Code reviews this branch and records its exact-revision verdict. The strict evaluation workstream also needs a decision on reviewer attestation and receipt custody before its first freeze.
+2. Claude Code reconciles the coronary split evidence and its scope. The duplicate-component checks and prior test exposure are recorded. Patient and study independence still need evidence before any claim of an independent result.
+3. Codex continues specialist alignment only for outputs with an explicit examination and source contract. Run full engineering acceptance on the agreed revision once disposable PostgreSQL and resource admission are available.
+
+## Historical handoff · 26 November 2026
 
 The 26 November whole-body implementation adds organ coverage, source citations and strict evaluation targets. Kidney r2 completed 50 epochs and its authorised test on the 32 patients previously evaluated by the predecessor. Mean Dice was 0.9231 for kidney and 0.5738 for renal tumour. The candidate remains unpromoted. See the current handoff for size-stratified results, software checks and the PostgreSQL acceptance blocker. [Whole-body implementation handoff](V10_WHOLE_BODY_HANDOFF.md)
 
@@ -112,3 +240,8 @@ Updated in `docs/recovery/MODEL_READINESS_AUDIT.md` (2026-11-23T07:05:50Z) and `
 | 1 | **Complete active Kidney r2 (`ct_kidney_tumour_segresnet_cpu_r2`, `epoch 29/50` done, `task-2165`, `~2.7 h` left) & record V8-005 evaluation** (`artifacts/training/resumable/cpu_queue_2026-11-19.cmd`) | Confirm `0` active trainers, `37/37` canonical checkpoints intact, cohort overlap status, and once-only `32`-patient size-stratified test metrics labeled **checkpoint-continuous**, `model_registry_mutation: NONE`. | Authorized under **Decision 1B**; do not interrupt or overlap Docker verification. |
 | 2 | **Run V8-006 full `scripts/run_verification_package.py` + live PostgreSQL `EXPLAIN`/concurrency tests + external review** | Strictly after Kidney r2 exits and host RAM with Docker meets `>= 6.0 GiB` (`ADMIT`), full runner + `test_postgres_provenance_and_integrity.py` exit `0` into a fresh output dir; external reviewer returns verdict on `artifacts/review-opus-2026-11-23/`. | Unchanged `6.0 GiB` RAM admission floor (`DEFER_LOW_RAM` otherwise); independent review pending. |
 | 3 | **Implement V8-007 versioned volumetric RNG-resume determinism (`ml_training/volumetric_multichannel.py`)** | Strictly post-Kidney r2: `PatchStream`/`CachedPatchStream` `index_offset`, dedicated `DataLoader` `torch.Generator`, versioned `resume.pt` RNG state (`training_resume.rng_state()`), legacy fallback logging, and `0.0` max-diff multi-seed / `num_workers > 0` equivalence tests. | **Strictly after V8-005; new GPU runs (SYNTAX/Malaria), BERT/MedCAT/EEG acquisitions, and `git push` require separate owner approval.** |
+
+
+## PR 8 review at `82970cf5976d53429094706194530868deb37fbe`
+
+Codex reconciled the dependency inventory and recorded [phase 1 findings](PR8_PHASE1_AUDIT.md). Next, verify split exclusions against actual run manifests. Rights review and the Pillow advisory remain open.

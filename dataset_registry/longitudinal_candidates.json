@@ -1,0 +1,121 @@
+{
+  "schema_version": "medtwin.longitudinal-candidates.v1",
+  "reviewed_on": "2026-12-11",
+  "readiness_registry": "model_registry/longitudinal_dataset.json",
+  "candidates": [
+    {
+      "id": "ucsd-bmets-longitudinal-v1",
+      "source": "https://www.cancerimagingarchive.net/collection/ucsd-bmets-longitudinal/",
+      "doi": "10.7937/5ejb-9g94",
+      "publisher": "The Cancer Imaging Archive",
+      "version": "1 (2026-10-05)",
+      "licence": "CC-BY-4.0 with TCIA usage conditions",
+      "task_scope": "Longitudinal brain-metastasis MRI and tumour masks",
+      "publisher_subjects": 300,
+      "publisher_download_gb": 163,
+      "local_status": "PAYLOAD_NOT_ACQUIRED",
+      "blocking_conditions": [
+        "Storage capacity",
+        "Exact source and split verification",
+        "Horizon-specific repeated scans and events",
+        "Independent protocol approval"
+      ]
+    },
+    {
+      "id": "yale-brain-mets-longitudinal",
+      "source": "https://www.cancerimagingarchive.net/collection/yale-brain-mets-longitudinal/",
+      "publisher": "The Cancer Imaging Archive",
+      "version": "Publisher collection as reviewed 2026-12-11",
+      "licence": "CC-BY-4.0 for publisher-listed radiology images",
+      "task_scope": "Longitudinal brain-metastasis MRI with clinical data",
+      "publisher_subjects": 1430,
+      "publisher_download_gb": 43,
+      "local_status": "PAYLOAD_NOT_ACQUIRED",
+      "blocking_conditions": [
+        "Storage capacity",
+        "Independent tumour mask and outcome coverage",
+        "Cross-cohort patient independence",
+        "Protocol approval"
+      ]
+    },
+    {
+      "id": "ptb-xl-1.0.1-repeated-ecg",
+      "dataset_registry_id": "ptb-xl-1.0.1",
+      "source": "https://physionet.org/content/ptb-xl/1.0.1/",
+      "doi": "10.13026/x4td-x982",
+      "version": "1.0.1",
+      "publisher": "PhysioNet",
+      "licence": "CC-BY-4.0",
+      "task_scope": "Within-person serial ECG measurements and statements. Diagnostic or mortality outcomes require separately verified endpoints.",
+      "local_status": "REUSED_EXISTING_DEVELOPMENT_METADATA",
+      "metadata_file": "ptbxl_database.csv",
+      "metadata_sha256": "cd9bf4e6445c5e022605857c4d6f90c90ff0e62df847da52efaebe94de786156",
+      "publisher_checksum_url": "https://physionet.org/files/ptb-xl/1.0.1/SHA256SUMS.txt",
+      "metadata_bytes": 6602796,
+      "development_metadata": {
+        "folds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "recordings": 17441,
+        "participants": 15031,
+        "participants_with_multiple_distinct_calendar_dates": 1639,
+        "missing_patient_or_date": 0,
+        "fields": [
+          "strat_fold",
+          "patient_id",
+          "recording_date"
+        ]
+      },
+      "blocking_conditions": [
+        "Dates are shifted separately per person. Only within-person intervals preserve calendar differences.",
+        "Freeze the ECG endpoint and horizon before reviewing signals or diagnosis labels.",
+        "Account for patient-level historical training exposure, duplicate traces, repeated visits, site, annotation method and informative follow-up.",
+        "Independent cohort, privacy and declared-use review, protocol, and calibration remain outstanding."
+      ]
+    },
+    {
+      "id": "uci-34-diabetes-time-series",
+      "source": "https://archive.ics.uci.edu/dataset/34/diabetes",
+      "doi": "10.24432/C5T59G",
+      "publisher": "UCI Machine Learning Repository",
+      "version": "AIM 1994, UCI dataset 34",
+      "licence": "CC-BY-4.0",
+      "publisher_page_sha256": "4d4a71028f0662bf1d01bb5f25d5d23b37a11ecc382db3a8b94dbdd5d6dee8e5",
+      "publisher_archive": "diabetes-data.tar.Z",
+      "publisher_archive_size_reported": "183.2 KB",
+      "task_scope": "Repeated glucose observations and insulin/meal event codes for a quantitative glucose baseline.",
+      "local_status": "NO_MATCH_IN_REGISTERED_UCI_TABLES_OR_CANONICAL_UCI_DIRECTORY",
+      "blocking_conditions": [
+        "Paper record times are assigned meal or bedtime slots. Identify authentic device timestamps before testing a timed horizon.",
+        "Check source identifiers, units, grouping, missing values, attribution and privacy for the exact release.",
+        "Acquisition reserve and prospective development protocol."
+      ]
+    },
+    {
+      "id": "uci-189-parkinsons-telemonitoring",
+      "source": "https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring",
+      "doi": "10.24432/C5ZS3N",
+      "publisher": "UCI Machine Learning Repository",
+      "version": "2009-10-28, UCI dataset 189",
+      "licence": "CC-BY-4.0",
+      "publisher_page_sha256": "0e9b6e108ed641b5b1f004889366d8d7ce999f9cfd07cf4758102ee5302b94d0",
+      "publisher_download_size_reported": "285.4 KB",
+      "publisher_subjects": 42,
+      "publisher_voice_recordings": 5875,
+      "task_scope": "Repeated voice features and time since study recruitment over six months. Clinician-rated motor and total UPDRS targets in this table are interpolated.",
+      "local_status": "NO_MATCH_IN_REGISTERED_UCI_TABLES_OR_CANONICAL_UCI_DIRECTORY",
+      "blocking_conditions": [
+        "Obtain the actual clinical assessment dates and observed scores for independent progression evaluation.",
+        "Separate subjects and prior research exposures before defining future endpoints.",
+        "Acquisition reserve, exact intake and privacy review, prospective development protocol."
+      ]
+    }
+  ]
+}

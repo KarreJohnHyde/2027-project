@@ -195,12 +195,18 @@ def download_file(
     if not resolved_path.is_relative_to(upload_root):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Illegal file path access.")
 
-    # Decrypts chunk by chunk when the file is encrypted at rest; plaintext legacy files pass through.
-    return StreamingResponse(
-        upload_store.stream(target_path),
-        media_type=file_record.mime_type,
-        headers={"Content-Disposition": f'attachment; filename="{quote(file_record.filename)}"', "Content-Length": str(file_record.file_size_bytes)},
-    )
+    # Decrypts chunk by chunk when the file is encrypted at rest; plaintext legacy files pass through. The whole file
+    # is checked against its record first, so a missing key or a damaged file reaches the error contract before a 200.
+    stream = upload_store.verified_stream(target_path, sha256=file_record.file_hash, size=file_record.file_size_bytes)
+    try:
+        return StreamingResponse(
+            stream,
+            media_type=file_record.mime_type,
+            headers={"Content-Disposition": f'attachment; filename="{quote(file_record.filename)}"', "Content-Length": str(file_record.file_size_bytes)},
+        )
+    except BaseException:
+        stream.close()  # no response will send it, so the checked file is released now
+        raise
 
 
 @router.post(

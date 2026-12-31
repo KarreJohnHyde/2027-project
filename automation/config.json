@@ -1,0 +1,11 @@
+{
+  "workspace": "D:\\project",
+  "task_file": "task.txt",
+  "max_rounds": 3,
+  "agent_timeout_seconds": 3600,
+  "test_timeout_seconds": 1800,
+  "min_project_free_gib": 5,
+  "min_system_free_gib": 10,
+  "include_master_prompt": false,
+  "test_commands": []
+}

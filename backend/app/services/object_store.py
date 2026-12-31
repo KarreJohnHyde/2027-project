@@ -14,6 +14,7 @@ Configured by BLOB_READ_WRITE_TOKEN, or on Vercel by the project's connected Blo
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 
 PREFIX = "uploads/"
@@ -55,9 +56,19 @@ def fetch(path: Path) -> bool:
         return False
     except Exception as exc:
         raise ObjectStoreError(f"Upload object could not be read from durable storage ({type(exc).__name__}).") from exc
-    partial = path.with_name(f".fetch-{path.name}.part")
-    partial.write_bytes(result.body)
-    os.replace(partial, path)
+    # Each restore writes its own partial file, so two requests restoring the same object at once never share one.
+    partial = path.with_name(f".fetch-{path.name}.{secrets.token_hex(6)}.part")
+    try:
+        partial.write_bytes(result.body)
+        try:
+            os.replace(partial, path)
+        except PermissionError:
+            # On Windows a file that another request has restored and opened for its download cannot be replaced. It
+            # came from the same durable object, and each download checks it against its record before sending.
+            if not path.is_file():
+                raise
+    finally:
+        partial.unlink(missing_ok=True)
     return True
 
 

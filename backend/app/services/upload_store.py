@@ -2,7 +2,7 @@
 
 Every component that touches an uploaded file goes through this module:
 `store()` when writing, `materialize()` for libraries that need a file path,
-`stream()` for downloads. Decrypted copies live only for the duration of a
+`verified_stream()` for downloads. Decrypted copies live only for the duration of a
 `materialize()` block, in UPLOAD_DIR/.work, which is purged at start-up.
 
 With an object store configured (app.services.object_store), every stored object
@@ -12,10 +12,12 @@ is also kept there and an instance that lacks a local copy fetches it on first r
 from __future__ import annotations
 
 import contextlib
+import hashlib
+import hmac
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterator
+from typing import BinaryIO, Iterator
 
 from fastapi import HTTPException, status
 
@@ -27,6 +29,7 @@ from app.services.storage_crypto import (
     encrypt_file,
     is_encrypted,
     iter_plaintext,
+    iter_plaintext_handle,
     load_keyring,
     plaintext_path,
     purge_work_dir,
@@ -122,6 +125,8 @@ def available(path: Path) -> bool:
         return True
     if not object_store.configured() or path.parent.resolve(strict=False) != config.UPLOAD_DIR.resolve(strict=False):
         return False
+    # A new serverless instance whose first request is a read has not created its upload directory yet.
+    config.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     try:
         return object_store.fetch(path)
     except object_store.ObjectStoreError as exc:
@@ -142,6 +147,68 @@ def materialize(path: Path) -> Iterator[Path]:
 def stream(path: Path, *, max_plaintext_bytes: int | None = None) -> Iterator[bytes]:
     available(path)
     return iter_plaintext(path, keyring(), max_plaintext_bytes=max_plaintext_bytes)
+
+
+def verified_stream(path: Path, *, sha256: str, size: int) -> Iterator[bytes]:
+    """The plaintext of a stored upload, checked in full against its upload record before the first byte is returned.
+
+    A download route can then send its status line knowing the whole body will follow. A missing key, a damaged or
+    truncated file, or bytes that no longer match the recorded SHA-256 and size raise StorageCryptoError here, before
+    any response starts. Reading stops once the recorded size is passed.
+
+    The check and the send read the same open file with the same keys. Every writer replaces a stored object with
+    os.replace, which on POSIX leaves an open file as it was and on Windows is refused while the file is open, so a
+    replacement after the check cannot change what is sent. The send is decrypted and hashed again, and raises after
+    its last block if the bytes differ (an in-place write to the same file)."""
+    available(path)
+    ring = keyring()
+    handle = open(path, "rb")  # noqa: SIM115 - handed to the response body, which closes it
+    expected = str(sha256).lower()
+    try:
+        digest, produced = hashlib.sha256(), 0
+        for block in iter_plaintext_handle(handle, ring, max_plaintext_bytes=size):
+            digest.update(block)
+            produced += len(block)
+        if produced != size or not hmac.compare_digest(digest.hexdigest(), expected):
+            raise StorageCryptoError("Stored file does not match its upload record.")
+        handle.seek(0)
+    except BaseException:
+        handle.close()
+        raise
+    return VerifiedBody(handle, ring, sha256=expected, size=size)
+
+
+class VerifiedBody:
+    """The send half of verified_stream: iterates the checked file and owns its open handle.
+
+    The handle is closed after the last block, when sending fails, and by close(), which a caller uses when the body
+    will not be sent (the response is abandoned before it starts)."""
+
+    def __init__(self, handle: BinaryIO, ring: KeyRing, *, sha256: str, size: int):
+        self._handle = handle
+        self._blocks = self._send(ring, sha256, size)
+
+    def __iter__(self) -> VerifiedBody:
+        return self
+
+    def __next__(self) -> bytes:
+        return next(self._blocks)
+
+    def close(self) -> None:
+        self._blocks.close()
+        self._handle.close()
+
+    def _send(self, ring: KeyRing, sha256: str, size: int) -> Iterator[bytes]:
+        try:
+            digest, produced = hashlib.sha256(), 0
+            for block in iter_plaintext_handle(self._handle, ring, max_plaintext_bytes=size):
+                digest.update(block)
+                produced += len(block)
+                yield block
+            if produced != size or not hmac.compare_digest(digest.hexdigest(), sha256):
+                raise StorageCryptoError("Stored file changed while it was being sent.")
+        finally:
+            self._handle.close()
 
 
 def startup_cleanup() -> int:

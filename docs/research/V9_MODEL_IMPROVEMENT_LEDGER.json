@@ -1,6 +1,6 @@
 {
   "schema_version": "medtwin.v9-model-improvement-ledger.v1",
-  "generated_at_utc": "2026-12-04T09:06:58+00:00",
+  "generated_at_utc": "2026-12-05T08:59:09+00:00",
   "historic_immutable_ledger": {
     "source": "docs/research/MODEL_EVALUATION_LEDGER.json",
     "scored_records": 39,
@@ -29,7 +29,7 @@
       "item": "Every required medical dataset and annotation verified",
       "status": "PARTIAL",
       "evidence": "tasks.json 83 entries reconciled (40 VERIFIED_PRESENT, 43 INTENTIONALLY_ABSENT post-2026-11-06; rsna-ich-25d EMPTY_DEFERRED; brain-ct-hemorrhage-binary deleted).",
-      "blocker": "Missing licensed EEG, BERT annotated corpus, and longitudinal datasets."
+      "blocker": "Missing licensed EEG, an independently annotated clinical-report corpus for BERT, and longitudinal datasets."
     },
     {
       "id": 2,
@@ -49,15 +49,15 @@
       "id": 4,
       "item": "All required NLP, BERT and OCR components implemented",
       "status": "PARTIAL",
-      "evidence": "RapidOCR 3 ONNX sessions, clinical_rules_v1, WSL scispaCy/medSpaCy, and RadGraph-XL verified on CPU; clinical_bert.py unit-tested.",
-      "blocker": "0 standalone BERT weights/corpus; medcat_adapter WEIGHTS_MISSING; BiomedCLIP KNOWN_UNAVAILABLE on transformers 5.22.2."
+      "evidence": "RapidOCR, clinical_rules_v1, WSL scispaCy/medSpaCy and RadGraph-XL were verified on CPU. Four frozen BiomedBERT Phase 1 heads completed their registered held-out literature evaluations below target. The experimental pathway remains opt-in. [Phase 1 evidence](../validation/protocols/evidence/biomedbert-phase1-held-out-2026-11-27.md)",
+      "blocker": "Clinical-report NLP needs a rights-cleared independent annotated cohort and separate evaluation. MedCAT weights and BiomedCLIP remain unavailable in the audited configuration."
     },
     {
       "id": 5,
       "item": "Every medical model independently evaluated",
       "status": "NOT_CONFIRMED",
-      "evidence": "0/60 entries externally validated (0 TARGET_MET_WITH_EXTERNAL_VALIDATION); only single-cohort CQ500 & LUNA16 external checks exist.",
-      "blocker": "Requires multi-site external clinical cohorts across all 59 entries."
+      "evidence": "0/60 entries meet the strict target with external validation. CQ500 and LUNA16 have single-cohort external checks.",
+      "blocker": "Eligible models require independent, task-appropriate cohorts under their registered protocols."
     },
     {
       "id": 6,
@@ -85,7 +85,7 @@
       "item": "Security, privacy, licensing and recovery checks passing",
       "status": "NOT_CONFIRMED",
       "evidence": "privacy_scan.py --tree 0 findings; 10/10 UniqueViolation guards; idx_audit_details_case_id indexed.",
-      "blocker": "544/544 rights_registry REVIEW_REQUIRED; plaintext SQLite in dev; independent penetration test & off-host DR restore drill pending."
+      "blocker": "603/603 rights registry records require review. Plaintext SQLite is used in development. Independent security testing and an off-host restore drill are pending."
     },
     {
       "id": 10,
@@ -2010,7 +2010,7 @@
       "organ_or_domain": "clinical text (BERT)",
       "architecture_and_source": "BertClinicalTagger (ml_training/clinical_bert.py)",
       "checkpoint_identity": "NONE_YET",
-      "dataset_and_version": "NONE (0 standalone BERT weights, 0 annotated corpus)",
+      "dataset_and_version": "NONE (no approved clinical-report checkpoint)",
       "split_separation": "Patient/group-disjoint protocol required before any training",
       "baseline_metrics": {},
       "current_candidate_metrics": {},

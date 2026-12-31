@@ -1,0 +1,114 @@
+{
+ "schema_version": "medtwin.open-weight-evidence.v1",
+ "notice": "Starting-weight lineage per registered model for scripts/open_resource_audit.py.",
+ "models": {
+  "heart_failure_survival_cox": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/heart_failure_survival_cox-2026-12-15.json",
+   "training_record_sha256": "d12bf3c894481f91ba45f1599de9b41b935c03f18dc25eb6d87a92f33b37cc94",
+   "superseded_records": [
+    "rights_registry/weight_lineage/heart_failure_survival_cox.json"
+   ]
+  },
+  "mri_hippocampus_segresnet": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/mri_hippocampus_segresnet-2026-12-15.json",
+   "training_record_sha256": "dbd03d47e521ed3edf75a1b8a0c4011b2ab2c0ee28e73f7c4e746dce36835ef3",
+   "superseded_records": [
+    "rights_registry/weight_lineage/mri_hippocampus_segresnet.json"
+   ]
+  },
+  "pbc_mayo_survival_cox": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/pbc_mayo_survival_cox-2026-12-15.json",
+   "training_record_sha256": "df78a04e53f1816c81c64e39a41e9d00e799615bda5cb8303546b28bb6ab79eb",
+   "superseded_records": [
+    "rights_registry/weight_lineage/pbc_mayo_survival_cox.json"
+   ]
+  },
+  "tabular_breast_fna_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_breast_fna_uci-2026-12-15.json",
+   "training_record_sha256": "ccd88d8c78f77116e52bde74d3fcd47abba88d8924f28edd57d21b4d6e12c58d",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_breast_fna_uci.json"
+   ]
+  },
+  "tabular_cervical_biopsy_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_cervical_biopsy_uci-2026-12-15.json",
+   "training_record_sha256": "9947d06ae0fa773052a37be8cac1861d0c908d80d041cb8e9c30c148ebecdd75",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_cervical_biopsy_uci.json"
+   ]
+  },
+  "tabular_ckd_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_ckd_uci-2026-12-15.json",
+   "training_record_sha256": "19a6d079acf2e58e8c903ac70e93954dc1b2c06e77ba14b35f90b3eb601ad5a0",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_ckd_uci.json"
+   ]
+  },
+  "tabular_diabetes_readmission_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_diabetes_readmission_uci-2026-12-15.json",
+   "training_record_sha256": "57cf615596b35c250507a6787e14c195a85e0c8ed7df7b99e3673e620c7f90e7",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_diabetes_readmission_uci.json"
+   ]
+  },
+  "tabular_heart_disease_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_heart_disease_uci-2026-12-15.json",
+   "training_record_sha256": "83561a104e864bf90a6271966a12964107b95342be49a373281456f4ef0674f3",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_heart_disease_uci.json"
+   ]
+  },
+  "tabular_hepatitis_mortality_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_hepatitis_mortality_uci-2026-12-15.json",
+   "training_record_sha256": "0374556599aa045910ce59e62c8636823184f472e96dc7128e72717fd45f5371",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_hepatitis_mortality_uci.json"
+   ]
+  },
+  "tabular_hypothyroid_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_hypothyroid_uci-2026-12-15.json",
+   "training_record_sha256": "278cd15eb23417d81e9e0ab58805556abb7f4b547e63ed5d96b4e8369f14e646",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_hypothyroid_uci.json"
+   ]
+  },
+  "tabular_liver_patient_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_liver_patient_uci-2026-12-15.json",
+   "training_record_sha256": "1b0c09864224d64a108872068f991f620bf4eb5fe59e18597662abfac7ad57cb",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_liver_patient_uci.json"
+   ]
+  },
+  "tabular_parkinsons_voice_uci": {
+   "initialization": "FROM_SCRATCH",
+   "artifacts": [],
+   "training_record_path": "rights_registry/weight_lineage/tabular_parkinsons_voice_uci-2026-12-15.json",
+   "training_record_sha256": "936934eaf5d675acd012da5af3cdd2463fef9d310f900da5874976f7f7ecb482",
+   "superseded_records": [
+    "rights_registry/weight_lineage/tabular_parkinsons_voice_uci.json"
+   ]
+  }
+ }
+}

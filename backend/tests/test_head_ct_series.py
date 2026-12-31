@@ -16,7 +16,7 @@ from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 torch = pytest.importorskip("torch")
 models = pytest.importorskip("torchvision.models")
 
-from app.models.entities import Case  # noqa: E402
+from app.models.entities import Case, UploadedFile  # noqa: E402
 from app.services import image_ood, model_inference, model_registry  # noqa: E402
 from tests.conftest import get_auth_headers  # noqa: E402
 
@@ -107,14 +107,15 @@ def _slice_bytes(series_uid: str, z: float, hu: np.ndarray, instance: int, modal
     return buffer.getvalue()
 
 
-def _upload_series(client, headers, case_id, slices, **kwargs):
+def _upload_series(client, headers, case_id, slices, *, upload_order=None, **kwargs):
     series = generate_uid()
-    ids = []
-    for index, hu in enumerate(slices):
+    ids = [None] * len(slices)
+    for index in upload_order or range(len(slices)):
+        hu = slices[index]
         response = client.post(f"/api/v1/cases/{case_id}/uploads", headers=headers, data={"deidentified": "true"},
                                files={"file": (f"h{index}.dcm", _slice_bytes(series, 5.0 * index, hu, index + 1, **kwargs), "application/dicom")})
         assert response.status_code == 201, response.text
-        ids.append(response.json()["id"])
+        ids[index] = response.json()["id"]
     return ids
 
 
@@ -131,7 +132,7 @@ def test_a_head_ct_series_is_analysed_slice_by_slice(client, db_session, test_us
     db_session.add(case)
     db_session.commit()
     headers = get_auth_headers(owner)
-    ids = _upload_series(client, headers, case.id, [_head(500 + index) for index in range(4)])
+    ids = _upload_series(client, headers, case.id, [_head(500 + index) for index in range(4)], upload_order=[2, 0, 3, 1])
     single = client.post(f"/api/v1/uploads/{ids[0]}/research-inference", json={"model_id": MODEL_ID, "declared_input_type": "HEAD_CT_SERIES"},
                          headers=headers)
     assert single.status_code == 400 and "assembled DICOM series" in single.json()["detail"]
@@ -146,6 +147,9 @@ def test_a_head_ct_series_is_analysed_slice_by_slice(client, db_session, test_us
     assert series_level["label"] == "any intracranial haemorrhage" and output["window"]["width"] == 80
     assert series_level["complete_coverage"] == (output["slices_refused"] == 0) and series_level["coverage"].endswith("of 4 slices")
     check = output["input_content_check"]
+    assert check["dicom_series"]["ordered_upload_ids"] == ids
+    assert check["dicom_series"]["file_sha256_order"] == "NATIVE_SLICE_ORDER"
+    assert check["dicom_series"]["file_sha256"] == [db_session.get(UploadedFile, i).file_hash for i in ids]
     assert check["series_geometry"]["status"] == "PASSED" and check["distribution"]["status"] == "PASSED"
 
 

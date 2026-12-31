@@ -4,16 +4,17 @@
   "prepared_on": "2026-11-24",
   "corrections": [
     "2026-12-04: baseline.checkpoint_sha256 corrected to the SHA-256 of the checkpoint file. The value recorded before did not match that file. The baseline metrics were checked and did not change.",
-    "2026-12-04: validation errors concentrate in heads under 100 mm, which the model draws too large; see evidence/validation-subgroups-2026-12-04.json. Before any GPU approval, add an arm that samples these small heads more often. A higher input resolution alone is not supported as the main fix."
+    "2026-12-04: validation errors concentrate in heads under 100 mm, which the model draws too large; see evidence/validation-subgroups-2026-12-04.json. Before any GPU approval, add an arm that samples these small heads more often. A higher input resolution alone is not supported as the main fix.",
+    "2026-12-09: implementation record. Both candidates train with training rows whose head_circumference_mm is below 100 drawn three times as often (124 of 694 training rows; --oversample-column head_circumference_mm --oversample-below 100 --oversample-factor 3), Dice-CE plus 0.5 x boundary loss, at 512 px. The 512 px input is the baseline's; 384 px is not run. Test-time augmentation stays off: the trainer applies one fixed augmentation choice, so the protocol's validation-selected hflip and multi-scale step is not run in this round and is recorded as not done. Selection on validation only; the test split is not opened."
   ],
-  "state": "PROPOSED_AWAITING_OWNER_APPROVAL",
-  "runs_approved": false,
+  "state": "RUNS_APPROVED",
+  "runs_approved": true,
   "promotion_approved": false,
   "model_id": "ultrasound_fetal_head_segmenter",
   "task_id": "hc18-fetal-head-segmentation",
   "approvals": {
     "design": "Proposed under MedTwin V9 §6 (nearest-to-0.98 program) on 2026-11-24.",
-    "runs": "NOT APPROVED. Requires separate explicit owner GPU budget approval (~1.5-2.5 h GPU under unchanged 77/70 C guard).",
+    "runs": "APPROVED by the owner on 2026-12-09 for development runs of both candidates, 2.0 estimated GPU hours within the 70-hour aggregate ceiling; receipt docs/implementation/OWNER_DECISIONS_2026-12-09.md. Selection on validation only; no test access.",
     "promotion": "NOT APPROVED. Candidate stays isolated and unpromoted until independent validation and owner approval."
   },
   "data": {
@@ -30,11 +31,42 @@
     "mean_foreground_dice": 0.976,
     "gap_to_strict_0_98": -0.004001
   },
+  "pre_run_receipts": {
+    "recorded_on": "2026-12-09",
+    "training_code_commit": "4a47aca03835f91ade3dcecd07a1f5e14a7bd4e1",
+    "training_code_sha256": {
+      "ml_training/segment.py": "b00143e33ec720f6d27ff22819978cb92e97eae5c85b446db255a7da7e9f755d",
+      "ml_training/pretrained_unet.py": "0b4f4f9573739278b8e60f168602077d2bc44c7ab16b8f68a9f747200a57df51",
+      "ml_training/v9_segmentation.py": "1365c61c89dccd414224062c60e505fa9f1748c3e3a015669aaa874f524cc6f6",
+      "ml_training/v9_protocol.py": "54ec1dd4d4362bfbb4a0efbde3c2f71775d773323afcece938458a281f657013"
+    },
+    "split": "data.manifest_path unchanged (7b811309...); 694 train / 150 validation, 0 train-validation group overlap",
+    "starting_weights": {
+      "resnet34_unet_pretrained": "torchvision ResNet34_Weights.IMAGENET1K_V1 resnet34-b627a593.pth, sha256 b627a593bcbe140c234610266fe4f8ae95ea42fc881d091c9b6052e6b1d0590f",
+      "convnext_tiny_unetpp_pretrained": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 convnext_tiny-983f1562.pth, sha256 983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d"
+    },
+    "rights": "HC18 CC BY 4.0 (Zenodo), research training authorized; torchvision ImageNet weights, non-commercial research use only (docs/implementation/DOWNLOADS_2026-12-09.md)",
+    "prepare_only_check": "artifacts/development/v9-hc18-prepare-resnet34_unet-20261209 and v9-hc18-prepare-convnext_tiny_unetpp-20261209: prepared, no images opened",
+    "supersedes": {
+      "training_code_commit": "be4668ecfe88682bd4f1ee301355ad5f457e24db",
+      "changed": [
+        "ml_training/v9_protocol.py"
+      ],
+      "reason": "pinned training code changed before this run launched (v9_protocol.py gained bind_by_manifest for the 3D trainers; bind() unchanged); receipts refreshed to the code that will run"
+    },
+    "refreshed_on": "2026-12-10"
+  },
   "training": {
     "device": "gpu",
     "guard": "ml_training/gpu_guard.py (77 C pause / 70 C resume / 20 s on / 5 s off / 75% VRAM cap)",
-    "candidates": ["resnet34_unet_pretrained", "convnext_tiny_unetpp_pretrained"],
-    "input_resolution_px": [384, 512],
+    "candidates": [
+      "resnet34_unet_pretrained",
+      "convnext_tiny_unetpp_pretrained"
+    ],
+    "input_resolution_px": [
+      384,
+      512
+    ],
     "loss": "DiceCELoss + boundary distance loss",
     "tta": "val-selected hflip + multi-scale (applied only if it improves val Dice)",
     "estimated_gpu_hours": 2.0

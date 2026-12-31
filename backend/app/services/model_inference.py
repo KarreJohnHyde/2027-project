@@ -342,13 +342,19 @@ def _load(model_id: str, checkpoint: str, sha256: str):
         from torchvision import models
         from torch import nn
 
-        constructor = {"resnet18": models.resnet18, "efficientnet_b0": models.efficientnet_b0}[payload["arch"]]
+        constructors = {"resnet18": models.resnet18, "efficientnet_b0": models.efficientnet_b0}
+        if payload.get("arch") not in constructors:
+            raise InferenceNotPermitted("UNSUPPORTED_CLASSIFIER_ARCH")
+        constructor = constructors[payload["arch"]]
         network = constructor(weights=None)
         if payload["arch"].startswith("resnet"):
             network.fc = nn.Linear(network.fc.in_features, len(payload["classes"]))
         else:
             network.classifier[-1] = nn.Linear(network.classifier[-1].in_features, len(payload["classes"]))
     elif payload["kind"] == "object_detector":
+        # Serving rebuilds only the default-anchor Faster R-CNN v2; other detectors (RetinaNet, custom anchors) are refused.
+        if payload.get("arch", "fasterrcnn_resnet50_fpn_v2") != "fasterrcnn_resnet50_fpn_v2" or payload.get("anchors"):
+            raise InferenceNotPermitted("UNSUPPORTED_DETECTOR_ARCH")
         from torchvision.models.detection import fasterrcnn_resnet50_fpn_v2
         from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
 
@@ -358,7 +364,8 @@ def _load(model_id: str, checkpoint: str, sha256: str):
         from ml_training.pretrained_unet import ResNetUNet
 
         params = payload["arch_params"]
-        network = ResNetUNet(in_channels=params["in_channels"], out_channels=params["out_channels"], pretrained=False)
+        network = ResNetUNet(in_channels=params["in_channels"], out_channels=params["out_channels"], pretrained=False,
+                             encoder=params.get("encoder", "resnet18"))
     elif payload["kind"] == "semantic_segmenter" and payload.get("arch") != "monai.networks.nets.UNet":
         raise InferenceNotPermitted("UNSUPPORTED_SEMANTIC_SEGMENTER_ARCH")
     elif payload["kind"] == "semantic_segmenter":
@@ -1450,12 +1457,20 @@ def _execute_research_inference(db: Session, file_record: UploadedFile, model_id
     if series is not None:
         prepared = prepare_series(model, series["report"], declared_input_type, options)
         report = series["report"]
+        hashes_by_id = {record.id: record.file_hash for record in series["records"]}
+        selected_ids = report["ordered_upload_ids"]
         series_provenance = {
-            "series_reference": report["series_reference"], "ordered_upload_ids": report["ordered_upload_ids"],
-            "file_sha256": [record.file_hash for record in series["records"]], "shape_slices_rows_columns": report["shape_slices_rows_columns"],
+            "series_reference": report["series_reference"], "ordered_upload_ids": selected_ids,
+            "file_sha256": [hashes_by_id[identifier] for identifier in selected_ids],
+            "file_sha256_order": "NATIVE_SLICE_ORDER", "shape_slices_rows_columns": report["shape_slices_rows_columns"],
             "spacing_mm": report["spacing_mm"], "assembly_warnings": report["warnings"], "input_warnings": getattr(prepared, "warnings", []),
             **({"cardiac_phase": report["phase"], "phase_trigger_times_ms": report["phase_trigger_times_ms"]} if "phase" in report else {}),
         }
+        if len(hashes_by_id) != len(selected_ids):
+            # Assembly can select one series or cardiac phase from a larger submission.
+            series_provenance["assembly_inputs"] = [
+                {"upload_id": identifier, "sha256": digest} for identifier, digest in hashes_by_id.items()
+            ]
         content_check: dict[str, Any] = {"status": "PASSED", "checks": CONTENT_CHECKS[check_key], "dicom_series": series_provenance}
         if kind == "head_ct_series":
             content_check["series_geometry"] = prepared.checks

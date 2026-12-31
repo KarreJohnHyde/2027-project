@@ -43,10 +43,84 @@ def build_rows(models):
     return rows
 
 
+# Owner's organ-level functionality checklist. Every profile receives a disposition for each item.
+CAPABILITIES = (
+    "medical_input_validation", "organ_identification", "image_quality_analysis", "disease_classification",
+    "object_detection", "segmentation", "roi_localization", "image_insights", "highlighted_areas",
+    "key_findings", "anatomical_labels", "quantitative_measurements", "confidence_and_uncertainty",
+    "explainability", "medical_report_integration", "medical_image_2d", "reference_anatomy_3d",
+    "patient_specific_reconstruction", "spatial_registration", "anatomical_roi_mapping", "historical_comparison",
+    "clinical_risk_forecasting", "quantitative_trajectory_forecasting", "future_medical_image_forecasting",
+    "future_anatomy_3d_forecasting", "multimodal_predictive_analytics", "evidence_linked_reporting",
+)
+MODEL_TASKS = {
+    "disease_classification": "classification",
+    "object_detection": "detection",
+    "segmentation": "segmentation",
+}
+FUTURE_OUTPUTS = {
+    "clinical_risk_forecasting", "quantitative_trajectory_forecasting", "future_medical_image_forecasting",
+    "future_anatomy_3d_forecasting", "multimodal_predictive_analytics",
+}
+SPATIAL_OUTPUTS = {"patient_specific_reconstruction", "spatial_registration", "anatomical_roi_mapping"}
+
+
+def delivery_rows(matrix):
+    for item in matrix["items"]:
+        models = item["models"]
+        assets = sorted({asset for reference in item["references"] for asset in reference["asset_ids"]})
+        declared_tasks = sorted({task for model in models for task in model["matched_dataset_task_ids"]})
+        for capability in CAPABILITIES:
+            task = MODEL_TASKS.get(capability)
+            matched = [m for m in models if task and task in m["task"].split("_")]
+            if task:
+                # A classification label alone cannot establish that the label is a disease endpoint.
+                state = "MODEL_TARGET_LINK_REQUIRES_TASK_VALIDATION" if matched else "NO_MODEL_TARGET_LINK"
+            elif capability in FUTURE_OUTPUTS:
+                state = "REQUIRES_INDEPENDENT_ENDPOINT_AND_HORIZON_EVIDENCE"
+            elif capability in SPATIAL_OUTPUTS:
+                state = "REQUIRES_VALIDATED_SOURCE_GEOMETRY_AND_APPLICABILITY"
+            elif capability in {"anatomical_labels", "reference_anatomy_3d"}:
+                state = ("LOCAL_REFERENCE_ASSET_LINKED" if assets else
+                         "REFERENCE_TERM_LINKED" if item["references"] else "NO_EXACT_REFERENCE_LINK")
+            else:
+                state = "REQUIRES_SOURCE_AND_WORKFLOW_VERIFICATION"
+            yield {
+                "profile_id": item["id"],
+                "profile": item["label"],
+                "systems": ";".join(item["system_ids"]),
+                "laterality": item["laterality"] or "",
+                "modalities": ";".join(item["modalities"]),
+                "capability": capability,
+                "evidence_state": state,
+                "model_ids": ";".join(m["model_id"] for m in matched),
+                "model_labels": ";".join(f"{m['model_id']}:{target}" for m in matched for target in m["targets"]),
+                "matched_dataset_task_ids": ";".join(declared_tasks),
+                "local_reference_asset_ids": ";".join(assets),
+                "forecast_profile_status": item["forecast"]["status"] if capability in FUTURE_OUTPUTS else "",
+            }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--organ-profiles", type=Path, help="Export the complete organ and atlas coverage matrix to a new JSON file.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--organ-profiles", type=Path, help="Export the complete organ and atlas coverage matrix to a new JSON file.")
+    mode.add_argument("--delivery-matrix", type=Path, help="Export the 27 requirements for each organ profile to a new CSV file.")
     args = parser.parse_args()
+    if args.delivery_matrix is not None:
+        from app.services.organ_coverage import coverage
+
+        result = coverage()
+        rows = list(delivery_rows(result))
+        if not rows:
+            raise SystemExit("No organ profiles were available to export")
+        args.delivery_matrix.parent.mkdir(parents=True, exist_ok=True)
+        with args.delivery_matrix.open("x", newline="", encoding="utf-8") as output:
+            writer = csv.DictWriter(output, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        print(json.dumps({"profiles": result["summary"]["structures"], "capabilities": len(CAPABILITIES), "rows": len(rows)}))
+        return
     if args.organ_profiles is not None:
         from app.services.organ_coverage import coverage
         result = coverage()

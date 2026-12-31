@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -91,3 +92,28 @@ def test_rights_registry_covers_all_anatomy_assets_and_remains_fail_closed():
     assert len(anatomy_entries) == 43
     assert {row["resource_id"] for row in anatomy_entries} == {f"anatomy:{vid}" for vid in manifest_ids}
     assert all(row.get("approval_status") == "REVIEW_REQUIRED" for row in anatomy_entries)
+
+
+def test_rights_reconciliation_covers_every_npm_lockfile_and_preserves_records():
+    from scripts.build_rights_inventory import reconcile_npm
+
+    inventory = json.loads(RIGHTS_PATH.read_bytes())
+    by_id = {row["resource_id"]: row for row in inventory["resources"]}
+    for lock in (ROOT / "package-lock.json", *sorted(ROOT.glob("tools/*/package-lock.json"))):
+        for path, package in json.loads(lock.read_bytes())["packages"].items():
+            if "node_modules/" in path and package.get("version"):
+                name = path.rsplit("node_modules/", 1)[-1]
+                assert f"npm:{name}:{package['version']}" in by_id
+
+    lock = ROOT / "tools/browser-qa/package-lock.json"
+    version = json.loads(lock.read_bytes())["packages"]["node_modules/@playwright/test"]["version"]
+    package_id = f"npm:@playwright/test:{version}"
+    existing = {**inventory, "resources": [row for row in inventory["resources"] if row["resource_id"] != package_id]}
+    reconciled = reconcile_npm(ROOT, existing)
+    assert reconciled["resources"][:-1] == existing["resources"]
+    added = reconciled["resources"][-1]
+    assert added["resource_id"] == package_id
+    assert added["approval_status"] == "REVIEW_REQUIRED"
+    assert added["reviewer"] is added["commercial_use"] is added["redistribution_allowed"] is None
+    assert added["rights_evidence"] == [{"path": lock.relative_to(ROOT).as_posix(), "sha256": hashlib.sha256(lock.read_bytes()).hexdigest()}]
+    assert reconcile_npm(ROOT, reconciled) == reconciled

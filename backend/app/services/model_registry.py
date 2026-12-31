@@ -398,7 +398,7 @@ def get_capabilities() -> dict[str, Any]:
     """Expose executable boundaries independently from model readiness."""
     models = {item["model_id"]: item for item in list_models()["models"]}
     monai_available = _module_available("monai")
-    from app.services import clinical_nlp_adapter
+    from app.services import clinical_nlp_adapter, concept_index, concept_linker
 
     from app.services import radgraph_adapter
 
@@ -489,6 +489,15 @@ def get_capabilities() -> dict[str, Any]:
             "verification_status": "INTEGRATED_NOT_CLINICALLY_VALIDATED" if monai_available else "DEPENDENCY_MISSING",
             "model_status": models["monai_runtime"]["status"],
             "limitations": models["monai_runtime"]["limitations"],
+        },
+        {
+            "capability_id": "open_concept_linking",
+            "label": "Disease and anatomy names linked to open terminologies (Mondo, Uberon)",
+            "operational": concept_linker.enabled(),
+            "verification_status": ("IMPLEMENTED_TESTED_NOT_VALIDATED" if concept_linker.enabled() else
+                                    "DISABLED" if concept_linker.mode() == "off" else concept_index.UNAVAILABLE),
+            "limitations": ["Links published names only: no link for a wording the terminologies do not list, and none for an abbreviation the report never spells out.",
+                            "Measured on PubMed abstracts, not on clinical reports. A link identifies a concept; it is not a diagnosis."],
         },
         {
             "capability_id": "medcat",

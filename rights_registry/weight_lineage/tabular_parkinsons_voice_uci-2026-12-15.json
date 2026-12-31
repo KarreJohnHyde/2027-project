@@ -1,0 +1,23 @@
+{
+ "schema": "medtwin.weight-lineage-record.v2",
+ "model_id": "tabular_parkinsons_voice_uci",
+ "checkpoint_sha256": "35b30eae472ff5cf38d71c62098537881cf1f55fa5770d1aa69bf98ae450667e",
+ "dataset_version": "f32af9fed7d8eca702d4a5495592638f788cca04683a36bcd8320f5c610b4c2c",
+ "initialization": "FROM_SCRATCH",
+ "starting_weights": [],
+ "basis": "CHECKPOINT_REPRODUCED_FROM_REGISTERED_DATA",
+ "reproduction": {
+  "path": "rights_registry/weight_lineage/reproduction/tabular_parkinsons_voice_uci.json",
+  "sha256": "0b21bc5a578ca8eba89fc0dd9f7a0767f7a07421cba0f7b0665b98a179994c8c"
+ },
+ "framework": "scikit-learn (logistic)",
+ "checkpoint_verified_on": "2026-12-15",
+ "run": {
+  "folder": "tabular_parkinsons_voice_uci-20261114T091312Z",
+  "record_file": "config.json",
+  "record_sha256": "73af2d2f36974db5d54051b94609e17238a5c9a5b52cf84932a686ba49b94c01",
+  "git_commit": "8b2497963333f400aacdc96f7558bdf66e0c7ff2",
+  "working_tree_clean": false,
+  "resumed_from_epoch": null
+ }
+}
