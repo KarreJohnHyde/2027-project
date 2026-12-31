@@ -285,3 +285,8 @@ Packet progression: **Research → Development → Training → Testing → Inde
   - **WP-V9-003 & Live Browser QA (26 Nov 11:52 IST):** Verified live MedTwin stack (`http://127.0.0.1:8443` + `8000` + worker, `task-3205`) in Microsoft Edge `158.0.4370.33` (**`26/26` routes**, `0` console/page/HTTP 4xx/5xx, working WebGL canvas & `0` `.glb` 404s, mobile `390px` ok), `npm run check` (`0` errors), `19/19` runtime, `3/3` anatomy, **`65/65`** Playwright Edge E2E + **`1/1`** inline admission. Expanded leakage-free `train`/`val` diagnostics to **`14` datasets** (`v9-train-val-diagnostics-2026-11-26.json`), authored **`10` more approval-gated `*-v9.json` protocols** (`15` total V9 protocols), fixed lower-is-better calibration/error gap distortion and removed all generic placeholder remediation strings across all `59` entries in `V9_MODEL_IMPROVEMENT_LEDGER.{json,md}` (`5/5` tests in `test_build_v9_improvement_ledger.py`), and cleanly resumed Kidney `r2` (`task-3206`, `epoch 33/50`, `best_score=0.5554`, watcher `task-3209`).
 
 The model and dataset coverage view already exists, so no duplicate was made: `docs/audits/CAPABILITY_TRUTH_MATRIX.md`, `docs/research/UNIVERSAL_SPECIALTY_CAPABILITY_MATRIX.md` and `docs/validation/DATASET_RIGHTS_MATRIX.md`.
+
+
+## PR 8 review at `82970cf5976d53429094706194530868deb37fbe`
+
+Codex reconciled the dependency inventory and recorded [phase 1 findings](PR8_PHASE1_AUDIT.md). Next, verify split exclusions against actual run manifests. Rights review and the Pillow advisory remain open.
